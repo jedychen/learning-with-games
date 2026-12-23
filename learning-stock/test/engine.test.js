@@ -1,0 +1,54 @@
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path');
+const T = require('../src/engine.js');
+const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/market.json'))).stocks;
+const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} vs ${b}`);
+const mk = (bars, m = 'US') => ({ m, d: bars.map((_, i) => 'd' + i), o: bars.map(b => b[0]), h: bars.map(b => b[1]), l: bars.map(b => b[2]), c: bars.map(b => b[3]), v: bars.map(() => 1000) });
+const flat = (n, p = 100) => Array.from({ length: n }, () => [p, p + 1, p - 1, p]);
+const cut = (s, n) => { const r = { m: s.m, k: s.k }; for (const k of ['d', 'o', 'h', 'l', 'c', 'v', 'f']) if (s[k]) r[k] = s[k].slice(0, n); return r; };
+const run = (s, o = {}) => T.newRun(s, { start: 29, len: s.c.length - 30, tools: ['vol'], goal: 0, ...o });
+
+test('RSI matches the published 14-day worked example', () => {  // Wilder smoothing on the common textbook closes
+  const c = [44.3389, 44.0902, 44.1497, 43.6124, 44.3278, 44.8264, 45.0955, 45.4245, 45.8433, 46.0826, 45.8931, 46.0328, 45.6140, 46.2820, 46.2820, 46.0028, 46.0328, 46.4116, 46.2222, 45.6439];
+  const r = T.rsi(c); near(r[14], 70.53, .05); near(r[15], 66.32, .05); near(r[19], 57.97, .1); });
+test('MACD histogram is 2 x (DIF - DEA), the convention on Chinese charts', () => { const c = data.AAPL.c, m = T.macd(c); near(m.hist[300], 2 * (m.dif[300] - m.dea[300])); near(T.ema([1, 2, 3], 3)[2], 2.25); });
+test('ATR uses gaps, not only the day range', () => { const s = mk([...flat(20), [120, 121, 119, 120]]); near(T.tr(s, 20), 21); near(T.atr(s)[20], (2 * 13 + 21) / 14); });
+test('no look-ahead: indicators, signals and evidence agree on truncated history', () => {
+  for (const k of ['AAPL', 'TSLA', '600519'].filter(k => data[k])) for (const n of [300, 777, 1201]) { const a = data[k], b = cut(a, n), i = n - 1, x = T.study(a), y = T.study(b);
+    for (const f of ['dif', 'dea', 'rsi', 'atr', 'ma20', 'vr']) near(x[f][i], y[f][i], 1e-9);
+    for (const g in T.signals) for (let j = i - 40; j <= i; j++) assert.equal(T.signals[g](a, j), T.signals[g](b, j), g);
+    assert.deepEqual(T.evidence(a, i, ['vol', 'rsi', 'macd', 'flow']), T.evidence(b, i, ['vol', 'rsi', 'macd', 'flow'])); } });
+test('no look-ahead: every pattern is already detectable on its trigger bar', () => { let n = 0;
+  for (const k of Object.keys(data).slice(0, 6)) for (const x of T.detect(data[k])) { if (x.t < 200 || n++ % 9) continue; const ids = T.detect(cut(data[k], x.t + 1)).filter(y => y.t === x.t).map(y => y.id); assert.ok(ids.includes(x.id), `${k} ${x.id} @${x.t} ${ids}`); } assert.ok(n > 300); });
+test('orders fill at the next open, never on the bar that was read', () => { const s = mk([...flat(30), [103, 104, 102, 103], ...flat(5, 103)]), r = run(s); assert.ok(T.place(s, r, 1, 96)); assert.equal(r.pos, null); T.step(s, r); assert.equal(r.pos.entry, 103); });
+test('a stopped trade loses about 1R, and a gap through the stop loses more', () => {
+  const a = mk([...flat(30), [100, 101, 99, 100], [99, 99, 94, 95], ...flat(4, 95)]), r = run(a); T.place(a, r, 1, 96); T.step(a, r); T.step(a, r); assert.equal(r.trades[0].exit, 96); assert.equal(r.trades[0].why, 'stopped');
+  const g = mk([...flat(30), [100, 101, 99, 100], [90, 91, 89, 90], ...flat(4, 90)]), q = run(g); T.place(g, q, 1, 96); T.step(g, q); T.step(g, q); assert.equal(q.trades[0].exit, 90); assert.ok(q.trades[0].R < 2 * r.trades[0].R); });
+test('risk sizing: a tight stop buys more shares, up to the cash on hand', () => { const s = mk(flat(40)), r = run(s), w = T.plan(s, r, 1, 80), m = T.plan(s, r, 1, 90), t = T.plan(s, r, 1, 99.5); near(w.qty * 20, 20000, 20); near(m.qty * 10, 20000, 10); assert.ok(t.capped && t.qty * 100 <= T.DESK.START); });
+test('A-shares: T+1, whole lots, no shorting', () => { const b = [...flat(30), [100, 101, 94, 95], [95, 96, 94, 95], ...flat(4, 95)];
+  const c = mk(b, 'CN'), r = run(c); assert.equal(T.place(c, r, -1, 105), false); T.place(c, r, 1, 96); assert.equal(r.order.qty % 100, 0); T.step(c, r); assert.ok(r.pos); assert.ok(r.log.some(x => x.e === 't1')); T.step(c, r); assert.equal(r.trades[0].exit, 95);
+  const u = mk(b, 'US'), q = run(u); T.place(u, q, 1, 96); T.step(u, q); assert.equal(q.trades[0].why, 'stopped'); });
+test('a limit-up day cannot be bought: the order waits for the next open and is sized again', () => {
+  const s = mk([...flat(30), [110, 110, 110, 110], [112, 121, 111, 121], [125, 126, 124, 125], ...flat(4, 125)], 'CN'), r = run(s); T.place(s, r, 1, 96); const first = r.order.qty; T.step(s, r); assert.equal(r.pos, null); assert.ok(r.order); T.step(s, r); assert.equal(r.pos, null, 'closed at the limit'); T.step(s, r);
+  assert.equal(r.pos.entry, 125); assert.deepEqual(r.log.map(x => x.e), ['limitup', 'limitup', 'filled']); assert.ok(r.pos.qty < first); near(r.pos.qty * (125 - 96), 20000, 2900);
+  const q = run(s); T.place(s, q, 1, 96); T.step(s, q); assert.ok(T.cancel(q)); T.step(s, q); assert.equal(q.pos, null); });
+test('limits: 10% main board, 20% STAR, ChiNext 20% only since 24 August 2020, none in the US', () => { const b = [...flat(30), [103, 110, 102, 110], ...flat(3, 110)], at = (m, k, d) => { const s = mk(b, m); s.k = k; s.d = s.d.map(() => d); return T.limitUp(s, 30); };
+  assert.equal(at('CN', '600519', '2022-01-04'), true); assert.equal(at('CN', '688981', '2022-01-04'), false); assert.equal(at('CN', '300750', '2020-08-21'), true); assert.equal(at('CN', '300750', '2020-08-24'), false); assert.equal(at('ETF', '512480', '2022-01-04'), true); assert.equal(at('US', 'AAPL', '2022-01-04'), false);
+  const touched = mk([...flat(30), [103, 110, 102, 106], ...flat(3, 106)], 'CN'); assert.equal(T.limitUp(touched, 30), false, 'touched the limit, then came back'); });
+test('no trade in any A-share or ETF is ever bought on a limit-up day', () => { let rolled = 0, n = 0; for (const k in data) { const s = data[k]; if (s.m === 'US') continue; for (let i = 60; i < s.c.length - 12; i++) { if (!T.limitUp(s, i)) continue; n++; const r = T.newRun(s, { start: i - 1, len: 10, tools: ['vol'], goal: 0 }); T.place(s, r, 1, s.c[i - 1] - 2 * T.study(s).atr[i - 1]); while (!r.over) T.step(s, r); for (const x of r.trades) assert.ok(!T.limitUp(s, x.in), k + s.d[x.in]); if (r.log[0] && r.log[0].e === 'limitup') rolled++; } } assert.ok(n > 300 && rolled > 250, `${n} ${rolled}`); });
+test('a one-price limit-down bar cannot be sold into', () => {
+  const dn = mk([...flat(30), [100, 101, 99, 100], [90, 90, 90, 90], [85, 86, 84, 85], ...flat(3, 85)], 'CN'), q = run(dn); T.place(dn, q, 1, 96); T.step(dn, q); T.step(dn, q); assert.ok(q.pos); T.step(dn, q); assert.equal(q.trades[0].exit, 85); });
+test('weekly and monthly bars add up, and stop at the day being played', () => { for (const k of ['AAPL', '600519', '512480']) { const s = data[k]; for (const n of [400, 803, 1207]) for (const tf of ['W', 'M']) { const f = T.frame(s, tf, n), z = T.frame(cut(s, n + 1), tf, n);
+  for (const x of 'ohlcv') assert.deepEqual(f[x], z[x]); assert.equal(f.c.at(-1), s.c[n]); assert.equal(f.end.at(-1), n); near(f.v.reduce((a, b) => a + b, 0), s.v.slice(0, n + 1).reduce((a, b) => a + b, 0), 1); assert.equal(Math.max(...f.h), Math.max(...s.h.slice(0, n + 1)));
+  for (let j = 1; j < f.end.length; j++) { const a = new Date(s.d[f.end[j - 1]]), b = new Date(s.d[f.end[j - 1] + 1]); assert.ok(tf === 'M' ? a.getUTCMonth() !== b.getUTCMonth() : b - a > 864e5, 'a bar ends only at a week or month end'); }
+  const st = T.stages(s, tf); assert.equal(st[n], T.stages(cut(s, n + 1), tf)[n]); } } });
+test('2-hour bars close where the day closes', () => { let n = 0; for (const k in data) { const s = data[k], q = s.h2; if (!q) continue; n++; for (let j = 0; j < q.i.length; j++) { assert.ok(q.l[j] <= Math.min(q.o[j], q.c[j]) * 1.0001 && q.h[j] >= Math.max(q.o[j], q.c[j]) * .9999, `${k} ${s.d[q.i[j]]}`); if (q.i[j + 1] !== q.i[j]) assert.ok(Math.abs(q.c[j] / s.c[q.i[j]] - 1) < .021, `${k} ${s.d[q.i[j]]}`); } const f = T.frame(s, 'H', s.c.length - 50); if (f) assert.ok(f.end.at(-1) <= s.c.length - 50); } assert.ok(n > 110, n); });
+test('short profit and cash reconcile', () => { const s = mk([...flat(30), ...flat(1), ...flat(3, 90)]), r = run(s); T.place(s, r, -1, 104); T.step(s, r); T.step(s, r); T.exit(s, r); T.step(s, r); near(T.equity(s, r) - T.DESK.START, r.trades[0].pnl, 1e-3); assert.ok(r.trades[0].R > 2); });
+test('account equity always equals start plus closed profit', () => { const R = T.rng(7); for (const k in data) { const s = data[k], r = T.newRun(s, { start: 400, len: 200, tools: ['vol'], goal: 0 }); while (!r.over) { const x = R(), p = s.c[r.i], a = T.study(s).atr[r.i]; if (x < .1) T.place(s, r, 1, p - 2 * a); else if (x < .2) T.place(s, r, -1, p + 2 * a); else if (x < .25) T.exit(s, r); T.step(s, r); } near(T.equity(s, r), T.DESK.START + r.trades.reduce((t, x) => t + x.pnl, 0), .5); } });
+test('campaign charts teach what they claim', () => { const A = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/analysis.json'))).levels;
+  for (const c of A.atr) { const s = data[c.s], t = k => { let R = 0, hit = 0, n = 0; for (let e = c.start + 1; e < c.start + 26; e++) { const q = T.newRun(s, { start: c.start, len: 60, tools: ['vol'], goal: 1 }); while (!q.over) { if (q.i === e) T.place(s, q, 1, s.c[q.i] - k * T.study(s).atr[q.i]); T.step(s, q); } n++; R += T.runR(s, q); hit += q.trades.some(x => x.why === 'stopped'); } return { R: R / n, hit: hit / n }; }; const a = t(.5), b = t(2.5); assert.ok(b.R > a.R + 1 && a.hit > 2 * b.hit, `${c.s} ${JSON.stringify([a, b])}`); }
+  for (const c of A.flow) assert.equal(data[c.s].m, 'CN'); for (const c of A.top) assert.equal(data[c.s].m, 'US');
+  for (const l in A) { assert.ok(A[l].length >= 3, l); for (const c of A[l]) assert.ok(c.start + 60 < data[c.s].c.length); } });
+test('industry ETFs follow fund rules', () => { const e = mk([...flat(30), [100, 101, 95, 99], ...flat(3, 99)], 'ETF'), r = run(e); assert.equal(T.canShort(e), false); T.place(e, r, 1, 96); assert.equal(r.order.qty % 100, 0); T.step(e, r); assert.ok(r.pos, 'T+1: the stop cannot sell on day one'); assert.equal(T.costs('ETF').sell, T.costs('ETF').buy); });
+test('China prices never move past the exchange limit, so splits and payouts are adjusted', () => { const g = new Set(); let n = 0; for (const k in data) { const s = data[k]; if (s.m === 'US') continue; if (s.m === 'ETF') { n++; assert.ok(s.g, k); g.add(s.g); }
+  for (let i = 6; i < s.c.length; i++) { const lim = k.startsWith('688') || (k.startsWith('300') && s.d[i] >= '2020-08-24') ? .205 : .105; assert.ok(Math.abs(s.c[i] / s.c[i - 1] - 1) < lim, `${k} ${s.d[i]}`); } } assert.ok(n >= 40); assert.equal(g.size, 7); });
+test('packing the data loses nothing', () => { const P = require('../src/pack.js'); assert.deepStrictEqual(P.unpack(JSON.parse(P.json(P.pack(data)))), data); });

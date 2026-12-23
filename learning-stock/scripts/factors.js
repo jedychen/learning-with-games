@@ -1,0 +1,9 @@
+/* Reads data/panel.json (from fetch_factors.py), writes data/factors.json: one score per family, stock and month.   node scripts/factors.js */
+const fs = require('fs'), path = require('path'), FX = require('../src/factors.js'), P = p => path.join(__dirname, '../data', p);
+const { months } = JSON.parse(fs.readFileSync(P('panel.json'))), codes = [...new Set(months.flatMap(m => m.rows.map(r => r[0])))].sort(), at = new Map(codes.map((c, i) => [c, i])), names = {}, raw = {};
+const out = months.map(m => { const R = m.rows; for (const r of R) names[r[0]] = [r[1], FX.sector(r[2]), r[2].replace(/Ⅱ$/, '')]; return { d: m.d, id: R.map(r => at.get(r[0])), ret: R.map(r => r[3]), block: R.map(r => r[4]), z: FX.families(R.map(r => r[5]), R.map(r => FX.sector(r[2]))) }; });
+const g3 = x => x == null ? null : +x.toPrecision(3); for (const r of months.at(-1).rows) raw[r[0]] = ['ep', 'bp', 'roe', 'lev', 'gm', 'sgro', 'egro', 'm12', 'beta', 'vol', 'turn', 'rev', 'cap'].map(k => g3(k === 'cap' ? Math.exp(r[5].cap) / 1e8 : r[5][k])).concat(r[5].rep);
+fs.writeFileSync(P('factors.json'), JSON.stringify({ codes, names: codes.map(c => names[c]), months: out.map(FX.pack), raw }));
+const f = (s, k = 100) => (k * s).toFixed(1).padStart(5), line = (n, w) => { const { old, fresh } = FX.halves(out, w); console.log(n.padEnd(10), ...[old, fresh].map(t => { const s = FX.sum(t); return `| ${s.n}m IC ${f(s.ic)} ±${f(s.icE)}  top ${f(s.x)} ±${f(s.xE)} %/y ${s.real ? '*' : ' '} turn ${f(s.turn)} q ${s.q.map(x => f(x)).join(' ')} `; })); };
+for (const k of FX.KEYS) line(k, { [k]: 1 }); console.log(); for (const k in FX.PRESETS) line(k, FX.PRESETS[k]);
+console.log(codes.length, 'stocks', (fs.statSync(P('factors.json')).size / 1e6).toFixed(2), 'MB', Object.entries(months.at(-1).rows.reduce((a, r) => { const s = FX.sector(r[2]); a[s] = (a[s] || 0) + 1; return a; }, {})).join(' '));

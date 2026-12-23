@@ -1,0 +1,23 @@
+// Plays the whole game through the real controls, following the Continue button. Returns a report.
+window.__walk = async function () {
+  const W = ms => new Promise(r => setTimeout(r, ms)), Q = window.__SQ__, $ = s => document.querySelector(s);
+  const SOL = { v1: { u: [3, 2] }, v2: { v: [1, 3] }, v3: { p: [2, 3] }, v4: { k: -2 }, v5: { u: [3, 4] }, v6: { d: [-3, 2] }, s1: { a: 3, b: 2 }, s2: { a: -1, b: 1 }, s3: { v: [4, 2] }, s5: { v: [2, 1] }, s6: { a: 1, b: 2 }, m1: { i: [2, 0] }, m2: { i: [0, 1], j: [-1, 0] }, m3: { j: [1, 1] }, m4: { i: [2, 1], j: [-1, 1] }, m5: { i: [-1, 0] }, m6: { i: [1, 1], j: [-1, 1] }, x1: { p: [4, -1] }, x2: ['wide', 'rot'], x3: ['rot', 'wide'], x4: { i: [1, 1], j: [-1, 0] }, x5: { i: [1, -1], j: [-1, 2] }, x6: ['shear', 'rot', 'wide'], d1: { i: [3, 0], j: [0, 2] }, d2: { j: [1, 1] }, d3: { i: [2, 0], j: [0, -1] }, d4: { j: [1, 0] }, d5: { n: 5 }, e1: { x: 2, y: 3 }, e2: { p: [3, 1] }, p1: { v: [-1, 3] }, p2: { v: [2, 4] }, p3: { p: [2, 1] }, p4: { v: [2, 2] }, p5: { a: [-4, -1.5], b: [4, 2.5] }, g1: { v: [1, 1] }, g2: { v: [1, -1] }, g4: { n: 4 }, g5: { p: [3, 2] }, g6: { v: [1, -1] }, b1: { a: 2, b: 1 }, b2: { p: [0, 3] }, b3: { a: [1, 1], b: [1, -1] }, b4: { n: 27 }, b6: { j: [3, 4] } };
+  const num = b => parseFloat(b.parentElement.querySelector('b').textContent.replace('\u2212', '-')), done = () => !!$('#done .donebox'), log = [], errs = [];
+  window.addEventListener('error', e => errs.push(e.message));
+  async function solve(s) {
+    if (s.k === 'mcq') $(`.opt[data-o="${s.a}"]`).click();
+    else if (s.k === 'seq') for (const c of SOL[s.id]) { $(`.mcard[data-card="${c}"]`).click(); await W(30); }
+    else if (s.k === 'elim') for (let n = 0; n < 12 && !done(); n++) { $('[data-hint]').click(); await W(10); const a = $('[data-apply]'); if (a) a.click(); await W(10); }
+    else { for (const [id, target] of Object.entries(SOL[s.id])) { if (Array.isArray(target)) for (const k of [0, 1]) for (let n = 0; n < 40 && !done(); n++) { const b = $(`.ctl [data-st="${id}:${k}:1"]`); if (!b) throw new Error('no stepper ' + id); const cur = num(b); if (Math.abs(cur - target[k]) < 1e-9) break; $(`.ctl [data-st="${id}:${k}:${cur < target[k] ? 1 : -1}"]`).click(); }
+        else { const inp = $(`.ctl [data-in="${id}"]`); if (inp) { inp.value = target; inp.dispatchEvent(new Event('change', { bubbles: true })); } else for (let n = 0; n < 40 && !done(); n++) { const b = $(`.ctl [data-sl="${id}:1"]`); if (!b) throw new Error('no slider ' + id); const cur = num(b); if (Math.abs(cur - target) < 1e-9) break; $(`.ctl [data-sl="${id}:${cur < target ? 1 : -1}"]`).click(); } } }
+      if (s.mode === 'check') { const c = $('[data-check]'); if (c) c.click(); } }
+    await W(30); if (!done()) log.push('NOT DONE ' + s.id);
+  }
+  async function quiz(wrongFirst) { let n = 0; while (Q.view() === 'quiz' && n < 30) { const st = Q.quiz(), cur = document.querySelectorAll('.qtop .pips .d').length, q = st.qs[cur]; const a = wrongFirst && n === 0 ? (q.a + 1) % q.opts.length : q.a; $(`.opt[data-o="${a}"]`).click(); await W(20); $('[data-next]').click(); await W(20); n++; } }
+  const order = []; let guard = 0;
+  while (Q.nextUp() && guard++ < 120) { const it = Q.nextUp(); order.push(it.k[0] + ':' + it.id); Q.go('home'); await W(40); $('#cont').click(); await W(60);
+    try { if (it.k === 'story') { if (Q.view() !== 'story' || Q.arg() !== it.id) log.push('story not opened ' + it.id); if (!$('#scv') || !$('#btxt').textContent) log.push('no scene ' + it.id); for (let n = 0; n < 3; n++) { if ($('#bnext').hidden) log.push('next hidden early ' + it.id); $('#bnext').click(); await W(20); } if ($('#readit').hidden || $('#so').hidden) log.push('end not shown ' + it.id); $('#readit').click(); await W(40); }
+      else if (it.k === 'stop') { if (Q.view() !== 'stop' || Q.arg() !== it.id) log.push('stop not opened ' + it.id); await solve(Q.CH.flatMap(c => c.stops).find(s => s.id === it.id)); }
+      else { if (Q.view() !== 'quiz') log.push('test not opened ' + it.id); await quiz(it.id === 'vec'); if (Q.view() !== 'result') log.push('no result ' + it.id); } } catch (e) { log.push('EXC ' + it.id + ' ' + e.message); break; } }
+  const M = Q.M; return { log, errs, items: order.length, first: order.slice(0, 10).join(' '), steps: Object.keys(M.st).length, stars: Object.values(M.st).reduce((a, b) => a + b, 0), read: Object.keys(M.read).length, boss: Object.values(M.boss), miss: M.miss.length, xp: M.xp, rank: Q.LA.rank(M.xp).n[0], badges: Object.keys(M.badges), left: Q.nextUp(), hub: JSON.parse(localStorage.getItem('lwg:learning-linear-algebra')) };
+};

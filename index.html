@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning with Games</title>
+<meta name="description" content="Small bilingual games for learning a subject from scratch: the stock market, graphic design, philosophy, linear algebra.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B1B1F'/%3E%3Crect x='5' y='11' width='6' height='10' rx='1.5' fill='%2393ACFF'/%3E%3Crect x='13' y='11' width='6' height='10' rx='1.5' fill='%23D8271C'/%3E%3Crect x='21' y='11' width='6' height='10' rx='1.5' fill='%23E3BC62'/%3E%3C/svg%3E">
+<style>
+/* The home page is a dashboard: how far you are in each game, then the shelf. Each card is drawn in the look of its own game, so the page itself stays quiet. It is always light. */
+:root { --bg: #F1EFEA; --ink: #1B1B1F; --mut: #66646B; --line: #D9D5CC; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans); }
+h1, h2, p, ul { margin: 0; } ul { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid #2A4FDB; outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .01em; }
+.brand i { display: flex; gap: 3px; } .brand i b { width: 7px; height: 16px; border-radius: 2px; }
+.lang { display: flex; flex: none; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 14px; }
+.lang button { padding: 6px 14px; color: var(--mut); white-space: nowrap; } .lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.hero { padding: 18px 0 22px; display: grid; gap: 8px; max-width: 46em; }
+.hero h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.05; letter-spacing: -.025em; font-weight: 800; }
+:lang(zh) .hero h1 { letter-spacing: 0; line-height: 1.2; }
+.hero p { font-size: 18px; color: var(--mut); }
+/* the dashboard */
+.dash { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: 0; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; margin-bottom: 26px; overflow: hidden; }
+.sum { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 24px 26px; border-right: 1px solid var(--line); }
+.ring { --p: 0; width: 116px; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--ink) calc(var(--p) * 1%), #E7E3DA 0); position: relative; }
+.ring::before { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: #FFFFFF; }
+.ring b { position: relative; font-size: 30px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sum h2 { font-size: 22px; line-height: 1.2; } .sum p { color: var(--mut); font-size: 15.5px; margin: 4px 0 12px; }
+.cont { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15.5px; padding: 9px 16px; border-radius: 999px; background: var(--ink); color: #FFFFFF; }
+.cont:hover span { transform: translateX(4px); } .cont span { display: inline-block; transition: transform .18s; }
+.rows { display: grid; align-content: center; padding: 10px 12px; }
+.row { display: grid; grid-template-columns: minmax(96px, 150px) 1fr 3.2em minmax(64px, 112px); gap: 14px; align-items: center; padding: 10px 14px; border-radius: 10px; font-size: 15.5px; }
+.row:hover { background: #F4F2EC; } .row .rn { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row b { text-align: right; font-variant-numeric: tabular-nums; } .row small { color: var(--mut); font-size: 13.5px; text-align: right; white-space: nowrap; }
+.bar { display: block; height: 10px; border-radius: 99px; background: #E7E3DA; overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 99px; background: var(--b, var(--ink)); min-width: 0; transition: width .5s; }
+.shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; padding-bottom: 46px; }
+.card { display: grid; grid-template-rows: auto 1fr; border-radius: 14px; overflow: hidden; background: var(--c-bg); color: var(--c-fg); border: 1px solid var(--c-line); transition: transform .18s, box-shadow .18s; min-width: 0; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0, 0, 0, .22); }
+.card svg { display: block; width: 100%; height: auto; }
+.body { display: grid; gap: 12px; align-content: start; padding: 18px 20px 20px; grid-template-rows: auto auto 1fr auto auto auto; }
+.no { font: 600 12px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; color: var(--c-acc); text-transform: uppercase; }
+.card h2 { font-size: 30px; line-height: 1.05; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.card h2 small { font-size: 20px; font-weight: 400; opacity: .75; }
+.card p { font-size: 16px; color: var(--c-mut); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; } .tags li { font-size: 13px; padding: 2px 10px; border: 1px solid var(--c-line); border-radius: var(--c-r); color: var(--c-mut); }
+.go { justify-self: start; margin-top: 4px; font-weight: 700; font-size: 15px; padding: 9px 18px; background: var(--c-acc); color: var(--c-on); border-radius: var(--c-r); }
+.card:hover .go span { transform: translateX(4px); } .go span { display: inline-block; transition: transform .18s; }
+/* 01 the stock game: a trading screen */
+.stock { --c-bg: #0E1628; --c-fg: #EAF0FB; --c-mut: #9DADC9; --c-line: #2E3D5E; --c-acc: #F2B33D; --c-on: #0E1628; --c-r: 6px; }
+.stock h2 { font-family: "Barlow Condensed", "Avenir Next Condensed", "DIN Condensed", "Arial Narrow", "PingFang SC", sans-serif; text-transform: uppercase; letter-spacing: .02em; font-weight: 700; font-size: 34px; }
+/* 02 the design game: a Swiss poster */
+.design { --c-bg: #F4F1EA; --c-fg: #141414; --c-mut: #5C5952; --c-line: #141414; --c-acc: #D8271C; --c-on: #FFFFFF; --c-r: 0; border-radius: 0; border-width: 2px; }
+.design h2 { font-family: "Helvetica Neue", Helvetica, Arial, "PingFang SC", sans-serif; font-weight: 700; letter-spacing: -.03em; }
+.design .tags li { border-width: 1.5px; color: #141414; }
+/* 03 the philosophy game: a paper storybook */
+.phil { --c-bg: #FFFBF0; --c-fg: #262033; --c-mut: #5F586E; --c-line: rgba(126, 90, 18, .5); --c-acc: #7E5A12; --c-on: #FFFBF0; --c-r: 3px; border-radius: 4px; }
+.phil h2 { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Kaiti SC", "STKaiti", "Songti SC", serif; font-weight: 500; font-style: italic; }
+.phil h2 small { font-style: normal; } .phil .body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", serif; }
+/* progress on a card */
+.prog { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--c-line); }
+.prog .bar { background: color-mix(in srgb, var(--c-fg) 16%, transparent); } .prog .bar i { background: var(--c-acc); }
+.pnum { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: var(--c-mut); } .pnum b { font-size: 20px; color: var(--c-fg); font-variant-numeric: tabular-nums; }
+.parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .parts li { font-size: 12.5px; line-height: 1.3; color: var(--c-mut); } .parts b { display: block; font-size: 16px; color: var(--c-fg); font-variant-numeric: tabular-nums; }
+/* 04 the linear algebra game: a graph paper notebook */
+.la { --c-bg: #FBFCFF; --c-fg: #1B2547; --c-mut: #55607F; --c-line: #BFD0EC; --c-acc: #2F5FE0; --c-on: #FFFFFF; --c-r: 10px; }
+.la h2 { font-family: "Avenir Next", Avenir, "Century Gothic", Futura, "PingFang SC", sans-serif; font-weight: 700; letter-spacing: -.01em; }
+footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--mut); font-size: 14px; }
+@media (max-width: 1180px) { .shelf { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) { .dash { grid-template-columns: 1fr; } .sum { border-right: 0; border-bottom: 1px solid var(--line); } }
+@media (max-width: 640px) { .shelf { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr 3.2em; gap: 4px 12px; } .row .bar { grid-column: 1 / -1; grid-row: 2; } .row small { grid-column: 1 / -1; text-align: left; } .sum { grid-template-columns: 1fr; justify-items: start; padding: 20px; } .ring { width: 96px; } }
+@media (max-width: 520px) { .wrap { padding: 0 16px; } .hero { padding: 8px 0 18px; } .hero p { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="brand"><i aria-hidden="true"><b style="background:#93ACFF"></b><b style="background:#D8271C"></b><b style="background:#E3BC62"></b><b style="background:#2F5FE0"></b></i><span id="brand">Learning with Games</span></span>
+    <div class="lang" role="group" aria-label="Language"><button data-l="0" aria-pressed="true">English</button><button data-l="1" aria-pressed="false">中文</button></div>
+  </header>
+  <section class="hero"><h1 id="h1">Learn it by playing it.</h1><p id="lead">Small games for learning a subject from scratch. Each one runs in your browser, in English or Chinese, and keeps your progress on your own device.</p></section>
+  <section class="dash" id="dash" aria-live="polite"></section>
+  <main class="shelf" id="shelf">
+    <!-- Filled in by the script below. These plain links are what a browser without scripts shows. -->
+    <a href="learning-stock/index.html">Turning Point · 拐点</a>
+    <a href="learning-graphic-design/index.html">Good Eye · 好眼力</a>
+    <a href="learning-philosophy/index.html">Think Again · 三思</a>
+    <a href="learning-linear-algebra/index.html">Square One · 从一格开始</a>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<script>
+/* Every text is a pair [English, 中文]. To add a game: add its folder next to this file, one entry here, one picture in ART and one palette in the styles. */
+const ART = {
+  stock: `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#0A1120"/><g stroke="#1C2944" stroke-width="1">${[30, 60, 90, 120].map(y => `<path d="M0 ${y}H320"/>`).join('')}${[53, 106, 159, 212, 265].map(x => `<path d="M${x} 0V132"/>`).join('')}</g>
+    <g stroke="#93ACFF" stroke-width="1.6">${[[22, 24, 50, 30, 44], [44, 34, 62, 40, 56], [66, 46, 78, 52, 72], [88, 60, 92, 66, 86], [110, 74, 104, 80, 98], [132, 86, 116, 92, 110]].map(([x, h, l, o, c]) => `<path d="M${x} ${h}V${l}"/><rect x="${x - 6}" y="${o}" width="12" height="${c - o}" fill="#0A1120"/>`).join('')}${[[176, 84, 112, 90, 106], [198, 68, 100, 76, 94], [220, 56, 86, 62, 80], [242, 40, 72, 46, 66], [264, 28, 58, 34, 52], [286, 16, 44, 22, 38]].map(([x, h, l, o, c]) => `<path d="M${x} ${h}V${l}"/><rect x="${x - 6}" y="${o}" width="12" height="${c - o}" fill="#93ACFF"/>`).join('')}<path d="M154 96V122"/><rect x="148" y="104" width="12" height="10" fill="#0A1120"/></g>
+    <path d="M14 30C70 52 110 104 154 112S250 60 306 22" fill="none" stroke="#F2B33D" stroke-width="2.2" stroke-linecap="round"/><circle cx="154" cy="112" r="15" fill="none" stroke="#F2B33D" stroke-width="2" stroke-dasharray="4 4"/>
+    <path d="M0 132H320" stroke="#2E3D5E"/><g>${[-4, -7, -10, -12, -10, -6, -2, 3, 7, 10, 12, 13, 12].map((v, i) => `<rect x="${17 + i * 22}" y="${v > 0 ? 156 - v : 156}" width="10" height="${Math.abs(v)}" fill="${v > 0 ? '#93ACFF' : '#53627C'}"/>`).join('')}</g><path d="M0 156H320" stroke="#2E3D5E" stroke-dasharray="2 4"/></svg>`,
+  design: `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#E6E1D6"/><g stroke="#141414" stroke-width=".6" opacity=".28">${[40, 80, 120, 160, 200, 240, 280].map(x => `<path d="M${x} 0V180"/>`).join('')}${[45, 90, 135].map(y => `<path d="M0 ${y}H320"/>`).join('')}</g>
+    <rect x="40" y="0" width="120" height="135" fill="#D8271C"/><circle cx="240" cy="90" r="45" fill="#1F4E9C"/><rect x="200" y="135" width="80" height="45" fill="#F2C12E"/>
+    <text x="46" y="124" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-weight="700" font-size="104" letter-spacing="-6" fill="#F4F1EA">Aa</text><rect x="40" y="147" width="140" height="7" fill="#141414"/><rect x="40" y="161" width="92" height="7" fill="#141414"/></svg>`,
+  phil: `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#EFE5CC"/>
+    <path d="M160 40C128 26 82 24 44 34v112c38-10 84-8 116 6 32-14 78-16 116-6V34c-38-10-84-8-116 6z" fill="#FFFBF0" stroke="#7E5A12" stroke-width="1.4" stroke-linejoin="round"/><path d="M160 40v112" stroke="#7E5A12" stroke-width="1.2"/>
+    <text x="60" y="78" font-family="Georgia, serif" font-size="34" font-weight="500" fill="#7E5A12">O</text>
+    ${[[92, 62, 50], [92, 72, 44], [60, 90, 82], [60, 100, 76], [60, 110, 80], [60, 120, 58]].map(([x, y, w]) => `<path d="M${x} ${y}h${w}" stroke="#262033" stroke-width="2" stroke-linecap="round" opacity=".32"/>`).join('')}
+    <path d="M186 124C200 124 204 92 220 92s18 20 30 20" fill="none" stroke="#7E5A12" stroke-width="1.1" opacity=".7"/>
+    ${[[186, 124, 3.4], [220, 92, 4.4], [250, 112, 3.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#262033"/>`).join('')}
+    <path d="M220 48l4.200 14.800L239 67l-14.800 4.200L220 86l-4.200-14.800L201 67l14.800-4.200z" fill="#7E5A12"/>
+    ${[[178, 136, 70], [178, 144, 52]].map(([x, y, w]) => `<path d="M${x} ${y}h${w}" stroke="#262033" stroke-width="2" stroke-linecap="round" opacity=".22"/>`).join('')}</svg>`,
+  la: (() => { const O = [70, 148], U = 48, a = [1.35, .3], b = [.6, 1.15], pt = (x, y) => [O[0] + U * (x * a[0] + y * b[0]), O[1] - U * (x * a[1] + y * b[1])], P = (x, y) => pt(x, y).map(v => v.toFixed(1)).join(' '), ln = [];
+    for (let i = -6; i <= 8; i++) ln.push(`M${P(i, -7)}L${P(i, 8)}`, `M${P(-7, i)}L${P(8, i)}`);
+    const arrow = (x, y, c) => { const [tx, ty] = pt(x, y), d = Math.hypot(tx - O[0], ty - O[1]), ux = (tx - O[0]) / d, uy = (ty - O[1]) / d, bx = tx - ux * 11, by = ty - uy * 11; return `<path d="M${O[0]} ${O[1]}L${bx.toFixed(1)} ${by.toFixed(1)}" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M${tx.toFixed(1)} ${ty.toFixed(1)}L${(bx - uy * 6).toFixed(1)} ${(by + ux * 6).toFixed(1)}L${(bx + uy * 6).toFixed(1)} ${(by - ux * 6).toFixed(1)}z" fill="${c}"/>`; };
+    return `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#FBFCFF"/><g stroke="#DCE7F8" stroke-width="1">${Array.from({ length: 19 }, (_, i) => `<path d="M${i * 17 + 10} 0V180"/>`).join('')}${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${i * 17 + 13}H320"/>`).join('')}</g>
+    <path d="${ln.join('')}" stroke="#2F5FE0" stroke-width="1.1" fill="none" opacity=".5"/><path d="M${P(0, 0)}L${P(1, 0)}L${P(1, 1)}L${P(0, 1)}z" fill="#FFD84D" stroke="#1B2547" stroke-width="1.4" stroke-linejoin="round"/>
+    ${arrow(1, 0, '#E4572E')}${arrow(0, 1, '#0E9F8A')}<circle cx="${O[0]}" cy="${O[1]}" r="4" fill="#1B2547"/>
+    <rect x="216" y="16" width="90" height="62" rx="8" fill="#FBFCFF" opacity=".92"/><g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="700"><path d="M229 24h-6v46h6M293 24h6v46h-6" fill="none" stroke="#1B2547" stroke-width="2"/><text x="230" y="42" fill="#E4572E">1.4</text><text x="230" y="63" fill="#E4572E">0.3</text><text x="264" y="42" fill="#0E9F8A">0.6</text><text x="264" y="63" fill="#0E9F8A">1.2</text></g></svg>`; })(),
+};
+const GAMES = [
+  { k: 'stock', id: 'learning-stock', c: '#3F64E0', n: ['Turning Point', '拐点'], one: ['Read a price chart and find the moment a trend turns, on real US and China market data.', '用真实的美股和 A 股行情，学会看图，找出趋势转向的那一刻。'], tags: [['MACD · RSI · ATR', 'MACD · RSI · ATR'], ['Volume', '成交量'], ['Large orders', '大单'], ['Chart patterns', '形态结构']] },
+  { k: 'design', id: 'learning-graphic-design', c: '#D8271C', n: ['Good Eye', '好眼力'], one: ['Train your eye for graphic design from scratch: see why one layout works and the other does not.', '从零开始练出设计的眼光：看懂为什么这一版好，那一版不好。'], tags: [['Design history', '设计史'], ['Swiss style', '瑞士风格'], ['Grid systems', '网格系统'], ['Colour theory', '色彩理论']] },
+  { k: 'phil', id: 'learning-philosophy', c: '#9A7016', n: ['Think Again', '三思'], one: ['A storybook of philosophy. Read what happened to each thinker of East and West, then see the idea that grew out of it.', '一本哲学故事书。先读东西方每位思想家经历了什么，再看由此生出的思想。'], tags: [['114 stories', '114 个故事'], ['57 thinkers', '57 位思想家'], ['Thought experiments', '思想实验'], ['East and West', '东方与西方'], ['Logic', '逻辑']] },
+  { k: 'la', id: 'learning-linear-algebra', c: '#0E9F8A', n: ['Square One', '从一格开始'], one: ['Linear algebra you can see. Drag two arrows, watch the whole grid move, and find out what a matrix really does.', '看得见的线性代数。拖动两个箭头，看整张网格跟着变，弄明白矩阵到底做了什么。'], tags: [['Vectors', '向量'], ['Matrices', '矩阵'], ['Determinant', '行列式'], ['Equations', '方程组'], ['Eigenvectors', '特征向量']] },
+];
+const UI = { title: ['Learning with Games', '边玩边学'], h1: ['Learn it by playing it.', '边玩边学，从零开始。'], lead: ['Small games for learning a subject from scratch, in English or Chinese. Your progress in each one shows up here.', '几个从零学起的小游戏，有中文和英文。每个游戏学到哪里，这里都看得到。'],
+  play: ['Start', '开始'], cont: ['Continue', '继续'], foot: ['Nothing to install and no account. Progress is kept in this browser only, so another browser or device starts from zero.', '不用安装，也不用注册。进度只保存在这个浏览器里，换一个浏览器或设备会从头开始。'],
+  sumH: ['Your progress', '我的进度'], sumNone: ['Nothing started yet. Pick any game below.', '还没有开始。从下面任选一个游戏。'], sumSome: ['{0} of {1} games started.', '已开始 {1} 个游戏中的 {0} 个。'], sumAll: ['All {1} games started.', '{1} 个游戏都已开始。'],
+  contG: ['Continue {0}', '继续《{0}》'], startG: ['Start with {0}', '从《{0}》开始'], none: ['Not started', '未开始'], today: ['today', '今天'], yest: ['yesterday', '昨天'], days: ['{0} days ago', '{0} 天前'], last: ['Last played {0}', '上次游玩：{0}'] };
+const KEY = 'learning-home-lang'; let lang = 0;
+try { const s = localStorage.getItem(KEY); lang = s != null ? +s === 1 ? 1 : 0 : /^zh/i.test(navigator.language || '') ? 1 : 0; } catch (e) { /* private mode */ }
+const q = new URLSearchParams(location.search).get('lang'); if (q) lang = q === 'zh' ? 1 : 0;
+const $ = id => document.getElementById(id), T = (k, ...a) => UI[k][lang].replace(/\{(\d)\}/g, (_, i) => a[+i]), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* Each game writes one small record, 'lwg:<folder>', whenever its progress changes:
+   { v: 1, pct: 0..1, parts: [[[English, 中文], done, outOf], ...], rank: [English, 中文], xp, at: time of the last change } */
+const rec = id => { try { const r = JSON.parse(localStorage.getItem('lwg:' + id) || 'null'); return r && r.v === 1 && Array.isArray(r.parts) && isFinite(r.pct) ? r : null; } catch (e) { return null; } };
+const when = at => { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? T('today') : d === 1 ? T('yest') : T('days', d); };
+const pc = r => r ? Math.max(r.at ? 1 : 0, Math.floor(100 * Math.min(1, Math.max(0, r.pct)) + 1e-9)) : 0, href = g => `${g.id}/index.html?lang=${lang ? 'zh' : 'en'}`;
+function draw() {
+  document.documentElement.lang = lang ? 'zh-CN' : 'en'; document.title = UI.title[lang];
+  $('brand').textContent = UI.title[lang]; $('h1').textContent = UI.h1[lang]; $('lead').textContent = UI.lead[lang]; $('foot').textContent = UI.foot[lang];
+  const R = GAMES.map(g => rec(g.id)), on = R.map(r => !!(r && r.at)), n = on.filter(Boolean).length, all = Math.round(GAMES.reduce((a, g, i) => a + (on[i] ? Math.min(1, R[i].pct) : 0), 0) / GAMES.length * 100);
+  const lastI = R.reduce((b, r, i) => on[i] && (b < 0 || r.at > R[b].at) ? i : b, -1), go = lastI < 0 ? GAMES[GAMES.length - 1] : GAMES[lastI];
+  $('dash').innerHTML = `<div class="sum"><div class="ring" style="--p:${all}" role="img" aria-label="${all}%"><b>${n && !all ? 1 : all}%</b></div><div><h2>${T('sumH')}</h2><p>${n === 0 ? T('sumNone') : n === GAMES.length ? T('sumAll', n, GAMES.length) : T('sumSome', n, GAMES.length)}</p><a class="cont" href="${href(go)}">${T(lastI < 0 ? 'startG' : 'contG', go.n[lang])} <span>→</span></a></div></div>
+    <div class="rows">${GAMES.map((g, i) => `<a class="row" href="${href(g)}"><span class="rn">${g.n[lang]}</span><span class="bar" style="--b:${g.c}"><i style="width:${pc(R[i])}%"></i></span><b>${pc(R[i])}%</b><small>${on[i] ? when(R[i].at) : T('none')}</small></a>`).join('')}</div>`;
+  $('shelf').innerHTML = GAMES.map((g, i) => { const r = R[i], p = pc(r);
+    return `<a class="card ${g.k}" href="${href(g)}">${ART[g.k]}<div class="body"><span class="no">0${i + 1}</span><h2>${g.n[lang]} <small>${g.n[1 - lang]}</small></h2><p>${g.one[lang]}</p><ul class="tags">${g.tags.map(t => `<li>${t[lang]}</li>`).join('')}</ul>
+      <div class="prog"><div class="pnum"><b>${p}%</b><span>${on[i] ? `${r.rank ? esc(r.rank[lang]) + ' · ' : ''}${T('last', when(r.at))}` : T('none')}</span></div><span class="bar"><i style="width:${p}%"></i></span>${r ? `<ul class="parts">${r.parts.slice(0, 3).map(x => `<li><b>${+x[1]}/${+x[2]}</b>${esc(x[0][lang])}</li>`).join('')}</ul>` : ''}</div>
+      <span class="go">${T(on[i] ? 'cont' : 'play')} <span>→</span></span></div></a>`; }).join('');
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === lang)));
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = +b.dataset.l; try { localStorage.setItem(KEY, lang); } catch (e) { /* private mode */ } draw(); });
+/* coming back from a game shows the new numbers */
+addEventListener('pageshow', draw); addEventListener('storage', draw); document.addEventListener('visibilitychange', () => !document.hidden && draw());
+draw();
+</script>
+</body>
+</html>
