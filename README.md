@@ -8,6 +8,7 @@ Small bilingual (English / 中文) games for learning a subject from scratch. Ea
 | `learning-graphic-design/` | Good Eye · 好眼力 | Graphic design: design history, Swiss style, grid systems, colour theory |
 | `learning-philosophy/` | Think Again · 三思 | Philosophy, East and West, ancient and modern |
 | `learning-linear-algebra/` | Square One · 从一格开始 | Linear algebra you can see: vectors, matrices, determinants, equations, eigenvectors |
+| `learning-parenting/` | Little by Little · 慢慢长大 | Raising a child from birth to five, body and mind: feeding, sleep, growth, safety, language, play, feelings. Filled in for 8 months to 2 years |
 
 `index.html` at the top is the home page and the progress dashboard: one overall ring, a bar for each game, and on each card the percentage, the rank and when it was last played. It passes its language on (`?lang=en` or `?lang=zh`). Each game's top bar has an "All games" button that goes back to it (`../index.html`, in the game's current language), so the games expect to sit in a folder next to the home page. Each game has its own README, sources in `src/`, a build script and tests.
 
@@ -19,7 +20,24 @@ Every game saves its own progress in the browser and also writes one small share
 localStorage['lwg:<folder>'] = { v: 1, pct: 0.42, parts: [[['Label', '标签'], done, outOf], ...], rank: ['Name', '名称'], xp: 120, at: 1766400000000 }
 ```
 
-`pct` is the average of the three parts, `at` is the time of the last change (0 means not started). The record is written by `share()` in each game's `src/app.js`, on every save and when the game opens. Progress stays in the browser it was made in: another browser or another device starts from zero, and Reset in a game's Settings clears that game's record too. A game that was last played before this record existed shows as not started until it is opened once.
+`pct` is the average of the three parts, `at` is the time of the last change (0 means not started). The record is written by `share()` in each game's `src/app.js`, on every save and when the game opens. Progress stays in the browser it was made in: another browser or another device starts from zero unless a progress code is carried over (see below), and Reset in a game's Settings clears that game's record too. A game that was last played before this record existed shows as not started until it is opened once.
+
+## Progress code
+
+Progress lives in one browser. A progress code carries it to another browser, phone or computer, with no account and no server: the player copies a short text on one device and pastes it on the other.
+
+- **In a game** (Settings, "Move progress to another device") the code is that game's alone. It holds only that game, and a code entered there replaces only that game. A code made in another game is refused with a line saying which game it belongs to.
+- **On the home page** ("Move progress to another device") one code holds every game that has been started, and entering it replaces each game the code holds. Games the code does not hold are left alone.
+
+A code looks like `LWG1-<text>-<4 letters>`: the saved data, packed and written in letters that survive a chat app, then four check letters, so a code with a missing or changed part is refused instead of half applied. Before anything is replaced, the window says when the code was made and which games it holds, and asks. What was replaced is kept once under `lwg-before-code`.
+
+All of it is `shared/transfer.js` (the code, the checks and the window, in both languages). Each game's `scripts/build.js` packs that file into its `index.html`; the home page carries its own copy between two marker comments, written by:
+
+```bash
+node shared/pack.js
+```
+
+After changing `shared/transfer.js`, run that and rebuild every game (`node scripts/build.js` in each folder, which `deploy.sh` also does). The table `GAMES` at the top of `shared/transfer.js` lists, for each game, the storage keys its progress lives under: a code can only ever write those keys.
 
 ## Deploy
 
@@ -53,6 +71,7 @@ One feature does not work on the web server: "check one stock today" in Turning 
 ## Add a game
 
 1. Put its folder next to the others, named `learning-<subject>`, with an `index.html` inside (and `scripts/build.js` if it has a build step). `deploy.sh` picks it up by name.
-2. Add one entry to the `GAMES` list in the top-level `index.html`, and a small drawing for it in `ART`.
+2. Add one entry to the `GAMES` list in the top-level `index.html`, a small drawing for it in `ART`, a palette class in the styles, and a plain link in `#shelf` for browsers without scripts.
 3. Make it write the shared progress record `lwg:learning-<subject>` (see Progress above), so the dashboard shows it, and give it an "All games" link to `../index.html?lang=`.
-4. Give it its own look. Every game here has a visual identity that fits its subject; the home page draws each card in that game's style.
+4. Add it to `GAMES` in `shared/transfer.js` with the key it saves under, pack that file in its build, and put the "Move progress to another device" row in its Settings (`LWG_CODE.open({ folder, lang, accent })`), so its progress can travel like the others'. Then run `node shared/pack.js`.
+5. Give it its own look. Every game here has a visual identity that fits its subject; the home page draws each card in that game's style.

@@ -1,13 +1,13 @@
 /* Square One: the shell. Saved progress, screens, rewards. The maths is in core.js, the steps in chapters.js. */
 (function () {
 'use strict';
-const CH = LA_CH, STORIES = LA_STORIES, TERMS = LA_TERMS, TX = TEXT, url = new URLSearchParams(location.search);
+const CH = LA_CH, STORIES = LA_STORIES, TERMS = LA_TERMS, T = LA_THEORY, TX = TEXT, url = new URLSearchParams(location.search);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const KEY = 'square-one', blank = () => ({ lang: /^zh/i.test(navigator.language || '') ? 1 : 0, theme: '', sound: 1, xp: 0, st: {}, boss: {}, read: {}, words: {}, gym: {}, miss: [], stat: { rounds: 0, perfect: 0, combo: 0, pre: {} }, day: 0, streak: 0, daily: 0, best: { sprint: 0 }, badges: {} });
+const KEY = 'square-one', blank = () => ({ lang: /^zh/i.test(navigator.language || '') ? 1 : 0, theme: '', sound: 1, xp: 0, st: {}, boss: {}, read: {}, words: {}, cards: {}, gym: {}, miss: [], stat: { rounds: 0, perfect: 0, combo: 0, pre: {} }, day: 0, streak: 0, daily: 0, best: { sprint: 0 }, badges: {} });
 let M = blank(); try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') M = { ...blank(), ...s, stat: { ...blank().stat, ...(s.stat || {}) }, best: { ...blank().best, ...(s.best || {}) } }; } catch (e) { /* a broken save starts fresh */ }
-for (const k of ['st', 'boss', 'read', 'words', 'gym', 'badges']) if (!M[k] || typeof M[k] !== 'object') M[k] = {}; if (!M.stat.pre || typeof M.stat.pre !== 'object') M.stat.pre = {}; if (!Array.isArray(M.miss)) M.miss = [];
+for (const k of ['st', 'boss', 'read', 'words', 'cards', 'gym', 'badges']) if (!M[k] || typeof M[k] !== 'object') M[k] = {}; if (!M.stat.pre || typeof M.stat.pre !== 'object') M.stat.pre = {}; if (!Array.isArray(M.miss)) M.miss = [];
 if (url.has('lang')) M.lang = url.get('lang') === 'zh' ? 1 : 0;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* private mode */ } share(); };
+const save = () => { if (save.off) return; /* a progress code was just used: the page is about to load again */ try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* private mode */ } share(); };
 const prog = () => LA.progress(M, CH, STORIES.length);
 /* Tells the Learning with Games home page how far this game is: one small record, kept in this browser only. */
 const hubRec = (id, parts, rank, xp) => { const rec = { v: 1, pct: +(parts.reduce((a, p) => a + Math.min(1, p[1] / p[2]), 0) / parts.length).toFixed(4), parts, rank, xp }, key = 'lwg:' + id, old = JSON.parse(localStorage.getItem(key) || 'null'); if (!old || JSON.stringify({ ...old, at: 0 }) !== JSON.stringify({ ...rec, at: 0 })) localStorage.setItem(key, JSON.stringify({ ...rec, at: xp || parts.some(p => p[1]) ? Date.now() : 0 })); };
@@ -55,7 +55,7 @@ function header() { const r = LA.rank(M.xp), tab = TABOF[view] || view;
   $('header').innerHTML = `<div class="hin"><a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}">${ic('back')}<span>${t('hub')}</span></a><button class="logo" data-go="home">${LOGO}<b>${t('title')}</b></button>
     <nav>${TABS.map(([v, w]) => `<button data-go="${v}" ${tab === v ? 'aria-current="page"' : ''}>${t(w)}</button>`).join('')}</nav>
     <button class="rank" data-go="me" title="${M.xp} ${t('points')}"><span>${L(r.n)}</span><i><b style="width:${Math.round(r.part * 100)}%"></b></i></button><button class="gear" id="set" aria-label="${t('settings')}">${ic('gear')}<span>${t('settings')}</span></button></div>`; }
-function refresh() { document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme; document.title = t('title'); header(); const main = $('main'); main.className = 'v-' + view; main.onclick = null; if (scene) { scene.stop(); scene = null; } SCREENS[view](main); stills(); }
+function refresh() { document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme; document.title = t('title'); header(); const main = $('main'); main.className = 'v-' + view; main.onclick = null; if (scene) { scene.stop(); scene = null; } if (view !== 'quiz') CTX.live = null; DR.stop(); SCREENS[view](main); stills(); TH.sync(); }
 /* the small still pictures on the cards, drawn one per frame so a long page opens at once */
 function stills() { const list = $$('canvas[data-still]'); let i = 0; const step = () => { const cv = list[i++]; if (!cv) return; if (cv.isConnected) SCENES.still(cv, cv.dataset.still, M.lang); requestAnimationFrame(step); }; if (list.length) requestAnimationFrame(step); }
 
@@ -63,14 +63,21 @@ function stills() { const list = $$('canvas[data-still]'); let i = 0; const step
 const termChip = id => { const x = TERMS.find(y => y.id === id); return x ? `<button class="chip term ${M.words[id] ? 'seen' : ''}" data-term="${id}">${esc(L(x.n))}</button>` : ''; };
 const KINDL = { lab: 'kLab', check: 'kCheck', seq: 'kSeq', elim: 'kElim', mcq: 'kMcq' }, kindOf = s => t(KINDL[s.k === 'lab' && s.mode === 'check' ? 'check' : s.k]);
 const stCard = s => `<button class="stcard ${M.read[s.id] ? 'read' : ''}" data-story="${s.id}"><canvas class="sth" data-still="${s.id}" width="320" height="230" aria-hidden="true"></canvas><span class="tag">${t('storyL')}${M.read[s.id] ? ` · ${t('readTag')}` : ''}</span><b>${esc(L(s.t))}</b><small>${esc(L(s.where))}</small><p>${esc(L(s.hook))}</p><span class="more">${ic('play')}${t(M.read[s.id] ? 'readAgain' : 'readStory')}</span></button>`;
-function term(id) { const x = TERMS.find(y => y.id === id); if (!x) return; if (!M.words[id]) { M.words[id] = 1; gain(2); save(); badges(); } const c = CH.find(y => y.id === x.ch), d = $('dialog');
-  d.innerHTML = `<div class="sheet"><button class="close" data-close aria-label="${t('close')}">${ic('x')}</button><p class="kick">${t('chapterN', CH.indexOf(c) + 1)} · ${esc(L(c.n))}</p><h2>${esc(L(x.n))} <small>${esc(x.n[1 - M.lang])}</small></h2><p class="one">${esc(L(x.one))}</p>
-    <div class="tgrid"><div><h3>${t('tLike')}</h3><p>${esc(L(x.like))}</p></div><div><h3>${t('tEx')}</h3><p class="mono">${esc(L(x.ex))}</p></div><div class="trap"><h3>${t('tTrap')}</h3><p>${esc(L(x.trap))}</p></div></div></div>`;
-  if (!d.open) d.showModal(); $$(`[data-term="${id}"]`).forEach(b => b.classList.add('seen')); }
+/* a text of the game with its glossary words made into links */
+const rich = p => T.link(L(p), M.lang);
+/* A glossary word opens its theory card at that word: the word is the short form, the card the full one. */
+function term(id, from) { const c = T.ofTerm(id); if (c) TH.show(c.id, { word: id, from }); }
+/* remembers which cards and words were opened */
+function mark(card, word) { let ch = false; if (!M.cards[card]) { M.cards[card] = 1; ch = true; } if (word && TERMS.some(x => x.id === word) && !M.words[word]) { M.words[word] = 1; gain(2); ch = true; } if (!ch) return; save(); badges();
+  $$(`[data-theory="${card}"]`).forEach(b => b.classList.add('seen')); if (word) $$(`[data-term="${word}"]`).forEach(b => b.classList.add('seen')); }
+const placeName = (v, a) => v === 'chapter' ? L(CH.find(c => c.id === a).n) : v === 'stop' ? L(stopOf(a).t) : v === 'story' ? L(STORIES.find(s => s.id === a).t) : t((TABS.find(x => x[0] === (TABOF[v] || v)) || TABS[0])[1]);
 function settings() { const d = $('dialog'), seg = (k, opts) => `<div class="seg">${opts.map(([v, w]) => `<button data-set="${k}" data-v="${v}" aria-pressed="${String(M[k]) === String(v)}">${w}</button>`).join('')}</div>`;
   const draw = () => { d.innerHTML = `<div class="sheet small"><button class="close" data-close aria-label="${t('close')}">${ic('x')}</button><h2>${t('settings')}</h2><div class="srow"><span>${t('sLang')}</span>${seg('lang', [[0, 'English'], [1, '中文']])}</div><div class="srow"><span>${t('sTheme')}</span>${seg('theme', [['', t('paper')], ['dark', t('board')]])}</div><div class="srow"><span>${t('sSound')}</span>${seg('sound', [[1, t('on')], [0, t('off')]])}</div>
+    <div class="srow reset"><div><b>${t('carryH')}</b><p>${t('carryP')}</p></div><button class="btn ghost" id="code">${t('carry')}</button></div>
     <div class="srow reset"><div><b>${t('resetH')}</b><p>${t('resetP')}</p></div><button class="btn danger" id="reset">${t('reset')}</button></div></div>`; };
   draw(); d.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.set) { const k = b.dataset.set; M[k] = k === 'theme' ? b.dataset.v : +b.dataset.v; save(); refresh(); draw(); }
+    /* the progress code has its own window: settings close first, and keys pressed in it stay out of a round behind it */
+    else if (b.id === 'code') { d.close(); const w = LWG_CODE.open({ folder: 'learning-linear-algebra', lang: M.lang, accent: '#2F5FE0', onDone: () => { save.off = 1; setTimeout(() => location.reload(), 500); } }); if (w) w.addEventListener('keydown', e => e.stopPropagation()); }
     else if (b.id === 'reset') { if (b.dataset.sure) { const { lang, theme, sound } = M; M = { ...blank(), lang, theme, sound }; save(); d.close(); location.hash = ''; view = 'home'; refresh(); toast(t('resetDone')); } else { b.dataset.sure = 1; b.textContent = t('resetSure'); } } };
   if (!d.open) d.showModal(); }
 
@@ -80,7 +87,7 @@ SCREENS.home = main => { const p = prog(), nx = nextUp(), nxCh = nx && nx.ch, de
   main.innerHTML = `<section class="hero"><div class="wrap heroin"><div class="herotx"><p class="kick">${t('kick')}</p><h1>${t('heroH')}</h1><p class="lead">${t('heroP')}</p>
       <div class="row"><button class="btn pri big" id="cont">${nx ? `${t(p.done || p.read ? 'continue' : 'begin')} · ${esc(itemName(nx))}` : t('allDone')}${ic('arrow')}</button><button class="btn ghost big" data-go="play">${t('openPlay')}</button></div>
       <div class="total"><span class="bar"><i style="width:${Math.round(100 * p.done / p.total)}%"></i></span><span>${t('totalSteps', p.done, p.total)} · ${t('totalStars', p.stars, p.starMax)} · ${t('totalRead', p.read, p.stories)}</span></div>
-      <div class="today">${M.streak > 1 ? `<button class="pill" data-go="me">${t('streakN', M.streak)}</button>` : ''}<button class="pill ${M.daily === d ? 'ok' : ''}" data-drill="daily">${M.daily === d ? ic('check') : ''}${t('dailyH')}${M.daily === d ? '' : ' · +30'}</button>${M.miss.length ? `<button class="pill warn" data-drill="miss">${t('missH')} · ${M.miss.length}</button>` : ''}</div></div>
+      <div class="today">${M.streak > 1 ? `<button class="pill" data-go="me">${t('streakN', M.streak)}</button>` : ''}<button class="pill ${M.daily === d ? 'ok' : ''}" data-drill="daily">${M.daily === d ? ic('check') : ''}${t('dailyH')}${M.daily === d ? '' : ' · +30'}</button>${M.miss.length ? `<button class="pill warn" data-drill="miss">${t('missH')} · ${M.miss.length}</button>` : ''}<button class="pill" data-theory="">${ic('book')}${t('thCards')} · ${T.CARDS.length}</button></div></div>
     <div class="herodemo"><div class="stage" id="demo"></div><div class="democap"><div id="demoMx"></div><p id="demoTx"></p></div></div></div></section>
     <div class="wrap"><div class="shead"><h2>${t('pathH')}</h2><p>${t('pathP')}</p></div><ol class="path">${CH.map((c, i) => { const done = chDone(c), cur = nxCh === c; return `<li class="${done ? 'done' : ''} ${cur ? 'cur' : ''}"><button class="chap" data-ch="${c.id}"><span class="cn">${i + 1}</span><div class="cthumb">${PLANE.svg(c.pic, { small: true })}</div><div class="cbody"><small>${esc(L(c.q))}</small><h3>${esc(L(c.n))}</h3>
       <div class="dots">${trail(c).map(it => it.k === 'story' ? `<i class="sd ${M.read[it.id] ? 'on' : ''}"></i>` : it.k === 'stop' ? `<i class="s${M.st[it.id] || 0}"></i>` : `<span class="medal ${isDone(it) ? 'on' : ''}" title="${t('bossH')}">${ic('check')}</span>`).join('')}</div><div class="cmeta">${cur ? `<em>${t('youAreHere')}</em>` : ''}<span>${ic('star')}${chStars(c)}/18</span></div></div></button></li>`; }).join('')}</ol></div>`;
@@ -96,33 +103,35 @@ SCREENS.chapter = main => { const c = CH.find(x => x.id === arg), n = CH.indexOf
       if (it.k === 'story') { const s = STORIES.find(x => x.id === it.id); return `<li><button class="tr tale ${cls}" data-story="${s.id}"><span class="tn">${ic('play')}</span><span class="tx"><small>${t('storyL')}${tag}</small><b>${esc(L(s.t))}</b><span>${esc(L(s.hook))}</span></span><span class="te">${done ? ic('check') : '+10'}</span></button></li>`; }
       if (it.k === 'stop') { const s = stopOf(it.id); return `<li><button class="tr step ${cls}" data-stop="${s.id}"><span class="tn">${c.stops.indexOf(s) + 1}</span><span class="tx"><small>${kindOf(s)}${tag}</small><b>${esc(L(s.t))}</b></span><span class="te">${stars(M.st[s.id] || 0)}</span></button></li>`; }
       return `<li><button class="tr boss ${cls}" data-boss="${c.id}"><span class="tn">${ic('check')}</span><span class="tx"><small>${t('bossP', LA.PASS)}${tag}</small><b>${t('bossH')}</b></span><span class="te">${best != null ? `${best}/5` : '+50'}</span></button></li>`; }).join('')}</ol></section>
-    <section class="ideabox"><h2>${t('ideaH')}</h2><p class="idea">${esc(L(c.idea))}</p><h3>${t('wordsH')}</h3><div class="chips">${words.map(x => termChip(x.id)).join('')}</div></section>
+    <section class="ideabox"><h2>${t('ideaH')}</h2><p class="idea">${rich(c.idea)}</p><h3>${t('thCards')}</h3><div class="chips">${T.CARDS.filter(x => x.ch === c.id).map(x => TH.chip(x.id)).join('')}</div><h3>${t('wordsH')}</h3><div class="chips">${words.map(x => termChip(x.id)).join('')}</div></section>
     <div class="row between">${n ? `<button class="btn ghost" data-ch="${CH[n - 1].id}">${ic('back')}${esc(L(CH[n - 1].n))}</button>` : '<span></span>'}${n + 1 < CH.length ? `<button class="btn ghost" data-ch="${CH[n + 1].id}">${esc(L(CH[n + 1].n))}${ic('arrow')}</button>` : ''}</div></div>`; };
 
 /* ---------- one step ---------- */
 SCREENS.stop = main => { const s = stopOf(arg), c = chOf(arg), i = c.stops.indexOf(s);
   main.innerHTML = `<div class="stopbar"><div class="wrap"><button class="lk" data-ch="${c.id}">${ic('back')}${esc(L(c.n))}</button><span class="pips">${c.stops.map((x, k) => `<button class="${k === i ? 'c' : ''} ${M.st[x.id] ? 'd' : ''}" data-stop="${x.id}" aria-label="${t('stepN', k + 1, c.stops.length)}">${k + 1}</button>`).join('')}</span><span class="was">${M.st[s.id] ? stars(M.st[s.id]) : ''}</span></div></div>
-    <div class="wrap lab"><div class="stage" id="stage"></div><div class="panel"><p class="kick">${t('stepN', i + 1, c.stops.length)} · ${kindOf(s)}</p><h1>${esc(L(s.t))}</h1><p class="say">${esc(L(s.say))}</p>${s.goal ? `<div class="goal"><b>${t('task')}</b><p>${esc(L(s.goal))}</p></div>` : ''}<div id="pn"></div><div id="done"></div></div></div>`;
+    <div class="wrap lab"><div class="stage" id="stage"></div><div class="panel"><p class="kick">${t('stepN', i + 1, c.stops.length)} · ${kindOf(s)}</p><h1>${esc(L(s.t))}</h1><p class="say">${rich(s.say)}</p>${s.goal ? `<div class="goal"><b>${t('task')}</b><p>${rich(s.goal)}</p></div>` : ''}${TH.ctl(T.ofStop(s).map(x => x.id))}<div id="pn"></div><div id="done"></div></div></div>`;
   ST.run($('#stage'), $('#pn'), s, { pic: c.pic, seed: 7 + i, done: got => { const prev = M.st[s.id] || 0, pts = prev ? Math.max(0, got - prev) * 10 : 20 + got * 10, first = !prev, wasCh = chDone(c); M.st[s.id] = Math.max(prev, got); $('#stage').classList.add('won'); gain(pts); touchDay(); save(); badges(); header(); FX.win(); if (got === 3 || first) FX.confetti();
-    const nx = after(c, 'stop', s.id), newCh = !wasCh && chDone(c); $('#done').innerHTML = `<div class="donebox"><div class="dtop">${stars(got)}<b>${t(got === 3 ? 'd3' : got === 2 ? 'd2' : 'd1')}</b>${pts ? `<span class="pts">+${pts}</span>` : ''}</div><h3>${t('afterH')}</h3><p>${esc(L(s.after))}</p><div class="chips">${s.terms.map(termChip).join('')}</div>${newCh ? `<div class="chdone"><b>${t('chDoneH')}</b><p>${esc(L(c.idea))}</p></div>` : ''}
+    const nx = after(c, 'stop', s.id), newCh = !wasCh && chDone(c); $('#done').innerHTML = `<div class="donebox"><div class="dtop">${stars(got)}<b>${t(got === 3 ? 'd3' : got === 2 ? 'd2' : 'd1')}</b>${pts ? `<span class="pts">+${pts}</span>` : ''}</div><h3>${t('afterH')}</h3><p>${rich(s.after)}</p><div class="chips">${s.terms.map(termChip).join('')}</div>${newCh ? `<div class="chdone"><b>${t('chDoneH')}</b><p>${esc(L(c.idea))}</p></div>` : ''}
       <div class="row"><button class="btn pri" ${itemAttr(nx)} id="nx">${nx.k === 'stop' ? t('nextStep') : nx.k === 'boss' ? t('bossGo') : esc(itemName(nx))}${ic('arrow')}</button><button class="btn ghost" id="again">${t('again')}</button></div></div>`; if (newCh) FX.confetti();
     $('#again').onclick = () => refresh(); $('#done').scrollIntoView({ behavior: fast ? 'auto' : 'smooth', block: 'nearest' }); $('.was').innerHTML = stars(M.st[s.id]); $$('.pips button')[i].classList.add('d'); } }); };
 
 /* ---------- a real use: a moving picture beside the text, one beat of the picture for each paragraph ---------- */
 SCREENS.story = main => { const s = STORIES.find(x => x.id === arg), c = CH.find(x => x.id === s.ch), nx = after(c, 'story', s.id), sc = SCENES.list[s.id], N = s.s.length; let b = beatAt.id === s.id ? beatAt.n : 0;
   main.innerHTML = `<div class="wrap page"><button class="lk" data-ch="${c.id}">${ic('back')}${t('chapterN', CH.indexOf(c) + 1)} · ${esc(L(c.n))}</button>
-    <div class="sgrid"><div class="shead2"><p class="kick">${t('storyL')} · ${esc(L(s.where))}</p><h1>${esc(L(s.t))}</h1><p class="hook">${esc(L(s.hook))}</p></div>
+    <div class="sgrid"><div class="shead2"><p class="kick">${t('storyL')} · ${esc(L(s.where))}</p><h1>${esc(L(s.t))}</h1><p class="hook">${esc(L(s.hook))}</p>${TH.ctl([T.STORY[s.id]])}</div>
     <div class="sstage"><div class="stage"><canvas id="scv" width="640" height="460" role="img" aria-label="${t('sceneA11y')}"></canvas></div><div class="sacts">${(sc.act || []).map(([k, lab]) => `<button class="btn ghost act" data-act="${k}">${ic('play')}${esc(L(lab))}</button>`).join('')}<span class="stip">${esc(L(sc.tip))}</span></div></div>
     <article class="story"><div class="bdots">${s.s.map((_, i) => `<button data-beat="${i}" aria-label="${t('beatN', i + 1, N)}">${i + 1}</button>`).join('')}<span class="keys">${t('keysHint')}</span></div><p id="btxt" aria-live="polite"></p>
-      <div class="so" id="so"><b>${t('soH')}</b><p>${esc(L(s.so))}</p></div><p class="src" id="src">${t('srcH')} ${esc(L(s.src))}</p>
+      <div class="so" id="so"><b>${t('soH')}</b><p>${rich(s.so)}</p></div><p class="src" id="src">${t('srcH')} ${esc(L(s.src))}</p>
       <div class="row"><button class="btn ghost" id="bprev">${ic('back')}${t('bBack')}</button><button class="btn pri" id="bnext">${t('bNext')}${ic('arrow')}</button><button class="btn pri" id="readit">${M.read[s.id] ? `${nx.k === 'stop' ? esc(L(stopOf(nx.id).t)) : esc(itemName(nx))}${ic('arrow')}` : `${ic('check')}${t('doneReading')} · +10`}</button><button class="btn ghost" data-ch="${c.id}" id="bch">${t('backCh')}</button></div></article></div></div>`;
   scene = SCENES.mount($('#scv'), s.id, M.lang, { calm: fast });
-  const show = n => { b = Math.max(0, Math.min(N - 1, n)); beatAt = { id: s.id, n: b }; const last = b === N - 1; $('#btxt').textContent = L(s.s[b]); $$('.bdots button').forEach((el, i) => { el.classList.toggle('on', i === b); el.classList.toggle('past', i < b); el.setAttribute('aria-current', i === b ? 'step' : 'false'); });
-    $('#bprev').disabled = !b; $('#bnext').hidden = last; $('#readit').hidden = !last; $('#bch').hidden = !last; $('#so').hidden = $('#src').hidden = !last; if (scene) scene.beat(b); };
+  const show = n => { b = Math.max(0, Math.min(N - 1, n)); beatAt = { id: s.id, n: b }; const last = b === N - 1; $('#btxt').innerHTML = rich(s.s[b]); $$('.bdots button').forEach((el, i) => { el.classList.toggle('on', i === b); el.classList.toggle('past', i < b); el.setAttribute('aria-current', i === b ? 'step' : 'false'); });
+    $('#bprev').disabled = !b; $('#bnext').hidden = last; $('#readit').hidden = !last; $('#bch').hidden = !last; $('#so').hidden = $('#src').hidden = !last; if (scene) scene.beat(b);
+    /* a button is shown only in the parts where it changes the picture; in the other parts the picture plays by itself */
+    $$('.sacts .act').forEach(el => { el.hidden = !SCENES.shown(sc, el.dataset.act, b); }); const live = (sc.act || []).some(a => SCENES.shown(sc, a[0], b)) || (!!sc.drag && SCENES.shown(sc, 'drag', b)); $('.stip').textContent = live ? L(sc.tip) : t('sceneAuto'); $('#scv').classList.toggle('live', live); };
   show(b);
   main.onclick = e => { const el = e.target.closest('button'); if (!el) return; if (el.dataset.beat != null) { show(+el.dataset.beat); FX.tick(); } else if (el.id === 'bnext') { show(b + 1); FX.tick(); } else if (el.id === 'bprev') { show(b - 1); FX.tick(); } else if (el.dataset.act && scene) { scene.act(el.dataset.act); FX.tick(); } };
   $('#readit').onclick = () => { beatAt = { id: '', n: 0 }; if (!M.read[s.id]) { M.read[s.id] = 1; gain(10); touchDay(); save(); badges(); FX.good(); toast(t('readPts')); } goItem(nx); }; };
-addEventListener('keydown', e => { if (view !== 'story' || $('dialog').open || e.metaKey || e.ctrlKey || e.altKey) return; const el = e.key === 'ArrowRight' ? $('#bnext') : e.key === 'ArrowLeft' ? $('#bprev') : null; if (el && !el.hidden && !el.disabled) { e.preventDefault(); el.click(); } });
+addEventListener('keydown', e => { if (view !== 'story' || $('dialog').open || TH.covering() || e.metaKey || e.ctrlKey || e.altKey) return; const el = e.key === 'ArrowRight' ? $('#bnext') : e.key === 'ArrowLeft' ? $('#bprev') : null; if (el && !el.hidden && !el.disabled) { e.preventDefault(); el.click(); } });
 
 /* ---------- practice ---------- */
 const ALLK = [...new Set(Object.values(LA.KINDS).flat())];
@@ -139,13 +148,14 @@ function startBoss(id) { const c = CH.find(x => x.id === id), n = CH.indexOf(c),
 SCREENS.quiz = main => { if (!quizState) return go('practice'); DR.quiz(main, quizState); };
 function showResult(r) { view = 'result'; header(); const main = $('main'); main.className = 'v-result'; const ok = r.win != null ? r.win : r.sprint ? r.right >= 5 : r.right / r.n >= .6, s = r.sprint ? (r.right >= 12 ? 3 : r.right >= 7 ? 2 : r.right >= 3 ? 1 : 0) : Math.round(3 * r.right / Math.max(1, r.n));
   main.innerHTML = `<div class="wrap result"><div class="rcard"><p class="kick">${esc(r.title)}</p>${stars(s)}<h1>${r.sprint ? t('resSprint', r.right) : t('resN', r.right, r.n)}</h1>${r.lines.map(x => `<p class="rl">${esc(x)}</p>`).join('')}<p class="pts">+${r.pts} ${t('points')}</p><div class="row"><button class="btn pri" id="rb">${esc(r.backL)}${ic('arrow')}</button>${r.again ? `<button class="btn ghost" id="ra">${t('again')}</button>` : ''}</div></div></div>`;
-  $('#rb').onclick = r.back; if (r.again) $('#ra').onclick = r.again; if (ok) { FX.win(); FX.confetti(); } scrollTo(0, 0); }
+  $('#rb').onclick = r.back; if (r.again) $('#ra').onclick = r.again; if (ok) { FX.win(); FX.confetti(); } scrollTo(0, 0); TH.sync(); }
 SCREENS.result = () => go('practice');
 
 /* ---------- playground, notebook, me ---------- */
-SCREENS.play = main => DR.play(main);
-SCREENS.book = main => { const tabs = [['stories', 'bkStories'], ['words', 'bkWords'], ['sheet', 'bkSheet']];
+SCREENS.play = main => { DR.play(main); $('.pg .shead').insertAdjacentHTML('beforeend', TH.ctl(['matrix', 'moves', 'determinant', 'inverse', 'eigen'])); };
+SCREENS.book = main => { const tabs = [['stories', 'bkStories'], ['theory', 'thCards'], ['words', 'bkWords'], ['sheet', 'bkSheet']];
   const body = bookTab === 'stories' ? CH.map((c, i) => `<h3 class="bkh"><span class="num">${i + 1}</span>${esc(L(c.n))}</h3><div class="stgrid">${STORIES.filter(s => s.ch === c.id).map(stCard).join('')}</div>`).join('')
+    : bookTab === 'theory' ? TH.index()
     : bookTab === 'words' ? `<p class="sub">${t('bkWordsP', nWords(), TERMS.length)}</p>` + CH.map((c, i) => `<h3 class="bkh"><span class="num">${i + 1}</span>${esc(L(c.n))}</h3><div class="wlist">${TERMS.filter(x => x.ch === c.id).map(x => `<button class="wrow ${M.words[x.id] ? 'seen' : ''}" data-term="${x.id}"><b>${esc(L(x.n))}</b><span>${esc(L(x.one))}</span></button>`).join('')}</div>`).join('')
     : `<p class="sub">${t('bkSheetP')}</p><ol class="sheetl">${CH.map((c, i) => `<li><button class="shrow ${chDone(c) ? 'earned' : ''}" data-ch="${c.id}"><div class="cthumb">${PLANE.svg(c.pic, { small: true })}</div><div><small>${i + 1} · ${esc(L(c.q))} · ${chDone(c) ? `${ic('check')}${t('earned')}` : t('notEarned')}</small><b>${esc(L(c.idea))}</b><code>${esc(L(TX.sheet[c.id]))}</code></div></button></li>`).join('')}</ol>`;
   main.innerHTML = `<div class="wrap"><div class="shead"><h1>${t('bkH')}</h1><p>${t('bkP')}</p></div><div class="seg tabs">${tabs.map(([k, w]) => `<button data-bk="${k}" aria-pressed="${bookTab === k}">${t(w)}</button>`).join('')}</div><div class="bk">${body}</div></div>`;
@@ -158,11 +168,15 @@ SCREENS.me = main => { const r = LA.rank(M.xp), p = prog(), got = BAD.filter(([i
 
 /* ---------- start ---------- */
 const CTX = { $, $$, L, t, esc, FX, ic, fast, toast, M: () => M, used: k => { if (!M.stat.pre[k]) { M.stat.pre[k] = 1; save(); badges(); } } };
-const ST = STOPS(CTX); CTX.ST = ST; const DR = DRILLS(CTX);
+/* what the theory panel needs to know about the page behind it, and how it gets back to a place it left */
+Object.assign(CTX, { rich, mark, live: null, view: () => view, where: () => `${view}/${arg}`, exam: () => view === 'quiz' && !!CTX.live, go: (v, a) => go(v, a), sync: () => TH.sync(), covered: () => TH.covering(), thq: q => TH.ctl([T.KIND[q.k]].filter(Boolean)),
+  here: () => { const v = view, a = arg; return { hash: location.hash, at: `${v}/${a}`, y: scrollY, beat: { ...beatAt }, name: () => placeName(v, a) }; },
+  back: (p, done) => { const [v, a = ''] = (p.hash || '#home').slice(1).split('/'), fin = () => { scrollTo(0, p.y); done(); }; beatAt = { ...p.beat }; if (location.hash === `#${v}${a ? '/' + a : ''}` || (v === 'home' && !location.hash)) { go(v, a); fin(); } else { addEventListener('hashchange', () => setTimeout(fin, 0), { once: true }); go(v, a); } } });
+const ST = STOPS(CTX); CTX.ST = ST; const DR = DRILLS(CTX), TH = THEORY_UI(CTX);
 document.addEventListener('click', e => { const b = e.target.closest('button, a'); if (!b) return; const d = b.dataset;
-  if (d.close != null) $('dialog').close(); else if (b.id === 'set') settings(); else if (d.term) term(d.term); else if (d.go) { if ($('dialog').open) $('dialog').close(); go(d.go); } else if (d.stop) go('stop', d.stop); else if (d.story) go('story', d.story); else if (d.boss) startBoss(d.boss); else if (d.drill) startDrill(d.drill); else if (d.ch) go('chapter', d.ch); });
+  if (d.close != null) $('dialog').close(); else if (b.id === 'set') settings(); else if (d.theory != null) TH.show(d.theory, { from: b }); else if (d.term) term(d.term, b); else if (d.go) { if ($('dialog').open) $('dialog').close(); go(d.go); } else if (d.stop) go('stop', d.stop); else if (d.story) go('story', d.story); else if (d.boss) startBoss(d.boss); else if (d.drill) startDrill(d.drill); else if (d.ch) go('chapter', d.ch); });
 $('dialog').addEventListener('click', e => { if (e.target === $('dialog')) $('dialog').close(); }); $('dialog').addEventListener('close', () => { $('dialog').onclick = null; });
 addEventListener('hashchange', route);
-window.__SQ__ = { get M() { return M; }, LA, CH, go, trail, nextUp, isDone, quiz: () => quizState, startBoss, startDrill, settings, term, save, view: () => view, arg: () => arg, BAD };
+window.__SQ__ = { get M() { return M; }, LA, CH, go, trail, nextUp, isDone, quiz: () => quizState, startBoss, startDrill, settings, term, save, TH, T, view: () => view, arg: () => arg, BAD };
 route(); share();
 })();

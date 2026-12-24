@@ -14,7 +14,7 @@ const TEXT = { ui: {
   pathH: ['The path', '路线'], pathP: ['Nine questions, in the order that makes each one easy. Every chapter has two real uses shown as moving pictures, six steps and a short test. Nothing is locked: go wherever you are curious.', '九个问题，按最好懂的顺序排列。每章有两个用动画演示的实际用处、六个步骤和一次小测验。没有任何关卡是锁住的，对哪里好奇就去哪里。'], youAreHere: ['You are here', '你在这里'],
   /* chapter */
   allChapters: ['All chapters', '所有章节'], chapterN: ['Chapter {0}', '第 {0} 章'], trailH: ['The trail of this chapter', '本章的路线'], trailP: ['First a real use of the idea, shown as a moving picture you can try. Then three steps you do with your hands, a second real use, three more steps and a short test. Three stars on a step if you need no hint.', '先看这个想法的一个实际用处，它是一幅可以动手试的动画。然后亲手做三个步骤，再看第二个实际用处，做另外三个步骤和一次小测验。不用提示就能拿三颗星。'],
-  nextTag: ['Next', '下一个'], storyL: ['In real life', '实际用处'], bNext: ['Next', '下一段'], bBack: ['Back', '上一段'], beatN: ['Part {0} of {1}', '第 {0} 段，共 {1} 段'], keysHint: ['or use the arrow keys', '也可以用左右方向键'], sceneA11y: ['A moving picture that shows what this text says', '演示这段文字内容的动画'], readGo: ['In real life: {0}', '实际用处：{0}'], chDoneH: ['All six steps of this chapter are done', '本章的六个步骤都完成了'], ideaEarned: ['The line to remember:', '要记住的一句话：'],
+  nextTag: ['Next', '下一个'], storyL: ['In real life', '实际用处'], sceneAuto: ['This part of the picture plays by itself.', '这一段的画面会自己播放。'], bNext: ['Next', '下一段'], bBack: ['Back', '上一段'], beatN: ['Part {0} of {1}', '第 {0} 段，共 {1} 段'], keysHint: ['or use the arrow keys', '也可以用左右方向键'], sceneA11y: ['A moving picture that shows what this text says', '演示这段文字内容的动画'], readGo: ['In real life: {0}', '实际用处：{0}'], chDoneH: ['All six steps of this chapter are done', '本章的六个步骤都完成了'], ideaEarned: ['The line to remember:', '要记住的一句话：'],
   bossH: ['Chapter test', '章节测验'], bossP: ['Five questions. Get {0} right to pass.', '五道题，答对 {0} 道算通过。'], bossGo: ['Take the test', '开始测验'],
   ideaH: ['The idea in one line', '一句话说清'], wordsH: ['Words of this chapter', '本章的名词'],
   kLab: ['Drag and see', '拖一拖'], kCheck: ['Predict, then check', '先猜再验'], kSeq: ['Put in order', '排顺序'], kElim: ['Tidy the table', '整理表格'], kMcq: ['Question', '问答'],
@@ -30,6 +30,13 @@ const TEXT = { ui: {
   soH: ['What it shows', '它说明了什么'], srcH: ['Source:', '出处：'], doneReading: ['Done', '看完了'], readPts: ['Real use seen: +10 points', '看完一个实际用处：+10 分'],
   /* glossary */
   tLike: ['It is like', '打个比方'], tEx: ['A tiny example', '一个小例子'], tTrap: ['The usual trap', '常见的误解'],
+  /* theory cards */
+  thTheory: ['Theory', '理论'], thCards: ['Theory cards', '理论卡片'], thAll: ['All cards', '全部卡片'], thBack: ['Back', '返回'],
+  thIndexP: ['{0} cards hold the full mathematics behind the game: the definition, the formulas, a worked example, why it is true and a picture to move. {1} opened so far.', '{0} 张卡片写下了游戏背后完整的数学：定义、公式、例题、为什么成立，还有一幅可以动手的图。已打开 {1} 张。'],
+  thTapped: ['The word you opened', '你点开的名词'], thPic: ['Try it', '动手试试'], thDef: ['The definition', '定义'], thFx: ['Formulas', '公式'], thEx: ['A worked example', '例题'], thWhy: ['Why it is true', '为什么成立'], thTraps: ['Common mistakes', '常见错误'], thWords: ['Words on this card', '这张卡片上的名词'],
+  thPre: ['Builds on', '先要懂'], thNext: ['Leads to', '接下来'], thPlay: ['Where it is played', '在哪里玩到'], thHere: ['you are here', '你在这里'],
+  thFrozen: ['The picture stands still until you have answered the question.', '答完这道题，这幅图才能动。'], thPlayOff: ['These open again when the round is over.', '这一轮结束后就可以打开。'],
+  thRet: ['Back to: {0}', '回到：{0}'], thRetX: ['Stay here', '留在这里'],
   /* practice */
   prH: ['Practice', '练习'], prP: ['Short rounds of questions, new every time. Each right answer is worth 5 points.', '一轮轮的小题，每次都不一样。每答对一题得 5 分。'],
   dailyH: ['Today’s five', '今日五题'], dailyP: ['Five questions, the same for everyone today. A bonus the first time.', '五道题，今天所有人都一样。第一次完成有奖励。'], dailyGo: ['30 bonus points', '奖励 30 分'], dailyDone: ['Done today', '今天已完成'],
@@ -43,9 +50,9 @@ const TEXT = { ui: {
   pgH: ['Playground', '试验场'], pgP: ['Any matrix you like. Drag the two arrows, press a ready-made move, and read what the numbers say.', '随便什么矩阵都行。拖动两个箭头，或者点一个现成的变换，再看看这些数怎么说。'],
   pgPlay: ['Play the move', '播放变换'], pgTwice: ['Apply it twice', '连做两次'], pgShape: ['Unit square instead of F', '把 F 换成单位方格'], pgVec: ['Show an arrow v and where it goes', '显示箭头 v 和它的去向'], pgEig: ['Show the lines that stay put', '显示方向不变的直线'], pgTooBig: ['That would not fit on the page.', '那样就画不下了。'],
   /* notebook */
-  bkH: ['Notebook', '笔记本'], bkP: ['The real uses with their moving pictures, every word explained, and one line per chapter to remember.', '带动画的实际用处、每个名词的解释，还有每章一句要记住的话。'], bkStories: ['In real life', '实际用处'], bkWords: ['Words', '名词'], bkSheet: ['One page summary', '一页小结'],
+  bkH: ['Notebook', '笔记本'], bkP: ['The real uses with their moving pictures, the theory cards with the full mathematics, every word explained, and one line per chapter to remember.', '带动画的实际用处、写着完整数学的理论卡片、每个名词的解释，还有每章一句要记住的话。'], bkStories: ['In real life', '实际用处'], bkWords: ['Words', '名词'], bkSheet: ['One page summary', '一页小结'],
   earned: ['chapter finished', '本章已完成'], notEarned: ['chapter not finished yet', '本章还没完成'],
-  bkWordsP: ['{0} of {1} words read. Each one has a comparison, a tiny example and the usual trap.', '已读 {1} 个名词中的 {0} 个。每个都有比方、小例子和常见误解。'], bkSheetP: ['The whole subject on one page. Tap a line to open its chapter.', '整门学问写在一页上。点一行可以打开对应的章节。'],
+  bkWordsP: ['{0} of {1} words read. Each one opens on its theory card, with a comparison, a tiny example and the usual trap.', '已读 {1} 个名词中的 {0} 个。点一个名词，会打开它所在的理论卡片，上面有比方、小例子和常见误解。'], bkSheetP: ['The whole subject on one page. Tap a line to open its chapter.', '整门学问写在一页上。点一行可以打开对应的章节。'],
   /* me */
   meRank: ['Your rank', '你的等级'], topRank: ['The highest rank.', '已是最高等级。'], toNext: ['{0} points to {1}', '还差 {0} 分升到「{1}」'], sBoss: ['tests passed', '通过的测验'], sWords: ['words read', '已读名词'], sSprint: ['best sprint', '冲刺最好成绩'], sStreak: ['day streak', '连续天数'],
   chH: ['Chapters', '章节'], badgesH: ['Badges', '徽章'], badgeNew: ['New badge: {0}', '新徽章：{0}'], rankUp: ['You are now a {0}', '你升到了「{0}」'],
@@ -55,6 +62,7 @@ const TEXT = { ui: {
   b_words20: ['Word collector', '名词收藏家'], bd_words20: ['Read twenty words', '读过二十个名词'], b_pre6: ['Explorer', '探索者'], bd_pre6: ['Try six ready-made moves in the playground', '在试验场试过六种现成的变换'], b_streak3: ['Three days', '连续三天'], bd_streak3: ['Play three days in a row', '连续三天来玩'],
   /* settings */
   sLang: ['Language', '语言'], sTheme: ['Look', '外观'], paper: ['Paper', '白纸'], board: ['Blackboard', '黑板'], sSound: ['Sound', '声音'], on: ['On', '开'], off: ['Off', '关'],
+  carryH: ['Move progress to another device', '把进度带到另一台设备'], carryP: ['Copy a progress code here, or enter one from another device.', '在这里复制进度码，或输入另一台设备上的进度码。'], carry: ['Progress code', '进度码'],
   resetH: ['Start over', '重新开始'], resetP: ['Clears all stars, points, badges and real uses seen. Language, look and sound stay.', '清除所有的星、分数、徽章和已看的实际用处。语言、外观和声音的设置保留。'], reset: ['Reset progress', '重置进度'], resetSure: ['Press again to clear everything', '再按一次，全部清除'], resetDone: ['Progress cleared.', '进度已清除。'],
 },
 /* one line per chapter for the summary page */

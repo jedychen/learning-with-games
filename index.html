@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Learning with Games</title>
-<meta name="description" content="Small bilingual games for learning a subject from scratch: the stock market, graphic design, philosophy, linear algebra.">
+<meta name="description" content="Small bilingual games for learning a subject from scratch: the stock market, graphic design, philosophy, linear algebra, raising a child.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231B1B1F'/%3E%3Crect x='5' y='11' width='6' height='10' rx='1.5' fill='%2393ACFF'/%3E%3Crect x='13' y='11' width='6' height='10' rx='1.5' fill='%23D8271C'/%3E%3Crect x='21' y='11' width='6' height='10' rx='1.5' fill='%23E3BC62'/%3E%3C/svg%3E">
 <style>
 /* The home page is a dashboard: how far you are in each game, then the shelf. Each card is drawn in the look of its own game, so the page itself stays quiet. It is always light. */
@@ -70,7 +70,15 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 /* 04 the linear algebra game: a graph paper notebook */
 .la { --c-bg: #FBFCFF; --c-fg: #1B2547; --c-mut: #55607F; --c-line: #BFD0EC; --c-acc: #2F5FE0; --c-on: #FFFFFF; --c-r: 10px; }
 .la h2 { font-family: "Avenir Next", Avenir, "Century Gothic", Futura, "PingFang SC", sans-serif; font-weight: 700; letter-spacing: -.01em; }
+/* 05 the parenting game: a nursery in cut paper */
+.kid { --c-bg: #FFF7EE; --c-fg: #3A2E2A; --c-mut: #6F5F58; --c-line: #EBDDCD; --c-acc: #C4452A; --c-on: #FFFFFF; --c-r: 999px; border-radius: 22px; }
+.kid h2 { font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Arial Rounded MT Bold", "PingFang SC", sans-serif; font-weight: 800; letter-spacing: -.01em; }
+.kid .tags li { background: #FDF0CF; border-color: transparent; color: #6B4B00; }
+/* five or six games sit three to a row, so the last row is never one card alone */
+@media (min-width: 1181px) { .shelf.n5, .shelf.n6 { grid-template-columns: repeat(3, 1fr); } }
 footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--mut); font-size: 14px; }
+/* the way to carry progress to another device */
+.code { font: inherit; font-size: 14px; font-weight: 600; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-align: left; } .code:hover { color: var(--ink, #111); } .sum .code { display: block; margin-top: 10px; }
 @media (max-width: 1180px) { .shelf { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 860px) { .dash { grid-template-columns: 1fr; } .sum { border-right: 0; border-bottom: 1px solid var(--line); } }
 @media (max-width: 640px) { .shelf { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr 3.2em; gap: 4px 12px; } .row .bar { grid-column: 1 / -1; grid-row: 2; } .row small { grid-column: 1 / -1; text-align: left; } .sum { grid-template-columns: 1fr; justify-items: start; padding: 20px; } .ring { width: 96px; } }
@@ -81,7 +89,7 @@ footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--m
 <body>
 <div class="wrap">
   <header>
-    <span class="brand"><i aria-hidden="true"><b style="background:#93ACFF"></b><b style="background:#D8271C"></b><b style="background:#E3BC62"></b><b style="background:#2F5FE0"></b></i><span id="brand">Learning with Games</span></span>
+    <span class="brand"><i aria-hidden="true"><b style="background:#93ACFF"></b><b style="background:#D8271C"></b><b style="background:#E3BC62"></b><b style="background:#2F5FE0"></b><b style="background:#F08A6E"></b></i><span id="brand">Learning with Games</span></span>
     <div class="lang" role="group" aria-label="Language"><button data-l="0" aria-pressed="true">English</button><button data-l="1" aria-pressed="false">中文</button></div>
   </header>
   <section class="hero"><h1 id="h1">Learn it by playing it.</h1><p id="lead">Small games for learning a subject from scratch. Each one runs in your browser, in English or Chinese, and keeps your progress on your own device.</p></section>
@@ -92,11 +100,124 @@ footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--m
     <a href="learning-graphic-design/index.html">Good Eye · 好眼力</a>
     <a href="learning-philosophy/index.html">Think Again · 三思</a>
     <a href="learning-linear-algebra/index.html">Square One · 从一格开始</a>
+    <a href="learning-parenting/index.html">Little by Little · 慢慢长大</a>
   </main>
   <footer id="foot"></footer>
 </div>
+<!-- The progress code, shared with every game: this block is written by shared/pack.js from shared/transfer.js. -->
+<!-- transfer:start -->
 <script>
-/* Every text is a pair [English, 中文]. To add a game: add its folder next to this file, one entry here, one picture in ART and one palette in the styles. */
+/* Progress code: carries saved progress to another browser, phone or computer as one piece of text.
+   The same file is packed into every game of Learning with Games and into the home page.
+   Nothing is sent anywhere: the code is made and read in the browser, and the person carries it across
+   (a message to themselves, a note, an email). A code holds one game or several; reading it never runs anything.
+
+   LWG_CODE.make(['learning-parenting'])  ->  Promise of 'LWG1-....-ab12'
+   LWG_CODE.read(text)                    ->  Promise of { ok, at, games, data } or { ok: false, why }
+   LWG_CODE.apply(result)                 ->  writes the saved progress it holds and returns the games written
+   why is one of: 'empty', 'shape' (not a progress code), 'broken' (cut off or changed), 'newer' (made by a later version),
+   'cannot' (this browser cannot unpack it), 'none' (a real code that holds no game this page knows).
+   LWG_CODE.open({ folder, lang, accent }) shows the window for all of this: copy a code, paste a code. */
+(function (root) {
+'use strict';
+/* every game: the folder it lives in, the keys it saves under, its name. A code can only ever write these keys. */
+const GAMES = {
+  'learning-stock': { keys: ['turning-point'], n: ['Turning Point', '拐点'] },
+  'learning-graphic-design': { keys: ['good-eye'], n: ['Good Eye', '好眼力'] },
+  'learning-philosophy': { keys: ['think-again'], n: ['Think Again', '三思'] },
+  'learning-linear-algebra': { keys: ['square-one'], n: ['Square One', '从一格开始'] },
+  'learning-parenting': { keys: ['little-by-little'], n: ['Little by Little', '慢慢长大'] }
+};
+const keysOf = f => [...GAMES[f].keys, 'lwg:' + f], BACKUP = 'lwg-before-code';
+const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64 = s => { const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/')), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+const pump = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+/* four letters that change if any part of the code is lost or altered */
+const mark = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('000' + (h % 1679616).toString(36)).slice(-4); };
+const store0 = () => { try { return root.localStorage || null; } catch (e) { return null; } };
+
+async function make(folders, store = store0()) { const g = {};
+  for (const f of folders || Object.keys(GAMES)) { if (!GAMES[f] || !store) continue; const o = {}; for (const k of keysOf(f)) { const v = store.getItem(k); if (v != null) o[k] = v; } if (GAMES[f].keys.some(k => o[k] != null)) g[f] = o; }
+  const raw = new TextEncoder().encode(JSON.stringify({ v: 1, at: Date.now(), g })); let body = '';
+  if (typeof CompressionStream === 'function') { try { body = 'LWG1-' + b64(await pump(raw, new CompressionStream('deflate-raw'))); } catch (e) { body = ''; } }
+  if (!body) body = 'LWG0-' + b64(raw);
+  return body + '-' + mark(body); }
+
+async function read(text) { const code = String(text || '').replace(/\s+/g, ''); if (!code) return { ok: false, why: 'empty' };
+  const m = /^LWG(\d)-([A-Za-z0-9_-]+)-([a-z0-9]{4})$/.exec(code); if (!m) return { ok: false, why: /^LWG\d-/.test(code) ? 'broken' : 'shape' };
+  if (mark(`LWG${m[1]}-${m[2]}`) !== m[3]) return { ok: false, why: 'broken' }; if (+m[1] > 1) return { ok: false, why: 'newer' };
+  let json; try { let bytes = unb64(m[2]); if (m[1] === '1') { if (typeof DecompressionStream !== 'function') return { ok: false, why: 'cannot' }; bytes = await pump(bytes, new DecompressionStream('deflate-raw')); } json = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { return { ok: false, why: 'broken' }; }
+  if (!json || typeof json !== 'object' || !json.g || typeof json.g !== 'object') return { ok: false, why: 'broken' }; if (json.v > 1) return { ok: false, why: 'newer' };
+  const data = {};
+  for (const f of Object.keys(GAMES)) { const o = json.g[f]; if (!o || typeof o !== 'object') continue; const keep = {};
+    for (const k of keysOf(f)) { const v = o[k]; if (typeof v !== 'string') continue; try { const x = JSON.parse(v); if (x && typeof x === 'object') keep[k] = v; } catch (e) { /* not a saved game: left out */ } }
+    if (GAMES[f].keys.some(k => keep[k] != null)) data[f] = keep; }
+  const games = Object.keys(data); if (!games.length) return { ok: false, why: 'none' };
+  return { ok: true, at: +json.at || 0, games, data }; }
+
+/* Writes what the code holds, for the games asked for (all it holds, if none are named). What was there before is kept once, under one key, so a mistake can be undone by hand. */
+function apply(res, only, store = store0()) { if (!res || !res.ok || !store) return []; const done = [], before = {};
+  for (const f of res.games) { if (only && !only.includes(f)) continue; for (const k of keysOf(f)) { const old = store.getItem(k); if (old != null) before[k] = old; } }
+  try { store.setItem(BACKUP, JSON.stringify({ at: Date.now(), before })); } catch (e) { /* no room for the copy: carry on */ }
+  for (const f of res.games) { if (only && !only.includes(f)) continue; try { for (const k of keysOf(f)) { if (res.data[f][k] != null) store.setItem(k, res.data[f][k]); else store.removeItem(k); } done.push(f); } catch (e) { /* storage full or closed */ } }
+  return done; }
+
+/* ---------- the window: one small dialog with its own look, the same in every game ----------
+   LWG_CODE.open({ folder: 'learning-parenting', lang: 0 or 1, accent: '#E2603F' })   folder left out = every game (the home page)
+   With a folder, the window is that game's alone: its code holds only that game, and a code entered there replaces only that game.
+   After a code is used the page loads again, so the game reads the progress it was just given. */
+const T = {
+  h: ['Move your progress', '转移进度'],
+  p: ['A progress code carries what you have done to another phone, computer or browser. Nothing is sent anywhere: you carry the code yourself, for example in a message to yourself.', '进度码可以把你的学习进度带到另一部手机、另一台电脑或另一个浏览器。它不会上传到任何地方：由你自己带过去，比如发一条消息给自己。'],
+  outH: ['1. Take it from here', '1. 从这里带走'], outOne: ['This code holds your progress in {0}.', '这个进度码里是你在《{0}》的进度。'], outAll: ['This code holds your progress in {0} games: {1}.', '这个进度码里是你在 {0} 个游戏里的进度：{1}。'],
+  outNone: ['There is no progress here yet. Play a little first, then come back for a code.', '这里还没有进度。先玩一会儿，再回来取进度码。'],
+  copy: ['Copy code', '复制进度码'], copied: ['Copied. Paste it on the other device.', '已复制。到另一台设备上粘贴即可。'], copyHand: ['The code is selected: copy it by hand.', '进度码已选中，请手动复制。'],
+  inH: ['2. Bring it here', '2. 带到这里'], inP: ['Paste a code made on another device.', '粘贴在另一台设备上取得的进度码。'], inPh: ['Paste the code here', '在这里粘贴进度码'], use: ['Check this code', '检查进度码'],
+  found: ['This code was made on {0}. It holds:', '这个进度码生成于 {0}，里面有：'], warn: ['Using it replaces the progress in this browser for the games listed. This cannot be undone here.', '使用后，这个浏览器里以上游戏的进度会被替换，在这里无法撤销。'],
+  yes: ['Replace my progress', '替换我的进度'], no: ['Cancel', '取消'], done: ['Done. Loading your progress…', '完成。正在载入你的进度…'], close: ['Close', '关闭'], fail: ['The progress could not be saved in this browser.', '这个浏览器无法保存进度。'],
+  e_empty: ['Paste a code first.', '请先粘贴进度码。'], e_shape: ['This is not a progress code. A code starts with LWG.', '这不是进度码。进度码以 LWG 开头。'], e_broken: ['Part of this code is missing or changed. Copy the whole code again.', '这个进度码不完整或被改动了。请重新完整复制。'],
+  e_other: ['This code is for {0}, not for this game. Enter it in that game, or on the home page.', '这个进度码属于《{0}》，不是这个游戏的。请到那个游戏里输入，或在首页输入。'], also: ['The code also holds {0}. Here only this game is replaced; the others are left alone.', '这个进度码里还有《{0}》。在这里只替换这个游戏，其他游戏不受影响。'],
+  e_newer: ['This code was made by a newer version of the games. Update this page and try again.', '这个进度码来自更新版本的游戏。请刷新本页面后再试。'], e_cannot: ['This browser is too old to read the code. Try a current browser.', '这个浏览器版本太旧，无法读取进度码。请换用较新的浏览器。'], e_none: ['This code holds no progress for these games.', '这个进度码里没有这些游戏的进度。']
+};
+const CSS = `dialog.lwgx{border:0;padding:0;border-radius:18px;max-width:min(520px,calc(100vw - 24px));width:100%;background:#fff;color:#2B2622;box-shadow:0 24px 70px rgba(40,30,20,.28);font:inherit}dialog.lwgx::backdrop{background:rgba(40,30,20,.42)}
+.lwgx-in{padding:20px 22px 22px;display:grid;gap:14px;font-size:15px;line-height:1.55}.lwgx-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.lwgx h2{margin:0;font-size:20px;line-height:1.25}.lwgx h3{margin:0 0 4px;font-size:15px}.lwgx p{margin:0}
+.lwgx-x{border:0;background:#F3EFEA;color:inherit;width:34px;height:34px;min-height:0;padding:0;margin:0;display:grid;place-items:center;flex:none;box-shadow:none;border-radius:50%;font:inherit;font-size:18px;line-height:1;cursor:pointer}.lwgx-box{border:1px solid #E6DFD6;border-radius:14px;padding:14px;display:grid;gap:10px;background:#FBF9F6}
+.lwgx textarea{width:100%;box-sizing:border-box;min-height:74px;resize:vertical;border:1px solid #D8CFC4;border-radius:10px;padding:10px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#2B2622;background:#fff;word-break:break-all}
+.lwgx-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.lwgx-b{border:1.5px solid var(--lwgx,#3F6FB5);background:var(--lwgx,#3F6FB5);color:#fff;border-radius:999px;padding:9px 18px;margin:0;min-height:0;box-shadow:none;text-transform:none;letter-spacing:0;font:inherit;font-weight:700;font-size:14px;line-height:1.3;cursor:pointer}.lwgx-b.g{background:#fff;color:#2B2622;border-color:#CFC6BA}.lwgx-b:disabled{opacity:.45;cursor:default}
+.lwgx-msg{font-size:14px;color:#5A5148;min-height:1.4em}.lwgx-msg.bad{color:#B3351F;font-weight:600}.lwgx-msg.ok{color:#2F7D5F;font-weight:600}.lwgx ul{margin:0;padding-left:20px}.lwgx-warn{background:#FFF1DC;border-radius:10px;padding:9px 11px;font-size:14px}.lwgx :focus-visible{outline:3px solid var(--lwgx,#3F6FB5);outline-offset:2px}`;
+function open(opt = {}) { const doc = root.document; if (!doc) return null; const li = opt.lang ? 1 : 0, t = (k, ...a) => T[k][li].replace(/\{(\d)\}/g, (_, i) => a[+i]), folders = opt.folder ? [opt.folder] : Object.keys(GAMES), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), nm = f => LWG_CODE.name(f, li);
+  if (!doc.getElementById('lwgx-css')) { const st = doc.createElement('style'); st.id = 'lwgx-css'; st.textContent = CSS; doc.head.appendChild(st); }
+  const old = doc.querySelector('dialog.lwgx'); if (old) old.remove();
+  const d = doc.createElement('dialog'); d.className = 'lwgx'; d.lang = li ? 'zh-CN' : 'en'; if (opt.accent) d.style.setProperty('--lwgx', opt.accent); d.setAttribute('aria-labelledby', 'lwgx-h');
+  d.innerHTML = `<div class="lwgx-in"><div class="lwgx-top"><h2 id="lwgx-h">${t('h')}</h2><button class="lwgx-x" id="lwgx-close" aria-label="${t('close')}">×</button></div><p>${t('p')}</p>
+    <div class="lwgx-box"><div><h3>${t('outH')}</h3><p id="lwgx-what"></p></div><textarea id="lwgx-code" readonly rows="3" aria-label="${t('outH')}" hidden></textarea><div class="lwgx-row"><button class="lwgx-b" id="lwgx-copy" hidden>${t('copy')}</button><span class="lwgx-msg" id="lwgx-cmsg" role="status"></span></div></div>
+    <div class="lwgx-box"><div><h3>${t('inH')}</h3><p>${t('inP')}</p></div><textarea id="lwgx-in" rows="3" placeholder="${t('inPh')}" aria-label="${t('inPh')}" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><div class="lwgx-row"><button class="lwgx-b" id="lwgx-use">${t('use')}</button></div><div id="lwgx-out" role="status"><p class="lwgx-msg" id="lwgx-imsg"></p></div></div></div>`;
+  doc.body.appendChild(d); const $ = id => d.querySelector('#' + id), shut = () => { if (d.open) d.close(); d.remove(); if (opt.onClose) opt.onClose(); };
+  /* keys typed here stay here: some games listen for keys on the whole page */
+  d.addEventListener('keydown', e => e.stopPropagation());
+  $('lwgx-close').onclick = shut; d.addEventListener('cancel', e => { e.preventDefault(); shut(); }); d.addEventListener('click', e => { if (e.target === d) shut(); });
+  make(folders).then(code => read(code).then(r => { if (!r.ok) { $('lwgx-what').textContent = t('outNone'); return; } $('lwgx-what').textContent = r.games.length === 1 ? t('outOne', nm(r.games[0])) : t('outAll', r.games.length, r.games.map(nm).join(li ? '、' : ', ')); const ta = $('lwgx-code'); ta.value = code; ta.hidden = false; $('lwgx-copy').hidden = false; }));
+  $('lwgx-code').onfocus = e => e.target.select();
+  $('lwgx-copy').onclick = async () => { const ta = $('lwgx-code'), m = $('lwgx-cmsg'); let ok = false; try { await root.navigator.clipboard.writeText(ta.value); ok = true; } catch (e) { try { ta.focus(); ta.select(); ok = doc.execCommand('copy'); } catch (e2) { ok = false; } } if (!ok) { ta.focus(); ta.select(); } m.className = 'lwgx-msg ' + (ok ? 'ok' : ''); m.textContent = ''; setTimeout(() => { m.textContent = t(ok ? 'copied' : 'copyHand'); }, 30); };
+  const say = (k, cls) => { $('lwgx-out').innerHTML = `<p class="lwgx-msg ${cls || ''}" id="lwgx-imsg">${k ? t(k) : ''}</p>`; };
+  $('lwgx-in').oninput = () => say('');
+  /* inside a game a code only ever touches that game: a code for another game is refused, and the other games in a code for several are left alone */
+  const only = opt.folder ? [opt.folder] : null, sep = li ? '》《' : ', ';
+  $('lwgx-use').onclick = async () => { const r = await read($('lwgx-in').value); if (!r.ok) return say('e_' + r.why, 'bad');
+    const mine = r.games.filter(f => !only || only.includes(f)), others = r.games.filter(f => !mine.includes(f)); if (!mine.length) { $('lwgx-out').innerHTML = `<p class="lwgx-msg bad" id="lwgx-imsg">${t('e_other', esc(others.map(nm).join(sep)))}</p>`; return; }
+    const when = r.at ? new Date(r.at).toLocaleDateString(li ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : '?';
+    $('lwgx-out').innerHTML = `<p>${t('found', esc(when))}</p><ul>${mine.map(f => `<li>${esc(nm(f))}</li>`).join('')}</ul>${others.length ? `<p class="lwgx-msg">${t('also', esc(others.map(nm).join(sep)))}</p>` : ''}<p class="lwgx-warn">${t('warn')}</p><div class="lwgx-row"><button class="lwgx-b" id="lwgx-yes">${t('yes')}</button><button class="lwgx-b g" id="lwgx-no">${t('no')}</button></div>`;
+    $('lwgx-no').onclick = () => say('');
+    $('lwgx-yes').onclick = () => { const done = apply(r, only); if (!done.length) return say('fail', 'bad'); say('done', 'ok'); if (opt.onDone) opt.onDone(done); else setTimeout(() => root.location.reload(), 500); }; };
+  d.showModal(); return d; }
+
+const LWG_CODE = { GAMES, BACKUP, make, read, apply, mark, open, T, name: (f, lang) => (GAMES[f] ? GAMES[f].n[lang ? 1 : 0] : f) };
+root.LWG_CODE = LWG_CODE; if (typeof module !== 'undefined') module.exports = LWG_CODE;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<!-- transfer:end -->
+<script>
+/* Every text is a pair [English, 中文]. To add a game: add its folder next to this file, one entry here, one picture in ART, one palette in the styles and one plain link in #shelf. */
 const ART = {
   stock: `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#0A1120"/><g stroke="#1C2944" stroke-width="1">${[30, 60, 90, 120].map(y => `<path d="M0 ${y}H320"/>`).join('')}${[53, 106, 159, 212, 265].map(x => `<path d="M${x} 0V132"/>`).join('')}</g>
     <g stroke="#93ACFF" stroke-width="1.6">${[[22, 24, 50, 30, 44], [44, 34, 62, 40, 56], [66, 46, 78, 52, 72], [88, 60, 92, 66, 86], [110, 74, 104, 80, 98], [132, 86, 116, 92, 110]].map(([x, h, l, o, c]) => `<path d="M${x} ${h}V${l}"/><rect x="${x - 6}" y="${o}" width="12" height="${c - o}" fill="#0A1120"/>`).join('')}${[[176, 84, 112, 90, 106], [198, 68, 100, 76, 94], [220, 56, 86, 62, 80], [242, 40, 72, 46, 66], [264, 28, 58, 34, 52], [286, 16, 44, 22, 38]].map(([x, h, l, o, c]) => `<path d="M${x} ${h}V${l}"/><rect x="${x - 6}" y="${o}" width="12" height="${c - o}" fill="#93ACFF"/>`).join('')}<path d="M154 96V122"/><rect x="148" y="104" width="12" height="10" fill="#0A1120"/></g>
@@ -120,15 +241,28 @@ const ART = {
     <path d="${ln.join('')}" stroke="#2F5FE0" stroke-width="1.1" fill="none" opacity=".5"/><path d="M${P(0, 0)}L${P(1, 0)}L${P(1, 1)}L${P(0, 1)}z" fill="#FFD84D" stroke="#1B2547" stroke-width="1.4" stroke-linejoin="round"/>
     ${arrow(1, 0, '#E4572E')}${arrow(0, 1, '#0E9F8A')}<circle cx="${O[0]}" cy="${O[1]}" r="4" fill="#1B2547"/>
     <rect x="216" y="16" width="90" height="62" rx="8" fill="#FBFCFF" opacity=".92"/><g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" font-weight="700"><path d="M229 24h-6v46h6M293 24h6v46h-6" fill="none" stroke="#1B2547" stroke-width="2"/><text x="230" y="42" fill="#E4572E">1.4</text><text x="230" y="63" fill="#E4572E">0.3</text><text x="264" y="42" fill="#0E9F8A">0.6</text><text x="264" y="63" fill="#0E9F8A">1.2</text></g></svg>`; })(),
+  kid: `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#FFF1DF"/><rect y="134" width="320" height="46" fill="#F3DEC6"/>
+    <rect x="232" y="22" width="62" height="62" rx="10" fill="#FFFFFF"/><rect x="238" y="28" width="50" height="50" rx="5" fill="#CFE9F7"/><path d="M263 28v50" stroke="#FFFFFF" stroke-width="4"/><circle cx="276" cy="44" r="8" fill="#F5B93A"/>
+    <g fill="none" stroke-linecap="round"><path d="M22 84C52 62 84 50 122 44" stroke="#26785D" stroke-width="3" opacity=".3"/><path d="M22 100C52 80 84 68 122 62" stroke="#26785D" stroke-width="3"/><path d="M22 116C52 98 84 87 122 81" stroke="#26785D" stroke-width="3" opacity=".3"/></g>
+    ${[[40, 89], [68, 76], [96, 68]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#C4452A" stroke="#FFF1DF" stroke-width="2"/>`).join('')}
+    <rect x="52" y="116" width="18" height="18" rx="4" fill="#5A4AAB"/><rect x="72" y="116" width="18" height="18" rx="4" fill="#26785D"/><rect x="62" y="98" width="18" height="18" rx="4" fill="#E2603F"/>
+    <rect x="150" y="118" width="12" height="20" rx="6" fill="#F5B93A"/><rect x="166" y="118" width="12" height="20" rx="6" fill="#F5B93A"/><ellipse cx="156" cy="138" rx="9" ry="4.5" fill="#FFFFFF"/><ellipse cx="172" cy="138" rx="9" ry="4.5" fill="#FFFFFF"/>
+    <path d="M150 98L134 86M178 98L196 84" stroke="#F5B93A" stroke-width="10" stroke-linecap="round"/><circle cx="133" cy="85" r="5" fill="#F5CBAA"/><circle cx="197" cy="83" r="5" fill="#F5CBAA"/><rect x="146" y="88" width="36" height="40" rx="16" fill="#F5B93A"/>
+    <ellipse cx="164" cy="38" rx="5" ry="8" fill="#4A342B"/><rect x="158" y="42" width="12" height="5" rx="2.5" fill="#E2603F"/><circle cx="164" cy="68" r="23" fill="#F5CBAA"/><path d="M141 68A23 23 0 01187 68Q176 56 164 55Q152 56 141 68Z" fill="#4A342B"/>
+    <circle cx="156" cy="71" r="2.6" fill="#3A2E2A"/><circle cx="172" cy="71" r="2.6" fill="#3A2E2A"/><circle cx="149" cy="78" r="4" fill="#F2A28C" opacity=".7"/><circle cx="179" cy="78" r="4" fill="#F2A28C" opacity=".7"/><path d="M158 79Q164 85 170 79" stroke="#3A2E2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="220" cy="126" r="12" fill="#E2603F"/><path d="M208.5 123Q220 130 231.5 123" stroke="#FFF1DF" stroke-width="3" fill="none"/>
+    <rect y="150" width="320" height="20" fill="#F5B93A"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${8 + i * 15.2} 150v${i % 4 ? 6 : 11}" stroke="#3A2E2A" stroke-width="1.6"/>`).join('')}${[0, 1, 2, 3, 4, 5].map(n => `<text x="${12 + n * 60.8}" y="167" font-family="ui-rounded, Arial Rounded MT Bold, Arial, sans-serif" font-size="9" font-weight="800" fill="#3A2E2A">${n}</text>`).join('')}</svg>`,
 };
 const GAMES = [
   { k: 'stock', id: 'learning-stock', c: '#3F64E0', n: ['Turning Point', '拐点'], one: ['Read a price chart and find the moment a trend turns, on real US and China market data.', '用真实的美股和 A 股行情，学会看图，找出趋势转向的那一刻。'], tags: [['MACD · RSI · ATR', 'MACD · RSI · ATR'], ['Volume', '成交量'], ['Large orders', '大单'], ['Chart patterns', '形态结构']] },
   { k: 'design', id: 'learning-graphic-design', c: '#D8271C', n: ['Good Eye', '好眼力'], one: ['Train your eye for graphic design from scratch: see why one layout works and the other does not.', '从零开始练出设计的眼光：看懂为什么这一版好，那一版不好。'], tags: [['Design history', '设计史'], ['Swiss style', '瑞士风格'], ['Grid systems', '网格系统'], ['Colour theory', '色彩理论']] },
   { k: 'phil', id: 'learning-philosophy', c: '#9A7016', n: ['Think Again', '三思'], one: ['A storybook of philosophy. Read what happened to each thinker of East and West, then see the idea that grew out of it.', '一本哲学故事书。先读东西方每位思想家经历了什么，再看由此生出的思想。'], tags: [['114 stories', '114 个故事'], ['57 thinkers', '57 位思想家'], ['Thought experiments', '思想实验'], ['East and West', '东方与西方'], ['Logic', '逻辑']] },
   { k: 'la', id: 'learning-linear-algebra', c: '#0E9F8A', n: ['Square One', '从一格开始'], one: ['Linear algebra you can see. Drag two arrows, watch the whole grid move, and find out what a matrix really does.', '看得见的线性代数。拖动两个箭头，看整张网格跟着变，弄明白矩阵到底做了什么。'], tags: [['Vectors', '向量'], ['Matrices', '矩阵'], ['Determinant', '行列式'], ['Equations', '方程组'], ['Eigenvectors', '特征向量']] },
+  { k: 'kid', id: 'learning-parenting', c: '#F08A6E', n: ['Little by Little', '慢慢长大'], one: ['Raising a child from birth to five, body and mind. Step into the real moments of a day, choose what to do, then see what the WHO and the paediatric bodies advise.', '从出生到五岁，照顾一个孩子的身体和心智。走进一天里的真实时刻，选出你的做法，再看世卫组织和各国儿科机构怎么建议。'], tags: [['Feeding · sleep · safety', '吃 · 睡 · 安全'], ['Language · play · feelings', '语言 · 玩耍 · 情绪'], ['WHO growth chart', '世卫组织生长曲线'], ['When to call the doctor', '何时就医']] },
 ];
 const UI = { title: ['Learning with Games', '边玩边学'], h1: ['Learn it by playing it.', '边玩边学，从零开始。'], lead: ['Small games for learning a subject from scratch, in English or Chinese. Your progress in each one shows up here.', '几个从零学起的小游戏，有中文和英文。每个游戏学到哪里，这里都看得到。'],
-  play: ['Start', '开始'], cont: ['Continue', '继续'], foot: ['Nothing to install and no account. Progress is kept in this browser only, so another browser or device starts from zero.', '不用安装，也不用注册。进度只保存在这个浏览器里，换一个浏览器或设备会从头开始。'],
+  play: ['Start', '开始'], cont: ['Continue', '继续'], foot: ['Nothing to install and no account. Progress is kept in this browser only. To carry on in another browser or on another device, take a progress code with you.', '不用安装，也不用注册。进度只保存在这个浏览器里。想在另一个浏览器或另一台设备上接着学，带上进度码就行。'],
+  code: ['Move progress to another device', '把进度带到另一台设备'],
   sumH: ['Your progress', '我的进度'], sumNone: ['Nothing started yet. Pick any game below.', '还没有开始。从下面任选一个游戏。'], sumSome: ['{0} of {1} games started.', '已开始 {1} 个游戏中的 {0} 个。'], sumAll: ['All {1} games started.', '{1} 个游戏都已开始。'],
   contG: ['Continue {0}', '继续《{0}》'], startG: ['Start with {0}', '从《{0}》开始'], none: ['Not started', '未开始'], today: ['today', '今天'], yest: ['yesterday', '昨天'], days: ['{0} days ago', '{0} 天前'], last: ['Last played {0}', '上次游玩：{0}'] };
 const KEY = 'learning-home-lang'; let lang = 0;
@@ -142,11 +276,12 @@ const when = at => { const d = Math.floor((new Date().setHours(0, 0, 0, 0) - new
 const pc = r => r ? Math.max(r.at ? 1 : 0, Math.floor(100 * Math.min(1, Math.max(0, r.pct)) + 1e-9)) : 0, href = g => `${g.id}/index.html?lang=${lang ? 'zh' : 'en'}`;
 function draw() {
   document.documentElement.lang = lang ? 'zh-CN' : 'en'; document.title = UI.title[lang];
-  $('brand').textContent = UI.title[lang]; $('h1').textContent = UI.h1[lang]; $('lead').textContent = UI.lead[lang]; $('foot').textContent = UI.foot[lang];
+  $('brand').textContent = UI.title[lang]; $('h1').textContent = UI.h1[lang]; $('lead').textContent = UI.lead[lang]; $('foot').innerHTML = `<span>${UI.foot[lang]}</span> <button class="code" data-code>${T('code')}</button>`;
   const R = GAMES.map(g => rec(g.id)), on = R.map(r => !!(r && r.at)), n = on.filter(Boolean).length, all = Math.round(GAMES.reduce((a, g, i) => a + (on[i] ? Math.min(1, R[i].pct) : 0), 0) / GAMES.length * 100);
   const lastI = R.reduce((b, r, i) => on[i] && (b < 0 || r.at > R[b].at) ? i : b, -1), go = lastI < 0 ? GAMES[GAMES.length - 1] : GAMES[lastI];
-  $('dash').innerHTML = `<div class="sum"><div class="ring" style="--p:${all}" role="img" aria-label="${all}%"><b>${n && !all ? 1 : all}%</b></div><div><h2>${T('sumH')}</h2><p>${n === 0 ? T('sumNone') : n === GAMES.length ? T('sumAll', n, GAMES.length) : T('sumSome', n, GAMES.length)}</p><a class="cont" href="${href(go)}">${T(lastI < 0 ? 'startG' : 'contG', go.n[lang])} <span>→</span></a></div></div>
+  $('dash').innerHTML = `<div class="sum"><div class="ring" style="--p:${all}" role="img" aria-label="${all}%"><b>${n && !all ? 1 : all}%</b></div><div><h2>${T('sumH')}</h2><p>${n === 0 ? T('sumNone') : n === GAMES.length ? T('sumAll', n, GAMES.length) : T('sumSome', n, GAMES.length)}</p><a class="cont" href="${href(go)}">${T(lastI < 0 ? 'startG' : 'contG', go.n[lang])} <span>→</span></a><button class="code" data-code>${T('code')}</button></div></div>
     <div class="rows">${GAMES.map((g, i) => `<a class="row" href="${href(g)}"><span class="rn">${g.n[lang]}</span><span class="bar" style="--b:${g.c}"><i style="width:${pc(R[i])}%"></i></span><b>${pc(R[i])}%</b><small>${on[i] ? when(R[i].at) : T('none')}</small></a>`).join('')}</div>`;
+  $('shelf').className = 'shelf n' + GAMES.length;
   $('shelf').innerHTML = GAMES.map((g, i) => { const r = R[i], p = pc(r);
     return `<a class="card ${g.k}" href="${href(g)}">${ART[g.k]}<div class="body"><span class="no">0${i + 1}</span><h2>${g.n[lang]} <small>${g.n[1 - lang]}</small></h2><p>${g.one[lang]}</p><ul class="tags">${g.tags.map(t => `<li>${t[lang]}</li>`).join('')}</ul>
       <div class="prog"><div class="pnum"><b>${p}%</b><span>${on[i] ? `${r.rank ? esc(r.rank[lang]) + ' · ' : ''}${T('last', when(r.at))}` : T('none')}</span></div><span class="bar"><i style="width:${p}%"></i></span>${r ? `<ul class="parts">${r.parts.slice(0, 3).map(x => `<li><b>${+x[1]}/${+x[2]}</b>${esc(x[0][lang])}</li>`).join('')}</ul>` : ''}</div>
@@ -154,6 +289,8 @@ function draw() {
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.l === lang)));
 }
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = +b.dataset.l; try { localStorage.setItem(KEY, lang); } catch (e) { /* private mode */ } draw(); });
+/* one code carries the progress of every game: copy it here, or enter one made on another device */
+document.addEventListener('click', e => { if (e.target.closest('[data-code]') && window.LWG_CODE) LWG_CODE.open({ lang, accent: '#2F5FE0' }); });
 /* coming back from a game shows the new numbers */
 addEventListener('pageshow', draw); addEventListener('storage', draw); document.addEventListener('visibilitychange', () => !document.hidden && draw());
 draw();

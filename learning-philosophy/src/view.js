@@ -20,6 +20,10 @@ V.hueOf = t => root.PH.SCHOOLS.findIndex(s => s.id === t.school) % 7;
 const SHORT = { diogenes: 'Diogenes', marcus: 'Marcus Aurelius', augustine: 'Augustine', zhuxi: 'Zhu Xi', wangyangming: 'Wang Yangming', hushi: 'Hu Shi', fengyoulan: 'Feng Youlan', hanfei: 'Han Feizi', nishida: 'Nishida', buddha: 'Buddha', avicenna: 'Avicenna' };
 /* the name people use in running text: Kant, Zhu Xi, 密尔 */
 V.short = (t, l) => (l ? (t.id === 'avicenna' ? t.n[1] : t.n[1].replace(/（.*）/, '').split('·').pop()) : SHORT[t.id] || t.n[0].replace(/\s*\(.*\)/, '').split(' ').pop());
+/* the original name beside the translated one: in Chinese, the name in Latin letters for everyone outside China; in English, the Chinese name for the Chinese thinkers */
+V.origName = (t, l) => (l ? (t.trad !== 'china' && t.trad !== 'japan' ? t.n[0] : '') : (t.trad === 'china' ? t.n[1] : ''));
+V.origText = (t, l) => { const o = V.origName(t, l); return o ? (l ? `（${o}）` : ` (${o})`) : ''; };
+V.orig = (t, l) => { const o = V.origName(t, l); return o ? `<i class="on" lang="${l ? 'en' : 'zh'}">${o}</i>` : ''; };
 
 /* ---------- one sign per thinker: a small picture of the idea they are remembered for (24 x 24, drawn in line) ---------- */
 const dot = (x, y, r = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="currentColor" stroke="none"/>`;
@@ -98,6 +102,33 @@ V.sky = (T, o = {}) => { const W = 2700, PAD = 90, GAP = o.GAP || 74, ROW = o.RO
   for (const b of V.BANDS) { const rows = []; for (const t of T.filter(q => q.trad === b).sort((p, q) => p.y[0] - q.y[0])) { const px = x(t.y[0]); let r = rows.findIndex(last => px - last >= GAP); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = px; pos[t.id] = { x: px, r, b, y: y0 + pad + r * ROW + off }; }
     const h = rows.length * ROW + pad * 2; bands.push({ k: b, y: y0, h }); y0 += h; }
   return { W, H: y0 + 40, x, pos, bands, axis: y0 + 4 }; };
+
+/* ---------- the chart of lives: the star map drawn large ----------
+   One ruler of years, a ribbon of dynasties or ages for each tradition, and every thinker a line from birth to death.
+   The ruler is uneven on purpose: each stretch below has its own pace, so the crowded centuries get room.
+   A stretch is [first year, last year, pixels for one year, years between labelled ticks, years between small ticks]. */
+V.lifeScale = now => [[-650, -200, 1.3, 50, 10], [-200, 600, .4, 200, 50], [600, 1200, .6, 100, 25], [1200, 1600, .7, 100, 25], [1600, 1800, 2.1, 50, 10], [1800, Math.ceil((now + 2) / 10) * 10, 3.2, 20, 5]];
+/* a guess at how wide a piece of text is drawn, so that lives can be packed without a page to measure on; the page clips anything the guess got wrong */
+const tw = (s, px) => { let w = 0; for (const ch of String(s)) w += ch.codePointAt(0) > 0x2E7F ? 1.02 : ch === ' ' ? .3 : /[A-Z—–]/.test(ch) ? .72 : /[mwMW]/.test(ch) ? .86 : /[0-9]/.test(ch) ? .56 : /[iljtfrī.,·'’:;]/.test(ch) ? .36 : .54; return w * px; };
+V.tw = tw;
+V.lives = (T, o = {}) => { const P = root.PH, l = o.l ? 1 : 0, now = o.now || P.NOW, GUT = o.GUT == null ? 104 : o.GUT, RUL = 42, RIB = 30, ROW = 56, SEAL = 34, S = V.lifeScale(now), Y0 = S[0][0], Y1 = S[S.length - 1][1], offs = [];
+  let end = GUT + 36; for (const s of S) { offs.push(end); end += (s[1] - s[0]) * s[2]; } const W = Math.round(end + 70);
+  const x = y => { if (y <= Y0) return offs[0]; for (let i = 0; i < S.length; i++) if (y <= S[i][1]) return offs[i] + (y - S[i][0]) * S[i][2]; return end; };
+  const year = px => { if (px <= offs[0]) return Y0; for (let i = 0; i < S.length; i++) { const w = (S[i][1] - S[i][0]) * S[i][2]; if (px <= offs[i] + w) return S[i][0] + (px - offs[i]) / S[i][2]; } return Y1; };
+  /* ticks: there is no year 0, so the tick there is the year 1, the turn from BCE to CE; a label too close to the one before it is left out */
+  const ticks = []; let last = -1e9;
+  S.forEach((s, i) => { for (let y = s[0]; i === S.length - 1 ? y <= s[1] : y < s[1]; y += s[4]) { const px = x(y), big = y % s[3] === 0 && px - last >= 58; if (big) last = px; ticks.push({ y: y || 1, x: px, big, turn: !y, edge: y === s[0] && i > 0 }); } });
+  const pos = {}, bands = []; let top = RUL;
+  for (const k of V.BANDS) { const rows = [], segs = []; let prev = Y0, n = 0;
+    /* a period starts where the one before it ended, when the two overlap by convention */
+    for (const q of P.PERIODS[k]) { const a = Math.max(q[1], prev), b = Math.min(q[2] == null ? now : q[2], Y1); if (b <= a) continue; prev = b; const w = x(b) - x(a), yrs = P.span(q[1], q[2], l, q[5]), fit = [[3, 1], [4, 1], [3, 0], [4, 0]].find(([f, y]) => tw(q[f][l], 12) * 1.04 + (y ? tw(yrs, 10.5) * 1.12 + 20 : 8) <= w);
+      segs.push({ id: k + ':' + q[0], q, a, b, x: x(a), w, alt: n++ % 2, name: fit ? q[fit[0]][l] : '', yrs, showYrs: !!(fit && fit[1]) }); }
+    for (const t of T.filter(q => q.trad === k).sort((p, q) => p.y[0] - q.y[0])) { const x0 = x(t.y[0]), x1 = x(t.y[1] == null ? now : t.y[1]), text = [V.short(t, l), t.y[1] == null ? (l ? `${t.y[0]}年生` : `born ${t.y[0]}`) : P.span(t.y[0], t.y[1], l, t.approx), P.livedText(t, l, now)];
+      const lw = Math.ceil(SEAL + 7 + Math.max(tw(text[0], 14) * 1.06, tw(text[1], 10.5) * 1.14, tw(text[2], 11.5) * 1.06 + 13) + 6), w = Math.max(x1 - x0, lw);
+      let r = rows.findIndex(e => x0 - e >= 12); if (r < 0) { r = rows.length; rows.push(0); } rows[r] = x0 + w;
+      pos[t.id] = { x: x0, x1, len: x1 - x0, w, lw, r, b: k, y: top + RIB + 8 + r * ROW, text }; pos[t.id].cx = x0 + SEAL / 2; pos[t.id].cy = pos[t.id].y + SEAL / 2 + 2; }
+    const h = RIB + 8 + rows.length * ROW + 6; bands.push({ k, y: top, h, rows: rows.length, segs }); top += h; }
+  return { W, H: top, GUT, RUL, RIB, ROW, SEAL, Y0, Y1, now, x, year, ticks, bands, pos, scale: S }; };
 
 /* ---------- a plate for each thought experiment ---------- */
 const stars = () => !STARS ? '' : [[22, 18], [64, 40], [118, 14], [171, 30], [226, 12], [287, 26], [304, 60], [12, 70], [250, 48], [92, 58]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? .8 : 1.3}" fill="${INK}" opacity="${i % 2 ? .35 : .6}"/>`).join('');

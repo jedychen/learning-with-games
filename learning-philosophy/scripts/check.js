@@ -68,6 +68,20 @@ const FILES = { 'thinkers-west1': ROSTER.slice(0, 19).map(r => r.id), 'thinkers-
 
 const errs = []; const bad = (w, m) => errs.push(`${w}: ${m}`);
 const cjk = s => /[\u4e00-\u9fff]/.test(s);
+/* ref: the thinker's own words for an idea, from a named place in a book.
+   { o: language the words were first written or recorded in,
+     q: [English, 中文]   // if o is 'en', q[0] is the original wording exactly; if o is 'zh', q[1] is the original text exactly; otherwise both are translations
+     at: [where, 出处] }   // the work and the place in it: chapter, book, section or page
+   Books still in copyright (the author died in 1955 or later, or is alive) are quoted in one short sentence only. */
+const LANGS = ['zh', 'en', 'grc', 'la', 'de', 'fr', 'it', 'da', 'nl', 'sa', 'pi', 'ja', 'ar', 'fa', 'gu'];
+function ref(w, v, r) { if (!v || typeof v !== 'object') return bad(w, 'every idea needs ref: { o, q: [English, 中文], at: [where, 出处] }');
+  if (!LANGS.includes(v.o)) bad(w, `o must be one of ${LANGS.join(', ')}`);
+  for (const [k, max, zmax] of [['q', 300, 130], ['at', 110, 60]]) { const x = v[k]; if (!Array.isArray(x) || x.length !== 2 || typeof x[0] !== 'string' || typeof x[1] !== 'string' || !x[0].trim() || !cjk(x[1])) { bad(w, `${k} must be [English, 中文]`); continue; }
+    if (x[0].length > max) bad(w, `${k}: English is ${x[0].length} characters, the limit is ${max}`); if (x[1].length > zmax) bad(w, `${k}: Chinese is ${x[1].length} characters, the limit is ${zmax}`);
+    if (/\s{2,}|^\s|\s$/.test(x[0] + '|' + x[1]) || /^\s|\s$/.test(x[1])) bad(w, `${k}: stray spaces`); if (cjk(x[0])) bad(w, `${k}: Chinese characters in the English text`); }
+  if (v.q && typeof v.q[0] === 'string') { const n = v.q[0].trim().split(/\s+/).length; if (n < 4) bad(w, 'q is too short to mean anything');
+    if ((r.y[1] == null || r.y[1] >= 1955) && n > 25) bad(w, `q: ${n} English words from a book still in copyright, keep it to one sentence of at most 25 words`); else if (n > 50) bad(w, `q: ${n} English words, keep it to 50 at most`); }
+  if (v.o === 'zh' && r.trad !== 'china') bad(w, 'o is zh but the thinker is not Chinese'); }
 function pair(w, v, max, zmax) { if (!Array.isArray(v) || v.length < 2 || typeof v[0] !== 'string' || typeof v[1] !== 'string') return bad(w, 'must be [English, 中文]'); if (!v[0].trim()) bad(w, 'English is empty'); if (!cjk(v[1])) bad(w, 'Chinese is missing'); if (max && v[0].length > max) bad(w, `English is ${v[0].length} characters, the limit is ${max}`); if (max && v[1].length > (zmax || Math.round(max * .6))) bad(w, `Chinese is ${v[1].length} characters, the limit is ${zmax || Math.round(max * .6)}`); if (/—|--/.test(v[0])) bad(w, 'no dashes in English, use a comma or a full stop'); }
 const ids = new Set(ROSTER.map(r => r.id));
 function thinkers(file, list) { const want = FILES[file]; if (!Array.isArray(list)) return bad(file, 'must export an array');
@@ -75,7 +89,7 @@ function thinkers(file, list) { const want = FILES[file]; if (!Array.isArray(lis
   for (const t of list) { const r = ROSTER.find(x => x.id === t.id), w = `${file} ${t.id}`; if (!r) continue;
     for (const k of ['n', 'y', 'approx', 'trad', 'era', 'school', 'fuzzy']) if (JSON.stringify(t[k]) !== JSON.stringify(r[k])) bad(w, `${k} must be ${JSON.stringify(r[k])}`);
     pair(w + ' tag', t.tag, 40, 16); pair(w + ' one', t.one, 170); pair(w + ' life', t.life, 330); pair(w + ' like', t.like, 250);
-    if (!Array.isArray(t.ideas) || t.ideas.length !== 3) bad(w, 'ideas must have exactly 3 entries'); else t.ideas.forEach((i, k) => { pair(`${w} ideas[${k}].h`, i.h, 44, 18); pair(`${w} ideas[${k}].t`, i.t, 270); });
+    if (!Array.isArray(t.ideas) || t.ideas.length !== 3) bad(w, 'ideas must have exactly 3 entries'); else t.ideas.forEach((i, k) => { pair(`${w} ideas[${k}].h`, i.h, 44, 18); pair(`${w} ideas[${k}].t`, i.t, 270); ref(`${w} ideas[${k}].ref`, i.ref, r); });
     if (!Array.isArray(t.works) || t.works.length < 1 || t.works.length > 3) bad(w, 'works must have 1 to 3 entries'); else t.works.forEach((x, k) => pair(`${w} works[${k}]`, x, 80, 40));
     if (!Array.isArray(t.claims) || t.claims.length !== 3) bad(w, 'claims must have exactly 3 entries'); else t.claims.forEach((c, k) => { pair(`${w} claims[${k}]`, c, 200); const last = r.n[0].replace(/\(.*\)/, '').trim().split(' ').pop(); if (c[0] && c[0].includes(last)) bad(`${w} claims[${k}]`, 'must not contain the thinker\'s name'); if (c[1] && c[1].includes(r.n[1])) bad(`${w} claims[${k}]`, 'must not contain the thinker\'s name'); });
     if (t.saying != null) { if (r.y[1] == null || r.y[1] >= 1900) bad(w, 'saying is only allowed for thinkers who died before 1900'); else if (!Array.isArray(t.saying) || t.saying.length !== 3) bad(w, 'saying must be [English, 中文, [source English, 出处]]'); else { pair(w + ' saying', t.saying, 150); pair(w + ' saying source', t.saying[2], 70, 40); } }

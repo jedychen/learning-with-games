@@ -9,7 +9,7 @@ const blank = () => ({ lang: /^zh/i.test(navigator.language || '') ? 1 : 0, them
 let M = blank(); try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') M = { ...blank(), ...s, stat: { ...blank().stat, ...(s.stat || {}) }, best: { ...blank().best, ...(s.best || {}) } }; } catch (e) { /* start fresh */ }
 if (M.theme !== 'dark') M.theme = ''; if (!M.read || typeof M.read !== 'object') M.read = {}; if (!Array.isArray(M.miss)) M.miss = [];
 if (url.has('lang')) M.lang = url.get('lang') === 'zh' ? 1 : 0;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* private mode */ } share(); };
+const save = () => { if (save.off) return; /* a progress code was just used: the page is about to load again */ try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* private mode */ } share(); };
 /* Tells the Learning with Games home page how far this game is: one small record, kept in this browser only. */
 const hubRec = (id, parts, rank, xp) => { const rec = { v: 1, pct: +(parts.reduce((a, p) => a + Math.min(1, p[1] / p[2]), 0) / parts.length).toFixed(4), parts, rank, xp }, key = 'lwg:' + id, old = JSON.parse(localStorage.getItem(key) || 'null'); if (!old || JSON.stringify({ ...old, at: 0 }) !== JSON.stringify({ ...rec, at: 0 })) localStorage.setItem(key, JSON.stringify({ ...rec, at: xp || parts.some(p => p[1]) ? Date.now() : 0 })); };
 function share() { try { hubRec('learning-philosophy', [[TX.ui.st_read, nRead(), P.STORIES.length], [TX.ui.st_met, lit(), P.T.length], [TX.ui.st_stars, LB.JOURNEYS.reduce((a, j) => a + jStars(j), 0), LB.JOURNEYS.length * 12]], P.rank(M.xp).name, M.xp); } catch (e) {} }
@@ -19,12 +19,27 @@ let view = 'home', arg = null, last = null, runs = 0;
 const strHash = s => [...String(s)].reduce((h, ch) => (Math.imul(h, 31) + ch.charCodeAt(0)) | 0, 7);
 const seed = id => (URLSEED != null ? (URLSEED * 977 + Math.abs(strHash(id)) % 9973 + runs++ * 131) | 0 : ((Date.now() & 0x7fffffff) ^ strHash(id)) | 0);
 const SCREENS = {}, FULL = ['run', 'sprint'];
-const C = { $, $$, L, t, esc, lang, seed, SCREENS, TX, get M() { return M; }, save, view: () => view, go, back, reward, toast, link, seen, stood, thinkerHTML, storyHTML, readStory, nRead, know, miss, level: id => P.level(id, M.seen, M.know), gym: id => startGym(id), PL: () => PL };
+const C = { $, $$, L, t, esc, lang, seed, SCREENS, TX, get M() { return M; }, save, view: () => view, go, back: leave, up: back, upName: backTo, reward, toast, link, seen, stood, thinkerHTML, storyHTML, readStory, nRead, know, miss, level: id => P.level(id, M.seen, M.know), gym: id => startGym(id), PL: () => PL };
 const DR = DRILLS(C), PL = PLAY(C);
 
-function go(v, a) { view = v; arg = a === undefined ? null : a; closeSheet(); refresh(); scrollTo(0, 0); }
-function back(o) { if (o && o.journey) go('journey', o.journey); else if (o && o.from) go(o.from); else go('gym'); }
-function refresh() { document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme || ''; V.theme(M.theme === 'dark' ? 'night' : 'paper'); document.title = t('title'); header(); const main = $('main'); main.className = ''; document.body.classList.toggle('full', FULL.includes(view)); (SCREENS[view] || SCREENS.home)(main, arg); $('footer').innerHTML = FULL.includes(view) ? '' : `<p>${t('foot')}</p>`; }
+/* ---------- moving between screens ----------
+   Every jump to a deeper screen remembers the place it left: the screen, what it showed, and how far down the page you were.
+   Each deeper screen has one way back (marked data-back), and it leads to exactly that place.
+   The five screens in the top bar are starting points: reaching one of them clears the trail.
+   A round, the sprint and the result page are passed through, never returned to. Moving inside one kind of screen
+   (next story, next puzzle) keeps the place you first came from. */
+const ROOT = ['home', 'gym', 'labs', 'lib', 'me'], PASSING = ['run', 'sprint', 'result'], trail = [];
+const BACKWORD = { home: 'backHome', gym: 'backGym', labs: 'allLabs', lib: 'backLib', me: 'backMe', journey: 'backJourney' };
+function go(v, a, o = {}) { if (!o.back && v !== view && !PASSING.includes(view)) { trail.push({ view, arg: view === 'lib' ? PL.tab : arg, y: scrollY }); if (trail.length > 24) trail.shift(); }
+  view = v; arg = a === undefined ? null : a; closeSheet(); refresh(); scrollTo(0, o.y || 0); }
+/* back to where you came from; fv and fa name the usual parent, used when nothing was remembered */
+function back(fv = 'home', fa) { const p = trail.pop(); if (p) go(p.view, p.arg, { back: true, y: p.y }); else go(fv, fa, { back: true }); }
+/* the words on the way back say where it leads */
+function backTo(fv = 'home', fa, own = {}) { const p = trail[trail.length - 1] || { view: fv, arg: fa }; const key = own[p.view] || (p.view === 'lib' && p.arg === 'stories' ? 'allStoriesShort' : BACKWORD[p.view]) || 'back'; return t(key); }
+/* leaving a round: o says how it was started, in case nothing was remembered */
+const home0 = o => (o && o.journey ? ['journey', o.journey] : [(o && o.from) || 'gym']);
+function leave(o) { back(...home0(o)); }
+function refresh() { if (ROOT.includes(view)) trail.length = 0; hsync(); document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme || ''; V.theme(M.theme === 'dark' ? 'night' : 'paper'); document.title = t('title'); header(); const main = $('main'); main.className = ''; document.body.classList.toggle('full', FULL.includes(view)); (SCREENS[view] || SCREENS.home)(main, arg); $('footer').innerHTML = FULL.includes(view) ? '' : `<p>${t('foot')}</p>`; }
 
 /* ---------- header ---------- */
 const NAV = [['home', 'nav_home'], ['gym', 'nav_gym'], ['labs', 'nav_labs'], ['lib', 'nav_lib'], ['me', 'nav_me']];
@@ -34,22 +49,26 @@ function header() { const r = P.rank(M.xp), pct = r.next ? Math.round((M.xp - r.
   $$('[data-go]', $('header')).forEach(b => b.onclick = () => go(b.dataset.go)); $('#set').onclick = settings; }
 
 /* ---------- cards ---------- */
-const whoBtn = (id, cls = '') => { const x = P.t(id); return `<button class="who ${cls}" data-t="${id}">${V.seal(x, M.lang)}<b>${x.n[M.lang]}</b></button>`; };
+const whoBtn = (id, cls = '') => { const x = P.t(id); return `<button class="who ${cls}" data-t="${id}">${V.seal(x, M.lang)}<b>${x.n[M.lang]}</b>${V.orig(x, M.lang)}</button>`; };
 function thinkerHTML(id, compact) { const x = P.t(id), h = V.hueOf(x), s = P.school(x.school), shaped = P.T.filter(y => y.from.includes(id));
   const more = `<p class="life gl">${esc(L(x.life))}</p>${x.saying ? `<blockquote class="saying"><p>${esc(x.saying[M.lang])}</p>${M.lang === 0 && /[\u4e00-\u9fff]/.test(x.saying[1]) ? `<p class="orig">${esc(x.saying[1])}</p>` : ''}<cite>${esc(L(x.saying[2]))}</cite></blockquote>` : ''}
     <dl class="facts"><dt>${t('works')}</dt><dd>${x.works.map(w => esc(L(w))).join('<br>')}</dd>${x.from.length ? `<dt>${t('shapedBy')}</dt><dd class="row">${x.from.map(y => whoBtn(y, 'sm')).join('')}</dd>` : ''}${shaped.length ? `<dt>${t('shaped')}</dt><dd class="row">${shaped.map(y => whoBtn(y.id, 'sm')).join('')}</dd>` : ''}<dt>${t('against')}</dt><dd class="row">${x.vs.map(y => whoBtn(y, 'sm')).join('')}</dd></dl>`;
   const sts = P.storiesOf(id);
-  return `<article class="tcard" style="--h:${V.HUES[h]};--ho:${V.on(h)}"><header>${V.seal(x, M.lang, 'xl')}<div><span class="kick">${L(P.TRADS[x.trad].n)} · ${L(P.ERAS[x.era].n)}</span><h2>${x.n[M.lang]}</h2><span class="yr">${P.years(x, M.lang)}</span><p class="tag">${esc(L(x.tag))}</p><span class="signname">✦ ${t('sign')} ${V.signName(x, M.lang)}</span></div></header>
-    ${sts.length ? `<section class="stories"><h3 class="sub">${t('theirStories')}</h3>${sts.map((st, k) => `<details class="stx" data-stx="${st.id}" ${k === 0 ? 'open' : ''}><summary><span class="stk k-${st.kind}">${t('kind_' + st.kind)}</span><b>${esc(L(st.t))}</b><small>${esc(L(st.hook))}</small></summary>${storyHTML(st, { inline: true })}</details>`).join('')}</section><h3 class="sub">${t('theirIdeas')}</h3>` : ''}
+  return `<article class="tcard" style="--h:${V.HUES[h]};--ho:${V.on(h)}"><header>${V.seal(x, M.lang, 'xl')}<div><span class="kick">${L(P.TRADS[x.trad].n)} · ${L(P.ERAS[x.era].n)}</span><h2>${x.n[M.lang]}${V.orig(x, M.lang)}</h2><span class="yr">${P.years(x, M.lang)} · ${P.livedText(x, M.lang, undefined, true)}</span><p class="tag">${esc(L(x.tag))}</p><span class="signname">✦ ${t('sign')} ${V.signName(x, M.lang)}</span></div></header>
+    ${sts.length ? `<section class="stories"><h3 class="sub">${t('theirStories')}</h3>${sts.map((st, k) => `<details class="stx" data-stx="${st.id}" ${k === 0 && compact ? 'open' : ''}><summary><span class="stk k-${st.kind}">${t('kind_' + st.kind)}</span><b>${esc(L(st.t))}</b><small>${esc(L(st.hook))}</small></summary>${storyHTML(st, { inline: true })}</details>`).join('')}</section><h3 class="sub">${t('theirIdeas')}</h3>` : ''}
     <p class="one">${esc(L(x.one))}</p><p class="like"><b>${t('thinkOf')}</b> ${esc(L(x.like))}</p>
-    <div class="ideas3">${x.ideas.map((i, k) => `<details class="acc" ${k === 0 && !sts.length ? 'open' : ''}><summary><em>${k + 1}</em>${esc(L(i.h))}</summary><p class="gl">${esc(L(i.t))}</p></details>`).join('')}</div>
+    <div class="ideas3">${x.ideas.map((i, k) => `<details class="acc" ${k === 0 && !sts.length ? 'open' : ''}><summary><em>${k + 1}</em>${esc(L(i.h))}</summary><p class="gl">${esc(L(i.t))}</p>${refHTML(i)}</details>`).join('')}</div>
     <p class="row"><button class="chip" data-s="${s.id}">${esc(L(s.n))}${x.fuzzy ? ` · ${t('disputed')}` : ''}</button>${P.IDEAS.filter(i => i.by.includes(id)).slice(0, 4).map(i => `<button class="chip" data-i="${i.id}">${esc(L(i.n))}</button>`).join('')}</p>
     ${compact ? `<details class="acc more"><summary>${t('moreAbout')}</summary>${more}</details>` : more}</article>`; }
-/* one story: where and when, the telling, then what grew out of it. The idea comes last, as the end of the story. */
-function storyHTML(st, o = {}) { const x = P.t(st.by), idea = x.ideas[st.idea], open = o.inline || o.open;
+/* one story: where and when, the telling, then the thinker's philosophy in short, each idea with the thinker's own words. Nothing else. */
+/* the thinker's own words for an idea, with the place in the book. The original is shown whenever it is Chinese or English. */
+function refHTML(i) { const r = i.ref; if (!r) return ''; const l = M.lang, code = l ? 'zh' : 'en', other = l ? (r.o !== 'zh' ? r.q[0] : '') : (r.o === 'zh' ? r.q[1] : '');
+  return `<blockquote class="ref"><p>${esc(r.q[l])}</p>${other ? `<p class="orig" lang="${l ? 'en' : 'zh'}">${esc(other)}</p>` : ''}<cite>${esc(L(r.at))}${r.o !== code ? ` · ${t('trFrom', t('lang_' + r.o))}` : ''}</cite></blockquote>`; }
+function philHTML(x) { return `<section class="stphil"><h4>${t('philOf', V.short(x, M.lang) + V.origText(x, M.lang))}</h4><p class="one gl">${esc(L(x.one))}</p><ol>${x.ideas.map(i => `<li><b>${esc(L(i.h))}</b><span class="gl">${esc(L(i.t))}</span>${refHTML(i)}</li>`).join('')}</ol></section>`; }
+function storyHTML(st, o = {}) { const x = P.t(st.by);
   return `<div class="story ${o.inline ? 'in' : ''}"><p class="stwhere"><span>${esc(L(st.where))}</span>${o.inline ? '' : `<span class="stk k-${st.kind}">${t('kind_' + st.kind)}</span>`}</p>
     <div class="sttext">${st.s.map(pp => `<p>${esc(L(pp))}</p>`).join('')}</div>
-    ${open ? `${o.note || ''}<aside class="stso"><h4>${t('grewOut')}</h4><p>${esc(L(st.so))}</p><div class="stidea"><span class="kick">${t('theIdea')}</span><b>${esc(L(idea.h))}</b><p class="gl">${esc(L(idea.t))}</p></div></aside>` : ''}
+    ${o.inline ? '' : philHTML(x)}
     <p class="stsrc">${t('source')} ${esc(L(st.src))}${st.kind === 'legend' ? ` · ${t('legendNote')}` : ''}</p></div>`; }
 function nRead() { return P.STORIES.filter(st => M.read[st.id]).length; }
 /* a story counts as read once its ending has been shown */
@@ -64,8 +83,8 @@ function sheet(kind, id, push = true) { const d = $('dialog'); if (push) stack.p
   if (kind === 't') seen(id); if (kind === 'i') { M.words[id] = 1; save(); badges(); }
   d.className = 'sheet'; d.innerHTML = `<div class="shbar">${stack.length > 1 ? `<button class="btn sm" id="shb">← ${t('back')}</button>` : '<span></span>'}<button class="btn sm" id="shx">${t('close')}</button></div><div class="shbody">${kind === 't' ? thinkerHTML(id) : kind === 'i' ? ideaHTML(id) : schoolHTML(id)}</div>`;
   $('#shx').onclick = closeSheet; if ($('#shb')) $('#shb').onclick = () => { stack.pop(); const [k, i] = stack[stack.length - 1]; sheet(k, i, false); };
-  link($('.shbody'), kind === 't' ? id : kind === 'i' ? id : null); if (!d.open) d.showModal(); $('.shbody').scrollTop = 0; }
-function closeSheet() { const d = $('dialog'); stack.length = 0; if (d.open) d.close(); }
+  link($('.shbody'), kind === 't' ? id : kind === 'i' ? id : null); if (!d.open) d.showModal(); $('.shbody').scrollTop = 0; hsync(); }
+function closeSheet() { const d = $('dialog'); stack.length = 0; if (d.open) d.close(); hsync(); }
 function seen(id) { if (!M.seen[id]) { M.seen[id] = 1; save(); badges(); $$(`.lv0[data-t="${id}"]`).forEach(b => { b.classList.remove('lv0'); b.classList.add('lv1'); }); } }
 /* three right answers about a thinker make their star shine */
 function know(id) { M.know[id] = (M.know[id] || 0) + 1; if (M.know[id] === 3) toast(`<small>${t('starBright')}</small><b>${P.t(id).n[M.lang]}</b>`, 'tb'); save(); }
@@ -114,25 +133,26 @@ SCREENS.home = main => { const cur = LB.JOURNEYS.find(j => !jDone(j)) || LB.JOUR
     <section><div class="sech"><h2>${t('alsoPlay')}</h2></div><div class="plays">${[['daily', 0, doneToday ? t('d_dailyDone', M.streak) : t('d_daily', M.streak)], ['sprint', 1, t('d_sprint', M.best.sprint)], ['labs', 2, t('d_labs', stands(), LB.LIST.length)], ['ask', 3, t('d_ask', Object.keys(M.ask).length, P.ASK.length)]].map(([k, h, dsc]) => `<button class="play" data-play="${k}" style="--h:${V.HUES[[0, 1, 5, 2][h]]};--ho:${V.on([0, 1, 5, 2][h])}"><span class="pk">${t('pk_' + k)}</span><b>${t('k_' + k)}</b><small>${dsc}</small></button>`).join('')}</div></section>
     <button class="skycard" id="skyc"><span class="cap"><b>${t('skyTitle')}</b><span>${t('skyLead')}</span><em>${t('skyCount', lit(), bright(), P.T.length)}</em></span>${PL.mini()}</button>`;
   $('#cta').onclick = () => (nx ? go('story', nx.id) : go('journey', cur.id)); $('#skyc').onclick = () => go('lib', 'time'); if ($('#allst')) $('#allst').onclick = () => go('lib', 'stories'); $$('[data-j]', main).forEach(b => b.onclick = () => go('journey', b.dataset.j)); $$('[data-play]', main).forEach(b => b.onclick = () => play(b.dataset.play)); };
-/* ---------- the reader: one story to a page, a guess before the ending ---------- */
-let guessed = null;
-SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), at = P.STORIES.indexOf(st), prev = P.STORIES[at - 1], next = P.STORIES[at + 1], done = !!M.read[st.id], g = P.guess(st, strHash(st.id)), mine = guessed && guessed.id === st.id ? guessed : null, other = P.storiesOf(st.by).find(q => q.id !== st.id);
-  main.className = 'run'; main.innerHTML = `<p class="crumbs"><button class="lk" id="stall">← ${t('allStoriesShort')}</button><span>${t('storyNo', at + 1, P.STORIES.length)}</span></p>
-    <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('storyOf', `<button class="lk" data-t="${x.id}">${x.n[M.lang]}</button>`)} · ${P.years(x, M.lang)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
-      ${storyHTML(st, { open: done, note: mine ? `<p class="gres ${mine.ok ? 'y' : 'n'}">${t(mine.ok ? 'guessYes' : 'guessNo')}</p>` : '' })}
-      ${done ? '' : `<section class="guess"><h3>${t('guessAsk', V.short(x, M.lang))}</h3><p class="mut sm">${t('guessTip')}</p><div class="opts std">${g.opts.map(([tid, k], i) => `<button class="opt" data-g="${i}"><kbd>${'ABC'[i]}</kbd><b>${esc(L(P.t(tid).ideas[k].h))}</b></button>`).join('')}</div><button class="lk" id="gskip">${t('guessSkip')}</button></section>`}
-      ${done ? `<footer class="pgfoot">${other ? stCard(other, 'sm') : ''}<p class="row end">${prev ? `<button class="btn" data-st="${prev.id}">← ${t('prevStory')}</button>` : '<span></span>'}<button class="btn" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button>${next ? `<button class="btn pri" data-st="${next.id}">${t('nextStory')} →</button>` : `<button class="btn pri" id="stend">${t('bookEnd')} →</button>`}</p></footer>` : ''}</article>`;
-  $('#stall').onclick = () => go('lib', 'stories'); link(main);
-  const reveal = ok => { const y = scrollY; guessed = { id: st.id, ok }; const first = readStory(st.id, ok ? 5 : 0); FX.play(ok ? 'star' : 'snap'); if (first && ok) FX.confetti && FX.confetti(); SCREENS.story(main, id); scrollTo(0, y); const so = $('.stso', main); if (so) so.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
-  $$('[data-g]', main).forEach(b => b.onclick = () => reveal(+b.dataset.g === g.a)); if ($('#gskip')) $('#gskip').onclick = () => { const y = scrollY; guessed = null; readStory(st.id, 0); SCREENS.story(main, id); scrollTo(0, y); };
-  if ($('#stend')) $('#stend').onclick = () => go('home'); };
+/* ---------- the reader: one story to a page ---------- */
+/* a story counts as read once its end (where the philosophy begins) has come into view */
+let stIO = null;
+SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), at = P.STORIES.indexOf(st), prev = P.STORIES[at - 1], next = P.STORIES[at + 1], other = P.storiesOf(st.by).find(q => q.id !== st.id);
+  const no = () => t('storyNo', at + 1, P.STORIES.length) + (M.read[st.id] ? ` · ✓ ${t('readDone')}` : '');
+  main.className = 'run'; main.innerHTML = `<p class="crumbs"><button class="lk" id="stall" data-back>← ${backTo('lib', 'stories')}</button><span id="stno">${no()}</span></p>
+    <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('storyOf', `<button class="lk" data-t="${x.id}">${x.n[M.lang]}${V.origText(x, M.lang)}</button>`)} · ${P.years(x, M.lang)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
+      ${storyHTML(st)}
+      <footer class="pgfoot">${other ? stCard(other, 'sm') : ''}<p class="row end">${prev ? `<button class="btn" data-st="${prev.id}">← ${t('prevStory')}</button>` : '<span></span>'}<button class="btn" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button>${next ? `<button class="btn pri" data-st="${next.id}">${t('nextStory')} →</button>` : `<button class="btn pri" id="stend">${t('bookEnd')} →</button>`}</p></footer></article>`;
+  $('#stall').onclick = () => back('lib', 'stories'); link(main); if ($('#stend')) $('#stend').onclick = () => go('home');
+  if (stIO) { stIO.disconnect(); stIO = null; }
+  if (!M.read[st.id]) { const done = () => { if (readStory(st.id, 0) && $('#stno')) { $('#stno').textContent = no(); FX.play('star'); } };
+    if (!('IntersectionObserver' in window)) done(); else { stIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stIO.disconnect(); stIO = null; if (view === 'story' && arg === id) done(); } }); stIO.observe($('.stphil', main)); } } };
 function play(k) { if (k === 'daily') { const d = P.daily(TODAY); DR.start({ id: 'daily', title: TX.ui.k_daily, items: [{ k: 'stand', lab: d.lab }, ...d.items] }, { daily: true, from: 'home' }); } else if (k === 'sprint') DR.sprint(); else if (k === 'labs') go('labs'); else if (k === 'time') go('lib', 'time'); else if (k === 'ask') go('ask'); }
 
 SCREENS.journey = (main, id) => { const j = P.journey(id); if (!j) return go('home'); const i = LB.JOURNEYS.indexOf(j), st = M.j[j.id] || {}, nx = jNext(j);
-  main.innerHTML = `<section class="jband" style="--h:${V.HUES[j.hue]};--ho:${V.on(j.hue)}"><button class="lk" id="jb">← ${t('allJourneys')}</button><span class="kick">${t('journeyN', i + 1, LB.JOURNEYS.length)}</span><h1>${esc(L(j.n))}</h1><p>${esc(L(j.sub))}</p><span class="jn">${String(i + 1).padStart(2, '0')}</span></section>
+  main.innerHTML = `<section class="jband" style="--h:${V.HUES[j.hue]};--ho:${V.on(j.hue)}"><button class="lk" id="jb" data-back>← ${backTo('home', null, { home: 'allJourneys' })}</button><span class="kick">${t('journeyN', i + 1, LB.JOURNEYS.length)}</span><h1>${esc(L(j.n))}</h1><p>${esc(L(j.sub))}</p><span class="jn">${String(i + 1).padStart(2, '0')}</span></section>
     <div class="jbody"><div><h2 class="sec">${t('steps')}</h2><ol class="steps">${STEPS.map((s, k) => `<li class="${st[s] > 0 ? 'done' : ''} ${s === nx ? 'next' : ''}"><em>${k + 1}</em><div><b>${t('s_' + s)}</b><small>${t('sd_' + s)}</small></div>${k < 2 ? `<span class="tick">${st[s] > 0 ? '✓' : ''}</span>` : starRow(st[s] || 0)}<button class="btn ${s === nx ? 'pri' : ''}" data-step="${s}">${t(st[s] > 0 ? 'again' : 'start')}</button></li>`).join('')}</ol></div>
       <aside><h2 class="sec">${t('cast')}</h2><div class="castgrid">${j.cast.map(c2 => whoBtn(c2)).join('')}</div><h2 class="sec">${t('ideasHere')}</h2><p class="row">${j.ideas.map(x => `<button class="chip" data-i="${x}">${esc(L(P.idea(x).n))}</button>`).join('')}</p></aside></div>`;
-  $('#jb').onclick = () => go('home'); $$('[data-step]', main).forEach(b => b.onclick = () => startStep(j, b.dataset.step)); };
+  $('#jb').onclick = () => back('home'); $$('[data-step]', main).forEach(b => b.onclick = () => startStep(j, b.dataset.step)); };
 
 /* ---------- practice ---------- */
 const GYM = [{ id: 'story', kind: 'story', n: 8 }, { id: 'whose', kind: 'whose', n: 8 }, { id: 'idea', kind: 'idea', n: 8 }, { id: 'whoidea', kind: 'whoidea', n: 8 }, { id: 'school', kind: 'school', n: 8 }, { id: 'pair', kind: 'pair', n: 6 }, { id: 'duel', kind: 'duel', n: 5 }, { id: 'order', kind: 'order', n: 4 }, { id: 'match', kind: 'match', n: 3 }, { id: 'first', kind: 'first', n: 10 }, { id: 'valid', kind: 'valid', n: 8 }, { id: 'fallacy', kind: 'fallacy', n: 8 }];
@@ -156,10 +176,10 @@ SCREENS.result = main => { const r = last; if (!r) return go('home'); const o = 
   main.innerHTML = `<section class="resband" style="--h:${V.HUES[h]};--ho:${V.on(h)}"><span class="kick">${esc(L(r.spec.title))}${r.spec.sub ? ' · ' + esc(L(r.spec.sub)) : ''}</span><div class="bigstars">${[0, 1, 2].map(i => `<span class="${i < r.stars ? 'on' : ''}" style="animation-delay:${i * .18}s">★</span>`).join('')}</div>
       <div class="big" id="rbig">${r.sprint != null ? 0 : r.free ? '✓' : `${Math.round(r.got * 10) / 10}/${r.of}`}</div><h1>${head}</h1><p class="xp">+${r.xp} ${t('points')}</p></section>
     <section class="resbody">${r.sprint != null ? `<p>${t('sprRes', r.got, r.of, r.combo, M.best.sprint)}${r.record ? ' ' + t('record') : ''}</p>` : ''}${r.extra ? `<p>${r.extra}</p>` : ''}${j && !nx ? `<p><b>${t('journeyDone')}</b></p>` : ''}
-      <p class="row">${j ? (nx ? `<button class="btn big pri" id="r1">${t('nextStep')}: ${t('s_' + nx)} →</button>` : `<button class="btn big pri" id="r1">${t('allJourneys')} →</button>`) + `<button class="btn big" id="r2">${t('backJourney')}</button>` : r.sprint != null ? `<button class="btn big pri" id="r1">${t('again')}</button><button class="btn big" id="r2">${t('backGym')}</button>` : o.daily ? `<button class="btn big pri" id="r1">${t('backHome')}</button>` : `<button class="btn big pri" id="r1">${t('again')}</button><button class="btn big" id="r2">${t('backGym')}</button>`}</p></section>`;
+      <p class="row">${j ? (nx ? `<button class="btn big pri" id="r1">${t('nextStep')}: ${t('s_' + nx)} →</button>` : `<button class="btn big pri" id="r1">${t('allJourneys')} →</button>`) + `<button class="btn big" id="r2" data-back>${backTo(...home0(o))}</button>` : o.daily ? `<button class="btn big pri" id="r1" data-back>${backTo('home')}</button>` : `<button class="btn big pri" id="r1">${t('again')}</button><button class="btn big" id="r2" data-back>${backTo(...home0(o))}</button>`}</p></section>`;
   if (r.sprint != null) FX.count($('#rbig'), r.sprint, 700);
-  $('#r1').onclick = () => { if (j) { if (nx) startStep(j, nx); else go('home'); } else if (r.sprint != null) DR.sprint(); else if (o.daily) go('home'); else if (o.review) { if (M.miss.length) startReview(); else go('gym'); } else startGym(r.spec.id); };
-  if ($('#r2')) $('#r2').onclick = () => (j ? go('journey', j.id) : go('gym')); };
+  $('#r1').onclick = () => { if (j) { if (nx) startStep(j, nx); else go('home'); } else if (r.sprint != null) DR.sprint(); else if (o.daily) back('home'); else if (o.review) { if (M.miss.length) startReview(); else leave(o); } else startGym(r.spec.id); };
+  if ($('#r2')) $('#r2').onclick = () => leave(o); };
 
 /* ---------- me ---------- */
 SCREENS.me = main => { const r = P.rank(M.xp), le = P.leaning(M.labs), kin = le.n >= 3 ? P.kindred(le.v, 3) : [], comp = company().slice(0, 6), total = LB.JOURNEYS.reduce((a, j) => a + jStars(j), 0), top = le.n ? LB.DIMS.map((d, i) => [d, le.v[i]]).sort((a, b) => b[1] - a[1]).filter(x => x[1] > 0).slice(0, 2) : [];
@@ -175,16 +195,41 @@ SCREENS.me = main => { const r = P.rank(M.xp), le = P.leaning(M.labs), kin = le.
 /* ---------- settings ---------- */
 function settings() { const d = $('dialog'); stack.length = 0; d.className = 'modal'; const seg = (k, opts) => `<div class="seg">${opts.map(([v, n]) => `<button data-set="${k}:${v}" aria-pressed="${String(M[k]) === String(v)}">${n}</button>`).join('')}</div>`;
   d.innerHTML = `<div class="shbar"><h2>${t('settings')}</h2><button class="btn sm" id="shx">${t('close')}</button></div><div class="setrow"><b>${t('language')}</b>${seg('lang', [[0, 'English'], [1, '中文']])}</div><div class="setrow"><b>${t('appearance')}</b>${seg('theme', [['', t('paper')], ['dark', t('night')]])}</div><div class="setrow"><b>${t('sound')}</b>${seg('sound', [[1, t('on')], [0, t('off')]])}</div>
+    <div class="setrow"><div><b>${t('carry')}</b><small>${t('carryTip')}</small></div><button class="btn sm" id="pc">${t('carryBtn')}</button></div>
     <div class="setrow"><div><b>${t('reset')}</b><small>${t('resetTip')}</small></div><button class="btn sm danger" id="rs">${t('reset')}</button></div>`;
-  $('#shx').onclick = () => d.close(); $$('[data-set]', d).forEach(b => b.onclick = () => { const [k, v] = b.dataset.set.split(':'); M[k] = k === 'theme' ? v : +v; save(); if (k === 'lang' && (view === 'run' || view === 'sprint' || view === 'result')) view = 'home'; refresh(); settings(); });
+  $('#shx').onclick = () => d.close(); $$('[data-set]', d).forEach(b => b.onclick = () => { const [k, v] = b.dataset.set.split(':'); M[k] = k === 'theme' ? v : +v; save(); if (k === 'lang' && PASSING.includes(view)) view = 'home'; refresh(); settings(); });
+  /* the progress code has its own window: settings close first, and keys pressed in it stay out of a round behind it */
+  $('#pc').onclick = () => { d.close(); const w = LWG_CODE.open({ folder: 'learning-philosophy', lang: M.lang, accent: '#7E5A12', onDone: () => { save.off = 1; setTimeout(() => location.reload(), 500); } }); if (w) w.addEventListener('keydown', e => e.stopPropagation()); };
   $('#rs').onclick = () => { if ($('#rs').dataset.sure) { const keep = { lang: M.lang, theme: M.theme, sound: M.sound }; M = { ...blank(), ...keep }; save(); d.close(); go('home'); toast(t('resetDone')); } else { $('#rs').dataset.sure = 1; $('#rs').textContent = t('resetSure'); } };
-  if (!d.open) d.showModal(); }
+  if (!d.open) d.showModal(); hsync(); }
 
-document.addEventListener('click', e => { const b = e.target.closest('[data-t],[data-i],[data-s],[data-st]'); if (!b || b.closest('.noclick')) return; if (b.dataset.st) go('story', b.dataset.st); else if (b.dataset.t) sheet('t', b.dataset.t); else if (b.dataset.i) sheet('i', b.dataset.i); else if (b.dataset.s) sheet('s', b.dataset.s); });
-$('dialog').addEventListener('click', e => { if (e.target === $('dialog')) $('dialog').close(); }); $('dialog').addEventListener('close', () => { stack.length = 0; });
+/* One listener opens every card and story: data-st is a story, data-t a thinker, data-i an idea, data-s a school.
+   These four names are kept for that alone. A control that does anything else must use another name, or one click would do two things.
+   A click is left alone if its control was replaced while handling it, or if the name in it is not a real one. */
+document.addEventListener('click', e => { const b = e.target.closest('[data-t],[data-i],[data-s],[data-st]'); if (!b || !b.isConnected || b.closest('.noclick')) return; const d = b.dataset;
+  if (d.st != null) { if (P.story(d.st)) go('story', d.st); } else if (d.t != null) { if (P.T.some(x => x.id === d.t)) sheet('t', d.t); } else if (d.i != null) { if (P.IDEAS.some(x => x.id === d.i)) sheet('i', d.i); } else if (P.SCHOOLS.some(x => x.id === d.s)) sheet('s', d.s); });
+$('dialog').addEventListener('click', e => { if (e.target === $('dialog')) $('dialog').close(); }); $('dialog').addEventListener('close', () => { stack.length = 0; hsync(); });
 /* opening a story inside a card counts as reading it */
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.stx && d.open) readStory(d.dataset.stx, 0); }, true);
 document.addEventListener('keydown', e => { if (e.target.matches('input,textarea') || $('dialog').open) return; if (DR.key(e)) e.preventDefault(); });
-window.__TA__ = { get M() { return M; }, P, go, DR, PL, play, startGym, startReview, startStep, settings, sheet, GYM, STEPS, BAD, view: () => view };
+/* ---------- the browser's own Back ----------
+   Every step the game remembers (a screen on the trail, an open card, the settings) is also one step in the browser's history,
+   so the browser's Back button and the swipe-back gesture do what the way back on the screen does.
+   The number kept in each history entry (ta) is how many steps deep it is; the game only ever compares it with its own count.
+   On a top screen nothing is remembered, and Back leaves the game as it always did. */
+const HS = { wait: 0, busy: false, timer: 0, fails: 0 };
+const hpos = () => { try { return (history.state && history.state.ta) || 0; } catch (e) { return 0; } };
+const hwant = () => trail.length + ($('dialog').open ? Math.max(stack.length, 1) : 0);
+/* bring the browser's history to the game's depth: add entries going deeper, step back over them coming out */
+function hsync() { if (HS.wait || HS.busy || HS.fails > 3) return; const want = hwant(); let p = hpos();
+  try { while (p < want) { history.pushState({ ta: p + 1 }, ''); if (hpos() !== p + 1) break; p++; }
+    if (p > want) { HS.wait = 1; clearTimeout(HS.timer); HS.timer = setTimeout(() => { HS.wait = 0; HS.fails++; hsync(); }, 1500); history.go(want - p); } } catch (e) { } }
+/* one step back, done the way the screen does it: the card's own back or close, else the screen's marked way back */
+function hstep() { const d = $('dialog'); if (d.open) { if (stack.length > 1) { stack.pop(); const [k, i] = stack[stack.length - 1]; sheet(k, i, false); } else closeSheet(); return true; }
+  if (!trail.length) return false; const b = $('[data-back]'); if (b) b.click(); else back(); return true; }
+addEventListener('popstate', () => { if (HS.wait) { HS.wait = 0; HS.fails = 0; clearTimeout(HS.timer); hsync(); return; }
+  HS.busy = true; try { for (let n = hwant() - hpos(); n > 0; n--) { const w = hwant(); if (!hstep() || hwant() >= w) break; } } finally { HS.busy = false; } hsync(); });
+try { history.scrollRestoration = 'manual'; } catch (e) { }
+window.__TA__ = { get M() { return M; }, P, go, back, trail, arg: () => arg, hist: () => ({ pos: hpos(), want: hwant(), wait: HS.wait }), DR, PL, play, startGym, startReview, startStep, settings, sheet, GYM, STEPS, BAD, view: () => view };
 refresh(); share();
 })();

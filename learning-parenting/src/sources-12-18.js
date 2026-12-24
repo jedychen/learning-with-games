@@ -1,0 +1,22 @@
+/* Sources added with the Eastern-context content of 12 to 18 months. Read in December 2026. */
+LBL_SOURCES_ADD({
+  'e12-hk-1to2': { org: 'HK DH', n: ['Ready to go: a balanced diet for 1 to 2 year old children (Family Health Service)', '起步走：1 至 2 岁幼儿的均衡饮食（香港卫生署家庭健康服务）'], url: 'https://www.fhs.gov.hk/english/mulit_med/000043.html', y: 2018 },
+  'e12-hk-eat': { org: 'HK DH', n: ['Ready to go: helping children to eat properly, 1 to 2 years (Family Health Service)', '起步走：帮助 1 至 2 岁幼儿好好吃饭（香港卫生署家庭健康服务）'], url: 'https://www.fhs.gov.hk/english/mulit_med/000043_p2.html', y: 2026 },
+  'e12-hk-milk': { org: 'HK DH', n: ['Healthy feeding of infants and young children: survey findings (press release)', '婴幼儿健康饮食：调查结果（新闻公报）'], url: 'https://www.info.gov.hk/gia/general/201312/18/P201312180537_print.htm', y: 2013 },
+  'e12-hk-calcium': { org: 'HK DH', n: ['Do children need calcium supplements? (Family Health Service)', '儿童需要补钙吗？（香港卫生署家庭健康服务）'], url: 'https://www.fhs.gov.hk/english/health_info/faq/child_health/GN1_2_3_3.html', y: 2013 },
+  'e12-aap-toddlerformula': { org: 'AAP', n: ['Most toddlers don\'t need toddler formula (2023 clinical report explained)', '大多数幼儿不需要幼儿配方奶（2023 年临床报告解读）'], url: 'https://www.healthychildren.org/English/news/Pages/why-most-toddlers-dont-need-toddler-formula.aspx', y: 2023 },
+  'e12-aap-cowmilk': { org: 'AAP', n: ['Why formula instead of cow\'s milk? (and how much milk after 12 months)', '为什么一岁前喝配方奶而不是牛奶？（以及一岁后喝多少奶）'], url: 'https://www.healthychildren.org/English/ages-stages/baby/formula-feeding/Pages/Why-Formula-Instead-of-Cows-Milk.aspx' },
+  'e12-nhs-formula': { org: 'NHS', n: ['Types of formula', '配方奶的种类'], url: 'https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/bottle-feeding/types-of-formula/' },
+  'e12-nhs-salt': { org: 'NHS', n: ['Salt in your diet', '饮食中的盐'], url: 'https://www.nhs.uk/live-well/eat-well/food-types/salt-in-your-diet/' },
+  'e12-who-iycf': { org: 'WHO', n: ['Infant and young child feeding (fact sheet)', '婴幼儿喂养（实况报道）'], url: 'https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding' },
+  'e12-cn-famlaw': { org: 'China NPC', n: ['Family Education Promotion Law of the People\'s Republic of China', '中华人民共和国家庭教育促进法'], url: 'https://cpc.people.com.cn/GB/n1/2021/1025/c64387-32262872.html', y: 2021 },
+  'e12-cn-antidv': { org: 'China NPC', n: ['Anti-Domestic Violence Law of the People\'s Republic of China', '中华人民共和国反家庭暴力法'], url: 'https://www.gov.cn/zhengce/2015-12/28/content_5029898.htm', y: 2015 },
+  'e12-unicef-discipline': { org: 'UNICEF', n: ['How to discipline your child the smart and healthy way', '怎样用聪明而健康的方式管教孩子'], url: 'https://www.unicef.org/parenting/child-care/how-discipline-your-child-smart-and-healthy-way' },
+  'e12-harvard-neglect': { org: 'Harvard', n: ['InBrief: the science of neglect', '简报：忽视的科学'], url: 'https://developingchild.harvard.edu/resources/inbriefs/inbrief-the-science-of-neglect/' },
+  'e12-cdc-rules': { org: 'CDC', n: ['Tips for creating rules (written for parents of 2 to 4 year olds)', '制定规则的建议（为 2 至 4 岁孩子的父母而写）'], url: 'https://www.cdc.gov/parenting-toddlers/structure-rules/rules.html' },
+  'e12-nhs-behave': { org: 'NHS', n: ['Dealing with child behaviour problems', '应对孩子的行为问题'], url: 'https://www.nhs.uk/conditions/baby/babys-development/behaviour/dealing-with-child-behaviour-problems/' },
+  'e12-aap-grand2': { org: 'AAP', n: ['Tips for grandparents of a 2-year-old', '给 2 岁孩子的祖父母的建议'], url: 'https://www.healthychildren.org/English/ages-stages/toddler/Pages/Tips-for-Grandparents-of-a-2-Year-Old.aspx' },
+  'e12-aap-bedtime': { org: 'AAP', n: ['Toddler won\'t go to sleep? 7 tips to help end bedtime battles', '幼儿不肯睡？帮你结束睡前拉锯战的 7 个建议'], url: 'https://www.healthychildren.org/English/healthy-living/sleep/Pages/bedtime-trouble.aspx', y: 2026 },
+  'e12-aapd-ecc': { org: 'AAPD', n: ['Policy on early childhood caries: consequences and preventive strategies', '关于儿童早期龋的政策：后果与预防策略'], url: 'https://www.aapd.org/research/oral-health-policies--recommendations/early-childhood-caries-classifications-consequences-and-preventive-strategies/', y: 2025 },
+  'e12-aap-feverfear': { org: 'AAP', n: ['Fever without fear: information for parents', '发烧不必怕：给父母的信息'], url: 'https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/Fever-Without-Fear.aspx' },
+});

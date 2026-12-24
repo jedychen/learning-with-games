@@ -8,7 +8,7 @@ const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [..
 const resetAll = () => { const { lang, red, sound, theme } = M; M = { lang, red, sound, theme }; save(); scrollTo(0, 0); location.reload(); };
 const DEF = { lang: (Q.get('lang') || navigator.language || 'en').startsWith('zh') ? 1 : 0, red: null, sound: true, theme: '', stars: {}, found: {}, best: {} };
 let M = DEF; try { M = { ...DEF, ...JSON.parse(localStorage.getItem('turning-point') || '{}') }; } catch (e) {} if (Q.has('lang')) M.lang = DEF.lang;
-const save = () => { try { localStorage.setItem('turning-point', JSON.stringify(M)); } catch (e) {} share(); };
+const save = () => { if (save.off) return; /* a progress code was just used: the page is about to load again */ try { localStorage.setItem('turning-point', JSON.stringify(M)); } catch (e) {} share(); };
 /* Tells the Learning with Games home page how far this game is: one small record, kept in this browser only. */
 const hubRec = (id, parts, rank, xp) => { const rec = { v: 1, pct: +(parts.reduce((a, p) => a + Math.min(1, p[1] / p[2]), 0) / parts.length).toFixed(4), parts, rank, xp }, key = 'lwg:' + id, old = JSON.parse(localStorage.getItem(key) || 'null'); if (!old || JSON.stringify({ ...old, at: 0 }) !== JSON.stringify({ ...rec, at: 0 })) localStorage.setItem(key, JSON.stringify({ ...rec, at: xp || parts.some(p => p[1]) ? Date.now() : 0 })); };
 function share() { try { const n = o => Object.keys(o || {}).length; hubRec('learning-stock', [[WORDS.sCases, n(M.cs), 8], [WORDS.sStars, Object.values(M.q || {}).reduce((a, b) => a + b, 0), 72], [WORDS.sShapes, n(M.found), 60]], QUEST.rank(M.xp || 0).n, M.xp || 0); } catch (e) {} }

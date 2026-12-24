@@ -11,5 +11,6 @@ const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 <script type="application/json" id="fx">${read('data/factors.json').replace(/</g, '\\u003c')}</script>
 <script>${js(read('src/pack.js'))}</script>
 <script>const DATA={market:{stocks:PACK.unpack(JSON.parse(document.getElementById('mk').textContent))},analysis:JSON.parse(document.getElementById('an').textContent),factors:JSON.parse(document.getElementById('fx').textContent),last:${JSON.stringify(last)}};</script>
+<script>${js(read('../shared/transfer.js'))}</script>
 ${['engine', 'factors', 'atlas', 'text', 'words', 'explain', 'notes', 'coach', 'today', 'story', 'quest', 'method', 'terms', 'gloss', 'chart', 'world', 'figs', 'lessons', 'lab', 'arcade', 'cases', 'live', 'app'].map(f => `<script>${js(read(`src/${f}.js`))}</script>`).join('\n')}</body></html>`;
 fs.writeFileSync(R('index.html'), html); console.log('index.html', (html.length / 1e6).toFixed(1) + ' MB, data to ' + last);

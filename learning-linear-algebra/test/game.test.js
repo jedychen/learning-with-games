@@ -59,7 +59,7 @@ test('rewards: ranks need more than the steps alone, and progress counts right',
   assert.strictEqual(LA.stars(false, 0), 3); assert.ok(LA.stars(true, 0) < 3);
 });
 test('text: every label the code asks for exists in both languages, with no dashes', () => {
-  const code = ['app.js', 'stops.js', 'drills.js'].map(src).join('\n'), asked = new Set([...code.matchAll(/\bt\('([A-Za-z0-9_]+)'[,)]/g)].map(m => m[1]));
+  const code = ['app.js', 'stops.js', 'drills.js', 'thpanel.js'].map(src).join('\n'), asked = new Set([...code.matchAll(/\bt\('([A-Za-z0-9_]+)'[,)]/g)].map(m => m[1]));
   for (const k of asked) assert.ok(TEXT.ui[k], 'missing label ' + k);
   for (const [k, p] of Object.entries(TEXT.ui)) { assert.ok(p[0] && p[1], k); for (const x of p) assert.ok(!/[—–]/.test(x), k); }
   const ids = [...src('app.js').matchAll(/\['([a-zA-Z0-9]+)', \(\) =>/g)].map(m => m[1]); assert.strictEqual(ids.length, 15);
@@ -87,4 +87,87 @@ test('build: one file with everything, a home button and the shared progress rec
   assert.ok(app.includes('class="hub" href="../index.html?lang=')); assert.ok(app.includes("hubRec('learning-linear-algebra'")); assert.ok(app.includes("const KEY = 'square-one'"));
   assert.ok(!/<script src|<link rel="stylesheet"|https?:\/\/(?!www\.w3\.org)/.test(html.replace(/data:image[^"]+/g, '')), 'no outside files');
   assert.ok(/id="reset"/.test(app) && /resetSure/.test(app), 'settings can reset');
+});
+test('scenes: a button is shown only in the parts where pressing it changes the picture, and no working button is hidden', () => {
+  const S = require('../src/scenes.js'), rows = require('../scripts/check-scenes.js').audit(); assert.ok(rows.length >= 72);
+  for (const r of rows) { const at = `${r.id} part ${r.beat + 1} ${r.key}`; if (r.shown) assert.strictEqual(r.hits, r.of, at + ' is shown but does nothing'); else assert.ok(r.hits < r.of, at + ' works but is hidden'); }
+  for (const [id, sc] of Object.entries(S.list)) { const keys = [...(sc.act || []).map(a => a[0]), ...(sc.drag ? ['drag'] : [])];
+    assert.ok(keys.some(k => [0, 1, 2, 3].some(b => S.shown(sc, k, b))), id + ' has nothing to try'); for (const k of Object.keys(sc.on || {})) assert.ok(keys.includes(k), `${id} on.${k} names no button`); }
+  assert.ok(src('app.js').includes("SCENES.shown(sc, el.dataset.act, b)"), 'the story screen hides a button where it does nothing');
+});
+
+/* ---------- theory cards ---------- */
+const T = CK.loadTheory(), TEXTS = c => T.texts(c).map(x => x[1]);
+test('theory: 25 cards pass the checker, and every glossary word is on exactly one of them', () => {
+  CK.check.errs.length = 0; CK.check.theory(T); assert.deepStrictEqual(CK.check.errs, []); assert.strictEqual(T.CARDS.length, 25);
+  for (const x of TERMS) { const on = T.CARDS.filter(c => c.words.includes(x.id)); assert.strictEqual(on.length, 1, x.id); assert.strictEqual(T.ofTerm(x.id), on[0]); assert.ok(T.ALIAS[x.id], 'no name to link for ' + x.id); }
+  for (const id of Object.keys(T.ALIAS)) assert.ok(TERMS.some(x => x.id === id), 'a link name for a word that does not exist: ' + id);
+});
+test('theory: every chapter, step, kind of question and real use leads to a card', () => {
+  for (const c of CH) assert.ok(T.CARDS.some(x => x.ch === c.id), c.id);
+  for (const s of STOPS) { const cs = T.ofStop(s); assert.ok(cs.length >= 1, s.id + ' has no card'); }
+  const kinds = [...new Set(Object.values(LA.KINDS).flat())]; assert.deepStrictEqual(Object.keys(T.KIND).sort(), [...new Set([...kinds, ...Object.keys(LA.Q)])].sort());
+  for (const [ch, ks] of Object.entries(LA.KINDS)) for (const k of ks) { const c = T.get(T.KIND[k]); assert.ok(c, k); assert.ok(Object.entries(LA.KINDS).some(([id, list]) => list.includes(k) && id === c.ch), `${k}: its card ${c.id} is in another chapter`); }
+  for (const s of STORIES) { const c = T.get(T.STORY[s.id]); assert.ok(c, s.id); assert.strictEqual(c.ch, s.ch, s.id); } assert.strictEqual(Object.keys(T.STORY).length, STORIES.length);
+  /* every card can be reached from a step, and names a place where it is played */
+  for (const c of T.CARDS) assert.ok(STOPS.some(s => s.terms.some(x => c.words.includes(x))), c.id + ' is played nowhere');
+});
+test('theory: every worked example gives the same numbers when computed again', () => {
+  let n = 0; for (const c of T.CARDS) { const claims = [...c.ex.check(LA), ...(c.check ? c.check(LA) : [])]; assert.ok(claims.length >= 2, c.id + ' checks too little');
+    for (const [said, got, skip] of claims) { n++; assert.strictEqual(got, said, `${c.id}: the card says ${said}, the maths gives ${got}`); if (!skip) for (const lang of [0, 1]) assert.ok(TEXTS(c).some(p => p[lang].includes(said)), `${c.id}: "${said}" is checked but not in the ${lang ? 'Chinese' : 'English'} text`); }
+    /* every vector and matrix written in the steps is given in the question, named as an input, or computed above */
+    for (const lang of [0, 1]) for (const s of c.ex.steps) for (const m of s[lang].matchAll(/\((−?\d+(?:\.\d+)?), (−?\d+(?:\.\d+)?)\)|\[[−\d., ;|:]+\]/g)) assert.ok(c.ex.q[lang].includes(m[0]) || (c.ex.also || []).includes(m[0]) || claims.some(x => x[0].includes(m[0])), `${c.id}: ${m[0]} is not checked`); }
+  assert.ok(n >= 170, 'checked ' + n);
+});
+test('theory: every picture draws, every handle can be dragged, every button changes something', () => {
+  const copy = x => JSON.parse(JSON.stringify(x)), look = (c, S) => JSON.stringify([PLANE.svg(c.pic.draw(S)), c.pic.read(S)]);
+  for (const c of T.CARDS) { const P = c.pic, S = copy(P.S); if (P.tidy) P.tidy(S); assert.ok(!bad(look(c, S)), c.id + ' picture'); CK.check.errs.length = 0;
+    const rows = P.read(S); assert.ok(rows.length >= 1 && rows.every(r => r.length === 2), c.id + ' readout'); for (const r of rows) for (const x of r) if (Array.isArray(x)) assert.ok(x.length === 2 && x[0] && /[\u4e00-\u9fff]/.test(x[1]) && !/[\u4e00-\u9fff]/.test(x[0]), `${c.id} readout ${x}`);
+    const hs = PLANE.handles(P.draw(S)); assert.ok(hs.length || P.btns, c.id + ' has nothing to move');
+    for (const [id] of hs) { assert.ok(Array.isArray(S[id]) && S[id].length === 2, `${c.id}: handle ${id} is not a pair in S`);
+      for (const v of [[0, 0], [1, 2], [-3, 1], [2, -2], [9, 9], [0, -4], [.5, .5]]) { const S2 = copy(S); S2[id] = v; if (P.tidy) P.tidy(S2); assert.ok(!bad(look(c, S2)), `${c.id}: ${id} at ${v}`); if (P.btns) for (const [b] of P.btns(S2)) { const S3 = copy(S2); P.press(S3, b); if (P.tidy) P.tidy(S3); assert.ok(!bad(look(c, S3)), `${c.id}: ${b}`); } }
+      const S2 = copy(S); S2[id] = LA.add(S[id], [1, 1]); if (P.tidy) P.tidy(S2); assert.notStrictEqual(look(c, S2), look(c, S), `${c.id}: dragging ${id} changes nothing`); }
+    /* a button that is shown does something, again and again */
+    let S2 = copy(S); for (let n = 0; n < 12 && P.btns; n++) { const bs = P.btns(S2); assert.ok(bs.every(b => b[1][0] && b[1][1] && !/[\u4e00-\u9fff]/.test(b[1][0]) && (/[\u4e00-\u9fff]/.test(b[1][1]) || !/[A-Za-z]{3,}/.test(b[1][0]))), c.id + ' button label'); for (const [b] of bs) { const S3 = copy(S2); P.press(S3, b); if (P.tidy) P.tidy(S3); assert.notStrictEqual(look(c, S3), look(c, S2), `${c.id}: the button ${b} is shown but does nothing`); } if (!bs.length) break; P.press(S2, bs[0][0]); if (P.tidy) P.tidy(S2); } }
+});
+test('theory: the examples and pictures of a card never use a matrix that a question can ask about', () => {
+  const key = m => JSON.stringify(m), pool = new Set([...LA.EIGS.map(key), ...LA.NAMED.map(k => key(LA.MOVES[k].m))]), num = x => +x.replace('−', '-');
+  const found = s => [...s.matchAll(/\[(−?[\d.]+), (−?[\d.]+); (−?[\d.]+), (−?[\d.]+)\]/g)].map(m => [[num(m[1]), num(m[2])], [num(m[3]), num(m[4])]]);
+  for (const id of new Set(Object.values(T.KIND))) { const c = T.get(id), S = JSON.parse(JSON.stringify(c.pic.S)); if (c.pic.tidy) c.pic.tidy(S);
+    for (const m of [...(c.ex.given || []), ...found([c.ex.q[0], ...c.ex.steps.map(s => s[0])].join(' '))]) assert.ok(!pool.has(key(m)), `${id}: ${key(m)} is one of the matrices the questions use`); }
+  /* and while a question waits for its answer, the picture of a card stands still and shows no numbers */
+  const pn = src('thpanel.js'); assert.ok(pn.includes('exam ? freeze(p) : p') && pn.includes("exam ? '' : readout(P.read(S))") && pn.includes('exam || !P.btns'), 'pictures stand still during a question');
+});
+test('theory: words in a sentence become links, and formulas are laid out', () => {
+  const ids = h => [...h.matchAll(/data-term="([a-z]+)"/g)].map(m => m[1]);
+  assert.deepStrictEqual(ids(T.link('A vector has a length. Another vector.', 0)), ['vector', 'length']);
+  assert.deepStrictEqual(ids(T.link('Linear algebra is about a linear combination, linearly independent arrows and a linear equation.', 0)), ['combination', 'independent']);
+  assert.deepStrictEqual(ids(T.link('特征向量和单位矩阵，然后是线性代数里的线性组合。', 1)), ['eigenvector', 'identity', 'combination']);
+  assert.deepStrictEqual(ids(T.link('式子里只有一个数乘以 x，坐标轴不动。数乘是另一回事。', 1)), ['scaling']);
+  assert.deepStrictEqual(ids(T.link('A matrix and a vector.', 0, { skip: new Set(['matrix']) })), ['vector']); assert.strictEqual(T.link('a < b & a matrix', 0, { off: true }), 'a &lt; b &amp; a matrix');
+  const m = T.fx('A = [1, 2; 3, 4]'); assert.ok(m.includes('class="fm c2"') && (m.match(/<span>/g) || []).length === 4); assert.ok(T.fx('[x; y]').includes('fm c1')); assert.ok(T.fx('[2, 1 | 7; 4, −1 | 5]').includes('fbar')); assert.ok(T.fx('{a // b}').includes('class="ff"'));
+  assert.ok(T.prose('so `A·v = [1; 2]` holds', 0).includes('<span class="fi">')); assert.strictEqual(T.mf([[1, -2], [.5, 0]]), '[1, −2; 0.5, 0]');
+  /* every text of every card turns into clean HTML in both languages, and its links lead to words that exist */
+  for (const c of T.CARDS) for (const lang of [0, 1]) for (const p of TEXTS(c)) { const h = T.prose(p[lang], lang, { skip: new Set(c.words) }); assert.ok(!bad(h) && !h.includes('`'), c.id); assert.strictEqual((h.match(/<span/g) || []).length, (h.match(/<\/span>/g) || []).length, c.id);
+    for (const id of ids(h)) { assert.ok(T.ofTerm(id), id); assert.ok(!c.words.includes(id), `${c.id} links to its own word ${id}`); } }
+  for (const c of T.CARDS) for (const [f] of c.fx) for (const lang of [0, 1]) { const h = T.fx(Array.isArray(f) ? f[lang] : f); assert.ok(!bad(h) && !/\/\//.test(h), `${c.id}: ${f}`); }
+});
+test('theory: the panel is built in, with a way back, and the labels it uses exist', () => {
+  const B = require('../scripts/build.js'), o = B.ORDER, app = src('app.js'), pn = src('thpanel.js'), dr = src('drills.js');
+  assert.ok(o.indexOf('terms') < o.indexOf('theory') && o.indexOf('theory') < o.indexOf('theory-a') && o.indexOf('theory-c') < o.indexOf('thpanel') && o.indexOf('thpanel') < o.indexOf('app'));
+  for (const k of ['thTheory', 'thCards', 'thAll', 'thBack', 'thPic', 'thDef', 'thFx', 'thEx', 'thWhy', 'thTraps', 'thWords', 'thPre', 'thNext', 'thPlay', 'thFrozen', 'thRet']) assert.ok(TEXT.ui[k], k);
+  /* a Theory control on the step, the story, the chapter, the playground, the notebook and every question */
+  assert.ok(app.includes('TH.ctl(T.ofStop(s)') && app.includes('TH.ctl([T.STORY[s.id]])') && app.includes("bookTab === 'theory' ? TH.index()") && app.includes('data-theory=""') && dr.includes('C.thq(q)'));
+  assert.ok(pn.includes('data-thx="back"') && pn.includes('data-thx="close"') && pn.includes('data-thret') && pn.includes("e.key === 'Escape'"));
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8').includes('theory-a.js'), 'the README tells how to add a card');
+});
+
+test('rounds: only one runs, a page change stops it, and a redraw goes on where it was', () => {
+  const app = src('app.js'), dr = src('drills.js');
+  /* the round keeps its place on the object the app holds, so drawing the page again does not start it over */
+  assert.ok(dr.includes('o.at || (o.at = {') && dr.includes('if (halt) halt();') && dr.includes('halt = stop;'));
+  assert.ok(/return \{ quiz, play, stop: /.test(dr) && app.includes('DR.stop(); SCREENS[view](main);'), 'every page change stops the round');
+  /* the page element never leaves the document, so asking it cannot tell that a round is over */
+  assert.ok(!dr.includes('isConnected') && dr.includes('if (!dead && at.left > 0)') && dr.includes('if (dead || C.covered()) return;'));
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'walk-rounds.browser.js')));
 });

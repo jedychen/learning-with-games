@@ -7,7 +7,7 @@ const nrm = (x, y) => { const d = Math.hypot(x, y) || 1; return [x / d, y / d]; 
 const grey = v => { const g = Math.round(clamp(v, 0, 255)); return `rgb(${g},${g},${g})`; };
 
 /* ------------------------------------------------------------ 7. How a game lights a wall */
-add('dot-light', { drag: true, tip: ['Move the pointer over the picture, or drag, to carry the light.', '在画面上移动指针，或者拖动，就能带着光源走。'], th: [2, 1.4],
+add('dot-light', { drag: true, on: { drag: [1, 2, 3] }, tip: ['Move the pointer over the picture, or drag, to carry the light.', '在画面上移动指针，或者拖动，就能带着光源走。'], th: [2, 1.4],
   draw(k, b, t, S) { const { P } = k, G = 388, C = [300, G], R = 150, N = 7, mine = S.live < 2.5 && S.px != null;
     const lamp = (x, y) => { k.circle(x, y, 27, mix(P.y, P.paper, .6)); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + S.now * .5; k.line(x + 19 * Math.cos(a), y + 19 * Math.sin(a), x + 28 * Math.cos(a), y + 28 * Math.sin(a), P.t, 2.5); } k.circle(x, y, 13, P.y, P.ink, 2.5); };
     const ground = () => { k.line(24, G, W - 24, G, P.ink, 3); for (let x = 36; x < W - 24; x += 22) k.line(x, G + 4, x - 9, G + 15, P.axis, 1.5); };
@@ -43,7 +43,7 @@ add('dot-light', { drag: true, tip: ['Move the pointer over the picture, or drag
 
 /* ------------------------------------------------------------ 7. When two sentences point the same way */
 const TXT = [[62, ['cheap hotels', '便宜的旅馆'], 'u'], [52, ['low cost places to sleep', '花钱不多的住处'], 'v'], [72, ['a budget room for a night', '住一晚的实惠房间'], 'j'], [-24, ['football results', '足球比分'], 'i'], [156, ['how to bake bread', '怎样烤面包'], 't']];
-add('dot-search', { drag: true, tip: ['Move the pointer over the picture, or drag, to turn the arrow.', '在画面上移动指针，或者拖动，就能转动箭头。'], th: [1, 3],
+add('dot-search', { drag: true, on: { drag: [2, 3] }, tip: ['Move the pointer over the picture, or drag, to turn the arrow.', '在画面上移动指针，或者拖动，就能转动箭头。'], th: [1, 3],
   draw(k, b, t, S) { const { P } = k, rad = d => d * Math.PI / 180, mine = S.live < 2.5 && S.px != null;
     const legend = (x, y, order, scores) => order.forEach((i, r) => { const yy = y + r * 34; k.circle(x + 11, yy - 5, 11, P[TXT[i][2]]); k.text(String(i + 1), x + 11, yy, { size: 13, w: 800, col: P.paper, align: 'center' }); k.text(TXT[i][1], x + 30, yy, { size: 14, w: r === 0 && scores ? 800 : 600 });
       if (scores) k.text(fmt(scores[i]), x + 256, yy, { size: 14, mono: true, w: 700, align: 'right', col: r === 0 ? P.good : P.mut }); });
@@ -72,7 +72,7 @@ add('dot-search', { drag: true, tip: ['Move the pointer over the picture, or dra
 
 /* ------------------------------------------------------------ 8. The two pure sways of a building */
 const PHI = (1 + Math.sqrt(5)) / 2, W1 = 2, W2 = W1 * PHI * PHI, PUSH = [[13, 13], [18, -8], [8, 17], [15, 11]];
-add('eig-sway', { act: [['push', ['Push again', '再推一下']]], tip: ['Press the button to push the building another way.', '按按钮，换一种方式推这座楼。'], th: [1, 2.35],
+add('eig-sway', { act: [['push', ['Push again', '再推一下']]], on: { push: [0, 1, 2] }, tip: ['Press the button to push the building another way.', '按按钮，换一种方式推这座楼。'], th: [1, 2.35],
   draw(k, b, t, S) { const { P } = k, G = 392;
     const ground = () => { k.line(24, G, W - 24, G, P.ink, 3); for (let x = 36; x < W - 24; x += 22) k.line(x, G + 4, x - 9, G + 15, P.axis, 1.5); };
     if (b === 3) { k.cap(['A push in step with a pure sway keeps growing', '推的节奏和某种纯摆动合拍，摆动就越来越大']); ground(); const w = 2.4, cyc = t % 12, grow = 8 + 50 * ease(cyc / 9), s = Math.sin(w * t);
@@ -104,7 +104,7 @@ const PG = { pos: [[110, 130], [300, 112], [214, 236], [90, 340], [318, 346]], o
 const PM = PG.out.map((_, i) => PG.out.map((o, j) => .03 + .85 * (o.includes(i) ? 1 / o.length : 0)));
 const pstep = v => PM.map(r => r.reduce((s, x, j) => s + x * v[j], 0));
 const PSTEADY = (() => { let v = [.2, .2, .2, .2, .2]; for (let i = 0; i < 80; i++) v = pstep(v); return v; })();
-add('eig-pagerank', { act: [['again', ['Start again', '重新开始']]], tip: ['Press the button to start the surfer again from nothing.', '按按钮，让这位上网的人从头再来。'], th: [1, 6],
+add('eig-pagerank', { act: [['again', ['Start again', '重新开始']]], on: { again: [1, 2] }, tip: ['Press the button to start the surfer again from nothing.', '按按钮，让这位上网的人从头再来。'], th: [1, 6],
   draw(k, b, t, S) { const { P } = k;
     const page = (i, scale = 1, ring = 0) => { const [x, y] = PG.pos[i]; if (ring) k.circle(x, y, ring, mix(P[PG.col[i]], P.paper, .7)); k.rect(x - 20 * scale, y - 25 * scale, 40 * scale, 50 * scale, P.paper, P.ink, 5, 2.5); for (let r = 0; r < 3; r++) k.line(x - 12 * scale, y + (2 + r * 7) * scale, x + (r === 2 ? 2 : 12) * scale, y + (2 + r * 7) * scale, P.line, 2); k.text(PG.nm[i], x, y - 6 * scale, { size: 17 * scale, w: 800, align: 'center', col: P[PG.col[i]] }); };
     const link = (i, j, col = P.axis, w = 2.5) => { const a = PG.pos[i], q = PG.pos[j], d = nrm(q[0] - a[0], q[1] - a[1]), off = PG.out[j].includes(i) ? 7 : 0, ox = -d[1] * off, oy = d[0] * off; k.arrow(a[0] + d[0] * 34 + ox, a[1] + d[1] * 34 + oy, q[0] - d[0] * 36 + ox, q[1] - d[1] * 36 + oy, col, w); };
@@ -130,7 +130,7 @@ add('eig-pagerank', { act: [['again', ['Start again', '重新开始']]], tip: ['
 
 /* ------------------------------------------------------------ 9. Uptown is not north */
 const TH = 29 * Math.PI / 180, UA = [Math.sin(TH), Math.cos(TH)], UB = [Math.cos(TH), -Math.sin(TH)], BU = 80, BA = 240, VU = [UA[0] * BU, UA[1] * BU], VA = [UB[0] * BA, UB[1] * BA];
-add('basis-city', { drag: true, tip: ['Tap or drag on the map to move the pin.', '在地图上点一下或拖动，就能移动图钉。'], th: [1, 3.4],
+add('basis-city', { drag: true, on: { drag: [3] }, tip: ['Tap or drag on the map to move the pin.', '在地图上点一下或拖动，就能移动图钉。'], th: [1, 3.4],
   draw(k, b, t, S) { const { P, c } = k, O = [214, 322], sc = .5, toS = (e, n) => [O[0] + e * sc, O[1] - n * sc], cor = (a, u) => toS(a * VA[0] + u * VU[0], a * VA[1] + u * VU[1]);
     c.fillStyle = mix(P.axis, P.paper, .82); c.fillRect(0, 0, W, H);
     for (let i = -4; i <= 5; i++) for (let j = -12; j <= 12; j++) { const p = [cor(i + .05, j + .12), cor(i + .95, j + .12), cor(i + .95, j + .88), cor(i + .05, j + .88)]; if (p.every(q => q[0] < -20 || q[0] > W + 20 || q[1] < -20 || q[1] > H + 20)) continue; const park = i === 1 && j >= 5 && j <= 8; k.poly(p, park ? mix(P.j, P.paper, .6) : P.paper, mix(P.axis, P.paper, .4), 1); }
@@ -164,7 +164,7 @@ const JP = (() => { const N = 8, C = [], f = [], R = rnd(4); for (let u = 0; u <
   const rec = n => memo[n] || (memo[n] = f.map((r, y) => r.map((_, x) => { let s = 0; for (let i = 0; i < n; i++) s += co[i] * C[zig[i][0]][x] * C[zig[i][1]][y]; return s; })));
   const pat = (u, v, x, y) => Math.cos((2 * x + 1) * u * Math.PI / 16) * Math.cos((2 * y + 1) * v * Math.PI / 16);
   return { N, C, f, zig, co, rec, pat }; })();
-add('basis-jpeg', { act: [['keep', ['Keep fewer', '少留一些']]], tip: ['Press the button to keep fewer patterns.', '按按钮，少保留几种图案。'], th: [1, 2],
+add('basis-jpeg', { act: [['keep', ['Keep fewer', '少留一些']]], on: { keep: [3] }, tip: ['Press the button to keep fewer patterns.', '按按钮，少保留几种图案。'], th: [1, 2],
   draw(k, b, t, S) { const { P, c } = k, N = 8;
     const block = (x0, y0, cell, arr, lw = 2.5) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { c.fillStyle = grey(arr[y][x]); c.fillRect(x0 + x * cell, y0 + y * cell, cell + .5, cell + .5); } if (lw) k.rect(x0, y0, cell * N, cell * N, null, P.ink, 0, lw); };
     const pattern = (x0, y0, cell, u, v, lw = 1) => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { c.fillStyle = grey(128 + 112 * JP.pat(u, v, x, y)); c.fillRect(x0 + x * cell, y0 + y * cell, cell + .4, cell + .4); } if (lw) k.rect(x0, y0, cell * N, cell * N, null, P.ink, 0, lw); };

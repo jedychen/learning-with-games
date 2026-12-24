@@ -37,7 +37,7 @@ function lab(stage, panel, stop, X) { const S = copy(stop.S); let done = false, 
 
 /* the Hint and Check buttons, shared by every kind of step */
 function wire(panel, stop, onHint, onCheck) { const hb = panel.querySelector('.hintbox');
-  panel.querySelector('[data-hint]').onclick = () => { if (!hb.hidden) return; hb.hidden = false; hb.innerHTML = `<b>${t('hint')}</b> ${esc(L(stop.hint))}`; onHint(); };
+  panel.querySelector('[data-hint]').onclick = () => { if (!hb.hidden) return; hb.hidden = false; hb.innerHTML = `<b>${t('hint')}</b> ${C.rich(stop.hint)}`; onHint(); };
   const c = panel.querySelector('[data-check]'); if (c) c.onclick = onCheck; }
 const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
 

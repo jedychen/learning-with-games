@@ -6,19 +6,28 @@ const R90 = [[0, -1], [1, 0]], FL = [[-1, 0], [0, 1]], opM = (op, e) => (op === 
 const same = (A, B) => A.every((r, i) => r.every((x, j) => Math.abs(x - B[i][j]) < .01));
 
 /* ------------------------------------------------------------ 4. Turn then flip, or flip then turn */
-add('mul-edit', { act: [['rot', ['Rotate', '旋转']], ['flip', ['Flip', '翻转']]], tip: ['Press Rotate and Flip in any order.', '按任意顺序点旋转和翻转。'], th: [0, 3.4],
-  draw(k, b, t, S) { const { P } = k, NM = { rot: ['Rotate', '旋转'], flip: ['Flip', '翻转'] };
-    if (S.fresh && !S.e) S.e = { m: I2, op: null, t0: 0, q: [], taps: 0, idle: 0 }; const E = S.e; if (S.fire) { E.q.push(S.fire); E.idle = 0; }
+add('mul-edit', { act: [['rot', ['Rotate', '旋转']], ['flip', ['Flip', '翻转']]], tip: ['Press Rotate and Flip in any order, and watch what your taps do.', '按任意顺序点旋转和翻转，看看每一下做了什么。'], th: [0, 3.4],
+  draw(k, b, t, S) { const { P } = k, NM = { rot: ['Rotate', '旋转'], flip: ['Flip', '翻转'], '?': ['?', '?'] }, MT = { rot: R90, flip: FL };
+    if (S.fresh && !S.e) S.e = { m: I2, op: null, t0: 0, q: [], taps: 0, idle: 0 }; const E = S.e; if (S.fresh) E.u = null;
+    /* parts 1 and 2: two presses make a pair, a third starts a new pair. parts 3 and 4: every press acts on the one photo. */
+    if (S.fire) { if (b <= 1) { const u = E.u; if (!u || u.b) E.u = { a: S.fire, ta: S.now, b: null, tb: 0 }; else { u.b = S.fire; u.tb = Math.max(S.now, u.ta + .55); } } else E.q.push(S.fire); E.idle = 0; }
     /* the photo that follows your own taps */
     E.idle += S.dt; if ((b === 2 || b === 3) && E.idle > 2.2 && !E.op && !E.q.length) { E.q.push(['rot', 'rot', 'flip', 'rot', 'rot', 'flip'][E.taps % 6]); E.idle = 1; }
     if (!E.op && E.q.length) { E.op = E.q.shift(); E.t0 = S.now; E.taps++; } let cur = E.m; if (E.op) { const e = ease((S.now - E.t0) / .55); cur = mm(opM(E.op, e), E.m); if (e >= 1) { E.m = snap(mm(opM(E.op, 1), E.m)); E.op = null; cur = E.m; } }
     const chip = (x, y, a, bb, on1, on2) => { let w = k.tag(NM[a], x, y, on1 ? P.u : P.g); k.text('→', x + w + 6, y, { size: 15, w: 800 }); k.tag(NM[bb], x + w + 26, y, on2 ? P.u : P.g); };
-    if (b <= 1) { const tt = t % 5.4, e1 = ease(seg(tt, .4, 1.2)), e2 = ease(seg(tt, 1.9, 2.7)), U = b ? 56 : 78, Y = b ? 160 : 222, L = mm(opM('flip', e2), opM('rot', e1)), Rr = mm(opM('rot', e2), opM('flip', e1));
-      photo(k, k.map(L, 170, Y, U)); photo(k, k.map(Rr, 470, Y, U)); chip(88, b ? 70 : 84, 'rot', 'flip', tt > .4, tt > 1.9); chip(388, b ? 70 : 84, 'flip', 'rot', tt > .4, tt > 1.9);
-      if (tt > 2.9) k.text('≠', 320, Y + 12, { size: 44, w: 800, align: 'center', col: P.i });
-      if (!b) { k.cap(['The same two buttons, in two orders', '同样两个按钮，两种顺序'], { y: 42 }); k.note(['Not the same picture.', '得到的不是同一张照片。'], 320, 400, { align: 'center', size: 16, col: tt > 2.9 ? P.ink : P.paper }); return; }
-      k.cap(['Two taps in a row multiply two matrices', '接连点两下，就是两个矩阵相乘'], { y: 30 }); const row = (x, A, Bm, R, la, lb) => { const s = .62; k.note(la, x + 34, 262, { align: 'center', size: 12.5 }); k.note(lb, x + 124, 262, { align: 'center', size: 12.5 }); let w = k.mat(x, 272, A, { s, plain: true, d: 0, cw: 54 }); w += 8 + k.mat(x + w + 8, 272, Bm, { s, plain: true, d: 0, cw: 54 }); k.text('=', x + w + 10, 304, { size: 20, w: 800 }); k.mat(x + w + 30, 272, R, { s, d: 0, cw: 54 }); };
-      row(22, FL, R90, mm(FL, R90), NM.flip, NM.rot); row(332, R90, FL, mm(R90, FL), NM.rot, NM.flip); k.note(['The move done first stands on the right.', '先做的那一步写在右边。'], 320, 380, { align: 'center' }); k.note(['3 × 5 = 5 × 3, but for moves the order counts.', '3 × 5 = 5 × 3，可是对移动来说，顺序是有讲究的。'], 320, 404, { align: 'center' }); return; }
+    if (b <= 1) { const u = E.u, U = b ? 56 : 78, Y = b ? 160 : 222, cy = b ? 70 : 84; let L, Rr, done, eq = false, onL, onR, la = ['rot', 'flip'], lb = ['flip', 'rot'];
+      if (!u) { /* nobody has pressed yet: the picture shows the two orders by itself */ const tt = t % 5.4, e1 = ease(seg(tt, .4, 1.2)), e2 = ease(seg(tt, 1.9, 2.7)); L = mm(opM('flip', e2), opM('rot', e1)); Rr = mm(opM('rot', e2), opM('flip', e1)); onL = onR = [tt > .4, tt > 1.9]; done = tt > 2.9; }
+      else { /* your two presses on the left, the same two the other way round on the right */ const ea = ease((S.now - u.ta) / .55), e1 = u.b ? ease((S.now - u.tb) / .55) : 0, e2 = u.b ? ease((S.now - u.tb - .55) / .55) : 0; L = u.b ? mm(opM(u.b, e1), opM(u.a, ea)) : opM(u.a, ea); Rr = u.b ? mm(opM(u.a, e2), opM(u.b, e1)) : I2;
+        la = [u.a, u.b || '?']; lb = [u.b || '?', u.a]; onL = [true, !!u.b]; onR = [!!u.b, e2 > 0]; done = !!u.b && e2 >= 1; eq = !!u.b && same(mm(MT[u.b], MT[u.a]), mm(MT[u.a], MT[u.b]));
+        k.note(['your order', '你按的顺序'], 170, cy - 22, { align: 'center', size: 13 }); k.note(['the other order', '反过来的顺序'], 470, cy - 22, { align: 'center', size: 13 }); }
+      photo(k, k.map(L, 170, Y, U)); photo(k, k.map(Rr, 470, Y, U)); chip(88, cy, la[0], la[1], onL[0], onL[1]); chip(388, cy, lb[0], lb[1], onR[0], onR[1]);
+      if (done) k.text(eq ? '=' : '≠', 320, Y + 12, { size: 44, w: 800, align: 'center', col: eq ? P.good : P.i });
+      const wait = !!u && !u.b, more = ['Now press a second button.', '再按第二个按钮。'], verdict = eq ? ['The same picture: these two can swap.', '同一张照片：这两步可以对调。'] : ['Not the same picture.', '得到的不是同一张照片。'];
+      if (!b) { k.cap(['The same two buttons, in two orders', '同样两个按钮，两种顺序'], { y: 42 }); k.note(wait ? more : verdict, 320, 400, { align: 'center', size: 16, col: wait || done ? P.ink : P.paper }); return; }
+      k.cap(['Two taps in a row multiply two matrices', '接连点两下，就是两个矩阵相乘'], { y: 30 }); if (wait) { k.note(more, 320, 320, { align: 'center', size: 16, col: P.ink }); return; }
+      const row = (x, A, Bm, R, la, lb) => { const s = .62; k.note(la, x + 34, 262, { align: 'center', size: 12.5 }); k.note(lb, x + 124, 262, { align: 'center', size: 12.5 }); let w = k.mat(x, 272, A, { s, plain: true, d: 0, cw: 54 }); w += 8 + k.mat(x + w + 8, 272, Bm, { s, plain: true, d: 0, cw: 54 }); k.text('=', x + w + 10, 304, { size: 20, w: 800 }); k.mat(x + w + 30, 272, R, { s, d: 0, cw: 54 }); }; const A = u ? u.a : 'rot', B = u ? u.b : 'flip'; /* A is done first, so it stands on the right */
+      row(22, MT[B], MT[A], mm(MT[B], MT[A]), NM[B], NM[A]); row(332, MT[A], MT[B], mm(MT[A], MT[B]), NM[A], NM[B]); k.note(['The move done first stands on the right.', '先做的那一步写在右边。'], 320, 380, { align: 'center' });
+      k.note(eq ? ['Here both orders give the same matrix. Try Rotate with Flip.', '这里两种顺序得到同一个矩阵。试试旋转配翻转。'] : ['3 × 5 = 5 × 3, but for moves the order counts.', '3 × 5 = 5 × 3，可是对移动来说，顺序是有讲究的。'], 320, 404, { align: 'center' }); return; }
     if (b === 2) { photo(k, k.map(cur, 190, 240, 96)); k.cap(['The editor keeps one matrix: the product of all taps', '编辑器只保存一个矩阵：所有操作的乘积']); k.note(['all your taps as one matrix', '所有操作合成的一个矩阵'], 396, 150); k.mat(396, 164, cur, { d: 2 });
       k.note([`taps so far: ${E.taps}`, `已经点了 ${E.taps} 下`], 396, 268); const inv = [[E.m[1][1], -E.m[0][1]], [-E.m[1][0], E.m[0][0]]].map(r => r.map(x => x / det(E.m))); k.note(['Undo multiplies by the inverse:', '撤销就是乘上逆矩阵：'], 396, 312); k.mat(396, 324, inv, { s: .7, plain: true, d: 0 });
       if (same(E.m, I2) && E.taps) k.tag(['back to the start', '回到了原样'], 190, 410, P.good, { align: 'center' }); return; }
@@ -27,7 +36,7 @@ add('mul-edit', { act: [['rot', ['Rotate', '旋转']], ['flip', ['Flip', '翻转
     k.note(['four turns, not flipped', '四个转向，没有翻转'], 320, 76, { align: 'center' }); k.note(['four turns, flipped', '四个转向，翻转过'], 320, 226, { align: 'center' }); k.note(['A photo file stores which of the eight to show.', '照片文件里记着该显示八种里的哪一种。'], 320, 400, { align: 'center' }); } });
 
 /* ------------------------------------------------------------ 4. How game chips came to run AI */
-add('mul-ai', { act: [['go', ['Send it in again', '再送进去一次']]], tip: ['Press the button to send the picture through again.', '按按钮，把图片再送进去一次。'], th: [1, 1.3],
+add('mul-ai', { act: [['go', ['Send it in again', '再送进去一次']]], on: { go: [0, 1] }, tip: ['Press the button to send the picture through again.', '按按钮，把图片再送进去一次。'], th: [1, 1.3],
   draw(k, b, t, S) { const { P } = k; if (S.fresh || S.fire === 'go') S.t0 = t; const tt = t - S.t0;
     const layer = (x, y, seed, live, lab) => { const R = rnd(seed); k.rect(x, y, 76, 156, P.paper, P.ink, 10, 2.5); for (let r = 0; r < 6; r++) for (let q = 0; q < 3; q++) { const v = R() + (live ? .35 * Math.sin(S.now * 2 + r * 1.7 + q * 2.3 + seed) : 0); k.rect(x + 10 + q * 20, y + 12 + r * 23, 16, 19, mix(P.u, P.paper, clamp(1 - v)), null, 3); } if (lab) k.note(lab, x + 38, y + 178, { align: 'center', size: 12.5 }); };
     const listAt = (x, y, seed, f = 1, col = P.v) => { const R = rnd(seed); for (let i = 0; i < 8; i++) { const v = R(); k.rect(x, y + i * 19, 6 + 34 * v * f, 14, mix(col, P.paper, .25), null, 3); } };
@@ -48,7 +57,7 @@ add('mul-ai', { act: [['go', ['Send it in again', '再送进去一次']]], tip: 
     k.note(['the same chip that draws', '就是画出游戏画面的'], 404, 150); k.note(['a game world', '那种芯片'], 404, 172); k.tag(['2012: two gaming cards', '2012年：两块游戏显卡'], 404, 230, P.ink); k.note(['trained the winning network', '训练出了夺冠的网络'], 404, 256); } });
 
 /* ------------------------------------------------------------ 5. Twice the zoom, a quarter of the pixels */
-add('det-zoom', { act: [['zoom', ['Zoom more', '再放大']]], tip: ['Press the button for a stronger zoom.', '按按钮，换更大的变焦倍数。'], th: [1, 2.6],
+add('det-zoom', { act: [['zoom', ['Zoom more', '再放大']]], on: { zoom: [0, 2] }, tip: ['Press the button for a stronger zoom.', '按按钮，换更大的变焦倍数。'], th: [1, 2.6],
   draw(k, b, t, S) { const { P, c } = k, ZS = [2, 3, 10], zi = (S.n.zoom || 0) % 3, z = ZS[zi];
     if (b === 0) { if (S.fresh || S.fire === 'zoom') S.t0 = t; const tt = (t - S.t0) % 6, e = ease(seg(tt, 1.6, 3.4)), s = lerp(1, z, e), C = [200, 240], U = 150; c.save(); c.beginPath(); c.rect(C[0] - U, C[1] - U, 2 * U, 2 * U); c.clip(); photo(k, k.map([[s, 0], [0, s]], C[0], C[1], U), { grid: 12, lw: 0.01 }); c.restore(); k.rect(C[0] - U, C[1] - U, 2 * U, 2 * U, null, P.ink, 0, 3);
       if (tt < 3.4) { const hw = U * s / z; k.rect(C[0] - hw, C[1] - hw, 2 * hw, 2 * hw, null, P.y, 0, 4); k.rect(C[0] - hw, C[1] - hw, 2 * hw, 2 * hw, null, P.ink, 0, 1.5); }
@@ -67,7 +76,7 @@ add('det-zoom', { act: [['zoom', ['Zoom more', '再放大']]], tip: ['Press the 
     k.note([`yellow: ${fmt(det(m))} × one square`, `黄色面积：${fmt(det(m))} 个方格`], 430, 336); } });
 
 /* ------------------------------------------------------------ 5. Why a selfie reads backwards */
-add('det-selfie', { act: [['flip', ['Flip again', '再翻一次']]], tip: ['Press the button to flip the picture once more.', '按按钮，把画面再翻转一次。'], th: [0, 1],
+add('det-selfie', { act: [['flip', ['Flip again', '再翻一次']]], on: { flip: [2] }, tip: ['Press the button to flip the picture once more.', '按按钮，把画面再翻转一次。'], th: [0, 1],
   draw(k, b, t, S) { const { P, c } = k, R = (m, cx, cy, u, fill = P.ink) => letterR(k, k.map(m, cx, cy, u), fill, null);
     /* a person seen from the front holding a card; mir = −1 draws the mirror picture */
     const person = (cx, cy, mir, wave) => { const X = x => cx + mir * x; k.circle(cx, cy - 78, 24, P.y, P.ink, 3); k.rect(cx - 34, cy - 50, 68, 96, mix(P.u, P.paper, .55), P.ink, 14, 3);
@@ -89,7 +98,7 @@ add('det-selfie', { act: [['flip', ['Flip again', '再翻一次']]], tip: ['Pres
     k.line(...f([0, 0]), ...f([two ? .95 : .95, 0]), P.ink, 7); k.mat(450, 120, m); k.note(['determinant', '行列式'], 450, 226); k.text(fmt(s), 450, 268, { size: 34, w: 800, mono: true, col: s < .02 ? P.bad : P.t }); if (s < .02) k.tag(['area 0: no inverse', '面积为 0：没有逆'], 450, 304, P.bad); k.note(two ? ['another shape, the same shadow', '另一个形状，同样的影子'] : ['a shape and its shadow', '一个形状和它的影子'], 250, 420, { align: 'center' }); } });
 
 /* ------------------------------------------------------------ 6. The meal that must hit two numbers */
-add('sys-recipe', { act: [['try', ['Try a guess', '猜一次']]], tip: ['Press the button to try another guess.', '按按钮，再猜一次。'], th: [1, 6.9],
+add('sys-recipe', { act: [['try', ['Try a guess', '猜一次']]], on: { try: [0] }, tip: ['Press the button to try another guess.', '按按钮，再猜一次。'], th: [1, 6.9],
   draw(k, b, t, S) { const { P } = k, BE = [3, 1], RI = [1, 2], TG = [9, 8];
     if (b === 0) { k.cap(['Two foods, two targets', '两种食物，两个指标']); const G = [[1, 1], [3, 1], [1, 4], [4, 1], [2, 2], [3, 3], [1, 3]], i = (Math.floor(t / 1.8) + (S.n.try || 0)) % G.length, [a, r] = G[i], pr = 3 * a + r, en = a + 2 * r;
       const bowl = (x, y, col, nm, v, n) => { k.c.beginPath(); k.c.ellipse(x, y, 62, 22, 0, 0, TAU); k.c.fillStyle = mix(col, P.paper, .35); k.c.fill(); k.c.strokeStyle = P.ink; k.c.lineWidth = 3; k.c.stroke(); k.c.beginPath(); k.c.moveTo(x - 62, y); k.c.quadraticCurveTo(x, y + 86, x + 62, y); k.c.fillStyle = P.paper; k.c.fill(); k.c.stroke();
@@ -113,7 +122,7 @@ add('sys-recipe', { act: [['try', ['Try a guess', '猜一次']]], tip: ['Press t
     k.line(X0 + N * cw - 6, Y0 - 24, X0 + N * cw - 6, Y0 + (N - 1) * rh + 10, P.ink, 2.5); k.note(step <= N ? ['clearing below the diagonal, column by column', '一列一列，把对角线下面清成 0'] : ['then solving from the bottom row up', '然后从最下面一行往上解'], 320, 420, { align: 'center' }); } });
 
 /* ------------------------------------------------------------ 6. Seeing inside without cutting */
-add('sys-scan', { act: [['beam', ['Send a beam', '发一束射线']]], tip: ['Press the button to send another beam.', '按按钮，再发一束射线。'], th: [1, 6],
+add('sys-scan', { act: [['beam', ['Send a beam', '发一束射线']]], on: { beam: [0, 1, 2] }, tip: ['Press the button to send another beam.', '按按钮，再发一束射线。'], th: [1, 6],
   draw(k, b, t, S) { const { P, c } = k;
     if (b === 0) { k.cap(['One beam, one number: the total loss on its path', '一束射线，一个数：整条路径上损失的总量']); const C = [300, 240], rx = 160, ry = 118, bones = [[350, 214, 40], [246, 268, 22]]; if (S.fresh) S.by = 240; if (S.fire === 'beam') S.jump = 150 + ((S.n.beam * 67) % 180);
       const y = S.jump != null && S.live > -1 && (S.hold = (S.fire === 'beam' ? 2 : (S.hold || 0) - S.dt)) > 0 ? S.jump : 240 + 118 * Math.sin(t * .7); c.beginPath(); c.ellipse(C[0], C[1], rx, ry, 0, 0, TAU); c.fillStyle = mix(P.i, P.paper, .82); c.fill(); c.strokeStyle = P.ink; c.lineWidth = 3; c.stroke(); bones.forEach(q => k.circle(q[0], q[1], q[2], P.paper, P.ink, 3));

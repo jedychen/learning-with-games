@@ -4,7 +4,7 @@
 const { add, h } = root.SCENES, { W, H, TAU, clamp, lerp, ease, seg, rnd, mix, fmt, rot, mm, ap, mlerp, I2, photo, letterR, R_OUT } = h;
 
 /* ------------------------------------------------------------ 1. How a game character jumps */
-add('vec-game', { act: [['jump', ['Jump', '跳一下']]], tip: ['Press Jump, or tap the picture.', '按跳一下按钮，或者点一下画面。'], th: [2, 1.15],
+add('vec-game', { act: [['jump', ['Jump', '跳一下']]], on: { jump: [0, 1, 2] }, tip: ['Press Jump, or tap the picture.', '按跳一下按钮，或者点一下画面。'], th: [2, 1.15],
   draw(k, b, t, S) { const { P } = k, G = 384, O = [48, G];
     const hero = (x, y, o = 1) => { k.c.globalAlpha = o; k.rect(x - 16, y - 36, 32, 34, P.y, P.ink, 8, 2.5); k.circle(x - 5, y - 23, 2.6, P.ink); k.circle(x + 7, y - 23, 2.6, P.ink); k.line(x - 8, y - 2, x - 8, y + 2, P.ink, 3); k.line(x + 8, y - 2, x + 8, y + 2, P.ink, 3); k.c.globalAlpha = 1; };
     k.line(24, G + 3, W - 24, G + 3, P.ink, 3); for (let x = 36; x < W - 24; x += 22) k.line(x, G + 6, x - 9, G + 17, P.axis, 1.5);
@@ -20,13 +20,13 @@ add('vec-game', { act: [['jump', ['Jump', '跳一下']]], tip: ['Press Jump, or 
     const slow = b === 1, DT = slow ? .55 : .1, VX = slow ? 44 : 15, V0 = slow ? -66 : -48, GR = slow ? 22 : 8, sc = slow ? 1 : 2.3;
     if (S.fresh) S.g = { x: 130, y: 0, px: 130, py: 0, vy: 0, air: false, acc: 0, f: 0, tr: [], want: false };
     const g = S.g; if (S.fire === 'jump') g.want = true;
-    g.acc += S.dt; while (g.acc >= DT) { g.acc -= DT; if ((g.want || (b !== 1 && g.f % 26 === 6)) && !g.air) { g.vy = V0; g.air = true; } g.want = false;
+    g.acc += S.dt; while (g.acc >= DT) { g.acc -= DT; if ((g.want || (b !== 1 && g.f % 26 === 6)) && !g.air) { g.vy = V0; g.air = true; g.want = false; }
       g.tr.push([g.x, g.y, g.vy]); if (g.tr.length > 40) g.tr.shift(); g.px = g.x; g.py = g.y; g.x += VX; g.y += g.vy; if (g.air) { g.vy += GR; if (g.y >= 0) { g.y = 0; g.vy = 0; g.air = false; } } g.f++; if (g.x > 560) { g.x = g.px = 110; g.tr = []; } }
     const f = slow ? ease(g.acc / .22) : g.acc / DT, x = lerp(g.px, g.x, f), y = G + lerp(g.py, g.y, f);
     if (slow) { g.tr.slice(-4).forEach((p, i) => hero(p[0], G + p[1], .12 + i * .08)); k.rect(x + VX - 16, y + g.vy - 36, 32, 34, null, P.axis, 8, 1.5); }
     else g.tr.forEach((p, i) => { if (p[1] < 0 || g.air) k.circle(p[0], G + p[1] - 18, 2.6, P.axis); if (b === 2 && i % 3 === 0 && p[1] < 0) k.arrow(p[0], G + p[1] - 18, p[0] + VX * 1.3, G + p[1] - 18 + p[2] * 1.3, mix(P.u, P.paper, .55), 2.5); });
     if (b === 0) k.arrow(O[0], O[1], x - 4, y - 18, P.t, 3.5, { lab: ['position', '位置'], side: -1, dash: [2, 8] });
-    hero(x, y);
+    hero(x, y); if (g.want) k.tag(['jump!', '跳！'], x, y - 50, P.u, { align: 'center' }); /* a press in mid air waits for the landing */
     k.arrow(x, y - 18, x + VX * sc, y - 18 + g.vy * sc, P.u, 5, { lab: ['velocity', '速度'] });
     if (b === 2) k.arrow(x - 30, y - 30, x - 30, y - 4, P.i, 4, { lab: ['gravity', '重力'], size: 13 });
     if (b === 0) { k.cap(['Two arrows: where it is, and where it goes next', '两个箭头：它在哪里，下一刻往哪里去']); k.circle(O[0], O[1], 5, P.t); }
@@ -57,7 +57,7 @@ add('vec-ferry', { act: [['more', ['Change the current', '改变水流']]], tip:
 
 /* ------------------------------------------------------------ 2. Two motors reach every toy */
 const TOYS = [[1, 4, 'i'], [2, 1, 'j'], [3, 3, 'v'], [4, 2, 't'], [5, 4, 'u'], [6, 1, 'i'], [5, 0, 'j'], [2, 2, 'u'], [1, 0, 'v'], [6, 3, 't'], [3, 5, 'j'], [4, 4, 'i']];
-add('span-claw', { act: [['next', ['Another toy', '换一个玩具']]], tip: ['Press the button to send the claw to another toy.', '按按钮，让爪子去抓另一个玩具。'], th: [1, 2.9],
+add('span-claw', { act: [['next', ['Another toy', '换一个玩具']]], on: { next: [1, 3] }, tip: ['Press the button to send the claw to another toy.', '按按钮，让爪子去抓另一个玩具。'], th: [1, 2.9],
   draw(k, b, t, S) { const { P } = k, O = [150, 372], U = 58, at = (a, c) => [O[0] + a * U, O[1] - c * U];
     k.rect(118, 44, 428, 364, mix(P.u, P.paper, .92), P.ink, 14, 3);
     const toy = (a, c, col, dim, wig = 0) => { const [x, y] = at(a, c), fill = dim ? P.soft : mix(P[col], P.paper, .25), ln = dim ? P.line : P.ink; k.circle(x - 10, y - 11 + wig, 6, fill, ln, 2); k.circle(x + 10, y - 11 + wig, 6, fill, ln, 2); k.circle(x, y + wig, 14, fill, ln, 2); if (!dim) { k.circle(x - 5, y - 2 + wig, 1.8, P.ink); k.circle(x + 5, y - 2 + wig, 1.8, P.ink); } };
@@ -80,7 +80,7 @@ add('span-claw', { act: [['next', ['Another toy', '换一个玩具']]], tip: ['P
 
 /* ------------------------------------------------------------ 2. Three lights make every colour */
 const SUNSET = [[250, 200, 90], [252, 160, 70], [240, 110, 80], [170, 80, 130], [90, 70, 150], [245, 180, 80], [250, 130, 60], [225, 90, 90], [140, 70, 140], [70, 60, 140], [60, 110, 70], [50, 100, 60], [40, 80, 60], [35, 60, 70], [30, 45, 80], [45, 90, 55], [35, 80, 50], [30, 60, 45], [25, 45, 50], [20, 35, 60]];
-add('span-rgb', { act: [['mix', ['Another colour', '换一种颜色']]], tip: ['Press the button to mix a new colour.', '按按钮，混出一种新的颜色。'], th: [1, 1.2],
+add('span-rgb', { act: [['mix', ['Another colour', '换一种颜色']]], on: { mix: [2] }, tip: ['Press the button to mix a new colour.', '按按钮，混出一种新的颜色。'], th: [1, 1.2],
   draw(k, b, t, S) { const { P, c } = k, col = a => `rgb(${a.map(x => Math.round(x)).join(',')})`, DARK = '#0F1320';
     const lights = (r, g, bl) => { k.rect(26, 62, 330, 336, DARK, P.ink, 18, 3); c.save(); c.globalCompositeOperation = 'lighter'; k.circle(150, 190, 88, col([r, 0, 0])); k.circle(236, 190, 88, col([0, g, 0])); k.circle(193, 266, 88, col([0, 0, bl])); c.restore(); };
     const bars = (r, g, bl, y = 120) => { [[r, '#E5332B', 'R'], [g, '#15A04B', 'G'], [bl, '#2D5BE0', 'B']].forEach(([v, cc, n], i) => { const yy = y + i * 46; k.text(n, 388, yy + 15, { size: 18, w: 800, col: cc, mono: true }); k.bar(412, yy, 150, 18, v / 255, cc); k.text(String(Math.round(v)), 622, yy + 15, { size: 16, mono: true, align: 'right' }); }); };
@@ -100,7 +100,7 @@ add('span-rgb', { act: [['mix', ['Another colour', '换一种颜色']]], tip: ['
     lights(r, g, bl); bars(r, g, bl); k.rect(412, 268, 150, 26, col([r, g, bl]), P.ink, 6, 2); } });
 
 /* ------------------------------------------------------------ 3. Four numbers turn a whole picture */
-add('map-picture', { act: [['next', ['Another move', '换一种移动']]], tip: ['Press the button to try another matrix.', '按按钮，换一个矩阵试试。'], th: [1, 1.6],
+add('map-picture', { act: [['next', ['Another move', '换一种移动']]], on: { next: [0, 1, 2] }, tip: ['Press the button to try another matrix.', '按按钮，换一个矩阵试试。'], th: [1, 1.6],
   draw(k, b, t, S) { const { P } = k, C = [220, 240], U = 108, n = S.n.next || 0;
     const panel = (m, lab) => { k.note(lab || ['the four numbers', '这四个数'], 440, 176); k.mat(440, 190, m); k.arrow(483, 290, 483, 268, P.i, 3); k.arrow(555, 290, 555, 268, P.j, 3); k.note(['where one step right lands', '向右一步落在哪里'], 440, 310, { col: P.i, size: 12.5 }); k.note(['where one step up lands', '向上一步落在哪里'], 440, 330, { col: P.j, size: 12.5 }); };
     if (b === 3) { const a = .95 + .75 * Math.sin(t * 3.2), m = rot(a), sh = [200, 205], el = [248, 196]; k.cap(['An arm is a list of points, turned by a matrix', '一条手臂是一串点，由矩阵来转动']);
@@ -119,7 +119,7 @@ add('map-picture', { act: [['next', ['Another move', '换一种移动']]], tip: 
     panel(m); } });
 
 /* ------------------------------------------------------------ 3. One drawing, every size and slant */
-add('map-font', { act: [['next', ['Another matrix', '换一个矩阵']]], tip: ['Press the button to try another matrix.', '按按钮，换一个矩阵试试。'], th: [2, 5.4],
+add('map-font', { act: [['next', ['Another matrix', '换一个矩阵']]], on: { next: [2, 3] }, tip: ['Press the button to try another matrix.', '按按钮，换一个矩阵试试。'], th: [2, 5.4],
   draw(k, b, t, S) { const { P, c } = k, O = [130, 400], n = S.n.next || 0; let m = I2, U = 150, name = null;
     const base = () => { k.line(60, O[1], 400, O[1], P.axis, 2); k.circle(O[0], O[1], 4, P.ink); };
     if (b === 0) { base(); const f = k.map(I2, O[0], O[1], U), N = Math.min(R_OUT.length, Math.floor(t * 4) + 1), pts = R_OUT.slice(0, N).map(f); if (N === R_OUT.length) letterR(k, f, mix(P.ink, P.paper, .82), P.ink, 3); else k.poly(pts, null, P.ink, 3, true);

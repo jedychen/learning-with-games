@@ -19,6 +19,7 @@ Open `index.html` in a browser. It is one file and works offline, in English and
 - **Pattern hunt 形态猎手**: find 60 形态 in real charts by marking their points.
 - **Indicators 指标台**: bend a price line and watch RSI, MACD and ATR react. Includes the tested result of every signal.
 - **Atlas 形态图鉴**: all 60 shapes with a drawing, the reasoning, a trade plan, real examples and real odds.
+- **Progress code 进度码**: Settings can copy a progress code or take one from another device. It comes from `../shared/transfer.js`, which `scripts/build.js` packs into `index.html`.
 
 ## Rules the game follows
 

@@ -55,6 +55,7 @@ node --test test/        # 20 tests
 | `src/fx.js` | Sound (generated in the browser, no audio files), confetti, count-up numbers. |
 | `src/play.js` | The library playgrounds: rule sliders, time machine, Swiss switchboard, grid painter, colour lab. |
 | `src/drills.js`, `src/studio.js`, `src/app.js`, `src/gloss.js` | Practice rounds and the sprint, the editor and free studio, screens and badges, glossary panel. |
+| `../shared/transfer.js` | The progress code under Settings (move progress to another device). Shared by all the games and packed into `index.html` by the build. |
 
 The tests check, among other things, that in every "which is better" pair the good page passes all checks and the other fails exactly one; that each job's reference solution passes all 13 checks in both languages; that quiz answers stay away from the borders between options; and that every text exists in both languages.
 

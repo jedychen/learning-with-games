@@ -483,8 +483,8 @@ const LA_TERMS = [
       '它像在计算器上反复按等号键：每按一次，同样的运算就再做一遍。'],
     ex: ['[2 0; 0 3] applied twice is [4 0; 0 9], and three times is [8 0; 0 27]. The quarter turn [0 −1; 1 0] applied 4 times is [1 0; 0 1].',
       '[2 0; 0 3]做两次是[4 0; 0 9]，做三次是[8 0; 0 27]。四分之一圈[0 −1; 1 0]做4次就是[1 0; 0 1]。'],
-    trap: ['For most matrices you cannot just raise each number to the power. [1 1; 0 1] applied twice is [1 2; 0 1], not [1 1; 0 1]. That shortcut works only for diagonal matrices.',
-      '对大多数矩阵，不能直接把每个数各自乘方。[1 1; 0 1]做两次是[1 2; 0 1]，不是[1 1; 0 1]。只有对角矩阵才可以这样算。'] },
+    trap: ['For most matrices you cannot just raise each number to the power. [1 1; 0 1] applied twice is [1 2; 0 1], not [1 1; 0 1]. That shortcut is safe for diagonal matrices.',
+      '对大多数矩阵，不能直接把每个数各自乘方。[1 1; 0 1]做两次是[1 2; 0 1]，不是[1 1; 0 1]。对角矩阵可以这样算。'] },
 
   /* ---------- basis ---------- */
   { id: 'coordinates', ch: 'basis',

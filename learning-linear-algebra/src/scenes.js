@@ -1,6 +1,9 @@
 /* Scenes: the moving picture beside every real-life story.
    A story has four paragraphs; a scene has four beats, one for each paragraph, and follows the text.
-   A scene is { act: [[key, [English, 中文]]], drag: true, tip: [English, 中文], th: [beat, seconds], draw(k, b, t, S) }:
+   A scene is { act: [[key, [English, 中文]]], on: { key: [beats] }, drag: true, tip: [English, 中文], th: [beat, seconds], draw(k, b, t, S) }:
+     on  the beats in which a button changes the picture; the button is shown only there (not given: all four).
+         For a scene with drag, on.drag lists the beats in which the pointer does something.
+         scripts/check-scenes.js presses everything and fails when this list is wrong.
      k   the drawing kit below (k.c is the canvas context, k.P the colours of the page)
      b   the beat, 0 to 3;  t  seconds since the beat began
      S   what the scene remembers: S.fresh (first frame of a beat), S.dt, S.now, S.fire (a button pressed this frame),
@@ -74,6 +77,8 @@ function letterR(k, f, fill, stroke, lw = 2.5) { const c = k.c, a = R_OUT.map(f)
 /* ---------- the list of scenes ---------- */
 const SC = {};
 const add = (id, sc) => { SC[id] = sc; };
+/* is this button (or 'drag') of use in this beat? */
+const shown = (sc, key, b) => !sc.on || !sc.on[key] || sc.on[key].includes(b);
 
 /* a fresh memory for a scene */
 const mem = () => ({ now: 0, dt: 0, t: 0, b: -1, fresh: true, fire: null, n: {}, px: null, py: null, tap: null, live: 1e9, down: false });
@@ -88,7 +93,7 @@ function mount(cv, id, lang, o = {}) { const sc = SC[id]; if (!sc || !cv.getCont
   /* with reduced motion the picture moves for a few seconds after each page turn or touch, then rests */
   const go = () => { wake = S.now + 5; if (!raf && !dead) raf = requestAnimationFrame(tick); };
   const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
-  cv.addEventListener('pointerdown', e => { const p = at(e); S.px = p[0]; S.py = p[1]; S.tap = p; S.down = true; S.live = 0; if (sc.drag) { try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } e.preventDefault(); } else if (sc.act) api.act(sc.act[0][0]); go(); });
+  cv.addEventListener('pointerdown', e => { const p = at(e); S.px = p[0]; S.py = p[1]; S.tap = p; S.down = true; S.live = 0; if (sc.drag) { try { cv.setPointerCapture(e.pointerId); } catch (x) { /* fine */ } e.preventDefault(); } else if (sc.act && shown(sc, sc.act[0][0], b)) api.act(sc.act[0][0]); go(); });
   cv.addEventListener('pointermove', e => { if (!sc.drag || (e.pointerType !== 'mouse' && !S.down)) return; const p = at(e); S.px = p[0]; S.py = p[1]; S.live = 0; go(); });
   const up = () => { S.down = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => { if (!S.down) S.live = Math.max(S.live, 1.2); });
   if (sc.drag) cv.style.touchAction = 'none';
@@ -100,6 +105,6 @@ function still(cv, id, lang, o = {}) { const sc = SC[id]; if (!sc || !cv.getCont
   const w = cv.clientWidth || 240, r = Math.min(2, root.devicePixelRatio || 1); cv.width = Math.round(w * r); cv.height = Math.round(w * r * H / W); c.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
   const k = kit(c, pal(cv), lang, font), S = mem(), th = sc.th || [1, 1.5], b = o.beat == null ? th[0] : o.beat, sec = o.sec == null ? th[1] : o.sec; if (!o.loud) k.cap = k.note = () => {}; /* too small to read on a card */ for (let i = 0, n = Math.round(sec * 20); i <= n; i++) frame(k, sc, b, S, .05); }
 
-root.SCENES = { add, mount, still, list: SC, kit, mem, frame, W, H, h: { W, H, TAU, clamp, lerp, ease, seg, rnd, mix, fmt, rot, mm, ap, det, mlerp, I2, ring, photo, photoAt, letterR, R_OUT, R_IN } };
+root.SCENES = { add, shown, mount, still, list: SC, kit, mem, frame, W, H, h: { W, H, TAU, clamp, lerp, ease, seg, rnd, mix, fmt, rot, mm, ap, det, mlerp, I2, ring, photo, photoAt, letterR, R_OUT, R_IN } };
 if (typeof module !== 'undefined') module.exports = root.SCENES;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

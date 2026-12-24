@@ -163,13 +163,27 @@ test('stories: every file passes the story checker, two stories for every thinke
 test('stories: the teaser never gives the thinker away, no quotation from the recent dead', () => {
   for (const s of P.STORIES) { const t = P.t(s.by), names = [t.n[0], t.n[1], ...t.n[0].replace(/\(.*?\)/g, ' ').split(/\s+/).filter(w => w.length > 3 && /^[A-Z]/.test(w))];
     for (const n of names) { assert.ok(!s.hook[0].includes(n), `${s.id} hook names ${n}`); assert.ok(!s.hook[1].includes(t.n[1]), `${s.id} hook names the thinker`); }
-    if (t.y[1] == null || t.y[1] > 1900) for (const p of [...s.s, s.so, s.hook]) assert.ok(!/["“”「」『』]/.test(p[0] + p[1]), `${s.id} quotes someone who died after 1900`); }
+    if (t.y[1] == null || t.y[1] > 1900) for (const p of [...s.s, s.hook]) assert.ok(!/["“”「」『』]/.test(p[0] + p[1]), `${s.id} quotes someone who died after 1900`); }
 });
-test('stories: Whose story? is fair, and the guess has one right idea and two far ones', () => {
+test('stories: a story page is the story and the thinker\'s philosophy with their own words, and nothing else', () => {
+  const app = src('app.js');
+  for (const s of P.STORIES) { assert.ok(s.s.length >= 6 && s.s.length <= 9, s.id + ' paragraphs'); assert.ok(!('so' in s) && !('take' in s), s.id + ' has no "so" and no "take"'); }
+  assert.ok(/function storyHTML[\s\S]{0,700}class="sttext"[\s\S]{0,200}\$\{o\.inline \? '' : philHTML\(x\)\}/.test(app), 'story, then philosophy');
+  assert.ok(/function philHTML\(x\)[^\n]*x\.one[^\n]*x\.ideas\.map[^\n]*refHTML\(i\)/.test(app), 'the philosophy comes from the thinker record, each idea with its reference');
+  assert.ok(!/guess|grewOut|theIdea|stso|sttake|takeHTML/.test(app + src('drills.js') + src('play.js') + src('core.js') + src('style.css')), 'no guess quiz, no explanation boxes and no takeaways around a story');
+  for (const k of ['philOf', 'trFrom']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], 'label ' + k);
+  for (const k of ['grewOut', 'theIdea', 'guessAsk', 'guessSkip', 'takeaways']) assert.ok(!TEXT.ui[k], 'old label ' + k);
+});
+test('names: the original name stands beside the translated one', () => {
+  const zh = id => V.origName(P.t(id), 1), en = id => V.origName(P.t(id), 0);
+  assert.strictEqual(zh('socrates'), 'Socrates'); assert.strictEqual(zh('kant'), 'Immanuel Kant'); assert.strictEqual(zh('laozi'), ''); assert.strictEqual(zh('dogen'), '');
+  assert.strictEqual(en('laozi'), P.t('laozi').n[1]); assert.strictEqual(en('socrates'), ''); assert.strictEqual(en('buddha'), '');
+  for (const t of P.T) { assert.ok(/[A-Za-z]/.test(t.n[0]) && /[\u4e00-\u9fff]/.test(t.n[1]), t.id); if (t.trad === 'china') assert.ok(en(t.id), t.id); else if (t.trad !== 'japan') assert.ok(zh(t.id), t.id); }
+  assert.ok(V.origText(P.t('socrates'), 1) === '（Socrates）' && V.origText(P.t('laozi'), 0) === ` (${P.t('laozi').n[1]})` && V.orig(P.t('laozi'), 1) === '');
+});
+test('stories: Whose story? is fair', () => {
   for (const seed of SEEDS.slice(0, 200)) { const q = P.Q.story(P.rng(seed)), t = P.t(q.t), st = P.story(q.s);
     assert.strictEqual(st.by, q.t); assert.strictEqual(new Set(q.opts).size, 4); assert.strictEqual(q.opts[q.a], q.t); for (const o of q.opts) if (o !== q.t) assert.ok(!P.near(t, P.t(o)), `${q.t} / ${o}`); }
-  for (const s of P.STORIES) { const g = P.guess(s, 7), t = P.t(s.by); assert.strictEqual(g.opts.length, 3); assert.deepStrictEqual(g.opts[g.a], [s.by, s.idea]); assert.strictEqual(new Set(g.opts.map(o => o[0])).size, 3);
-    for (const [id, k] of g.opts) { assert.ok(P.t(id).ideas[k]); if (id !== s.by) assert.ok(!P.near(t, P.t(id))); } assert.deepStrictEqual(P.guess(s, 7), g); }
   const r = P.round('story', 5, 8); assert.strictEqual(r.length, 8); assert.strictEqual(new Set(r.map(q => q.s)).size, 8);
   const pool = ['socrates', 'confucius', 'kant', 'mill', 'zhuangzi']; for (const q of P.round('story', 9, 5, pool)) assert.ok(pool.includes(q.t));
 });
@@ -178,4 +192,103 @@ test('stories: next unread, story of the day, and both looks draw', () => {
   const days = new Set(); for (let d = 1; d <= 28; d++) { const s = P.storyOfDay(20270100 + d); assert.ok(s && P.story(s.id)); days.add(s.id); } assert.ok(days.size >= 20, 'a different story most days');
   for (const th of ['paper', 'night']) { V.theme(th); for (const l of LB.LIST) { const svg = V.scene(l.id, {}, 0); assert.ok(svg && !/undefined|NaN/.test(svg), `${th} ${l.id}`); } assert.ok(!/undefined|NaN/.test(V.seal(P.T[0], 0))); } V.theme('paper');
   const app = src('app.js'); assert.ok(app.includes("M.theme !== 'dark'") && app.includes("V.theme(M.theme === 'dark' ? 'night' : 'paper')"), 'paper unless night was chosen');
+});
+
+/* ---------- moving between screens ---------- */
+test('moving: one click does one thing, and every deeper screen has a marked way back', () => {
+  const app = src('app.js'), code = [app, src('drills.js'), src('play.js')].join('\n');
+  /* one listener in app.js opens stories and cards from data-st, data-t, data-i and data-s. Nothing else may put its own click on those names. */
+  assert.ok(/closest\('\[data-t\],\[data-i\],\[data-s\],\[data-st\]'\)/.test(app), 'the one listener');
+  const second = code.match(/\$\$?\('[^']*\[data-(st|t|i|s)[\]=][^']*'[^;]*?\.(onclick|addEventListener)/g);
+  assert.strictEqual(second, null, 'a second click handler on a card-opening name: ' + second);
+  /* an answer button is never named like a story */
+  assert.ok(!/data-st="\$\{i\}"/.test(code), 'an answer button must not be named like a story');
+  /* a click whose control was replaced, or whose id is not real, is left alone */
+  assert.ok(app.includes('!b.isConnected') && app.includes('if (P.story(d.st)) go('), 'the listener checks before it acts');
+  /* the way back: marked on the story, the puzzle, ask the sages, a question's steps, a round, the sprint and the result page */
+  for (const [f, n] of [['app.js', 5], ['play.js', 2], ['drills.js', 1]]) assert.ok((src(f).match(/data-back/g) || []).length >= n, f + ' marks its ways back');
+  assert.ok(!/onclick = \(\) => (c\.)?go\('(labs|gym)'\)/.test(src('drills.js')) && !/#(lbk|abk)'\)\.onclick = \(\) => c\.go\(/.test(src('play.js')) && !/#(stall|jb)'\)\.onclick = \(\) => go\(/.test(app), 'a way back returns to the place it came from, not to a fixed screen');
+  for (const k of ['back', 'backHome', 'backGym', 'backLib', 'backMe', 'backJourney', 'allLabs', 'allJourneys', 'allStoriesShort']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], 'label ' + k);
+  /* the browser's own Back follows the same trail: every refresh and every card keeps the browser's history in step,
+     a Back press is handled by stepping back on the screen, and each history call is guarded */
+  assert.ok(/function refresh\(\) \{ if \(ROOT\.includes\(view\)\) trail\.length = 0; hsync\(\);/.test(app), 'refresh keeps the history in step');
+  assert.ok((app.match(/hsync\(\)/g) || []).length >= 7, 'cards and settings keep the history in step');
+  assert.ok(/addEventListener\('popstate'/.test(app) && /function hstep\(\)[\s\S]{0,400}\$\('\[data-back\]'\)/.test(app), 'a Back press uses the way back on the screen');
+  assert.ok(/try \{ while \(p < want\) \{ history\.pushState\(\{ ta: p \+ 1 \}, ''\); if \(hpos\(\) !== p \+ 1\) break;/.test(app), 'history calls are guarded and checked');
+  assert.ok(!/pushState\([^)]*,\s*''\s*,/.test(app), 'the address never changes');
+  /* the walk that presses every control exists and can be read */
+  new Function(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'walk.browser.js'), 'utf8'));
+});
+
+/* ---------- the star map as a chart of lives: frozen ruler, dynasties, a line for every life ---------- */
+test('periods: every tradition has its dynasties or ages in order, named in both languages', () => {
+  assert.deepStrictEqual(Object.keys(P.PERIODS).sort(), V.BANDS.slice().sort());
+  for (const k of V.BANDS) { const rows = P.PERIODS[k]; assert.ok(rows.length >= 4, k); assert.strictEqual(new Set(rows.map(q => q[0])).size, rows.length, k + ' keys repeat');
+    rows.forEach((q, i) => { const end = q[2] == null ? P.NOW : q[2]; assert.ok(Number.isInteger(q[1]) && q[1] < end, `${k} ${q[0]} years`); if (q[2] == null) assert.strictEqual(i, rows.length - 1, `${k} ${q[0]}: only the last period is still going`);
+      for (const n of [q[3], q[4]]) { assert.ok(n && n[0] && n[1] && /[A-Za-z]/.test(n[0]) && /[\u4e00-\u9fff]/.test(n[1]), `${k} ${q[0]} names`); assert.ok(!/[\u2013\u2014]/.test(n[0]), `${k} ${q[0]}: dash in the English name`); }
+      assert.ok(q[4][0].length <= q[3][0].length && q[4][1].length <= q[3][1].length, `${k} ${q[0]}: the short name is longer`);
+      /* neighbours meet: a few overlap or leave a gap of some years by convention, never more than ten */
+      if (i) { const p = rows[i - 1]; assert.ok(q[1] > p[1], `${k} ${q[0]} out of order`); assert.ok(Math.abs(q[1] - p[2]) <= 10, `${k} ${p[0]} and ${q[0]} do not meet`); } }); }
+  assert.strictEqual(P.span(-551, -479, 0), '551–479 BCE'); assert.strictEqual(P.span(-770, -476, 1), '前770—前476'); assert.strictEqual(P.span(-202, 220, 0), '202 BCE–220 CE'); assert.strictEqual(P.span(1949, null, 0), 'since 1949'); assert.strictEqual(P.span(1949, null, 1), '1949年至今'); assert.strictEqual(P.span(-600, -322, 1, 1), '约前600—前322');
+});
+test('periods: every thinker lived in at least one, and the well-known cases read right', () => {
+  for (const t of P.T) { const v = P.lived(t, 2026), d = t.y[1] == null ? 2026 : t.y[1]; assert.ok(v.main.length >= 1 && v.all.length >= v.main.length, t.id);
+    for (const q of v.all) { assert.ok(P.PERIODS[t.trad].includes(q), t.id); assert.ok(q[1] < d && (q[2] == null ? 2026 : q[2]) > t.y[0], `${t.id} never saw ${q[0]}`); }
+    for (const q of v.main) assert.ok(v.all.includes(q), t.id);
+    for (const l of [0, 1]) for (const full of [false, true]) { const s = P.livedText(t, l, 2026, full); assert.ok(s && s.length >= 1 && !/undefined|null/.test(s), `${t.id} ${l}`); } }
+  const zh = id => P.livedText(P.t(id), 1, 2026), en = id => P.livedText(P.t(id), 0, 2026);
+  assert.deepStrictEqual(['confucius', 'mencius', 'huineng', 'zhuxi', 'wangyangming', 'hushi', 'dogen', 'avicenna', 'kant', 'socrates'].map(zh), ['春秋', '战国', '唐', '南宋', '明', '民国', '镰仓', '阿拔斯王朝', '启蒙时代', '古典时期']);
+  assert.deepStrictEqual(['confucius', 'zhuxi', 'kant', 'marcus', 'nishida'].map(en), ['Spring and Autumn', 'Southern Song', 'Enlightenment', 'Roman Empire', 'Meiji to Shōwa']);
+  assert.strictEqual(P.livedText(P.t('kant'), 1, 2026, true), '启蒙时代'); assert.strictEqual(P.livedText(P.t('confucius'), 0, 2026, true), 'Spring and Autumn period'); assert.strictEqual(zh('fengyoulan'), '民国至当代');
+});
+test('chart of lives: every life has a place in its own band, no two lives in a row overlap, time runs left to right', () => {
+  for (const l of [0, 1]) for (const GUT of [104, 62]) { const K = V.lives(P.T, { l, GUT, now: 2026 }); assert.strictEqual(Object.keys(K.pos).length, 57); assert.deepStrictEqual(K.bands.map(b => b.k), V.BANDS);
+    /* the ruler: one pixel is never two years' worth of going backwards, and a place on it reads back as its year */
+    for (let y = K.Y0 + 1; y <= K.Y1; y++) assert.ok(K.x(y) > K.x(y - 1), 'time runs left to right at ' + y); for (const y of [-551, -27, 1, 618, 1200, 1724, 1949, 2026]) assert.ok(Math.abs(K.year(K.x(y)) - y) < 1e-6, 'year ' + y);
+    assert.ok(K.x(K.Y0) > GUT + 20 && K.x(K.Y1) < K.W, 'the ruler fits between the frozen names and the right edge'); assert.ok(K.Y1 > 2026 && K.Y0 < Math.min(...P.T.map(t => t.y[0])));
+    for (const t of P.T) { const p = K.pos[t.id], b = K.bands.find(q => q.k === t.trad), d = t.y[1] == null ? 2026 : t.y[1]; assert.strictEqual(p.b, t.trad);
+      assert.ok(Math.abs(p.x - K.x(t.y[0])) < 1e-6 && Math.abs(p.x1 - K.x(d)) < 1e-6 && p.len > 0, `${t.id}: the line runs from birth to death`); assert.ok(p.w >= p.len && p.w >= p.lw && p.x + p.w < K.W, `${t.id} footprint`);
+      assert.ok(p.y >= b.y + K.RIB && p.y + K.ROW <= b.y + b.h + 6, `${t.id} outside its band`); assert.strictEqual(p.text.length, 3); for (const s of p.text) assert.ok(s && !/undefined|null|NaN/.test(s), t.id); assert.strictEqual(p.text[2], P.livedText(t, l, 2026)); }
+    for (const a of P.T) for (const b of P.T) if (a.id < b.id && a.trad === b.trad) { const p = K.pos[a.id], q = K.pos[b.id]; if (p.r === q.r) assert.ok(p.x + p.w + 8 <= q.x || q.x + q.w + 8 <= p.x, `${a.id} on top of ${b.id}`); }
+    let top = K.RUL; for (const b of K.bands) { assert.strictEqual(b.y, top); top += b.h; assert.ok(b.rows >= 1 && b.h >= K.RIB + K.ROW); } assert.strictEqual(K.H, top); }
+});
+test('chart of lives: the ticks of the ruler ascend, and each ribbon holds its periods side by side', () => {
+  for (const l of [0, 1]) { const K = V.lives(P.T, { l, now: 2026 }), big = K.ticks.filter(k => k.big);
+    for (let i = 1; i < K.ticks.length; i++) { assert.ok(K.ticks[i].x > K.ticks[i - 1].x && K.ticks[i].y > K.ticks[i - 1].y, 'ticks ascend'); } for (let i = 1; i < big.length; i++) assert.ok(big[i].x - big[i - 1].x >= 58, `labels ${big[i - 1].y} and ${big[i].y} too close`);
+    assert.ok(big.length >= 30 && K.ticks.length > big.length * 2); assert.ok(!K.ticks.some(k => k.y === 0), 'there is no year 0'); const turn = K.ticks.filter(k => k.turn); assert.ok(turn.length === 1 && turn[0].y === 1 && turn[0].big, 'the year 1 is marked as the turn from BCE to CE');
+    assert.strictEqual(K.ticks.filter(k => k.edge).length, K.scale.length - 1, 'a mark wherever the pace of the ruler changes');
+    const ids = new Set();
+    for (const b of K.bands) { assert.ok(b.segs.length >= 4, b.k); b.segs.forEach((s, i) => { assert.ok(!ids.has(s.id)); ids.add(s.id); assert.ok(s.w > 0 && s.x >= K.x(K.Y0) - 1e-6 && s.x + s.w <= K.x(2026) + 1e-6, s.id); assert.strictEqual(s.alt, i % 2); assert.ok(s.yrs && P.PERIODS[b.k].includes(s.q)); if (i) { const p = b.segs[i - 1]; assert.ok(s.x >= p.x + p.w - 1e-6, `${p.id} runs into ${s.id}`); } if (s.name) assert.ok([s.q[3][l], s.q[4][l]].includes(s.name)); if (s.showYrs) assert.ok(s.name); });
+      /* every period a thinker mostly lived in is drawn, so the life can be seen sitting inside it */
+      for (const t of P.T.filter(q => q.trad === b.k)) for (const q of P.lived(t, 2026).main) { const s = b.segs.find(g => g.q === q); assert.ok(s, `${t.id}: ${q[0]} is not drawn`); assert.ok(s.x < K.pos[t.id].x1 && s.x + s.w > K.pos[t.id].x - 4, `${t.id} is drawn outside ${q[0]}`); } }
+    /* the periods people look for can be read on the ribbon in both languages */
+    for (const id of ['china:chunqiu', 'china:zhanguo', 'china:tang', 'china:nansong', 'china:ming', 'china:minguo', 'japan:kamakura', 'islam:abbasid', 'greek:classical', 'europe:enlight', 'europe:coldwar']) assert.ok(K.bands.some(b => b.segs.some(s => s.id === id && s.name)), id + ' has no name on its ribbon'); }
+});
+test('chart of lives: the page freezes the ruler, the names and the ribbons, and shows the period on the card', () => {
+  const css = src('style.css'), play = src('play.js'), rule = sel => { const m = css.match(new RegExp('(?:^|[}\\n] ?)' + sel.replace(/[.]/g, '\\.') + ' \\{([^}]*)\\}')); assert.ok(m, 'no style for ' + sel); return m[1]; };
+  assert.ok(/overflow: auto/.test(rule('.skywrap')), 'one scroll box');
+  assert.ok(/position: sticky; top: 0/.test(rule('.skrul')), 'the ruler of years is frozen on top'); assert.ok(/position: sticky; left: 0/.test(rule('.skrul .skcorner')));
+  assert.ok(/position: sticky; left: 0/.test(rule('.skgutw')), 'the tradition names are frozen on the left'); assert.ok(/position: sticky; top: var\(--rul\)/.test(rule('.skgut b')) && /position: sticky; top: var\(--rul\)/.test(rule('.skrib')), 'names and ribbons stop under the ruler');
+  assert.ok(/position: sticky; left: 0; bottom: 0/.test(rule('.skstat')), 'the reading line is frozen at the bottom'); assert.ok(/position: sticky; left:/.test(rule('.skseg span')), 'a period name slides to stay in view');
+  /* nothing between a frozen part and the scroll box may clip, or the part comes loose */
+  for (const sel of ['.sky', '.skband', '.skgut', '.skrib']) assert.ok(!/overflow/.test(rule(sel)), sel + ' must not set overflow'); assert.ok(/overflow: clip/.test(rule('.skseg')), 'a period clips its name without becoming a scroll box');
+  assert.ok(/scroll-margin:/.test(rule('.star')), 'a life brought into view is not left under the frozen parts');
+  assert.ok(play.includes('V.lives(P.T') && /class="skseg a\$\{s\.alt\}" data-per=/.test(play) && /<button class="skseg/.test(play), 'periods are real buttons'); assert.ok(/<button class="star [^`]*data-t="\$\{th\.id\}"/.test(play), 'a life opens its card through the one listener');
+  assert.ok(src('app.js').includes('P.livedText(x, M.lang, undefined, true)'), 'the thinker card names the period');
+  for (const k of ['skyYear', 'skyToday', 'skyHint', 'skyLived', 'skyElse', 'skyAlive', 'skyNone', 'skyClear', 'keyLife', 'keyApprox', 'keyPer', 'timeLead', 'timeNote']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], 'label ' + k);
+});
+test('chart of lives: its styles keep to themselves', () => {
+  /* The chart once named its grid lines and periods like the glossary text and the settings switch, and its styles bent both.
+     Every rule in its block must start from a name of its own, and no other screen may use one of those names. */
+  const css = src('style.css'), a = css.indexOf('/* the star map as a chart of lives.'), b = css.indexOf('.whogrid {'); assert.ok(a > 0 && b > a, 'the block of the chart');
+  const block = css.slice(a, b).replace(/\/\*[\s\S]*?\*\//g, ''), mine = new Set();
+  for (const m of block.matchAll(/(?:^|\})\s*([^{}]+)\{/g)) for (const sel of m[1].split(',')) { const s = sel.trim().replace(/^\[data-theme='dark'\] |^:lang\(zh\) /, ''); assert.ok(/^\.(sk[a-z]+|star)(?![\w-])/.test(s), 'a chart style that could reach another screen: ' + sel.trim()); for (const c of s.match(/\.[a-z][\w-]*/g)) if (/^\.sk/.test(c)) mine.add(c.slice(1)); }
+  assert.ok(mine.size >= 15 && mine.has('skseg') && mine.has('skgl'));
+  const rest = css.slice(0, a) + css.slice(b); for (const c of mine) if (!['sky', 'skywrap', 'skykey', 'skstat', 'skgut', 'skrul', 'skcorner'].includes(c)) assert.ok(!new RegExp('\\.' + c + '(?![\\w-])').test(rest), `.${c} is styled outside the chart too`);
+  const play = src('play.js'), i = play.indexOf('/* the star map, drawn as a chart of lives'), j = play.indexOf('/* the whole sky at a glance'); assert.ok(i > 0 && j > i);
+  const other = [src('app.js'), src('drills.js'), play.slice(0, i), play.slice(j)].join('\n'), used = new Set(); for (const m of other.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/[\s${}?:'`]+/)) if (c) used.add(c);
+  for (const c of ['gl', 'seg', 'big', 'sm', 'on', 'lk', 'chip', 'opt', 'row', 'btn']) assert.ok(used.has(c), 'the other screens use ' + c);
+  for (const c of mine) if (!['sky', 'skywrap', 'skykey'].includes(c)) assert.ok(!used.has(c), `another screen uses the chart's name ${c}`);
+  /* the two names that were bent keep their own rules */
+  assert.ok(/\.seg \{ display: flex; border: 1px solid var\(--line\); \}/.test(rest), 'the settings switch'); assert.ok(!/(^|[\s}])\.gl \{/.test(css), 'glossary text is left unstyled');
 });

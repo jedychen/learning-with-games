@@ -26,10 +26,41 @@ P.ERAS = { ancient: { n: ['Ancient', '古代'], r: ['before 500 CE', '公元500�
 P.AREAS = { ethics: ['Ethics', '伦理'], knowledge: ['Knowledge', '知识'], reality: ['Reality', '实在'], self: ['Self and mind', '自我与心灵'], society: ['Society', '社会与政治'], meaning: ['Meaning', '人生意义'], logic: ['Logic', '逻辑'] };
 P.side = t => P.TRADS[t.trad].side;
 
+/* ---------- the age each thinker lived in ----------
+   One row of periods for each tradition, in order of time: [key, first year, last year (null: still going), [English, 中文], [short English, 短中文], rough dates].
+   For China and Japan these are the dynasties and reign periods; elsewhere they are the names historians usually give the age.
+   The years are the common textbook ones. Every border is a convention, and the earliest are rough. */
+P.PERIODS = {
+  china: [['chunqiu', -770, -476, ['Spring and Autumn period', '春秋时期'], ['Spring and Autumn', '春秋']], ['zhanguo', -475, -221, ['Warring States period', '战国时期'], ['Warring States', '战国']], ['qin', -221, -207, ['Qin dynasty', '秦朝'], ['Qin', '秦']], ['han', -202, 220, ['Han dynasty', '汉朝'], ['Han', '汉']],
+    ['weijin', 220, 589, ['Wei, Jin, Northern and Southern dynasties', '魏晋南北朝'], ['Six Dynasties', '魏晋南北朝']], ['sui', 581, 618, ['Sui dynasty', '隋朝'], ['Sui', '隋']], ['tang', 618, 907, ['Tang dynasty', '唐朝'], ['Tang', '唐']], ['wudai', 907, 960, ['Five Dynasties and Ten Kingdoms', '五代十国'], ['Five Dynasties', '五代']],
+    ['beisong', 960, 1127, ['Northern Song dynasty', '北宋'], ['Northern Song', '北宋']], ['nansong', 1127, 1279, ['Southern Song dynasty', '南宋'], ['Southern Song', '南宋']], ['yuan', 1271, 1368, ['Yuan dynasty', '元朝'], ['Yuan', '元']], ['ming', 1368, 1644, ['Ming dynasty', '明朝'], ['Ming', '明']], ['qing', 1644, 1912, ['Qing dynasty', '清朝'], ['Qing', '清']],
+    ['minguo', 1912, 1949, ['Republican era', '民国时期'], ['Republic', '民国']], ['dangdai', 1949, null, ['Contemporary China', '当代'], ['Contemporary', '当代']]],
+  japan: [['jomon', -14000, -300, ['Jōmon period', '绳文时代'], ['Jōmon', '绳文'], 1], ['yayoi', -300, 250, ['Yayoi period', '弥生时代'], ['Yayoi', '弥生'], 1], ['kofun', 250, 538, ['Kofun period', '古坟时代'], ['Kofun', '古坟'], 1], ['asuka', 538, 710, ['Asuka period', '飞鸟时代'], ['Asuka', '飞鸟']], ['nara', 710, 794, ['Nara period', '奈良时代'], ['Nara', '奈良']],
+    ['heian', 794, 1185, ['Heian period', '平安时代'], ['Heian', '平安']], ['kamakura', 1185, 1333, ['Kamakura period', '镰仓时代'], ['Kamakura', '镰仓']], ['muromachi', 1336, 1573, ['Muromachi period', '室町时代'], ['Muromachi', '室町']], ['azuchi', 1573, 1603, ['Azuchi-Momoyama period', '安土桃山时代'], ['Azuchi-Momoyama', '安土桃山']],
+    ['edo', 1603, 1868, ['Edo period', '江户时代'], ['Edo', '江户']], ['meiji', 1868, 1912, ['Meiji era', '明治时代'], ['Meiji', '明治']], ['taisho', 1912, 1926, ['Taishō era', '大正时代'], ['Taishō', '大正']], ['showa', 1926, 1989, ['Shōwa era', '昭和时代'], ['Shōwa', '昭和']], ['heisei', 1989, 2019, ['Heisei era', '平成时代'], ['Heisei', '平成']], ['reiwa', 2019, null, ['Reiwa era', '令和时代'], ['Reiwa', '令和']]],
+  india: [['vedic', -1500, -600, ['Vedic period', '吠陀时代'], ['Vedic', '吠陀'], 1], ['janapada', -600, -322, ['Mahajanapadas, the sixteen great states', '十六雄国时期'], ['Sixteen great states', '十六雄国'], 1], ['maurya', -322, -185, ['Maurya Empire', '孔雀王朝'], ['Maurya', '孔雀王朝']],
+    ['kushan', -185, 320, ['Shunga, Satavahana and Kushan kingdoms', '巽伽、百乘与贵霜诸王朝'], ['Satavahana and Kushan', '百乘与贵霜']], ['gupta', 320, 550, ['Gupta Empire', '笈多王朝'], ['Gupta', '笈多王朝']], ['regional', 550, 1206, ['Early medieval kingdoms', '中古早期诸王国'], ['Early medieval kingdoms', '中古诸王国']],
+    ['delhi', 1206, 1526, ['Delhi Sultanate', '德里苏丹国'], ['Delhi Sultanate', '德里苏丹国']], ['mughal', 1526, 1857, ['Mughal Empire', '莫卧儿帝国'], ['Mughal', '莫卧儿']], ['raj', 1858, 1947, ['British India', '英属印度'], ['British India', '英属印度']], ['free', 1947, null, ['Independent India', '独立后的印度'], ['Independent India', '独立以后']]],
+  islam: [['rashidun', 632, 661, ['Rashidun Caliphate', '正统哈里发时期'], ['Rashidun', '正统哈里发']], ['umayyad', 661, 750, ['Umayyad Caliphate', '倭马亚王朝'], ['Umayyad', '倭马亚']], ['abbasid', 750, 1258, ['Abbasid Caliphate', '阿拔斯王朝'], ['Abbasid Caliphate', '阿拔斯王朝']],
+    ['mamluk', 1258, 1517, ['Ilkhanate and Mamluk era', '伊儿汗国与马穆鲁克时期'], ['Ilkhanate and Mamluk', '伊儿汗与马穆鲁克']], ['ottoman', 1517, 1922, ['Ottoman, Safavid and Mughal empires', '奥斯曼、萨法维与莫卧儿帝国'], ['Ottoman era', '奥斯曼时期']], ['states', 1922, null, ['Modern states', '现代诸国'], ['Modern states', '现代诸国']]],
+  greek: [['archaic', -800, -480, ['Archaic Greece', '希腊古风时期'], ['Archaic Greece', '古风时期'], 1], ['classical', -480, -323, ['Classical Greece', '希腊古典时期'], ['Classical Greece', '古典时期']], ['hellenistic', -323, -30, ['Hellenistic period', '希腊化时期'], ['Hellenistic', '希腊化时期']], ['rome', -27, 476, ['Roman Empire', '罗马帝国'], ['Roman Empire', '罗马帝国']]],
+  europe: [['rome', -27, 476, ['Roman Empire', '罗马帝国'], ['Roman Empire', '罗马帝国']], ['medieval', 476, 1400, ['Middle Ages', '中世纪'], ['Middle Ages', '中世纪']], ['renaissance', 1400, 1600, ['Renaissance', '文艺复兴时期'], ['Renaissance', '文艺复兴']], ['science', 1600, 1700, ['Scientific Revolution', '科学革命时代'], ['Scientific Revolution', '科学革命']],
+    ['enlight', 1700, 1789, ['Age of Enlightenment', '启蒙时代'], ['Enlightenment', '启蒙时代']], ['industry', 1789, 1914, ['Age of revolution and industry', '革命与工业时代'], ['Revolution and industry', '革命与工业']], ['wars', 1914, 1945, ['The two world wars', '两次世界大战时期'], ['World wars', '两次大战']],
+    ['coldwar', 1945, 1991, ['Cold War', '冷战时期'], ['Cold War', '冷战']], ['after', 1991, null, ['After the Cold War', '冷战之后'], ['Post-Cold War', '冷战之后']]] };
+P.NOW = new Date().getFullYear();
+/* which periods a life touched (all), and which it was mostly lived in (main): the ones that hold a quarter or more of the grown-up years */
+P.lived = (t, now = P.NOW) => { const b = t.y[0], d = t.y[1] == null ? now : t.y[1], ov = (q, lo, hi) => Math.max(0, Math.min(hi, q[2] == null ? now : q[2]) - Math.max(lo, q[1]));
+  const all = P.PERIODS[t.trad].filter(q => ov(q, b, d) > 0), lo = Math.min(b + 18, d - 1), main = all.filter(q => ov(q, lo, d) >= (d - lo) * .25);
+  return { all, main: main.length ? main : all.slice().sort((p, q) => ov(q, lo, d) - ov(p, lo, d)).slice(0, 1) }; };
+P.livedText = (t, l, now, full) => { const m = P.lived(t, now).main, n = q => q[full ? 3 : 4][l]; return m.length > 1 ? `${n(m[0])}${l ? '至' : ' to '}${n(m[m.length - 1])}` : n(m[0]); };
+
 /* ---------- small tools ---------- */
 P.rng = seed => { let s = (Math.imul((seed | 0) ^ 0x9E3779B9, 2654435761) >>> 0) || 1; const R = () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   for (let i = 0; i < 8; i++) R(); R.int = n => Math.floor(R() * n); R.pick = a => a[R.int(a.length)]; R.shuffle = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = R.int(i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }; R.take = (a, n) => R.shuffle(a).slice(0, n); return R; };
 const yr = (y, l) => (y < 0 ? (l ? `前${-y}` : `${-y} BCE`) : String(y));
+/* a span of years, written short: for the ruler, the periods and the life lines of the star map */
+P.span = (a, b, l, rough) => { const c = rough ? (l ? '约' : 'c. ') : ''; if (b == null) return l ? `${a}年至今` : `since ${a}`;
+  if (l) return `${c}${yr(a, 1)}—${yr(b, 1)}`; return a < 0 && b < 0 ? `${c}${-a}–${-b} BCE` : `${c}${yr(a, 0)}–${b}${a < 0 ? ' CE' : ''}`; };
 P.years = (t, l) => { const [b, d] = t.y, c = t.approx ? (l ? '约' : 'c. ') : ''; if (d == null) return l ? `${b}年生` : `born ${b}`;
   if (l) return `${c}${b < 0 ? '公元' : ''}${yr(b, 1)}—${yr(d, 1)}年`; return b < 0 && d < 0 ? `${c}${-b}–${-d} BCE` : `${c}${yr(b, 0)}–${yr(d, 0)}${b < 0 ? ' CE' : ''}`; };
 P.century = (y, l) => { const c = Math.floor((Math.abs(y) - (y < 0 ? 1 : 0)) / 100) + 1; return l ? `${y < 0 ? '公元前' : ''}${c}世纪` : `${c}${[, 'st', 'nd', 'rd'][c % 10 > 3 || (c % 100 > 10 && c % 100 < 14) ? 0 : c % 10] || 'th'} century${y < 0 ? ' BCE' : ''}`; };
@@ -124,8 +155,6 @@ const stById = Object.fromEntries(P.STORIES.map(x => [x.id, x]));
 P.story = id => stById[id]; P.storiesOf = tid => P.STORIES.filter(x => x.by === tid);
 P.nextStory = (read, after) => { const L = P.STORIES, from = after ? L.findIndex(x => x.id === after) + 1 : 0; for (let k = 0; k < L.length; k++) { const x = L[(from + k) % L.length]; if (!read || !read[x.id]) return x; } return null; };
 P.storyOfDay = day => (P.STORIES.length ? P.STORIES[(Math.floor(day / 10000) * 372 + (Math.floor(day / 100) % 100) * 31 + day % 100) * 7 % P.STORIES.length] : null);
-/* a guess before the last page: which idea grew out of this story? two other ideas come from thinkers who are not close */
-P.guess = (st, seed) => { const R = P.rng(seed), t = P.t(st.by), far = R.shuffle(P.T.filter(x => x.id !== t.id && !P.near(t, x))).slice(0, 2), opts = R.shuffle([[t.id, st.idea], ...far.map(x => [x.id, R.int(x.ideas.length)])]); return { opts, a: opts.findIndex(o => o[0] === t.id) }; };
 /* a stored question comes back with its options in a new order */
 P.reshuffle = (q, seed) => { const R = P.rng(seed), right = q.opts[q.a], opts = q.k === 'valid' ? q.opts.slice() : R.shuffle(q.opts); const c = { ...q, opts, a: opts.indexOf(right) }; delete c.r; return c; };
 /* how well a thinker is known: 0 unseen, 1 met, 2 known (three right answers about them) */
