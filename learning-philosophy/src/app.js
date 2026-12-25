@@ -30,7 +30,8 @@ const DR = DRILLS(C), PL = PLAY(C);
    (next story, next puzzle) keeps the place you first came from. */
 const ROOT = ['home', 'gym', 'labs', 'lib', 'me'], PASSING = ['run', 'sprint', 'result'], trail = [];
 const BACKWORD = { home: 'backHome', gym: 'backGym', labs: 'allLabs', lib: 'backLib', me: 'backMe', journey: 'backJourney' };
-function go(v, a, o = {}) { if (!o.back && v !== view && !PASSING.includes(view)) { trail.push({ view, arg: view === 'lib' ? PL.tab : arg, y: scrollY }); if (trail.length > 24) trail.shift(); }
+function go(v, a, o = {}) { if (v === 'story' && view !== 'story' && !o.back) stScope = view === 'lib' && PL.tab === 'stories' ? PL.trad : '';
+  if (!o.back && v !== view && !PASSING.includes(view)) { trail.push({ view, arg: view === 'lib' ? PL.tab : arg, y: scrollY }); if (trail.length > 24) trail.shift(); }
   view = v; arg = a === undefined ? null : a; closeSheet(); refresh(); scrollTo(0, o.y || 0); }
 /* back to where you came from; fv and fa name the usual parent, used when nothing was remembered */
 function back(fv = 'home', fa) { const p = trail.pop(); if (p) go(p.view, p.arg, { back: true, y: p.y }); else go(fv, fa, { back: true }); }
@@ -39,14 +40,14 @@ function backTo(fv = 'home', fa, own = {}) { const p = trail[trail.length - 1] |
 /* leaving a round: o says how it was started, in case nothing was remembered */
 const home0 = o => (o && o.journey ? ['journey', o.journey] : [(o && o.from) || 'gym']);
 function leave(o) { back(...home0(o)); }
-function refresh() { if (ROOT.includes(view)) trail.length = 0; hsync(); document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme || ''; V.theme(M.theme === 'dark' ? 'night' : 'paper'); document.title = t('title'); header(); const main = $('main'); main.className = ''; document.body.classList.toggle('full', FULL.includes(view)); (SCREENS[view] || SCREENS.home)(main, arg); $('footer').innerHTML = FULL.includes(view) ? '' : `<p>${t('foot')}</p>`; }
+function refresh() { if (ROOT.includes(view)) trail.length = 0; hsync(); document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme || ''; V.theme(M.theme === 'dark' ? 'night' : 'paper'); document.title = t('title'); header(); const main = $('main'); main.className = ''; document.body.classList.toggle('full', FULL.includes(view)); (SCREENS[view] || SCREENS.home)(main, arg); $('#app > footer').innerHTML = FULL.includes(view) ? '' : `<p>${t('foot')}</p>`; }
 
 /* ---------- header ---------- */
 const NAV = [['home', 'nav_home'], ['gym', 'nav_gym'], ['labs', 'nav_labs'], ['lib', 'nav_lib'], ['me', 'nav_me']];
 function header() { const r = P.rank(M.xp), pct = r.next ? Math.round((M.xp - r.at) / (r.next - r.at) * 100) : 100, on = v => v === view || (v === 'home' && view === 'journey') || (v === 'labs' && (view === 'lab' || view === 'ask')) || (v === 'lib' && view === 'story');
-  $('header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.500 3L4.500 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t('hub')}</span></a><button class="logo" data-go="home" aria-label="${t('title')}"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2-2.2 8.3-2.2-8.3L1.5 12l8.3-2.2z" fill="currentColor"/></svg></span><b>${t('title')}</b></button><nav>${NAV.map(([v, k]) => `<button data-go="${v}" class="${on(v) ? 'on' : ''}">${t(k)}</button>`).join('')}</nav>
+  $('#app > header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.500 3L4.500 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t('hub')}</span></a><button class="logo" data-go="home" aria-label="${t('title')}"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2-2.2 8.3-2.2-8.3L1.5 12l8.3-2.2z" fill="currentColor"/></svg></span><b>${t('title')}</b></button><nav>${NAV.map(([v, k]) => `<button data-go="${v}" class="${on(v) ? 'on' : ''}">${t(k)}</button>`).join('')}</nav>
     <div class="hr">${M.streak ? `<span class="streak" title="${t('streakTip')}">◆ ${M.streak}</span>` : ''}<span class="rank"><b>${L(r.name)}</b><i><u style="width:${pct}%"></u></i></span><button class="btn sm" id="set">${t('settings')}</button></div>`;
-  $$('[data-go]', $('header')).forEach(b => b.onclick = () => go(b.dataset.go)); $('#set').onclick = settings; }
+  $$('[data-go]', $('#app > header')).forEach(b => b.onclick = () => go(b.dataset.go)); $('#set').onclick = settings; }
 
 /* ---------- cards ---------- */
 const whoBtn = (id, cls = '') => { const x = P.t(id); return `<button class="who ${cls}" data-t="${id}">${V.seal(x, M.lang)}<b>${x.n[M.lang]}</b>${V.orig(x, M.lang)}</button>`; };
@@ -135,17 +136,29 @@ SCREENS.home = main => { const cur = LB.JOURNEYS.find(j => !jDone(j)) || LB.JOUR
   $('#cta').onclick = () => (nx ? go('story', nx.id) : go('journey', cur.id)); $('#skyc').onclick = () => go('lib', 'time'); if ($('#allst')) $('#allst').onclick = () => go('lib', 'stories'); $$('[data-j]', main).forEach(b => b.onclick = () => go('journey', b.dataset.j)); $$('[data-play]', main).forEach(b => b.onclick = () => play(b.dataset.play)); };
 /* ---------- the reader: one story to a page ---------- */
 /* a story counts as read once its end (where the philosophy begins) has come into view */
-let stIO = null;
-SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), at = P.STORIES.indexOf(st), prev = P.STORIES[at - 1], next = P.STORIES[at + 1], other = P.storiesOf(st.by).find(q => q.id !== st.id);
-  const no = () => t('storyNo', at + 1, P.STORIES.length) + (M.read[st.id] ? ` · ✓ ${t('readDone')}` : '');
-  main.className = 'run'; main.innerHTML = `<p class="crumbs"><button class="lk" id="stall" data-back>← ${backTo('lib', 'stories')}</button><span id="stno">${no()}</span></p>
+/* The next and the previous story follow the list the story was opened from. Opened from the Library's story list with a tradition chosen,
+   that is the stories of that tradition (stScope names it); opened from anywhere else, it is every story, in the order the home page reads them.
+   Turning the page keeps the list, and the way back still leads to the place the first story was opened from. */
+let stIO = null, stScope = '';
+SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), nav = P.storyNav(id, stScope, M.read), at = nav.at, prev = nav.prev, next = nav.next, to = next || nav.unread;
+  const inList = nav.trad ? L(P.TRADS[nav.trad].n) : '', pos = k => `${inList ? inList + ' · ' : ''}<span>${t('stnPos', k + 1, nav.n)}</span>`;
+  const no = () => (inList ? t('storyNoIn', at + 1, nav.n, inList) : t('storyNo', at + 1, nav.n)) + (M.read[st.id] ? ` · ✓ ${t('readDone')}` : '');
+  const name = q => `${esc(L(q.t))} (${V.short(P.t(q.by), M.lang)})`, step = (q, k, ch) => (q ? `<button class="stnstep" data-st="${q.id}" title="${t(k)}: ${name(q)}" aria-label="${t(k)}: ${name(q)}">${ch}</button>` : '<span class="stnstep stnnone"></span>');
+  /* the way on: the next story by title and thinker; on the last one, a story not read yet, or the whole list once all are read */
+  const big = to ? `<button class="stnnext" data-st="${to.id}"><span class="stnk">${next ? `${t('nextStory')} · ${pos(at + 1)}` : t('stnEndUnread')}</span>${V.seal(P.t(to.by), M.lang)}<b>${esc(L(to.t))}</b><small>${V.short(P.t(to.by), M.lang)} · ${esc(L(to.where))}${M.read[to.id] ? ` · ✓ ${t('readDone')}` : ''}</small><i class="stnarr" aria-hidden="true">→</i></button>`
+    : `<button class="stnnext stnend" id="stnall"><span class="stnk">${t('stnAllRead', P.STORIES.length)}</span><b>${t('allStoriesShort')}</b><small>${t('stnAgain')}</small><i class="stnarr" aria-hidden="true">→</i></button>`;
+  main.className = 'run'; main.innerHTML = `<p class="crumbs stntop"><button class="lk" id="stall" data-back>← ${backTo('lib', 'stories')}</button><span class="stnpos">${step(prev, 'stnPrev', '‹')}<span id="stno">${no()}</span>${step(next, 'nextStory', '›')}</span></p>
     <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('storyOf', `<button class="lk" data-t="${x.id}">${x.n[M.lang]}${V.origText(x, M.lang)}</button>`)} · ${P.years(x, M.lang)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
       ${storyHTML(st)}
-      <footer class="pgfoot">${other ? stCard(other, 'sm') : ''}<p class="row end">${prev ? `<button class="btn" data-st="${prev.id}">← ${t('prevStory')}</button>` : '<span></span>'}<button class="btn" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button>${next ? `<button class="btn pri" data-st="${next.id}">${t('nextStory')} →</button>` : `<button class="btn pri" id="stend">${t('bookEnd')} →</button>`}</p></footer></article>`;
-  $('#stall').onclick = () => back('lib', 'stories'); link(main); if ($('#stend')) $('#stend').onclick = () => go('home');
+      <footer class="pgfoot"><div class="stn" role="navigation" aria-label="${t('stnLabel')}">${big}
+        <p class="stnrow">${prev ? `<button class="stnprev" data-st="${prev.id}"><i aria-hidden="true">←</i> <span>${t('stnPrev')}</span> <b>${esc(L(prev.t))}</b></button>` : '<span></span>'}<button class="lk" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button></p>
+        ${prev || next ? `<p class="stnkeys">${t('stnKeys')}</p>` : ''}</div></footer></article>`;
+  $('#stall').onclick = () => back('lib', 'stories'); link(main); if ($('#stnall')) $('#stnall').onclick = () => go('lib', 'stories');
   if (stIO) { stIO.disconnect(); stIO = null; }
   if (!M.read[st.id]) { const done = () => { if (readStory(st.id, 0) && $('#stno')) { $('#stno').textContent = no(); FX.play('star'); } };
     if (!('IntersectionObserver' in window)) done(); else { stIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stIO.disconnect(); stIO = null; if (view === 'story' && arg === id) done(); } }); stIO.observe($('.stphil', main)); } } };
+/* the arrow keys turn the page on a story: right for the next one, left for the one before */
+function stKey(e) { if (view !== 'story' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return false; const b = $(e.key === 'ArrowRight' ? '.stnnext[data-st]' : '.stnprev'); if (!b) return false; b.click(); return true; }
 function play(k) { if (k === 'daily') { const d = P.daily(TODAY); DR.start({ id: 'daily', title: TX.ui.k_daily, items: [{ k: 'stand', lab: d.lab }, ...d.items] }, { daily: true, from: 'home' }); } else if (k === 'sprint') DR.sprint(); else if (k === 'labs') go('labs'); else if (k === 'time') go('lib', 'time'); else if (k === 'ask') go('ask'); }
 
 SCREENS.journey = (main, id) => { const j = P.journey(id); if (!j) return go('home'); const i = LB.JOURNEYS.indexOf(j), st = M.j[j.id] || {}, nx = jNext(j);
@@ -211,7 +224,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-t],[
 $('dialog').addEventListener('click', e => { if (e.target === $('dialog')) $('dialog').close(); }); $('dialog').addEventListener('close', () => { stack.length = 0; hsync(); });
 /* opening a story inside a card counts as reading it */
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.stx && d.open) readStory(d.dataset.stx, 0); }, true);
-document.addEventListener('keydown', e => { if (e.target.matches('input,textarea') || $('dialog').open) return; if (DR.key(e)) e.preventDefault(); });
+document.addEventListener('keydown', e => { if (e.target.matches('input,textarea') || $('dialog').open) return; if (DR.key(e) || stKey(e)) e.preventDefault(); });
 /* ---------- the browser's own Back ----------
    Every step the game remembers (a screen on the trail, an open card, the settings) is also one step in the browser's history,
    so the browser's Back button and the swipe-back gesture do what the way back on the screen does.
@@ -230,6 +243,6 @@ function hstep() { const d = $('dialog'); if (d.open) { if (stack.length > 1) { 
 addEventListener('popstate', () => { if (HS.wait) { HS.wait = 0; HS.fails = 0; clearTimeout(HS.timer); hsync(); return; }
   HS.busy = true; try { for (let n = hwant() - hpos(); n > 0; n--) { const w = hwant(); if (!hstep() || hwant() >= w) break; } } finally { HS.busy = false; } hsync(); });
 try { history.scrollRestoration = 'manual'; } catch (e) { }
-window.__TA__ = { get M() { return M; }, P, go, back, trail, arg: () => arg, hist: () => ({ pos: hpos(), want: hwant(), wait: HS.wait }), DR, PL, play, startGym, startReview, startStep, settings, sheet, GYM, STEPS, BAD, view: () => view };
+window.__TA__ = { get M() { return M; }, P, go, back, trail, arg: () => arg, hist: () => ({ pos: hpos(), want: hwant(), wait: HS.wait }), DR, PL, play, startGym, startReview, startStep, settings, sheet, GYM, STEPS, BAD, view: () => view, scope: () => stScope };
 refresh(); share();
 })();

@@ -52,6 +52,15 @@ const C = {}; C.LIST = [
   h: ['Now combine the rules: two tools agree, none disagrees, and the weekly trend points up. In 100 such cases, how often does price rise 2 ATR first?', '如果两个指标都看涨，没有相反信号，周线趋势也向上，每100次这样的机会中，有多少次会先涨2倍ATR？'], st: ['coach', 'up2'], r: ['Wait until two or three tools agree', '等两到三个指标发出同向信号'] }
 ];
 C.byId = id => C.LIST.find(c => c.id === id);
+/* What stands under the price in each case, from the question on. The clue step adds only marks and words, never a new pane, so nothing the answer is
+   explained with was hidden while the question was open. `tf` cases are explained with the weekly chart, which the bar-length buttons on the chart show. */
+C.SEE = { vol: ['vol'], rsi: ['rsi', 'vol'], macd: ['macd', 'rsi'], stop: ['atr', 'macd'], shape: ['vol'], flow: ['flow', 'vol'], trend: ['rsi', 'vol'], all: ['vol', 'rsi', 'flow'] };
+C.panes = (x, s) => C.SEE[x.id].filter(k => k !== 'flow' || s.f);
+C.TF = { trend: 'W', all: 'W' };
+/* Words for a question that shows its panes. `look2` replaces a `look` that said only the price was visible. */
+C.LOOK2 = { vol: ['This US fund has been falling for weeks. Today it dropped sharply, then climbed back before the close.', '这只美股基金已连跌几周。今天盘中一度大跌，收盘前又收复了大部分失地。'] };
+C.SEEW = { see: ['Under the price: {0}. Read them before you answer.', '价格下方依次是：{0}。先读一读，再作答。'], tf: ['The buttons on the chart switch to 2-hour, week and month bars. Week bars carry the 30-week average.', '图上的按钮可以切换到2小时、周K和月K。周K图上画有30周均线。'], band: ['The shaded band is one ATR above and below the last close.', '阴影带是最新收盘价上下各1倍ATR的范围。'],
+  pane: ['Pane: {0}', '副图：{0}'], paneT: ['Show the next indicator under the price', '切换价格下方显示的指标'], mas: ['The lines on the price are the {0}-day averages.', '价格上的线是{0}日均线。'] };
 C.W = {
  steps: [['Guess', '猜一猜'], ['Watch', '看结果'], ['Clue', '找线索'], ['Check', '查数据'], ['Keep', '记规则']], no: ['Case {0}', '谜题{0}'], start: ['Investigate', '开始解谜'], again: ['Look again', '重新解谜'], doneT: ['Solved', '已解开'], mins: ['About 3 minutes', '约3分钟'],
  hello: ['Pick a question and guess first. Every case is a real chart.', '选一个问题，先猜，再看答案。每个谜题都来自真实行情。'],

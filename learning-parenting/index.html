@@ -70,6 +70,10 @@ header { position: sticky; top: 0; z-index: 20; background: rgba(255, 247, 238, 
 .tm { display: grid; place-items: center; height: 44px; border-radius: 11px; background: var(--coral2); color: var(--coral); font-weight: 800; font-size: .92rem; font-variant-numeric: tabular-nums; } .tr.toy .tm { background: var(--sun2); color: var(--sunD); font-size: 1.3rem; } .tr.chk .tm { background: var(--body2); color: var(--body); font-size: 1.3rem; }
 .tx { display: grid; gap: 1px; min-width: 0; } .tx small { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; color: var(--mut); font-weight: 700; } .tx b { font-size: 1.02rem; line-height: 1.3; } .te { color: var(--body); font-size: 1.1rem; font-weight: 800; white-space: nowrap; } .tr.done { background: #FCFAF6; box-shadow: none; }
 .nx { font-style: normal; background: var(--coral); color: #FFFFFF; padding: 0 9px; border-radius: 999px; font-size: .74rem; } .tr.next { border-color: var(--coral); }
+/* on a wide screen the day is a grid of cards, read left to right in the order of the day; a phone keeps the one column above */
+@media (min-width: 861px) { .trail { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; } .trail > li { display: grid; }
+  .tr { grid-template-columns: 58px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 3px 12px; align-items: start; height: 100%; min-height: 80px; padding: 10px 14px 12px 10px; text-align: left; } .tr:hover { transform: translateY(-2px); }
+  .tr .tm { grid-area: 1 / 1 / 3 / 2; } .tr .tx { display: contents; } .tr .tx small { grid-area: 1 / 2; min-height: 24px; } .tr .te { grid-area: 1 / 3; align-self: center; } .tr .tx b { grid-area: 2 / 2 / 3 / -1; } }
 .marks { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r2); padding: 16px 18px; margin-bottom: 12px; } .marks h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-bottom: 8px; } .marks h3 em { font-style: normal; font-size: .8rem; color: var(--mut); font-weight: 700; } .marks h3 em.all { color: var(--body); }
 .marks li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px dashed var(--line); } .marks li:first-child { border-top: 0; } .marknote { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px; border-radius: var(--r2); background: var(--coral2); border: 1.5px solid #F0B9A8; font-size: .92rem; } .marknote p { flex: 1 1 320px; }
 .gsplit { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; } .gsplit h3 { margin-bottom: 8px; } .gsplit h3.body { color: var(--body); } .gsplit h3.mind { color: var(--mind); } .gcards { display: grid; gap: 8px; } .gcards.wide { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -124,10 +128,12 @@ header { position: sticky; top: 0; z-index: 20; background: rgba(255, 247, 238, 
 .gcount { font-size: .86rem; font-weight: 700; color: var(--mut); margin-bottom: 10px; }
 /* her page */
 .hergrid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 18px; align-items: start; } .panel { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r); box-shadow: 0 4px 0 var(--shade); padding: 18px; display: grid; gap: 12px; min-width: 0; } .panel.growth { grid-row: span 2; }
-.form { display: grid; gap: 10px; } .form label, .logform label { display: grid; gap: 3px; font-size: .82rem; font-weight: 800; color: var(--mut); } input[type="text"], input[type="date"], input[type="number"], select { min-height: 44px; padding: 6px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font-size: 1rem; font-weight: 700; width: 100%; min-width: 0; } input:focus, select:focus { border-color: var(--mind); outline: none; }
+.form { display: grid; gap: 10px; } .form label, .logform label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; min-width: 0; font-size: .82rem; font-weight: 800; color: var(--mut); } input[type="text"], input[type="date"], input[type="number"], select { min-height: 44px; padding: 6px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font-size: 1rem; font-weight: 700; width: 100%; min-width: 0; max-width: 100%; } input:focus, select:focus { border-color: var(--mind); outline: none; }
+/* a phone draws a date field at its own width and lets it spill over its neighbour: drawn as a plain box it keeps to its column, and an empty one keeps its height */
+input[type="date"] { -webkit-appearance: none; appearance: none; display: block; text-align: left; line-height: 1.4; overflow: hidden; } input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.4em; margin: 0; } input[type="date"]::-webkit-datetime-edit { padding: 0; } select { text-overflow: ellipsis; }
 .agebox { padding: 12px 16px; border-radius: var(--r2); background: var(--sun2); display: grid; gap: 6px; justify-items: start; } .agebox b { font-size: 1.3rem; } .agebox p { font-size: .92rem; }
 .ghead { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; } .read { padding: 12px 16px; border-radius: var(--r2); background: var(--body2); display: grid; gap: 4px; font-size: .94rem; } .read.b0, .read.b4 { background: var(--sun2); } .read .flag { color: var(--no); font-weight: 700; display: flex; gap: 8px; } .read .flag .ic { margin-top: .3em; }
-.logform { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 8px; align-items: end; } .logform.off { opacity: .6; } #lmsg.bad { color: var(--no); font-weight: 700; } .log { display: grid; gap: 4px; } .log li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 4px 4px 4px 12px; background: var(--bg); border-radius: 10px; font-size: .92rem; font-variant-numeric: tabular-nums; } .log .lkin { min-width: 36px; justify-content: center; color: var(--mut); text-decoration: none; }
+.logform { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; } .logform.off { opacity: .6; } #lmsg.bad { color: var(--no); font-weight: 700; } .log { display: grid; gap: 4px; } .log li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 4px 4px 4px 12px; background: var(--bg); border-radius: 10px; font-size: .92rem; font-variant-numeric: tabular-nums; } /* a weight and a length each stay whole; on a narrow screen the second one goes under the first */ .log li b { display: flex; flex-wrap: wrap; gap: 0 14px; min-width: 0; } .log li b span, .log li > span { white-space: nowrap; } .log .lkin { min-width: 36px; justify-content: center; color: var(--mut); text-decoration: none; }
 .rankrow { display: grid; gap: 4px; } .rankrow b { font-size: 1.2rem; } .rankrow span { font-size: .86rem; color: var(--mut); font-weight: 700; } .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nums li { padding: 8px 10px; border-radius: 12px; background: var(--bg); font-size: .78rem; font-weight: 700; color: var(--mut); line-height: 1.3; } .nums b { display: block; font-size: 1.3rem; color: var(--ink); } .nums small { font-size: .8rem; color: var(--mut); }
 .keeps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } .keeps li { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border-radius: 12px; border: 1.5px dashed #D9C7B2; font-size: .68rem; font-weight: 700; text-align: center; color: var(--mut); line-height: 1.25; } .keeps li svg { opacity: .22; filter: grayscale(1); } .keeps li.on { border-style: solid; border-color: #F0D58C; background: var(--sun2); color: var(--ink); } .keeps li.on svg { opacity: 1; filter: none; }
 /* sheets */
@@ -156,7 +162,7 @@ dialog { border: 0; padding: 0; background: none; max-width: none; max-height: n
   header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); } main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 247, 238, .97); border-top: 1.5px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .tabs button { min-height: 46px; text-align: center; }
   h1 { font-size: 1.6rem; } .hero { padding-top: 18px; } .path li { grid-template-columns: 46px 1fr; gap: 10px; } .tape { background-size: 20px 100%, 10px 100%; } .tape b { font-size: .64rem; left: 3px; max-width: 26px; } .stcard { grid-template-columns: 1fr; gap: 10px; }
-  .tr { grid-template-columns: 54px 1fr auto; gap: 10px; padding-right: 12px; } .tkids { grid-template-columns: 1fr; } .tplate { grid-template-columns: 1fr; } .needs { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } .bins.n3 { grid-template-columns: 1fr; } .logform { grid-template-columns: 1fr 1fr; } .logform .btn { grid-column: 1 / -1; }
+  .tr { grid-template-columns: 54px 1fr auto; gap: 10px; padding-right: 12px; } .tkids { grid-template-columns: 1fr; } .tplate { grid-template-columns: 1fr; } .needs { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } .bins.n3 { grid-template-columns: 1fr; } .logform { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .logform label:first-child, .logform .btn { grid-column: 1 / -1; } body.typing .tabs { display: none; }
   .keeps { grid-template-columns: repeat(4, 1fr); } .toybox { padding: 12px; } .sheet { padding: 12px 16px 20px; } .shtop { margin: -12px -16px 0; padding-left: 16px; } .qh { font-size: 1.3rem; } .marks li { grid-template-columns: auto 1fr; } .marks li .tag { grid-column: 2; justify-self: start; } .wslide { grid-template-columns: 1fr auto; } .wslide label { grid-column: 1 / -1; } .foot { margin-bottom: 110px; } .toast { bottom: 96px; } .page { padding-bottom: 100px; } }
 
 /* a jump inside one page shows where it landed */
@@ -249,6 +255,30 @@ ul.pts.pic li { display: flex; gap: 10px; align-items: flex-start; padding-left:
 @media (max-width: 420px) { .hin { gap: 6px; padding-left: 10px; padding-right: 10px; } .logo { min-width: 0; flex: 0 1 auto; gap: 6px; } .logo b { overflow: hidden; text-overflow: ellipsis; } .callbtn { padding: 0 10px; gap: 4px; flex: none; } .callbtn .ic { display: none; } .hub, header [data-set] { flex: none; } }
 /* the save button of a card stays beside the close button while the card scrolls */
 .shr { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- try with her: filters and activity cards ---------- */
+.twf { display: grid; gap: 12px; padding: 14px 16px; margin-bottom: 14px; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r2); box-shadow: 0 2px 0 var(--shade); }
+.twrow { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: start; } .twrow > b { padding-top: 9px; font-size: .84rem; color: var(--mut); } .twnote { font-size: .88rem; color: var(--warn); background: var(--warn2); border-radius: 12px; padding: 8px 12px; }
+.chip.tf { min-height: 38px; padding: 2px 8px 2px 12px; } .chip.tf .icon { flex: none; } .chip.tf i { font-style: normal; min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--bg); color: var(--mut); font-size: .76rem; font-weight: 800; text-align: center; } .chip.tf small { color: var(--coral); }
+.chip.tf[aria-pressed="true"] i { background: rgba(255, 255, 255, .22); color: #FFFFFF; } .chip.tf[aria-pressed="true"] small { color: #FFE2A8; } .chip.tf.none { border-style: dashed; color: var(--mut); } .chip.tf.none[aria-pressed="true"] { color: #FFFFFF; border-style: solid; } .chip.tf:hover { border-color: var(--ink); }
+.twpick { margin-bottom: 12px; }
+.twcount { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 0 2px 12px; font-size: .92rem; color: var(--mut); } .twcount b { font-size: 1.08rem; color: var(--ink); } .twcount b:focus { outline: none; } .twdone { color: var(--body); font-weight: 700; } .twcount .lkin { margin-left: auto; }
+.twlist { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.tw { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 12px 14px; } .tw details { min-width: 0; } .tw summary { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: center; cursor: pointer; list-style: none; border-radius: 12px; } .tw summary::-webkit-details-marker { display: none; }
+.twpic { display: block; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--line); background: var(--bg); } .twpic svg { display: block; width: 100%; height: auto; }
+.twtx { display: grid; gap: 4px; min-width: 0; justify-items: start; } .do.tw .twtx b { margin: 0; line-height: 1.3; } .twtx small { font-size: .82rem; color: var(--mut); line-height: 1.4; }
+.twaims { display: flex; flex-wrap: wrap; gap: 4px; } .twaim { padding: 1px 9px; border-radius: 999px; font-size: .74rem; font-weight: 800; white-space: nowrap; background: var(--sun2); color: var(--sunD); } .twaim.a-music { background: var(--mind2); color: var(--mind); } .twaim.a-dance { background: var(--coral2); color: var(--coral); } .twaim.a-sport { background: var(--body2); color: var(--body); }
+.twmore { display: inline-flex; align-items: center; gap: 4px; font-size: .82rem; font-weight: 800; color: var(--coral); } .twmore .ic { transition: transform .15s; } .tw details[open] .twmore .ic { transform: rotate(90deg); }
+.twbody { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--line); } .twfacts { display: grid; gap: 9px; margin: 0; } .twfacts dt { font-size: .78rem; font-weight: 800; color: var(--mut); } .twfacts dd { margin: 0; font-size: .95rem; } .twfacts .tryStopH dd { color: var(--warn); } .twfacts .tryOnceH { padding: 8px 12px; border-radius: 12px; background: var(--sun2); }
+.do.tw.done { background: var(--body2); border-color: #BFE0D3; }
+.twpin { margin-bottom: 16px; } .twpin h2 { font-size: 1rem; margin-bottom: 8px; color: var(--mut); }
+.twnone { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px; align-items: center; padding: 16px; border: 2px dashed var(--line); border-radius: var(--r2); background: var(--paper); } .twnone p { color: var(--mut); margin: 4px 0 12px; } .twnear { display: flex; flex-wrap: wrap; gap: 8px; }
+.twsaved { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 10px; }
+@media (max-width: 860px) { .twlist { grid-template-columns: minmax(0, 1fr); } .twnone { grid-template-columns: minmax(0, 1fr); } .twnone .frame { max-width: 240px; } }
+@media (max-width: 640px) { .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; } .tabs button { padding: 0 2px; font-size: .84rem; } .twf { padding: 12px; gap: 10px; } .twrow { grid-template-columns: minmax(0, 1fr); gap: 5px; } .twrow > b { padding-top: 0; }
+  /* on a phone each row of choices is one line that slides sideways, so the activities stay close */
+  .twf .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 2px 12px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-padding: 0 12px; } .twf .chips::-webkit-scrollbar { display: none; } .twf .chip.tf { flex: none; white-space: nowrap; } .twrow { position: relative; } .twrow::after { content: ""; position: absolute; right: -12px; bottom: 6px; width: 26px; height: 38px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), var(--paper)); pointer-events: none; border-radius: 0 var(--r2) var(--r2) 0; }
+  .chip.tf { min-height: 36px; padding: 2px 6px 2px 10px; font-size: .84rem; } .tw { padding: 10px 12px; gap: 10px; } .tw summary { grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: start; } .twsaved { grid-template-columns: 96px minmax(0, 1fr); } .twcount .lkin { margin-left: 0; } }
 
 </style>
 </head>
@@ -409,7 +439,14 @@ function validate(stages, sources, calls, pic) {
     const times = (s.moments || []).map(m => m.time); if (times.join() !== times.slice().sort().join()) e(at, 'moments must be in the order of the day');
     for (const side of [0, 1]) if ((s.moments || []).filter(m => TOPIC[m.topic] && TOPIC[m.topic].side === side).length < 3) e(at, `needs at least 3 moments for the ${side ? 'mind' : 'body'}`);
     for (const t of s.toys || []) { const a = `toy ${t.id}`; uid(t.id, a); if (!TOYS.includes(t.kind)) e(a, 'unknown kind'); if (!TOPIC[t.topic]) e(a, 'unknown topic'); for (const k of ['t', 'say', 'after']) pair(t[k], `${a} ${k}`); if (t.card && !cards.has(t.card)) e(a, `card "${t.card}" is not in this age`); if (t.src) src(t.src, a); else if (!t.card) e(a, 'needs a card or its own sources'); if (!t.data) e(a, 'needs data'); else toyErr(t, a, e, pair, pic); }
-    for (const d of s.dos || []) { const a = `do ${d.id}`; uid(d.id, a); if (!TOPIC[d.topic]) e(a, 'unknown topic'); pair(d.t, a + ' t'); pair(d.how, a + ' how'); }
+    /* something to try with her: what it is for, how long, where, what you need, how, what it builds, when to stop, where the advice comes from, and a picture */
+    for (const d of s.dos || []) { const a = `do ${d.id}`; uid(d.id, a); if (!TOPIC[d.topic]) e(a, 'unknown topic'); for (const k of ['t', 'how', 'builds', 'stop']) pair(d[k], `${a} ${k}`); if (d.once) pair(d.once, a + ' once');
+      if (!Array.isArray(d.aims) || !d.aims.length || d.aims.length > 3 || d.aims.some(x => !AIM[x]) || new Set(d.aims).size !== d.aims.length) e(a, 'aims: 1 to 3 of ' + AIMS.map(x => x.id).join(', '));
+      if (!WHERE.includes(d.where)) e(a, 'where must be in, out or any'); if (!(Number.isInteger(d.mins) && d.mins >= 1 && d.mins <= 30)) e(a, 'mins: whole minutes, 1 to 30');
+      if (!Array.isArray(d.need)) e(a, 'need: a list of things, empty when nothing is needed'); else d.need.forEach((x, i) => { pair(x, `${a} need ${i}`); if (x && String(x[0]).length > 40) e(a, `need ${i}: name the thing in a few words`); });
+      if (d.how && String(d.how[0]).length < 30) e(a, 'how: too short to follow'); if (d.builds && String(d.builds[0]).length < 30) e(a, 'builds: too short'); if (d.stop && String(d.stop[0]).length < 30) e(a, 'stop: too short');
+      src(d.src, a); scene(d.pic, a); }
+    for (const x of AIMS) { const n = (s.dos || []).filter(d => (d.aims || []).includes(x.id)).length, min = x.main ? 5 : 3; if (n < min) e(at, `only ${n} things to try for ${x.id}: needs ${min}`); }
     for (const g of s.marks || []) { const a = `${at} milestones at ${g.at}`; if (!(g.at >= s.from && g.at <= s.to)) e(a, 'outside this age'); pair(g.n, a); src(g.src, a); if (!Array.isArray(g.items) || !g.items.length) e(a, 'no items'); else g.items.forEach((it, i) => { uid(it.id, `${a} item ${i}`); if (!TOPIC[it.topic]) e(`${a} item ${i}`, 'unknown topic'); pair(it.t, `${a} item ${i}`); }); }
     (s.check || []).forEach((q, i) => { const a = `${at} check ${i}`; pair(q.q, a); if (!Array.isArray(q.opts) || q.opts.length !== 3) e(a, 'needs 3 answers'); else q.opts.forEach((o, j) => pair(o, `${a} answer ${j}`)); if (!(q.a >= 0 && q.a < 3)) e(a, 'a must be 0, 1 or 2'); pair(q.why, a + ' why'); if (q.why && String(q.why[0]).length < 80) e(a, 'why: too short'); if (!q.not || typeof q.not !== 'object') e(a, 'needs not: why each wrong answer is wrong'); else for (let j = 0; j < 3; j++) { if (j === q.a) { if (q.not[j]) e(a, `not ${j}: that is the right answer`); } else pair(q.not[j], `${a} not ${j}`); } if (q.card && !cards.has(q.card)) e(a, `card "${q.card}" is not in this age`); if (q.src) src(q.src, a); else if (!q.card) e(a, 'needs the card or the sources its answer comes from'); });
     if ((s.check || []).length < 6) e(at, 'the check-up needs at least 6 questions');
@@ -441,7 +478,7 @@ function toyErr(t, a, e, pair, pic) { const d = t.data, list = (x, n, what) => {
 function findIndex(stages, calls) { const out = [];
   for (const s of live(stages)) { for (const c of s.cards) for (const p of [c.one, ...c.pts, c.home, ...(c.says || []).map(x => x.t), c.differ, c.call]) if (p) out.push({ k: 'card', id: c.id, stage: s.id, p, call: p === c.call });
     for (const m of s.moments) out.push({ k: 'mom', id: m.id, stage: s.id, p: m.t, more: [m.q, ...m.s] });
-    for (const d of s.dos) out.push({ k: 'do', id: d.id, stage: s.id, p: d.t, more: [d.how] }); }
+    for (const d of s.dos) out.push({ k: 'do', id: d.id, stage: s.id, p: d.t, more: [d.how, d.builds, d.stop, ...(d.need || [])].filter(Boolean) }); }
   for (const c of calls) out.push({ k: 'call', id: c.id, level: c.level, p: c.t });
   for (const x of out) x.hay = [x.p, ...(x.more || [])].map(p => p[0] + ' ' + p[1]).join(' ').toLowerCase();
   return out; }
@@ -475,7 +512,32 @@ function deck(stages) { const out = []; for (const s of live(stages)) for (const
 /* one round: up to n cards, her own age first when it is known, never two with the same words */
 function round(all, n, rnd, stageId) { const seen = new Set(), uniq = shuffle(all, rnd).filter(x => { const k = x.n[0] + '|' + x.card; if (seen.has(k)) return false; seen.add(k); return true; }), mine = uniq.filter(x => x.stage === stageId).slice(0, Math.ceil(n * .6)), rest = uniq.filter(x => !mine.includes(x)); return shuffle([...mine, ...rest].slice(0, n), rnd); }
 
-const LB = { deck, round, sceneErr, figErr, FIGS, DAYC, findIndex, findTerms, findRe, search, ALIAS, WHO, TOPICS, TOPIC, TOYS, MONTH, iso, date, age, stageAt, lms, valOf, zOf, pctOf, Z, LINES, band, LIMIT, measureOk, nightHours, sleepHours, dayRules, clock, live, trail, PASS, isDone, nextUp, progress, stagePct, RANKS, rank, stars, rng, shuffle, pairErr, validate };
+/* ---------- try with her: what each activity is for, and finding the ones that fit ---------- */
+/* main: the three the game promises a real choice of at every age */
+const AIMS = [{ id: 'music', n: ['Music', '音乐'], pic: 'music', main: 1 }, { id: 'dance', n: ['Dance', '舞蹈律动'], pic: 'scarf', main: 1 }, { id: 'sport', n: ['Sport', '运动'], pic: 'ball', main: 1 },
+  { id: 'hands', n: ['Hand skills', '小手'], pic: 'blocks' }, { id: 'talk', n: ['Talking', '说话'], pic: 'book' }, { id: 'think', n: ['Thinking', '动脑'], pic: 'quest' },
+  { id: 'heart', n: ['Feelings', '情感'], pic: 'heart' }, { id: 'daily', n: ['Daily life', '日常'], pic: 'cup' }, { id: 'safe', n: ['Safe home', '安全的家'], pic: 'lock' }];
+const AIM = Object.fromEntries(AIMS.map(a => [a.id, a])), WHERE = ['in', 'out', 'any'], QUICK = 5;
+/* A filter: { age: '' or an age id, aims: [] (any of these), where: '' or in or out, bare: needs nothing, quick: 5 minutes or less } */
+const tryBlank = () => ({ age: '', aims: [], where: '', bare: 0, quick: 0 });
+/* whatever was kept, made safe: unknown ages and purposes are dropped */
+function tryClean(f, stages) { const o = tryBlank(), ids = live(stages).map(s => s.id); if (!f || typeof f !== 'object') return o;
+  if (ids.includes(f.age)) o.age = f.age; if (Array.isArray(f.aims)) o.aims = AIMS.map(a => a.id).filter(a => f.aims.includes(a)); if (f.where === 'in' || f.where === 'out') o.where = f.where; o.bare = f.bare ? 1 : 0; o.quick = f.quick ? 1 : 0; return o; }
+const tryFits = (d, s, f) => (!f.age || s.id === f.age) && (!f.aims.length || f.aims.some(a => d.aims.includes(a))) && (!f.where || d.where === 'any' || d.where === f.where) && (!f.bare || !d.need.length) && (!f.quick || d.mins <= QUICK);
+const tryList = (stages, f) => live(stages).flatMap(s => s.dos.filter(d => tryFits(d, s, f)).map(d => ({ d, s })));
+const tryCount = (stages, f, patch) => tryList(stages, { ...f, ...patch }).length;
+const tryOn = f => !!(f.age || f.aims.length || f.where || f.bare || f.quick);
+/* When nothing fits: the smallest changes that do give something. First let go of one practical filter, then the nearest age, then another purpose at this age, and last everything. */
+function tryNear(stages, f) { const out = [], L = live(stages), add = (kind, patch, more = {}) => { const n = tryCount(stages, f, patch); if (n) out.push({ kind, patch, n, ...more }); return n; };
+  const loose = [f.quick && ['quick', { quick: 0 }], f.bare && ['bare', { bare: 0 }], f.where && ['where', { where: '' }]].filter(Boolean);
+  for (const [k, patch] of loose) add(k, patch);
+  if (loose.length > 1 && !out.length) add('plain', { quick: 0, bare: 0, where: '' });
+  if (f.age) { const i = L.findIndex(s => s.id === f.age); L.map((s, j) => [s, Math.abs(j - i)]).filter(x => x[1]).sort((a, b) => a[1] - b[1]).forEach(([s]) => add('age', { age: s.id }, { stage: s.id })); }
+  if (f.aims.length) AIMS.filter(a => !f.aims.includes(a.id)).map(a => ({ a, n: tryCount(stages, f, { aims: [a.id] }) })).filter(x => x.n).sort((x, y) => y.n - x.n).slice(0, 2).forEach(x => out.push({ kind: 'aim', patch: { aims: [x.a.id] }, n: x.n, aim: x.a.id }));
+  if (!out.length) add('all', tryBlank());
+  return out.slice(0, 5); }
+
+const LB = { AIMS, AIM, WHERE, QUICK, tryBlank, tryClean, tryFits, tryList, tryCount, tryOn, tryNear, deck, round, sceneErr, figErr, FIGS, DAYC, findIndex, findTerms, findRe, search, ALIAS, WHO, TOPICS, TOPIC, TOYS, MONTH, iso, date, age, stageAt, lms, valOf, zOf, pctOf, Z, LINES, band, LIMIT, measureOk, nightHours, sleepHours, dayRules, clock, live, trail, PASS, isDone, nextUp, progress, stagePct, RANKS, rank, stars, rng, shuffle, pairErr, validate };
 root.LB = LB; if (typeof module !== 'undefined') module.exports = LB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -665,7 +727,20 @@ const P = {
   ear: () => `<path d="M-6 -2Q-12 -8 -9 -18Q-6 -28 3 -27Q11 -26 10 -17Q9 -11 4 -9Q2 -4 -6 -2Z" fill="${C.skin}"/>` + line('M-3 -17q2 -6 7 -4q3 3 -2 7', '#DDA98A', 1.8),
   talk: () => box(-16, -28, 32, 20, 9, C.white) + `<path d="M-8 -9L-11 0L-1 -9Z" fill="${C.white}"/>` + line('M-9 -21H9M-9 -15H4', C.violet, 2.2),
   tree: () => box(-3, -14, 6, 14, 2, C.woodD) + dot(0, -24, 12, '#57B394') + dot(-8, -17, 7, C.sage) + dot(8, -17, 7, C.sage),
+  /* things for music, dance and sport at home */
+  drum: () => box(-16, -20, 32, 20, 5, C.coral) + oval(0, -20, 16, 4.5, C.cream) + line('M-16 -14L-8 -5L0 -14L8 -5L16 -14', C.sun, 1.8) + line('M-9 -27L-22 -40M9 -27L22 -40', C.woodD, 3.2) + dot(-9, -27, 3, C.woodD) + dot(9, -27, 3, C.woodD),
+  shaker: () => box(-7, -25, 14, 23, 6, '#CDEBF5') + box(-4.5, -31, 9, 7, 2.5, C.violet) + dot(-2.5, -8, 2, C.coral) + dot(2.5, -12, 2, C.sun) + dot(-1.5, -17, 2, C.sage) + dot(3, -6, 2, C.violet),
+  scarf: () => `<path d="M-24 -30Q-8 -46 4 -30T26 -26Q12 -8 0 -20T-24 -8Z" fill="${C.lilac}"/>` + line('M-24 -30Q-8 -46 4 -30T26 -26', C.violet, 2.2),
+  bubbles: () => [[-13, -18, 7.5], [7, -32, 9.5], [16, -10, 5.5], [-5, -42, 5]].map(([x, y, r]) => dot(x, y, r, '#BFE4F2', ' opacity=".85"') + dot(x - r / 3, y - r / 3, r / 4, C.white)).join(''),
+  cushion: () => box(-26, -17, 52, 17, 8.5, C.mint) + box(-19, -13, 38, 3, 1.5, C.sage, ' opacity=".4"'),
+  tunnel: () => box(-46, -48, 92, 48, 6, '#D9A46F') + `<path d="M-32 0V-22Q-32 -40 -14 -40H14Q32 -40 32 -22V0Z" fill="#A9744A"/>` + box(-46, -48, 92, 6, 3, '#C98B5E'),
+  step: () => box(-24, -13, 48, 13, 3, C.wood) + box(-26, -16, 52, 5, 2.5, C.woodD),
+  basket: () => `<path d="M-20 -22H20L15 0H-15Z" fill="#E3B77E"/>` + line('M-17 -15H17M-16 -8H16', C.woodD, 1.6) + box(-22, -25, 44, 5, 2.5, C.woodD),
+  chalk: () => line('M-26 -2q8 -10 14 -2q6 8 12 -3q5 -8 12 3', C.coral, 2.6) + line('M-20 -9l6 6M-14 -9l-6 6', C.violet, 2.2) + box(18, -8, 12, 5, 2, C.sun, ' transform="rotate(-24 18 -8)"'),
   music: () => oval(-8, -4, 4.5, 3.4, C.violet) + oval(8, -7, 4.5, 3.4, C.violet) + line('M-4 -4V-24L12 -27V-7', C.violet, 2.4),
+  potup: () => box(-15, -16, 30, 16, 4, '#8C847E') + box(-17, -3, 34, 5, 2.5, '#6F6862') + box(-21, -9, 6, 4, 2, '#6F6862') + box(15, -9, 6, 4, 2, '#6F6862'),
+  beaker: () => box(-8, -15, 16, 15, 3, C.coral) + box(-9, -16, 18, 4, 2, '#D9614A'),
+  swingset: () => line('M-28 0L-19 -62M28 0L19 -62', C.woodD, 4) + box(-24, -66, 48, 6, 3, C.woodD) + line('M-10 -60V-22M10 -60V-22', C.greyD, 2) + box(-13, -24, 26, 5, 2.5, C.coral),
   swing: () => line('M-12 -40V-10M12 -40V-10', C.greyD, 2) + box(-15, -12, 30, 5, 2.5, C.coral) + box(-18, -43, 36, 4, 2, C.woodD),
   bike: () => dot(-11, -7, 7, '#4B4A55') + dot(11, -7, 7, '#4B4A55') + dot(-11, -7, 3, C.white) + dot(11, -7, 3, C.white) + line('M-11 -7L-3 -19H7L11 -7M-3 -19L3 -7M7 -19L5 -25H10', C.coral, 2.6) + box(-8, -23, 9, 3, 1.5, C.ink),
   hand: () => `<path d="M-9 -4V-18Q-9 -21 -6.5 -21Q-4 -21 -4 -18V-27Q-4 -30 -1.5 -30Q1 -30 1 -27V-18V-28Q1 -31 3.5 -31Q6 -31 6 -28V-17V-24Q6 -27 8.5 -27Q11 -27 11 -24V-9Q11 0 1 0Q-6 0 -9 -4Z" fill="${C.skin}"/>`,
@@ -709,6 +784,9 @@ function item(it, lang, W, F) {
   if (k === 'gran') { const [x, y] = pos(64, F); return g(x, y, s, adult(parts[1] || 'stand', parts[2] || 'smile', parts[3] === 'green' ? C.sage : '#B4688A', '#B9B2AC'), flip); }
   if (k === 'inwalker') { const [x, y] = pos(150, F); return g(x, y, s, g(0, -3, .9, baby('stand-up', parts[1] || 'smile', suit)) + P.walker(), flip); }
   if (k === 'adult') { const [x, y] = pos(64, F); return g(x, y, s, adult(parts[1] || 'stand', parts[2] || 'smile', parts[3] === 'violet' ? C.violet : parts[3] === 'coral' ? C.coral : C.sage), flip); }
+  /* she is held: in a grown-up's arms (carry), or on a knee (lap). carry:face:herface:gran */
+  if (k === 'carry' || k === 'lap') { const [x, y] = pos(110, F), old = parts[3] === 'gran', top = old ? '#B4688A' : parts[3] === 'violet' ? C.violet : C.sage, grown = adult(k === 'lap' ? 'sit' : 'stand', parts[1] || 'smile', top, old ? '#B9B2AC' : C.hair), she = parts[2] || 'smile';
+    return g(x, y, s, k === 'lap' ? grown + g(26, -25, .7, baby('sit-up', she, suit)) + limb(14, -66, 30, -52, 10, top) + hand(32, -51) : grown + g(24, -54, .66, baby('sit', she, suit)) + limb(12, -88, 40, -62, 10, top) + hand(42, -61), flip); }
   /* she is in something: the back of it, her, then the front of it */
   if (k === 'incot') { const [x, y] = pos(150, F), p = parts[1] || 'stand'; return g(x, y, s, P.cotback() + g(p === 'lie' ? -4 : 0, -18, .92, baby(p === 'stand' ? 'stand-hold' : p, parts[2] || 'smile', suit)) + P.cotfront()); }
   if (k === 'inchair') { const [x, y] = pos(150, F); return g(x, y, s, P.chairback() + g(0, -50, .86, baby('sit-' + (parts[2] || ''), parts[1] || 'smile', suit)) + P.tray()); }
@@ -724,9 +802,9 @@ function scene(spec, lang = 0, o = {}) { const W = o.w || 320, H = o.h || 200, F
 /* a single thing on its own, for chips and cards */
 const thing = (name, size = 44) => `<svg class="thing" viewBox="-30 -66 60 70" width="${size}" height="${size}" aria-hidden="true">${P[name] ? P[name]() : ''}</svg>`;
 /* icon(name, size): a thing cut close to its edges, for the figures on guide cards. Big things say their own edges here. */
-const EDGE = { tv: [-36, -58, 72, 60], bed: [-62, -44, 124, 46], sofa: [-64, -62, 128, 64], car: [-72, -82, 144, 84], tub: [-60, -62, 120, 64], stairs: [-52, -112, 104, 114], door: [-26, -130, 52, 132], toilet: [-20, -54, 40, 56], stove: [-42, -68, 84, 70], window: [-32, -64, 64, 66], windowopen: [-32, -66, 64, 68], slide: [-42, -68, 86, 70], pram: [-30, -58, 72, 60], seat: [-36, -78, 68, 80], dog: [-24, -40, 56, 42], bear: [-15, -37, 30, 39], shelf: [-26, -114, 52, 116], gate: [-34, -58, 68, 60], table: [-38, -32, 76, 34], counter: [-76, -72, 152, 74], cupboard: [-32, -54, 64, 56], cupdoor: [-32, -54, 64, 56], mirror: [-20, -68, 40, 70], pool: [-64, -20, 128, 32], fence: [-54, -46, 108, 48], lamp: [-28, -58, 56, 60], box: [-32, -42, 64, 44], toybox: [-26, -38, 52, 40], drip: [-14, -46, 28, 48], cotback: [-52, -72, 104, 74], cotfront: [-52, -70, 104, 72], bigbed: [-110, -54, 220, 56], thermo: [-12, -36, 24, 38], tablet: [-22, -30, 44, 32], book: [-22, -27, 44, 29], rug: [-72, -10, 144, 20], walker: [-27, -45, 54, 47], bucket: [-18, -36, 36, 38], kettle: [-17, -30, 36, 32], plant: [-18, -52, 36, 54], sink: [-32, -30, 64, 32], loop: [-4, -2, 16, 58], cord: [-4, -2, 16, 46], tvstand: [-42, -28, 84, 30], blind: [-34, -72, 68, 30], strap: [-2, -17, 24, 19] };
+const EDGE = { potup: [-22, -18, 44, 20], beaker: [-10, -17, 20, 18], swingset: [-31, -68, 62, 70], scarf: [-27, -48, 56, 44], drum: [-24, -42, 48, 44], tunnel: [-48, -50, 96, 52], bubbles: [-22, -48, 46, 46], cushion: [-28, -20, 56, 22], basket: [-24, -28, 48, 30], step: [-28, -18, 56, 20], chalk: [-28, -14, 60, 16], shaker: [-12, -34, 24, 36], tv: [-36, -58, 72, 60], bed: [-62, -44, 124, 46], sofa: [-64, -62, 128, 64], car: [-72, -82, 144, 84], tub: [-60, -62, 120, 64], stairs: [-52, -112, 104, 114], door: [-26, -130, 52, 132], toilet: [-20, -54, 40, 56], stove: [-42, -68, 84, 70], window: [-32, -64, 64, 66], windowopen: [-32, -66, 64, 68], slide: [-42, -68, 86, 70], pram: [-30, -58, 72, 60], seat: [-36, -78, 68, 80], dog: [-24, -40, 56, 42], bear: [-15, -37, 30, 39], shelf: [-26, -114, 52, 116], gate: [-34, -58, 68, 60], table: [-38, -32, 76, 34], counter: [-76, -72, 152, 74], cupboard: [-32, -54, 64, 56], cupdoor: [-32, -54, 64, 56], mirror: [-20, -68, 40, 70], pool: [-64, -20, 128, 32], fence: [-54, -46, 108, 48], lamp: [-28, -58, 56, 60], box: [-32, -42, 64, 44], toybox: [-26, -38, 52, 40], drip: [-14, -46, 28, 48], cotback: [-52, -72, 104, 74], cotfront: [-52, -70, 104, 72], bigbed: [-110, -54, 220, 56], thermo: [-12, -36, 24, 38], tablet: [-22, -30, 44, 32], book: [-22, -27, 44, 29], rug: [-72, -10, 144, 20], walker: [-27, -45, 54, 47], bucket: [-18, -36, 36, 38], kettle: [-17, -30, 36, 32], plant: [-18, -52, 36, 54], sink: [-32, -30, 64, 32], loop: [-4, -2, 16, 58], cord: [-4, -2, 16, 46], tvstand: [-42, -28, 84, 30], blind: [-34, -72, 68, 30], strap: [-2, -17, 24, 19] };
 const icon = (name, size = 40) => { const e = EDGE[name] || [-20, -34, 40, 36]; return `<svg class="icon" viewBox="${e.join(' ')}" width="${size}" height="${size}" aria-hidden="true">${P[name] ? P[name]() : ''}</svg>`; };
-const PIC = { C, P, BG, scene, item, baby, adult, thing, icon, names: () => Object.keys(P), faces: ['smile', 'yum', 'cry', 'sleep', 'o', 'hmm', 'flat', 'hot'], actors: ['baby', 'adult', 'gran', 'incot', 'inchair', 'intub', 'inseat', 'inpram', 'inwalker'], grounds: () => Object.keys(BG) };
+const PIC = { C, P, BG, scene, item, baby, adult, thing, icon, names: () => Object.keys(P), faces: ['smile', 'yum', 'cry', 'sleep', 'o', 'hmm', 'flat', 'hot'], actors: ['baby', 'adult', 'gran', 'incot', 'inchair', 'intub', 'inseat', 'inpram', 'inwalker', 'carry', 'lap'], grounds: () => Object.keys(BG) };
 root.PIC = PIC; if (typeof module !== 'undefined') module.exports = PIC;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -773,7 +851,9 @@ const LBL_STAGES = [
     will: [['Friends, sharing and taking turns', '朋友、分享和轮流'], ['Stories, drawing and getting ready for school', '故事、画画和入学准备'], ['Fears, bad dreams and telling the truth', '害怕、噩梦和说真话'], ['Food, teeth and sleep for a growing child', '长大以后的吃饭、牙齿和睡眠'], ['Screens, and how much is enough', '屏幕，以及看多少合适'], ['Road, water and playground safety', '马路、水边和游乐场的安全']] },
 ];
 function LBL_STAGE(id, content) { const s = LBL_STAGES.find(x => x.id === id); if (!s) throw new Error('no such age: ' + id); delete s.will; Object.assign(s, content, { soon: false }); }
-if (typeof globalThis !== 'undefined') { globalThis.LBL_STAGES = LBL_STAGES; globalThis.LBL_STAGE = LBL_STAGE; }
+/* More things to try with her live in src/try-<id>.js, which calls LBL_TRY('<id>', [ ...activities ]). They join the age's own list. */
+function LBL_TRY(id, list) { const s = LBL_STAGES.find(x => x.id === id); if (!s || s.soon) throw new Error('no such written age: ' + id); s.dos.push(...list); }
+if (typeof globalThis !== 'undefined') { globalThis.LBL_STAGES = LBL_STAGES; globalThis.LBL_STAGE = LBL_STAGE; globalThis.LBL_TRY = LBL_TRY; }
 if (typeof module !== 'undefined') module.exports = LBL_STAGES;
 
 /* stage-8-12.js */
@@ -1278,15 +1358,15 @@ LBL_STAGE('8-12', {
   ],
 
   dos: [
-    { id: 'd8-peek', topic: 'bond', t: ['Play peek-a-boo with a cloth over your head', '头上盖一块布，玩躲猫猫'], how: ['Wait for her to pull it off. Say "There you are!" It is practice for you leaving and coming back.', '等她自己把布拉下来，说“找到啦！”这是在练习“你走了还会回来”。'] },
-    { id: 'd8-hide', topic: 'learn', t: ['Hide a toy under a blanket while she watches', '当着她的面，把玩具藏在毯子下面'], how: ['See whether she looks for it. If not, leave a corner showing and try again another day.', '看她会不会去找。不找的话，露出一个角，改天再试。'] },
-    { id: 'd8-name', topic: 'talk', t: ['Name ten things she looks at today', '今天说出十样她在看的东西的名字'], how: ['Follow her eyes, not your plan. "Light. That is the light."', '跟着她的目光走，不是按你的计划。“灯。那是灯。”'] },
-    { id: 'd8-turn', topic: 'play', t: ['Roll a ball back and forth: "my turn, your turn"', '把球滚来滚去：“轮到我，轮到你”'], how: ['Wait a few seconds each time before you help.', '每次都先等几秒钟，再去帮她。'] },
-    { id: 'd8-finger', topic: 'feed', t: ['Let her feed herself one soft food with her fingers', '让她自己用手抓着吃一样软的食物'], how: ['Steamed carrot sticks, ripe banana, toast fingers. Expect mess. Sit with her.', '蒸软的胡萝卜条、熟香蕉、吐司条。会弄得一团糟，这很正常。坐在她旁边。'] },
-    { id: 'd8-floor', topic: 'safe', t: ['Crawl through one room at her height', '用她的高度，在一个房间里爬一圈'], how: ['Look for cords, small things, hot things, and furniture that would tip. Fix one thing today.', '找找拉绳、小东西、烫的东西和会翻倒的家具。今天先解决一样。'] },
-    { id: 'd8-bye', topic: 'bond', t: ['Say a short goodbye before you leave the room', '离开房间之前，说一声简短的再见'], how: ['The same words each time, then go, then come back as promised.', '每次都说同样的话，然后离开，再按说好的回来。'] },
-    { id: 'd8-brush', topic: 'teeth', t: ['Brush her teeth twice today', '今天给她刷两次牙'], how: ['A rice-grain smear of fluoride toothpaste, morning and before bed.', '米粒大小的含氟牙膏，早上一次，睡前一次。'] },
-    { id: 'd8-aid', topic: 'safe', t: ['Find a baby first aid course near you', '找一找附近的婴儿急救课'], how: ['Choking and resuscitation are learned with your hands, not from a page.', '噎住和心肺复苏的急救，是用手学会的，不是从纸上学会的。'] },
+    { id: 'd8-peek', topic: 'bond', aims: ['heart', 'think'], mins: 3, where: 'in', need: [['A light cloth', '一块薄布']], builds: ['Taking turns with you, and the idea that a face that is hidden is still there and comes back.', '和你一来一往地轮流，也让她明白：被挡住的脸还在，而且会回来。'], stop: ['When she turns away or fusses. Use a light cloth she can pull off herself, and never hold it over her face.', '她扭头或者不耐烦了就停。用她自己拉得下来的薄布，不要按着盖在她脸上。'], src: ['cdc-9'], pic: ['room', 'rug', 'adult:kneel:smile@104,164', 'blanket@104,86,.5', 'baby:sit-reach:smile@206,164', ['say', ['Boo!', '找到啦！'], 232, 62]], t: ['Play peek-a-boo with a cloth over your head', '头上盖一块布，玩躲猫猫'], how: ['Wait for her to pull it off. Say "There you are!" It is practice for you leaving and coming back.', '等她自己把布拉下来，说“找到啦！”这是在练习“你走了还会回来”。'] },
+    { id: 'd8-hide', topic: 'learn', aims: ['think'], mins: 3, where: 'in', need: [['A toy', '一个玩具'], ['A small blanket', '一条小毯子']], builds: ['Looking for something she has seen go out of sight, which CDC lists among what most babies do by 9 months.', '去找一样她亲眼看着被藏起来的东西。CDC 把这一点列在多数宝宝 9 个月前会做的事情里。'], stop: ['When she loses interest. Hide it only where she can reach, and keep the blanket away from her face.', '她没兴趣了就停。只藏在她够得到的地方，毯子不要盖到她脸上。'], src: ['cdc-9', 'unicef-play'], pic: ['room', 'rug', 'baby:sit-reach:o@130,164', 'bear@204,164,.8', 'blanket@214,166,.6', 'adult:kneel:smile@272,164,1,1'], t: ['Hide a toy under a blanket while she watches', '当着她的面，把玩具藏在毯子下面'], how: ['See whether she looks for it. If not, leave a corner showing and try again another day.', '看她会不会去找。不找的话，露出一个角，改天再试。'] },
+    { id: 'd8-name', topic: 'talk', aims: ['talk'], mins: 5, where: 'any', need: [], builds: ['Words for the things she cares about. Naming what she is already looking at is the third of the five steps of serve and return.', '给她在意的东西配上词。说出她正在看的东西的名字，是“发球与回球”五步里的第三步。'], stop: ['When she looks away, follow her to the next thing or take a break. It is a chat, not a lesson.', '她移开目光，就跟着她看下一样东西，或者歇一歇。这是聊天，不是上课。'], src: ['cdc-9', 'harvard-5'], pic: ['room', 'lamp@262,164', 'carry:smile:o@120,164', ['say', ['Light!', '灯！'], 214, 60]], t: ['Name ten things she looks at today', '今天说出十样她在看的东西的名字'], how: ['Follow her eyes, not your plan. "Light. That is the light."', '跟着她的目光走，不是按你的计划。“灯。那是灯。”'] },
+    { id: 'd8-turn', topic: 'play', aims: ['heart', 'sport'], mins: 5, where: 'any', need: [['A soft ball', '一个软球']], builds: ['Taking turns, and using her arms and hands to push something where she wants it to go.', '学着轮流，也练习用手臂和手把东西推到她想让它去的地方。'], stop: ['When she crawls off or throws the ball away. Use a ball too big to fit in her mouth.', '她爬走或者把球扔开就停。用大到塞不进嘴里的球。'], src: ['cdc-9', 'aap-chokeprev'], pic: ['room', 'rug', 'baby:sit-reach:smile@112,164', 'ball@170,166', 'adult:kneel:smile@250,164,1,1', ['say', ['Your turn!', '该你啦！'], 222, 52]], t: ['Roll a ball back and forth: "my turn, your turn"', '把球滚来滚去：“轮到我，轮到你”'], how: ['Wait a few seconds each time before you help.', '每次都先等几秒钟，再去帮她。'] },
+    { id: 'd8-finger', topic: 'feed', aims: ['daily', 'hands'], mins: 15, where: 'in', need: [['One soft food in pieces', '一样切好的软食物']], builds: ['Feeding herself, and picking up small things between her fingers.', '自己吃，以及用手指捏起小东西。'], stop: ['When she turns her head away, closes her mouth or pushes the food off. Sit with her the whole time and keep to soft foods cut small.', '她扭头、闭嘴或者把食物推开就停。全程坐在她身边，只给切小的软食物。'], src: ['cdc-9', 'cdc-choke', 'cdc-full'], pic: ['kitchen', 'inchair:yum:reach@170,164', 'carrot@162,104,.6', 'banana@186,104,.6', 'adult:sit:smile@82,164'], t: ['Let her feed herself one soft food with her fingers', '让她自己用手抓着吃一样软的食物'], how: ['Steamed carrot sticks, ripe banana, toast fingers. Expect mess. Sit with her.', '蒸软的胡萝卜条、熟香蕉、吐司条。会弄得一团糟，这很正常。坐在她旁边。'] },
+    { id: 'd8-floor', topic: 'safe', aims: ['safe'], mins: 15, where: 'in', need: [], builds: ['A room where she can move about freely, which is how she practises crawling and pulling up.', '一个她能放心到处动的房间。她正是靠这样练习爬和扶站。'], stop: ['This one is for you, not her. Do it while she naps or someone else is holding her.', '这件事是给你做的，不是给她的。趁她小睡或者有人抱着她的时候做。'], src: ['nhs-safety', 'cpsc-anchor', 'e8-aap-gran'], pic: ['room', 'shelf@276,164', 'socket@200,150', 'cord@226,150', 'adult:lie:hmm@120,164', 'quest@96,96'], t: ['Crawl through one room at her height', '用她的高度，在一个房间里爬一圈'], how: ['Look for cords, small things, hot things, and furniture that would tip. Fix one thing today.', '找找拉绳、小东西、烫的东西和会翻倒的家具。今天先解决一样。'] },
+    { id: 'd8-bye', topic: 'bond', aims: ['heart'], mins: 1, where: 'any', need: [], builds: ['Trust that you come back. CDC suggests a quick, cheerful goodbye instead of sneaking away, so that she knows you are leaving.', '相信你会回来。CDC 建议简短、愉快地说再见，不要偷偷溜走，这样她知道你要离开了。'], stop: ['Keep it short even if she cries. Dragging the goodbye out or coming back again and again makes it harder for her.', '她哭了也要简短。把告别拖长，或者一次次折回来，只会让她更难受。'], src: ['cdc-9', 'aap-sep', 'nhs-sep'], pic: ['room', 'door@286,164', 'gran:stand:smile@150,164', 'baby:sit-reach:o@92,164', 'adult:stand:smile@236,164,1,1', ['say', ['Back soon!', '马上回来！'], 214, 34]], t: ['Say a short goodbye before you leave the room', '离开房间之前，说一声简短的再见'], how: ['The same words each time, then go, then come back as promised.', '每次都说同样的话，然后离开，再按说好的回来。'] },
+    { id: 'd8-brush', topic: 'teeth', aims: ['daily'], mins: 2, where: 'in', need: [['A baby toothbrush', '婴儿牙刷'], ['Fluoride toothpaste', '含氟牙膏']], builds: ['The habit of clean teeth, morning and night, from the first tooth.', '从第一颗牙开始，早晚刷牙的习惯。'], stop: ['Two minutes is the aim, less is still worth it. If she fights it, sing, let her hold a second brush, and try again later.', '目标是两分钟，短一点也有用。她抗拒的话，唱首歌，让她自己再拿一把牙刷，过一会儿再试。'], src: ['nhs-teeth', 'aap-teeth'], pic: ['bath', 'lap:smile:o@120,164', 'brush@168,96,.8', 'paste@250,164', 'tooth@236,70'], t: ['Brush her teeth twice today', '今天给她刷两次牙'], how: ['A rice-grain smear of fluoride toothpaste, morning and before bed.', '米粒大小的含氟牙膏，早上一次，睡前一次。'] },
+    { id: 'd8-aid', topic: 'safe', aims: ['safe'], mins: 10, where: 'any', need: [], builds: ['Your own hands knowing what to do if she chokes, so that you do not have to think in the moment.', '让你的手知道她噎住时该怎么做，到时候不用现想。'], stop: ['Nothing to stop. Finding the course takes ten minutes, and booking it is the part that counts.', '没有什么要停的。找课程只要十分钟，真正要紧的是报上名。'], src: ['nhs-chokeaid', 'aap-chokeprev'], pic: ['plain', 'adult:sit:smile@120,164', 'phone@176,112', 'heart@222,70', 'ok@250,110'], t: ['Find a baby first aid course near you', '找一找附近的婴儿急救课'], how: ['Choking and resuscitation are learned with your hands, not from a page.', '噎住和心肺复苏的急救，是用手学会的，不是从纸上学会的。'] },
   ],
 
   marks: [
@@ -1764,15 +1844,15 @@ LBL_STAGE('12-18', {
   ],
 
   dos: [
-    { id: 'd12-cup', topic: 'feed', t: ['Give her milk or water in an open cup at one meal', '有一顿饭让她用敞口杯喝奶或喝水'], how: ['A small cup, a little liquid, your hand under it at first. Spills are part of it.', '小杯子，少倒一点，开始时你用手托着。洒出来是其中的一部分。'] },
-    { id: 'd12-name', topic: 'talk', t: ['Name what she points at, then wait five seconds', '说出她指的东西的名字，然后等五秒钟'], how: ['Count silently. The wait is where her turn lives.', '在心里默数。她的那一轮，就在这段等待里。'] },
-    { id: 'd12-help', topic: 'play', t: ['Let her help with one real job', '让她帮忙做一件真正的家务'], how: ['Socks into the basket, a spoon to the table, shoes to the door.', '把袜子放进篮子，把勺子拿到桌上，把鞋拿到门口。'] },
-    { id: 'd12-stack', topic: 'learn', t: ['Stack blocks and let her knock them down', '把积木叠起来，让她推倒'], how: ['Take turns: you build, she crashes, then swap.', '轮流来：你搭，她推，然后换过来。'] },
-    { id: 'd12-book', topic: 'talk', t: ['Read one book her way', '按她的方式读一本书'], how: ['She turns the pages. You name what she touches.', '她来翻页。她摸到什么，你就说什么。'] },
-    { id: 'd12-feel', topic: 'feel', t: ['Name one feeling you see in her today', '今天说出一种你在她身上看到的情绪'], how: ['"You are cross." "You are so happy." With your face and voice to match.', '“你生气了。”“你好开心呀。”表情和语气都要对得上。'] },
-    { id: 'd12-out', topic: 'move', t: ['Walk outside at her pace for ten minutes', '按她的速度在外面走十分钟'], how: ['No pushchair, no destination. Stop when she stops.', '不坐推车，不设目的地。她停你就停。'] },
-    { id: 'd12-lock', topic: 'safe', t: ['Move medicines and cleaning products up high today', '今天就把药和清洁用品挪到高处'], how: ['Check handbags, bedside tables and the cupboard under the sink.', '检查一下手提包、床头柜和水槽下面的柜子。'] },
-    { id: 'd12-two', topic: 'act', t: ['Offer two choices instead of an order', '用两个选择代替一个命令'], how: ['"Red cup or blue cup?" Both must be fine with you.', '“红杯子还是蓝杯子？”两个你都得能接受。'] },
+    { id: 'd12-cup', topic: 'feed', aims: ['daily', 'hands'], mins: 10, where: 'in', need: [['A small open cup', '一只小敞口杯']], builds: ['Drinking from a cup without a lid, which CDC suggests practising at this age even though she will spill.', '用没有盖子的杯子喝水。CDC 建议这个年龄就开始练，洒了也没关系。'], stop: ['When she starts tipping it out on purpose, thank her and take the cup away for now. A little liquid at a time.', '她开始故意倒着玩，就谢谢她，先把杯子收走。每次只倒一点。'], src: ['cdc-15', 'nhs-drinks'], pic: ['kitchen', 'inchair:smile:hold@176,164', 'cup@176,104,.8', 'adult:sit:smile@84,164', 'water@250,150,.7'], t: ['Give her milk or water in an open cup at one meal', '有一顿饭让她用敞口杯喝奶或喝水'], how: ['A small cup, a little liquid, your hand under it at first. Spills are part of it.', '小杯子，少倒一点，开始时你用手托着。洒出来是其中的一部分。'] },
+    { id: 'd12-name', topic: 'talk', aims: ['talk'], mins: 5, where: 'any', need: [], builds: ['New words, and the habit of taking turns in a conversation. The pause is her turn to answer with a sound.', '新的词，还有对话里轮流的习惯。那段停顿就是轮到她用声音来回答。'], stop: ['When she moves on, move on with her. One or two goes at a time are plenty.', '她转去别的东西，你也跟着换。一次来回一两轮就够了。'], src: ['cdc-15', 'harvard-5'], pic: ['out', 'tree@262,164', 'dog@206,164', 'baby:stand-reach:o@126,164', 'adult:kneel:smile@60,164', ['say', ['Dog!', '狗狗！'], 150, 52]], t: ['Name what she points at, then wait five seconds', '说出她指的东西的名字，然后等五秒钟'], how: ['Count silently. The wait is where her turn lives.', '在心里默数。她的那一轮，就在这段等待里。'] },
+    { id: 'd12-help', topic: 'play', aims: ['daily', 'heart'], mins: 5, where: 'in', need: [], builds: ['Following a simple request, and the pride of being part of what the family does.', '听懂并照着做一个简单的请求，还有参与家里事情的那份得意。'], stop: ['When she wanders off. Thank her for what she did and finish the job yourself.', '她走开了就停。谢谢她做的那一点，剩下的你自己做完。'], src: ['cdc-15', 'unicef-play'], pic: ['room', 'basket@226,164', 'socks@226,132,.7', 'baby:stand-reach:smile@160,164', 'gran:stand:smile@66,164'], t: ['Let her help with one real job', '让她帮忙做一件真正的家务'], how: ['Socks into the basket, a spoon to the table, shoes to the door.', '把袜子放进篮子，把勺子拿到桌上，把鞋拿到门口。'] },
+    { id: 'd12-stack', topic: 'learn', aims: ['hands', 'think'], mins: 5, where: 'in', need: [['A few blocks', '几块积木']], builds: ['Careful hands, taking turns, and finding out what happens when she pushes.', '手上的准头，轮流，还有弄明白“我一推会怎么样”。'], stop: ['When the blocks start flying. Use blocks too big to fit in her mouth.', '积木开始乱飞就停。用大到塞不进嘴里的积木。'], src: ['cdc-15', 'aap-chokeprev'], pic: ['room', 'rug', 'blocks@164,166,1.2', 'baby:sit-reach:yum@104,164', 'adult:kneel:smile@250,164,1,1', 'bang@190,104'], t: ['Stack blocks and let her knock them down', '把积木叠起来，让她推倒'], how: ['Take turns: you build, she crashes, then swap.', '轮流来：你搭，她推，然后换过来。'] },
+    { id: 'd12-book', topic: 'talk', aims: ['talk'], mins: 5, where: 'in', need: [['A picture book', '一本图画书']], builds: ['Words for pictures, and a liking for books. You do not have to read the text or reach the last page.', '给图画配上词，也让她喜欢上书。不用照着字念，也不用翻到最后一页。'], stop: ['When she closes the book or climbs off your lap. One minute of a book she chose beats ten of one she did not.', '她合上书或者从你腿上爬下去就停。她自己选的书看一分钟，胜过不想看的书看十分钟。'], src: ['cdc-12', 'aap-read'], pic: ['room', 'sofa@130,164', 'lap:smile:o@130,164', 'book@176,112,.9', ['say', ['Moon!', '月亮！'], 232, 62]], t: ['Read one book her way', '按她的方式读一本书'], how: ['She turns the pages. You name what she touches.', '她来翻页。她摸到什么，你就说什么。'] },
+    { id: 'd12-feel', topic: 'feel', aims: ['heart', 'talk'], mins: 1, where: 'any', need: [], builds: ['Words for what she feels inside. CDC suggests naming the feeling with your words, your face and your voice.', '给她心里的感受配上词。CDC 建议用你的话、表情和语气一起把情绪说出来。'], stop: ['One sentence is enough. If she is too upset to listen, stay near, give her time to calm down and try again later.', '一句话就够了。她难受得听不进去时，先陪在旁边，给她时间平静下来，过后再说。'], src: ['cdc-15'], pic: ['room', 'baby:sit:cry@180,164', 'blocks@240,166,.8', 'adult:kneel:hmm@96,164', ['say', ['You are cross.', '你生气了。'], 130, 44]], t: ['Name one feeling you see in her today', '今天说出一种你在她身上看到的情绪'], how: ['"You are cross." "You are so happy." With your face and voice to match.', '“你生气了。”“你好开心呀。”表情和语气都要对得上。'] },
+    { id: 'd12-out', topic: 'move', aims: ['sport'], mins: 10, where: 'out', need: [['Shoes that fit', '合脚的鞋']], once: ['Once she walks on her own. Before that, let her crawl or cruise somewhere safe outdoors.', '等她能自己走了再做。在那之前，可以让她在户外安全的地方爬或者扶着走。'], builds: ['Steadier walking on real ground, and a share of the 180 minutes of moving about that WHO advises each day at this age.', '在真实的地面上走得更稳。世卫组织建议这个年龄每天活动 180 分钟，这也算在里面。'], stop: ['When she sits down, asks to be carried or it gets hot. Hold her hand near roads, water and steps.', '她坐下不走、要抱，或者天热了就停。靠近马路、水边和台阶时牵着她的手。'], src: ['unicef-play', 'who-move', 'aap-shoes'], pic: ['out', 'tree@266,164', 'baby:walk:yum@176,164', 'adult:stand:smile@96,164'], t: ['Walk outside at her pace for ten minutes', '按她的速度在外面走十分钟'], how: ['No pushchair, no destination. Stop when she stops.', '不坐推车，不设目的地。她停你就停。'] },
+    { id: 'd12-lock', topic: 'safe', aims: ['safe'], mins: 10, where: 'in', need: [], builds: ['A home where the things that could poison her are out of sight and out of reach.', '一个把可能让她中毒的东西都放在看不见、够不着的地方的家。'], stop: ['This one is for you. Do it today, and check again when grandparents or guests bring bags into the house.', '这件事是给你做的。今天就做，祖辈或客人带包进门时再检查一遍。'], src: ['aap-safe12', 'nhs-poison', 'e8-aap-gran'], pic: ['kitchen', 'cupboard@240,96', 'pills@240,74,.7', 'lock@270,96,.7', 'adult:reach:smile@170,164', 'baby:stand:o@92,164'], t: ['Move medicines and cleaning products up high today', '今天就把药和清洁用品挪到高处'], how: ['Check handbags, bedside tables and the cupboard under the sink.', '检查一下手提包、床头柜和水槽下面的柜子。'] },
+    { id: 'd12-two', topic: 'act', aims: ['heart', 'daily'], mins: 1, where: 'any', need: [], builds: ['A small say of her own, inside limits you have set. CDC suggests offering a choice between two things.', '在你定好的范围里，让她自己拿一点主意。CDC 建议在两样东西之间给她选择。'], stop: ['Two choices only, and take whichever she picks. If she wants neither, choose calmly for her and move on.', '只给两个选择，她选哪个就是哪个。两个都不要，就平静地替她选一个，然后往下进行。'], src: ['cdc-18'], pic: ['room', 'adult:kneel:smile@92,164', 'cup@150,120,.9', 'beaker@186,120,.9', 'baby:stand-reach:hmm@236,164,1,1', 'quest@250,62'], t: ['Offer two choices instead of an order', '用两个选择代替一个命令'], how: ['"Red cup or blue cup?" Both must be fine with you.', '“红杯子还是蓝杯子？”两个你都得能接受。'] },
   ],
 
   marks: [
@@ -2312,16 +2392,16 @@ LBL_STAGE('18-24', {
   ],
 
   dos: [
-    { id: 'd18-add', topic: 'talk', t: ['Add one word to something she says', '在她说的话上加一个词'], how: ['"Car." "Yes, a red car." Then stop and wait.', '“车。”“对，红色的车。”然后停下来等。'] },
-    { id: 'd18-bear', topic: 'play', t: ['Join a pretend game for five minutes', '加入一次假装游戏，玩五分钟'], how: ['Feed the bear, put it to bed, phone Grandma on a block. Let her direct.', '喂小熊吃饭，哄它睡觉，用积木给奶奶打电话。让她来当导演。'] },
-    { id: 'd18-ball', topic: 'move', t: ['Kick a ball back and forth outdoors', '在户外来回踢球'], how: ['Any ball, any distance. Cheer the kick, not the aim.', '什么球都行，多远都行。为她那一脚喝彩，不用管准不准。'] },
-    { id: 'd18-body', topic: 'talk', t: ['Name body parts at bath time', '洗澡的时候说出身体部位的名字'], how: ['"Where is your nose? Here is your knee." Hers, then yours.', '“你的鼻子在哪儿？这是你的膝盖。”先说她的，再说你的。'] },
-    { id: 'd18-table', topic: 'play', t: ['Let her carry the spoons to the table', '让她把勺子拿到桌上'], how: ['One light, unbreakable job before a meal, with thanks afterwards.', '饭前一件轻便、摔不坏的小任务，做完说声谢谢。'] },
-    { id: 'd18-choice', topic: 'feel', t: ['Give a warning and a choice before one change today', '今天在一次变化之前，给一个预告和一个选择'], how: ['"Two more, then we go. Walk or pushchair?"', '“再玩两次就走。自己走还是坐推车？”'] },
-    { id: 'd18-point', topic: 'learn', t: ['Ask her to find things in a book', '让她在书里找东西'], how: ['"Where is the moon?" Wait for her finger.', '“月亮在哪儿？”等她伸出手指。'] },
-    { id: 'd18-sad', topic: 'bond', t: ['Name what someone else is feeling', '说出别人此刻的感受'], how: ['A child in the park, a face in a book, you: "I am tired."', '公园里的孩子，书里的一张脸，或者你自己：“我累了。”'] },
-    { id: 'd18-anchor', topic: 'safe', t: ['Check what she could climb to reach a window', '检查一下她能踩着什么够到窗户'], how: ['Move chairs, boxes and beds away, and look at the window catches.', '把椅子、箱子和床挪开，再看看窗户的限位器。'] },
-    { id: 'd18-spoon', topic: 'feed', t: ['Let her feed herself a whole meal with a spoon', '让她自己用勺子吃完一整顿饭'], how: ['A bib, a mat under the chair, and no wiping until the end.', '围兜一条，椅子下面铺块垫子，吃完之前不擦。'] },
+    { id: 'd18-add', topic: 'talk', aims: ['talk'], mins: 1, where: 'any', need: [], builds: ['Longer sentences. You hand back what she said with one word more, which is how CDC suggests stretching single words into phrases.', '更长的句子。把她说的话多加一个词还给她。CDC 建议就这样把单个的词拉成短句。'], stop: ['Do not ask her to repeat it. Say it once, wait, and let the chat go where she takes it.', '不要让她跟着重复。说一遍，等一等，她把话带到哪儿就聊到哪儿。'], src: ['cdc-18', 'harvard-5'], pic: ['room', 'car@236,164,.5', 'baby:sit-reach:smile@150,164', 'adult:kneel:smile@70,164', ['say', ['A red car!', '红色的车！'], 120, 44]], t: ['Add one word to something she says', '在她说的话上加一个词'], how: ['"Car." "Yes, a red car." Then stop and wait.', '“车。”“对，红色的车。”然后停下来等。'] },
+    { id: 'd18-bear', topic: 'play', aims: ['think', 'heart'], mins: 5, where: 'in', need: [['A soft toy', '一个毛绒玩具'], ['A spoon or cup', '一把勺子或一只杯子']], builds: ['Pretending, which CDC suggests encouraging at 18 months, and taking turns in a game she leads.', '假装游戏。CDC 建议在 18 个月时就多鼓励。还有在她带头的游戏里轮流。'], stop: ['When she changes the game or walks off. Follow her story and do not correct it.', '她换了玩法或者走开了就停。跟着她的故事走，不要纠正。'], src: ['cdc-18', 'unicef-play'], pic: ['room', 'rug', 'bear@196,166', 'baby:sit-reach:smile@136,164', 'spoon@170,138,.9', 'adult:kneel:smile@262,164,1,1'], t: ['Join a pretend game for five minutes', '加入一次假装游戏，玩五分钟'], how: ['Feed the bear, put it to bed, phone Grandma on a block. Let her direct.', '喂小熊吃饭，哄它睡觉，用积木给奶奶打电话。让她来当导演。'] },
+    { id: 'd18-ball', topic: 'move', aims: ['sport'], mins: 10, where: 'out', need: [['A ball', '一个球']], builds: ['Kicking, running after the ball and stopping. Kicking a ball is on the CDC list of what most children do by 2 years.', '踢、追着球跑、再停下来。踢球列在 CDC“多数孩子 2 岁前会做的事”里。'], stop: ['When she picks the ball up and carries it off, that is the new game. Play away from roads, and stop when she is tired or hot.', '她把球抱起来走掉，那就换成新玩法。离马路远一点玩，她累了或者热了就停。'], src: ['cdc-24', 'who-move'], pic: ['out', 'tree@280,164', 'baby:walk:yum@116,164', 'ball@170,166', 'adult:stand:smile@240,164,1,1'], t: ['Kick a ball back and forth outdoors', '在户外来回踢球'], how: ['Any ball, any distance. Cheer the kick, not the aim.', '什么球都行，多远都行。为她那一脚喝彩，不用管准不准。'] },
+    { id: 'd18-body', topic: 'talk', aims: ['talk'], mins: 3, where: 'in', need: [], builds: ['Words for her own body. CDC lists pointing to at least two body parts when asked among what most children do by 2 years.', '关于她自己身体的词。CDC 把“问到时能指出至少两个身体部位”列在多数孩子 2 岁前会做的事情里。'], stop: ['When she has had enough of the game. Never take your hands or eyes off her in the bath.', '她玩够了就停。洗澡时手和眼睛一刻都不要离开她。'], src: ['cdc-18', 'cdc-24', 'aap-water'], pic: ['bath', 'intub:smile:up@170,164', 'adult:kneel:smile@70,164', ['say', ['Nose!', '鼻子！'], 130, 44]], t: ['Name body parts at bath time', '洗澡的时候说出身体部位的名字'], how: ['"Where is your nose? Here is your knee." Hers, then yours.', '“你的鼻子在哪儿？这是你的膝盖。”先说她的，再说你的。'] },
+    { id: 'd18-table', topic: 'play', aims: ['daily'], mins: 3, where: 'in', need: [['Spoons or other light things', '勺子或别的轻东西']], builds: ['Being a real help at home. CDC suggests letting her set the table with light things and praising the help.', '真的帮上家里的忙。CDC 建议让她用轻的东西帮忙摆桌子，并且夸一夸她帮的忙。'], stop: ['Light things that cannot break only. No knives, hot dishes or glass.', '只让她拿轻的、摔不坏的东西。刀、热的菜和玻璃都不行。'], src: ['cdc-24', 'unicef-play'], pic: ['kitchen', 'table@236,164', 'baby:walk:smile@140,164', 'spoon@150,104,.9', 'gran:stand:smile@60,164'], t: ['Let her carry the spoons to the table', '让她把勺子拿到桌上'], how: ['One light, unbreakable job before a meal, with thanks afterwards.', '饭前一件轻便、摔不坏的小任务，做完说声谢谢。'] },
+    { id: 'd18-choice', topic: 'feel', aims: ['heart'], mins: 1, where: 'any', need: [], builds: ['Getting through a change without a battle. A warning tells her what is coming, and the choice gives her a say in how.', '少一些争执地度过一次“要换事情了”。提前说让她知道接下来是什么，选择让她对怎么做有点发言权。'], stop: ['Say it once, then do what you said, calmly, even if she protests.', '说一遍，然后平静地说到做到，她抗议也一样。'], src: ['cdc-18'], pic: ['out', 'slide@70,164', 'baby:stand:hmm@150,164', 'adult:kneel:smile@226,164,1,1', 'pram@290,164', ['say', ['Two more!', '再玩两次！'], 200, 40]], t: ['Give a warning and a choice before one change today', '今天在一次变化之前，给一个预告和一个选择'], how: ['"Two more, then we go. Walk or pushchair?"', '“再玩两次就走。自己走还是坐推车？”'] },
+    { id: 'd18-point', topic: 'learn', aims: ['talk', 'think'], mins: 5, where: 'in', need: [['A picture book', '一本图画书']], builds: ['Understanding words before she can say them. She answers with her finger.', '在还说不出来之前先听懂词。她用手指来回答。'], stop: ['When she turns the page or shuts the book. If she does not find it, show her gladly and go on.', '她翻页或者合上书就停。她没找到，就高高兴兴指给她看，接着往下。'], src: ['cdc-18', 'aap-read'], pic: ['room', 'sofa@130,164', 'lap:smile:o@130,164', 'book@176,112,.9', 'moon@236,60', 'quest@268,64'], t: ['Ask her to find things in a book', '让她在书里找东西'], how: ['"Where is the moon?" Wait for her finger.', '“月亮在哪儿？”等她伸出手指。'] },
+    { id: 'd18-sad', topic: 'bond', aims: ['heart', 'talk'], mins: 1, where: 'any', need: [], builds: ['Noticing that other people have feelings too. CDC suggests helping her learn about others\' feelings at 18 months.', '注意到别人也有感受。CDC 建议在 18 个月时帮她了解别人的情绪。'], stop: ['One sentence, with no lesson attached. Then go on with the day.', '一句话就好，不用跟着讲道理。说完就继续做别的。'], src: ['cdc-18', 'aap-social1'], pic: ['out', 'baby:stand:o@110,164', 'adult:kneel:smile@50,164', 'baby:sit:cry:green@236,164', 'ball@280,166', ['say', ['He is sad.', '他难过了。'], 110, 44]], t: ['Name what someone else is feeling', '说出别人此刻的感受'], how: ['A child in the park, a face in a book, you: "I am tired."', '公园里的孩子，书里的一张脸，或者你自己：“我累了。”'] },
+    { id: 'd18-anchor', topic: 'safe', aims: ['safe'], mins: 10, where: 'in', need: [], builds: ['Windows she cannot reach, now that she climbs.', '她会爬高以后，仍然够不到的窗户。'], stop: ['This one is for you. Look again whenever furniture is moved.', '这件事是给你做的。每次挪了家具都要再看一遍。'], src: ['cpsc-anchor', 'aap-safe12', 'nhs-safety'], pic: ['room', 'window@230,90', 'box@222,164', 'baby:stand-reach:o@160,164', 'adult:stand:hmm@70,164', 'no@276,60'], t: ['Check what she could climb to reach a window', '检查一下她能踩着什么够到窗户'], how: ['Move chairs, boxes and beds away, and look at the window catches.', '把椅子、箱子和床挪开，再看看窗户的限位器。'] },
+    { id: 'd18-spoon', topic: 'feed', aims: ['daily', 'hands'], mins: 15, where: 'in', need: [['A bib and a mat for the floor', '围兜和铺在地上的垫子'], ['A small spoon', '一把小勺子']], builds: ['Feeding herself with a spoon. CDC says to expect the mess: it is part of learning.', '自己用勺子吃。CDC 说要预料到会弄脏：这是学习的一部分。'], stop: ['When she stops eating and starts throwing, the meal is over. No wiping, coaxing or extra mouthfuls after that.', '她不吃了、开始扔，这顿饭就结束。之后不擦、不哄、不再多喂几口。'], src: ['cdc-18', 'cdc-full'], pic: ['kitchen', 'inchair:yum:up@176,164', 'bowl@176,104,.8', 'spoon@200,84,.8', 'adult:sit:smile@84,164'], t: ['Let her feed herself a whole meal with a spoon', '让她自己用勺子吃完一整顿饭'], how: ['A bib, a mat under the chair, and no wiping until the end.', '围兜一条，椅子下面铺块垫子，吃完之前不擦。'] },
   ],
 
   marks: [
@@ -2352,6 +2432,418 @@ LBL_STAGE('18-24', {
     { q: ['Her grandmother says she should be out of nappies at 22 months.', '奶奶说她 22 个月了，该戒尿布了。'], opts: [['Force her to sit until she goes', '强迫她坐着，直到拉出来为止'], ['Punish accidents', '尿了裤子就惩罚'], ['Offer a potty with praise and no pressure, at her pace', '给她一个小马桶，多夸奖、不施压，按她的节奏来']], a: 2, why: ['The AAP and the NHS differ on when to start, and agree on no force and no punishment. China\'s 2022 guide suggests cutting down daytime nappies step by step after the age of 2.', '美国儿科学会和英国 NHS 在什么时候开始上说法不同，但都同意：不强迫，不惩罚。中国 2022 年的指南建议，2 岁以后逐渐减少白天用尿布的时间。'], not: { 0: ['Forced sitting turns the potty into a fight, and the AAP says that power struggles work against toilet learning.', '强迫她坐着，会把便盆变成一场较量；美国儿科学会说，和孩子较劲只会妨碍如厕学习。'], 1: ['Accidents are part of learning. The NHS says they are normal and to try not to get angry or upset, and the AAP says that punishing works against it.', '尿湿裤子是学习的一部分。英国 NHS 说这很正常，尽量不要生气或着急；美国儿科学会说，惩罚只会适得其反。'] }, card: 'c18-toilet', src: ['aap-toilet', 'nhs-potty', 'cn-guide'] },
   ],
 });
+
+/* try-8-12.js */
+/* Little by Little: more things to try with her at 8 to 12 months, with real weight on music, dance and sport.
+   Each one says what it is for (aims), how long, where, what you need, how, what it builds, when to stop, and where the advice comes from.
+   Every fact was read on the page named in src (see sources-try.js). No medicine or supplement amounts. */
+LBL_TRY('8-12', [
+  /* ---- music ---- */
+  { id: 'd8-wash', topic: 'play', aims: ['music', 'daily', 'talk'], mins: 2, where: 'in', need: [],
+    t: ['Sing a little song while you wash her hands', '给她洗手的时候唱一首小歌'],
+    how: ['Make up two lines to any tune: "Wash, wash, wash our hands, rub them round and round." Sing the same song every time, in the language you speak at home.', '随便套一个调子，编两句：“洗洗洗小手，搓一搓，转一转。”每次都唱同一首，用你们在家说的话来唱。'],
+    builds: ['A routine she can predict, and words set to a tune. CDC suggests talking or singing about what you are doing, and China\'s guideline suggests rhymes for showing how to wash hands.', '一个她能预料的固定步骤，还有配着调子的词。CDC 建议把你正在做的事说出来或唱出来，中国的指南也建议借助儿歌示范怎么洗手。'],
+    stop: ['When her hands are clean. You do not have to sing well: NHS says babies love the sound of your voice however you sound.', '手洗干净就结束。不用唱得好：NHS 说，不管你唱成什么样，宝宝都爱听你的声音。'],
+    src: ['cdc-12', 'cn-guide', 'ty-nhs-moves'], pic: ['bath', 'sink@236,150', 'soap@280,116,.8', 'carry:smile:smile@136,164', 'note@206,58'] },
+  { id: 'd8-pat', topic: 'play', aims: ['music', 'hands', 'think'], mins: 3, where: 'any', need: [],
+    t: ['Play a clapping game, such as pat-a-cake', '玩拍手游戏，比如“你拍一，我拍一”'],
+    how: ['Sit face to face. Clap your own hands, then pat hers, to a rhyme with a steady beat. Any clapping rhyme from your own childhood will do. Say it the same way each time and pause before the last line.', '面对面坐好。先拍自己的手，再轻拍她的手，配一首节拍稳的儿歌。你小时候玩过的拍手歌都可以。每次都用同样的念法，最后一句之前停一下。'],
+    builds: ['Remembering what comes next. AAP says games like peekaboo and pat-a-cake stimulate a baby\'s memory, and CDC lists playing pat-a-cake among what most babies do by 1 year.', '记住接下来是什么。AAP 说躲猫猫、拍手歌这类游戏能锻炼宝宝的记忆，CDC 把“会玩拍手游戏”列在多数宝宝 1 岁前会做的事情里。'],
+    stop: ['When she looks away or pulls her hands back. Offer your hands and let her do the patting. Do not move her arms for her if she resists.', '她移开目光或者把手缩回去就停。把你的手伸过去，让她来拍。她不愿意的时候，不要抓着她的手臂替她做。'],
+    src: ['ty-aap-cog8', 'ty-harvard6', 'cdc-12', 'cn-guide'], pic: ['room', 'rug', 'adult:kneel:smile@104,164', 'baby:sit-up:yum@200,164', 'note@152,56', 'bang@152,112'] },
+  { id: 'd8-pots', topic: 'play', aims: ['music', 'hands'], mins: 5, where: 'in', need: [['A saucepan', '一只小锅'], ['A short wooden spoon', '一把短木勺']],
+    t: ['Give her a saucepan and a wooden spoon to drum on', '给她一只小锅和一把木勺，让她敲'],
+    how: ['Turn the pan upside down on the floor and tap it with the spoon. Hand her the spoon. Copy the beat she makes, then show her a tap with your palm, then with your fingertips.', '把锅倒扣在地上，用木勺敲几下，再把勺子递给她。她敲什么节奏，你就跟着敲什么，然后示范用手掌拍、用指尖点。'],
+    builds: ['Finding out that her own hand makes the sound. CDC suggests pots and pans or a small drum and says to encourage the noise. AAP suggests a saucepan and a short wooden spoon at 10 to 12 months.', '发现声音是她自己的手弄出来的。CDC 建议给锅碗或者小鼓，并且鼓励她弄出声响。AAP 建议 10 到 12 个月用小锅和短木勺。'],
+    stop: ['When she tires of it, or when it is too loud for you: AAP says that what sounds too loud for an adult is probably too loud for a child. Stay beside her.', '她玩腻了，或者你自己都觉得吵了，就停：AAP 说，大人听着太吵的声音，对孩子多半也太吵。全程在她身边。'],
+    src: ['cdc-12', 'ty-aap-home', 'ty-aap-loud', 'ty-unicef-music'], pic: ['room', 'rug', 'baby:sit-up:yum@120,164', 'potup@192,168,1.3', 'spoon@166,126,1.1', 'bang@206,104', 'gran:stand:smile@272,164,1,1'] },
+  { id: 'd8-lull', topic: 'sleep', aims: ['music', 'heart'], mins: 3, where: 'in', need: [],
+    t: ['Sing the same lullaby every night', '每晚唱同一首摇篮曲'],
+    how: ['Lights low, hold her or sit by her bed, and sing one slow song, the one your own mother or grandmother sang if you know it. Same song, same place in the bedtime routine.', '把灯调暗，抱着她或者坐在她床边，唱一首慢歌。记得的话，就唱你妈妈或者外婆、奶奶唱过的那首。同一首歌，放在睡前固定的那一步。'],
+    builds: ['A signal that sleep is coming, and calm. UNICEF notes that lullabies are found in every culture, and that slow, soft, repetitive music slows the heartbeat and deepens breathing.', '一个“要睡觉了”的信号，还有平静。联合国儿童基金会提到，每种文化里都有摇篮曲，缓慢、轻柔、重复的音乐会让心跳变慢、呼吸变深。'],
+    stop: ['Two or three times through is plenty. Your own voice is better than a machine left on by her head: AAP warns that some white noise machines are hazardously loud.', '唱两三遍就够了。你自己的声音，比放在她头边一直开着的机器好：AAP 提醒，有些白噪音机的音量大到有害。'],
+    src: ['ty-unicef-music', 'ty-aap-mood', 'ty-aap-noise'], pic: ['night', 'bed@226,164', 'carry:smile:sleep@112,164', 'moon@262,52', 'note@182,66', 'zzz@150,54'] },
+  { id: 'd8-row', topic: 'talk', aims: ['music', 'talk'], mins: 3, where: 'any', need: [],
+    t: ['Act out a song with her: row the boat', '和她一起把歌“演”出来：划小船'],
+    how: ['Sit her on the floor facing you, hold her hands, and rock gently forward and back as you sing a rowing song, or any song from home that has actions. Sing it again tomorrow: repeats are the point.', '让她坐在地上面对你，拉着她的手，一边唱划船的歌，一边轻轻地前后摇。家里会唱的、带动作的歌都可以。明天再唱一遍：重复正是要点。'],
+    builds: ['Linking words to actions. Hong Kong\'s Family Health Service says rhymes with tunes and words that repeat help her learn, and that in time she will sing out some of the words by copying you.', '把词和动作连起来。香港卫生署家庭健康服务说，调子和词句反复出现的儿歌能帮她学习，慢慢地她会学着你唱出其中几个词。'],
+    stop: ['When she lets go or looks away. Rock gently and let her decide how far. Never pull her up or swing her by the hands or wrists.', '她松手或者移开目光就停。轻轻地摇，摇多远由她定。不要拉着她的手或手腕把她提起来、甩起来。'],
+    src: ['ty-nhs-6to12', 'ty-hk-connect', 'ty-aap-cog8', 'e8-aap-elbow'], pic: ['room', 'rug', 'adult:kneel:smile@100,164', 'baby:sit-reach:yum@196,164,1,1', 'note@150,58', 'music@248,84'] },
+  /* ---- dance ---- */
+  { id: 'd8-knee', topic: 'play', aims: ['dance', 'music', 'think'], mins: 3, where: 'any', need: [],
+    t: ['Bounce her gently on your knees to a rhyme', '把她放在膝上，跟着儿歌轻轻颠'],
+    how: ['Sit her on your knees facing you with your hands round her chest. Bounce gently in time to a rhyme that ends in a small surprise, such as a slow dip to one side. Say it the same way each time and pause just before the dip.', '让她面对你坐在你的膝盖上，双手扶住她的胸口两侧。跟着一首结尾有个小惊喜的儿歌轻轻颠，比如最后慢慢往一边歪一下。每次都用同样的念法，快到“歪”之前停一停。'],
+    builds: ['Waiting for a surprise she knows is coming. Harvard\'s Center on the Developing Child says rhymes like this exercise working memory and the self-control of holding back until the big moment.', '等待一个她知道要来的惊喜。哈佛大学儿童发展中心说，这类儿歌锻炼工作记忆，也锻炼“忍到那一刻”的自控力。'],
+    stop: ['When she stiffens, cries or turns away. Gentle bounces only, with her body held. Never shake, toss or jerk a baby.', '她身体发僵、哭或者扭头就停。只能轻轻地颠，而且要扶住她的身体。绝不能摇晃、抛起或者猛拉宝宝。'],
+    src: ['ty-harvard6', 'ty-aap-home', 'ty-aap-shake'], pic: ['room', 'sofa@124,164', 'lap:smile:yum@124,164', 'note@226,58', 'music@258,92'] },
+  { id: 'd8-sway', topic: 'bond', aims: ['dance', 'heart'], mins: 5, where: 'any', need: [['Music you like', '你喜欢的音乐']],
+    t: ['Put on a song and dance with her in your arms', '放一首歌，抱着她跳舞'],
+    how: ['Hold her against your chest with one arm under her bottom and a hand on her back. Sway, turn slowly and step from side to side to a song you like. Hum along so she feels it too.', '把她贴在胸前，一只手臂托住屁股，另一只手扶着背。跟着你喜欢的歌左右摇、慢慢转、左一步右一步。跟着哼，让她也能感觉到。'],
+    builds: ['Closeness, and feeling a beat with her whole body. NHS says most babies love the gentle rocking and being so close to you.', '亲近，还有用整个身体感受节拍。NHS 说，多数宝宝都喜欢这种轻轻的摇晃，也喜欢离你这么近。'],
+    stop: ['When she arches away or fusses. Slow turns only, and keep the music low enough that you can talk over it without raising your voice.', '她往后挺或者不耐烦了就停。只慢慢地转，音乐要小到你不用提高嗓门也能说话。'],
+    src: ['ty-nhs-moves', 'ty-aap-activebaby', 'ty-hk-connect', 'ty-aap-noise'], pic: ['room', 'rug', 'carry:smile:yum@150,164', 'music@236,66', 'note@72,74'] },
+  { id: 'd8-stand', topic: 'move', aims: ['dance', 'sport'], mins: 3, where: 'any', need: [],
+    once: ['Once she takes her weight on her legs when you hold her upright.', '等你扶着她站直时，她的腿能撑住自己的重量再做。'],
+    t: ['Let her stand on your thighs and step to a song', '让她站在你的大腿上，跟着歌“踏步”'],
+    how: ['Sit down, stand her on your thighs facing you and hold her round the hips or chest, not by the hands. Lift one of your legs a little, then the other, so that she steps to the song.', '你坐下，让她面对你站在你的大腿上。扶住她的髋部或胸口两侧，不要拉手。你的腿一边一边地轻轻抬起，让她跟着歌一步一步地踏。'],
+    builds: ['Taking weight through her legs and feeling a rhythm. Both AAP and Hong Kong\'s Family Health Service describe this game for babies who can stand when held.', '用腿承重，同时感受节奏。AAP 和香港卫生署家庭健康服务都介绍过这个游戏，适合扶着能站的宝宝。'],
+    stop: ['When her knees sag or she sits down. That is her way of saying enough.', '她膝盖发软或者坐下去了就停。这是她在说“够了”。'],
+    src: ['ty-hk-active', 'ty-aap-home'], pic: ['room', 'sofa@130,164', 'adult:sit:smile@120,164', 'baby:stand-up:yum@150,138,.68', 'note@226,58'] },
+  { id: 'd8-mirror', topic: 'bond', aims: ['dance', 'heart'], mins: 3, where: 'in', need: [['A wall mirror', '一面固定在墙上的镜子']],
+    t: ['Dance together in front of a mirror', '一起在镜子前面跳舞'],
+    how: ['Hold her so that you both face the mirror. Sway and wave, point to her and say her name, then point to yourself. Let her pat the glass.', '抱着她，让你们俩都对着镜子。摇一摇、挥挥手，指着她叫她的名字，再指指你自己。让她拍拍镜面。'],
+    builds: ['Looking at faces and movement together. Hong Kong\'s Family Health Service suggests dancing with your baby in front of a mirror, and China\'s guideline lists mirror play among everyday games for parent and child.', '一起看脸和动作。香港卫生署家庭健康服务建议抱着宝宝在镜子前跳舞，中国的指南也把“照镜子”列在日常的亲子游戏里。'],
+    stop: ['When she looks away. Use a mirror fixed to the wall or to a wardrobe door, never one that is propped up and could tip.', '她移开目光就停。用固定在墙上或衣柜门上的镜子，不要用靠着放、会倒的那种。'],
+    src: ['ty-hk-connect', 'cn-guide'], pic: ['plain', 'mirror@248,164,1.4', 'carry:smile:yum@140,164', 'note@60,70'] },
+  { id: 'd8-copy', topic: 'play', aims: ['dance', 'think', 'heart'], mins: 3, where: 'any', need: [],
+    t: ['Copy cat: clap, wave, arms up', '学样子：拍手、挥手、举高高'],
+    how: ['Do one clear action to a song or a chant: clap, wave, both arms up, pat your head. Then wait. When she copies any part of it, cheer and do it again. Then copy whatever she does.', '跟着一首歌或者一句顺口溜，做一个清楚的动作：拍手、挥手、双手举高、拍拍头。然后等一等。她只要学了一点点，就为她欢呼，再来一遍。接着换你来学她的动作。'],
+    builds: ['Watching, remembering and taking turns. Harvard\'s Center on the Developing Child says that when babies copy, they practise attention, working memory and self-control.', '看、记、轮流。哈佛大学儿童发展中心说，宝宝模仿的时候，是在练注意力、工作记忆和自控力。'],
+    stop: ['After a few rounds, or when she turns to something else. One action at a time.', '玩几轮，或者她转去玩别的了就停。一次只做一个动作。'],
+    src: ['unicef-play', 'ty-harvard6', 'cdc-9'], pic: ['room', 'rug', 'adult:kneel:smile@100,164', 'baby:sit-up:yum@204,164', 'star@152,60'] },
+  /* ---- sport: getting about ---- */
+  { id: 'd8-reach', topic: 'move', aims: ['sport'], mins: 5, where: 'in', need: [['A favourite toy', '一个她喜欢的玩具']],
+    t: ['Put a toy just out of her reach', '把玩具放在她刚好够不到的地方'],
+    how: ['On a clear floor, put a favourite toy a little further than she can reach and wait. Crawling, shuffling on her bottom and rolling all count. When she gets there, let her have it.', '在收拾干净的地上，把她喜欢的玩具放在比她够得到的地方再远一点，然后等。爬、坐着蹭、打滚都算数。她到了，就让她拿到。'],
+    builds: ['Getting herself across the floor. AAP says some babies never crawl, which is fine as long as she uses both arms and both legs equally. Hong Kong\'s Family Health Service says about one baby in ten skips crawling.', '靠自己在地上移动。AAP 说有些宝宝从来不爬，只要两只手臂、两条腿用得一样多就没问题。香港卫生署家庭健康服务说，大约十个宝宝里有一个会跳过爬。'],
+    stop: ['When she cries in frustration, move it closer. It is a game, not a test: one or two goes.', '她急得哭了，就把玩具挪近一点。这是游戏，不是考试：来一两次就好。'],
+    src: ['cdc-9', 'aap-move8', 'ty-hk-crawl'], pic: ['room', 'rug', 'baby:crawl:smile@116,164', 'bear@226,166', 'adult:kneel:smile@276,164,1,1'] },
+  { id: 'd8-cushion', topic: 'move', aims: ['sport'], mins: 10, where: 'in', need: [['Sofa cushions or pillows', '沙发垫或枕头']],
+    t: ['Build a small hill of cushions to crawl over', '用垫子搭一座小山，让她爬过去'],
+    how: ['Lay two or three firm cushions on the floor, put a toy on the far side and stay beside her while she works out a way over or round. Add a big open box as a tunnel when she is ready.', '在地上放两三个硬一点的垫子，玩具放在另一头。她琢磨怎么翻过去或绕过去的时候，你就在旁边。等她熟练了，再加一个两头打开的大纸箱当隧道。'],
+    builds: ['Strength in her arms and legs, and working out a route. AAP suggests small obstacle courses of pillows, boxes and sofa cushions for babies who crawl.', '手臂和腿的力气，还有自己找路。AAP 建议给会爬的宝宝用枕头、纸箱和沙发垫搭小小的障碍路线。'],
+    stop: ['When she is tired. Floor level only, away from table corners, and never leave her alone on or among cushions.', '她累了就停。只在地面上搭，离桌角远一点，不要把她一个人留在垫子上或垫子中间。'],
+    src: ['aap-move8', 'ty-hk-home'], pic: ['room', 'cushion@176,166,1.4', 'cushion@176,146,1.05', 'baby:crawl:yum@86,164', 'ball@236,166', 'adult:kneel:smile@292,164,.9,1'] },
+  { id: 'd8-chase', topic: 'move', aims: ['sport', 'heart'], mins: 5, where: 'in', need: [],
+    t: ['Get down on the floor and crawl after her', '趴到地上，跟在她后面爬'],
+    how: ['Go down on all fours and say "I\'m coming!" Crawl slowly after her, then turn round and let her chase you.', '手膝着地，说一声“我来啦！”慢慢地跟在她后面爬，然后掉头，让她来追你。'],
+    builds: ['Moving for the fun of it. AAP suggests active breaks of 5 to 10 minutes through the day, and WHO advises that babies be active several times a day, above all through play on the floor.', '为了好玩而动起来。AAP 建议一天里穿插几次 5 到 10 分钟的活动时间，世卫组织建议宝宝每天活动好几次，尤其是在地上玩。'],
+    stop: ['When she stops laughing or sits still. Slow and gentle, and no grabbing her from behind.', '她不笑了或者坐着不动了就停。慢一点、轻一点，不要从后面突然抓她。'],
+    src: ['ty-aap-infact', 'who-move'], pic: ['room', 'rug', 'baby:crawl:yum@214,164', 'adult:lie:smile@104,164', ['say', ['Coming!', '我来啦！'], 120, 96]] },
+  { id: 'd8-pull', topic: 'move', aims: ['sport'], mins: 5, where: 'in', need: [['A sofa or other heavy furniture', '沙发或别的稳固家具']],
+    t: ['Put her next to something safe to pull up on', '把她放在一件稳固的家具旁，让她扶着站'],
+    how: ['Put a toy on the sofa seat and sit her beside it. Let her pull herself up and step sideways along it. When she is stuck standing, show her how to bend her knees and sit down.', '把玩具放在沙发坐垫上，让她坐在旁边。让她自己拉着站起来，再扶着往旁边挪。她站着下不来的时候，示范给她看怎么弯膝盖坐下去。'],
+    builds: ['Pulling to stand and walking along furniture. WHO found that children first walk with help anywhere from about 6 to 14 months, and first walk alone anywhere from about 8 to 18 months.', '扶站和扶着家具走。世卫组织发现，孩子开始扶着走的时间从大约 6 个月到 14 个月都有，开始独自走的时间从大约 8 个月到 18 个月都有。'],
+    stop: ['When she cries to get down, help her sit. Only furniture that cannot tip or roll, with no sharp corners at the height of her head.', '她哭着要下来，就帮她坐下。只用不会翻倒、不会滑动的家具，她头的高度上不能有尖角。'],
+    src: ['cdc-9', 'aap-move8', 'who-motor'], pic: ['room', 'sofa@214,164', 'baby:stand-hold:smile@150,164', 'bear@214,122,.7', 'adult:kneel:smile@62,164'] },
+  { id: 'd8-push', topic: 'move', aims: ['sport'], mins: 5, where: 'in', need: [['A big box or a sturdy push toy', '一个大纸箱或稳当的推行玩具']],
+    once: ['Once she pulls herself up to stand and walks along furniture.', '等她能自己拉着站起来、扶着家具走了再做。'],
+    t: ['Let her push a box across the floor', '让她推着纸箱在地上走'],
+    how: ['Give her a big cardboard box with a few books in it for weight, or a sturdy push toy. Walk beside her on a clear floor. Skip the sit-in baby walker: it does not teach walking.', '给她一个大纸箱，里面放几本书压重，或者一个稳当的推行玩具。在收拾干净的地上陪她走。不要用坐进去的学步车：它教不会走路。'],
+    builds: ['Steps, with something to hold. CDC suggests boxes and push toys for practising walking and does not recommend baby walkers. AAP says walkers can delay walking and calls them a dangerous choice.', '有东西可扶的迈步。CDC 建议用纸箱和推行玩具练走路，不建议用学步车。AAP 说学步车会让走路变晚，并称它是“危险的选择”。'],
+    stop: ['When she drops down to crawl. Keep away from steps and stairs, and weight the box so that it does not shoot forward.', '她蹲下去改成爬就停。离台阶和楼梯远一点，纸箱要压重，免得一下子冲出去。'],
+    src: ['cdc-12', 'aap-walker', 'ty-hk-active'], pic: ['room', 'box@200,164,1.25', 'baby:stand-reach:yum@136,164', 'gran:stand:smile@56,164'] },
+  { id: 'd8-grass', topic: 'move', aims: ['sport'], mins: 15, where: 'out', need: [['A mat or blanket', '一块垫子或毯子'], ['A sunhat', '一顶遮阳帽']],
+    t: ['Spread a mat on the grass and let her off the edge', '在草地上铺一块垫子，让她爬到垫子外面去'],
+    how: ['In the shade, lay a mat on the grass and let her sit, roll and crawl off the edge to feel the grass. Sit on the mat with her and name what she finds.', '在阴凉处的草地上铺一块垫子，让她坐、打滚、爬到垫子外面去摸草。你也坐在垫子上，她发现什么，你就说出它的名字。'],
+    builds: ['Moving on a new surface, and time outdoors. China\'s guideline encourages outdoor activity from early on, and AAP links outdoor play with better motor development.', '在新的地面上活动，还有户外时间。中国的指南鼓励尽早开始户外活动，AAP 也提到户外玩耍和更好的动作发育有关。'],
+    stop: ['When she is hot or tired, or keeps putting grass in her mouth. Shade, a hat, and out of the sun in the middle of the day.', '她热了、累了，或者老往嘴里塞草，就收。要在阴凉处，戴帽子，中午前后不晒太阳。'],
+    src: ['ty-hk-active', 'ty-aap-outside', 'cn-guide', 'nhs-sun'], pic: ['out', 'rug@150,174,1.2', 'tree@276,164', 'adult:sit:smile@76,164', 'baby:crawl:yum@176,164', 'sunhat@236,168'] },
+  /* ---- hands, talking, safe home ---- */
+  { id: 'd8-inout', topic: 'learn', aims: ['hands', 'think'], mins: 5, where: 'in', need: [['Big blocks', '大块的积木'], ['A box or bowl', '一个盒子或碗']],
+    t: ['Fill a box with blocks and tip them out', '把积木装进盒子，再倒出来'],
+    how: ['Tip the blocks out with a clatter, then drop them back one at a time and say "in". Hand her a block. Tipping out comes long before putting in, so do the putting in yourself for now.', '哗啦一声把积木倒出来，再一块一块放回去，一边说“进去”。递一块给她。“倒出来”比“放进去”早会得多，所以放进去这一步先由你来做。'],
+    builds: ['Picking up, letting go, and "in" and "out". CDC suggests tipping blocks out of a container and putting them back together, and China\'s guideline suggests practising picking up small things between thumb and finger at 9 to 12 months.', '拿起、放开，还有“进去”和“出来”。CDC 建议和她一起把积木从容器里倒出来再放回去，中国的指南建议 9 到 12 个月练习用拇指和食指捏小东西。'],
+    stop: ['When blocks start being thrown. Everything in the box must be too big to fit in her mouth.', '积木开始被扔来扔去就停。盒子里的每样东西都要大到塞不进她嘴里。'],
+    src: ['cdc-9', 'cn-guide', 'aap-chokeprev'], pic: ['room', 'rug', 'baby:sit-reach:smile@116,164', 'box@196,166,.9', 'blocks@262,166', 'bang@196,96'] },
+  { id: 'd8-wave', topic: 'talk', aims: ['talk', 'heart'], mins: 1, where: 'any', need: [],
+    t: ['Wave and say "bye-bye" the same way each time', '每次都用同样的方式挥手说“再见”'],
+    how: ['Each time someone leaves, wave and say "bye-bye" in the same words. Clap and say "welcome" when someone comes in. Do it yourself first: she will join in when she is ready.', '每次有人离开，都挥手，用同样的话说“再见”。有人进门，就拍手说“欢迎”。你先做给她看：她准备好了自然会跟着做。'],
+    builds: ['Gestures that carry meaning, which come before words. China\'s guideline suggests talking and singing with gestures at 9 to 12 months, such as clapping for "welcome" and waving for "goodbye".', '有意义的手势，它们出现在词语之前。中国的指南建议 9 到 12 个月说话、唱歌时配上手势，比如拍手“欢迎”、挥手“再见”。'],
+    stop: ['Never move her hand to make her wave for visitors. If she hides her face, wave for her.', '不要为了让她跟客人打招呼而抓着她的手挥。她把脸藏起来，你就替她挥。'],
+    src: ['cdc-9', 'cn-guide', 'ty-nhs-6to12'], pic: ['room', 'door@288,164', 'gran:stand:smile@230,164,1,1', 'carry:smile:smile@104,164', ['say', ['Bye-bye!', '再见！'], 176, 36]] },
+  { id: 'd8-toys', topic: 'safe', aims: ['safe'], mins: 10, where: 'in', need: [],
+    t: ['Go through her toys for small parts, strings and noise', '把她的玩具查一遍：小零件、绳子和音量'],
+    how: ['Tip the toy basket out. Take away anything that could fit in her mouth, anything broken, toys meant for older children, loose ribbons and strings, and any toy whose button battery she could get at. Hold the noisy ones up to your own ear.', '把玩具筐倒出来。能塞进她嘴里的、坏了的、给大孩子玩的、带着松脱丝带或绳子的、纽扣电池她能抠出来的，都拿走。会响的玩具，放到你自己耳边听一听。'],
+    builds: ['A toy basket she can explore on her own. AAP says every toy and part should be larger than her mouth, loud toys are best avoided, and loose ribbons or strings should come off.', '一筐她可以自己放心翻的玩具。AAP 说，每件玩具和每个零件都应该比她的嘴大，太响的玩具最好不要，松脱的丝带和绳子要取下来。'],
+    stop: ['This one is for you. Do it again after birthdays, festivals and visits, when new toys arrive.', '这件事是给你做的。过完生日、过完节、有人来做客带来新玩具之后，都再查一遍。'],
+    src: ['ty-aap-toys', 'nhs-safety', 'cn-guide'], pic: ['room', 'toybox@214,164', 'adult:kneel:hmm@112,164', 'bear@162,166,.8', 'coin@262,168', 'no@262,112,.9'] },
+]);
+
+/* try-12-18.js */
+/* Little by Little: more things to try with her at 12 to 18 months, with real weight on music, dance and sport.
+   Each one says what it is for (aims), how long, where, what you need, how, what it builds, when to stop, and where the advice comes from.
+   Every fact was read on the page named in src (see sources-try.js). No medicine or supplement amounts. */
+LBL_TRY('12-18', [
+  /* ---- music ---- */
+  { id: 'd12-action', topic: 'talk', aims: ['music', 'talk'], mins: 3, where: 'any', need: [],
+    t: ['Sing a song with hand actions, face to face', '面对面唱一首带手部动作的歌'],
+    how: ['Pick one song with actions, such as "The Wheels on the Bus" or "Two Tigers", and sing it with the same actions every time. Slow down so that her hands can keep up.', '选一首带动作的歌，比如《两只老虎》或《公共汽车的轮子》，每次都配同样的动作。唱慢一点，让她的手跟得上。'],
+    builds: ['Words that stick. NHS says doing the actions helps a child remember the words, and Harvard\'s Center on the Developing Child says songs with hand motions develop self-control and working memory as well as language.', '让词记得住。NHS 说，做动作能帮孩子记住歌词。哈佛大学儿童发展中心说，带手部动作的歌除了语言，还锻炼自控力和工作记忆。'],
+    stop: ['When she walks off. Sing it yourself instead of playing a video: the song works because she can see your face and your hands.', '她走开了就停。自己唱，不要放视频：这首歌之所以有用，是因为她看得见你的脸和手。'],
+    src: ['cdc-15', 'nhs-talk', 'ty-harvard6', 'ty-nhs-1to2'], pic: ['room', 'rug', 'adult:kneel:smile@100,164', 'baby:stand-up:yum@204,164', 'note@152,52', 'music@262,70'] },
+  { id: 'd12-shaker', topic: 'play', aims: ['music', 'hands'], mins: 5, where: 'in', need: [['A small plastic bottle with a lid', '一个带盖的小塑料瓶'], ['Dry rice or breakfast cereal', '干米或干的早餐谷物'], ['Strong tape', '结实的胶带']],
+    t: ['Make a shaker from a bottle and dry rice', '用瓶子和干米做一个沙锤'],
+    how: ['Put a spoonful of dry rice or breakfast cereal in a small plastic bottle, screw the lid on hard and tape it all the way round. Shake it fast, then slowly, then stop. Then hand it over.', '在小塑料瓶里放一勺干米或干的早餐谷物，把盖子拧紧，再用胶带缠一整圈。先快快地摇，再慢慢地摇，然后停住。接着交给她。'],
+    builds: ['Finding out that her shake makes the sound, and a first instrument of her own. UNICEF suggests a sealed bottle with something inside to shake for one year olds, and AAP suggests a taped shaker filled with dry cereal from 12 months.', '发现声音是她摇出来的，也有了第一件属于她的乐器。联合国儿童基金会建议给 1 岁的孩子一个里面装了东西、封好口的瓶子来摇，AAP 建议 12 个月起可以玩用胶带封好、里面装干谷物的沙锤。'],
+    stop: ['Check the lid and the tape every time before she has it, and put it away afterwards. What is inside is a choking hazard if it gets out.', '每次给她之前都检查盖子和胶带，玩完就收起来。里面的东西一旦漏出来，就有噎住的危险。'],
+    src: ['unicef-play', 'ty-aap-home', 'aap-chokeprev'], pic: ['room', 'rug', 'adult:kneel:smile@96,164', 'baby:sit-up:yum@196,164', 'shaker@222,116,.9', 'note@150,56'] },
+  { id: 'd12-drum', topic: 'play', aims: ['music', 'talk'], mins: 5, where: 'in', need: [['Pots or plastic tubs', '几只锅或塑料盒'], ['A wooden spoon', '一把木勺']],
+    t: ['Loud and quiet: play the kitchen drums', '响和轻：敲一敲厨房里的“鼓”'],
+    how: ['Set out two or three pots or plastic tubs. Tap one loudly and say "bang!", then very softly and whisper "tap, tap". Give her the spoon and name the sounds she makes.', '摆出两三只锅或塑料盒。先响亮地敲一下，说“咚！”，再很轻地敲，小声说“嗒、嗒”。把勺子给她，她敲出什么声音，你就说出来。'],
+    builds: ['Listening, and words for sounds. NHS says noisy play is great for building listening and language skills, and suggests pots and pans as instruments.', '听，还有形容声音的词。NHS 说，吵吵闹闹的玩法很能锻炼听和说，并建议把锅碗当乐器。'],
+    stop: ['When it gets too loud for you, switch to tapping with hands. Stay with her.', '你觉得太吵了，就改成用手拍。全程陪着她。'],
+    src: ['ty-nhs-1to2', 'cdc-12', 'ty-aap-loud'], pic: ['room', 'rug', 'baby:sit-up:yum@120,164', 'potup@188,168,1.3', 'drum@236,166', 'bang@208,96', 'gran:stand:smile@280,164,1,1'] },
+  { id: 'd12-clean', topic: 'act', aims: ['music', 'daily'], mins: 5, where: 'in', need: [['A basket for the toys', '一个装玩具的筐']],
+    t: ['Sing a tidy-up song while the toys go away', '一边收玩具，一边唱收拾歌'],
+    how: ['Make up one line and repeat it: "Toys go home, toys go home." Drop a toy in the basket as you sing, hand her the next one, and end the song when the floor is clear.', '编一句话反复唱：“玩具回家啦，玩具回家啦。”一边唱一边把一个玩具放进筐里，下一个递给她，地上收干净了歌就结束。'],
+    builds: ['Joining in with a daily job. CDC suggests making up a simple clean-up song and singing it while you teach her to help.', '参与一件每天都要做的事。CDC 建议编一首简单的收拾歌，一边教她帮忙一边唱。'],
+    stop: ['When she tips the basket out again, that is the limit for today. Thank her for what went in.', '她又把筐倒空了，今天就到这里。谢谢她放进去的那几样。'],
+    src: ['cdc-15', 'nhs-active'], pic: ['room', 'basket@230,164,1.2', 'bear@230,134,.7', 'blocks@150,166', 'baby:stand-reach:smile@176,164', 'adult:kneel:smile@76,164', 'note@120,52'] },
+  { id: 'd12-family', topic: 'bond', aims: ['music', 'heart'], mins: 5, where: 'in', need: [['Music you like', '你喜欢的音乐']],
+    t: ['Play the songs your family loves and sing along', '放家里人爱听的歌，跟着一起唱'],
+    how: ['Put on a song the grown-ups like: a folk song, an old pop song, a tune in Grandma\'s dialect. Sing along and sway. Tell her who is singing and where the song comes from.', '放一首大人喜欢的歌：民歌、老歌、奶奶家乡话的小调都行。跟着唱，跟着摇。告诉她这是谁在唱、这首歌是哪里来的。'],
+    builds: ['Music as something the family shares. CDC suggests songs your family enjoys as well as children\'s songs, and NHS says to use the language or languages you speak at home.', '让音乐成为一家人共同的东西。CDC 建议除了儿歌，也唱、也放家里人喜欢的歌。NHS 说，在家说什么话，就用什么话。'],
+    stop: ['Sound, not screen: leave the video off. Keep the volume low enough to talk over without raising your voice.', '只听声音，不看屏幕：视频不用开。音量要小到不用提高嗓门也能说话。'],
+    src: ['cdc-15', 'ty-nhs-1to2', 'ty-hk-dev6', 'ty-aap-noise'], pic: ['room', 'sofa@130,164', 'lap:smile:yum:gran@130,164', 'music@232,60', 'note@264,96'] },
+  /* ---- dance ---- */
+  { id: 'd12-dance', topic: 'move', aims: ['dance', 'heart'], mins: 10, where: 'any', need: [['Music with a clear beat', '节拍清楚的音乐']],
+    once: ['Hold both her hands until she is steady on her feet.', '在她站稳之前，拉着她的两只手。'],
+    t: ['Put music on and dance together', '放音乐，一起跳舞'],
+    how: ['Clear a space, put on a song with a strong beat and dance: bend your knees, sway, turn. Hold her hands, or pick her up for a slow spin if she asks.', '腾出一块地方，放一首节拍强的歌，跳起来：屈膝、摇摆、转身。拉着她的手，她要抱的话，就抱起来慢慢转一圈。'],
+    builds: ['Balance, and joy in moving. NHS says toddlers ideally need 180 minutes of activity a day, and that ten or twenty minutes here and there all count.', '平衡，还有活动身体的快乐。NHS 说，幼儿每天最好有 180 分钟的活动，这里十分钟、那里二十分钟，都算在里面。'],
+    stop: ['When she sits down or wanders off. Hold her hands loosely and never lift or swing her by them. At a square dance outdoors, stay well back from the speakers.', '她坐下或者走开了就停。手要松松地拉着，不要拉着手把她提起来或甩起来。在户外的广场舞旁边，离音箱远一点。'],
+    src: ['cdc-15', 'ty-aap-toddler', 'ty-nhs-toddler', 'e8-aap-elbow', 'ty-aap-loud'], pic: ['room', 'rug', 'adult:stand:smile@104,164', 'baby:stand-up:yum@196,164', 'music@250,60', 'note@150,48'] },
+  { id: 'd12-copy', topic: 'play', aims: ['dance', 'think'], mins: 5, where: 'any', need: [],
+    t: ['You copy her moves, then she copies yours', '你学她的动作，再让她学你的'],
+    how: ['With music on, copy exactly what she does: a bounce, a stamp, a wiggle. Then do one move of your own and wait to see whether she copies. Put a hat or a cloth on your head and see what she does.', '放着音乐，她做什么你就一模一样地做：颠一下、跺一下、扭一扭。然后你做一个自己的动作，等一等，看她学不学。把帽子或一块布放在头上，看她怎么办。'],
+    builds: ['Watching closely and taking turns. Harvard\'s Center on the Developing Child says copying games practise attention, working memory and self-control.', '仔细看，还有轮流。哈佛大学儿童发展中心说，模仿游戏练的是注意力、工作记忆和自控力。'],
+    stop: ['A few turns each. If she just wants to dance, dance.', '各来几轮。她只想跳舞，那就跳舞。'],
+    src: ['ty-aap-toddler', 'cdc-15', 'ty-harvard6'], pic: ['room', 'rug', 'adult:kneel:smile@100,164', 'sunhat@100,62,.9', 'baby:stand-up:o@204,164', 'quest@236,58'] },
+  { id: 'd12-jump', topic: 'move', aims: ['dance', 'sport', 'music'], mins: 5, where: 'any', need: [],
+    once: ['Once she walks on her own.', '等她能自己走了再做。'],
+    t: ['Bob and bounce to a nursery rhyme', '跟着儿歌一蹲一起地“跳”'],
+    how: ['Hold both her hands, sing a rhyme with a bounce in it and bend your knees on the beat. Let her bob up and down however she can. Both feet leaving the floor comes later, at around 2 years for many children.', '拉着她的两只手，唱一首带“蹦”的儿歌，跟着节拍屈膝。她怎么上下颠都可以。双脚同时离地要晚一些，很多孩子在 2 岁左右才会。'],
+    builds: ['Strong legs and a sense of timing. Hong Kong\'s Family Health Service suggests dancing or jumping to music while singing nursery rhymes once a child walks alone.', '腿的力气和节奏感。香港卫生署家庭健康服务建议，孩子会独自走以后，可以一边唱儿歌一边跟着音乐跳舞或蹦跳。'],
+    stop: ['When she is out of breath or sits down. On a flat floor, not on a bed or a sofa, and not on a trampoline: AAP says children under 6 should never jump on one.', '她喘了或者坐下了就停。在平地上，不要在床上或沙发上，也不要上蹦床：AAP 说 6 岁以下的孩子绝不该在蹦床上跳。'],
+    src: ['ty-hk-active', 'ty-cn-early', 'ty-aap-tramp'], pic: ['room', 'rug', 'adult:kneel:smile@104,164', 'baby:stand-up:yum@198,158', 'note@150,52', 'music@256,72'] },
+  { id: 'd12-stomp', topic: 'play', aims: ['dance', 'music'], mins: 3, where: 'any', need: [],
+    t: ['Clap, pat your knees, stamp your feet', '拍拍手、拍拍腿、跺跺脚'],
+    how: ['No instruments needed. Clap a slow beat, then pat your knees, then stamp your feet, and say the word each time: "clap, clap", "pat, pat", "stamp, stamp". Follow whichever one she picks.', '不用乐器。慢慢地拍几下手，再拍拍腿，再跺跺脚，每次都把词说出来：“拍、拍”“拍腿、拍腿”“跺、跺”。她挑了哪一样，你就跟着做哪一样。'],
+    builds: ['Rhythm made with her own body. UNICEF\'s music class for parents calls this body percussion: clapping, stamping and patting your thighs.', '用自己的身体打节奏。联合国儿童基金会给父母的音乐课把这叫作“身体打击乐”：拍手、跺脚、拍大腿。'],
+    stop: ['When she has had enough. End on a slow, quiet round.', '她玩够了就停。最后一轮放慢、放轻。'],
+    src: ['ty-unicef-music', 'cdc-15'], pic: ['room', 'rug', 'adult:kneel:smile@100,164', 'baby:sit-up:yum@204,164', 'bang@152,104', 'note@152,52'] },
+  { id: 'd12-slow', topic: 'sleep', aims: ['dance', 'heart'], mins: 3, where: 'in', need: [],
+    t: ['A slow dance in your arms before bed', '睡前抱着她慢慢跳一支舞'],
+    how: ['After the bath, with the lights low, pick her up and sway slowly to one quiet song or to your own humming. The same song each night.', '洗完澡，把灯调暗，抱起她，跟着一首安静的歌或者你自己的哼唱慢慢摇。每晚都是同一首。'],
+    builds: ['Winding down together. CDC says you can help a child learn to calm down by talking softly, holding, rocking or singing to her.', '一起慢慢静下来。CDC 说，轻声说话、抱着、摇一摇或者唱歌，都能帮孩子学会平静下来。'],
+    stop: ['One song. If she wriggles to get down, let her, and try a book instead.', '就一首。她扭着要下来，就让她下来，换成看一本书。'],
+    src: ['cdc-12', 'ty-unicef-music'], pic: ['night', 'carry:smile:sleep@150,164', 'moon@256,52', 'note@222,96', 'zzz@96,60'] },
+  /* ---- sport ---- */
+  { id: 'd12-pull', topic: 'move', aims: ['sport'], mins: 10, where: 'in', need: [['A push toy, toy pram or weighted box', '推行玩具、玩具推车或压了重的纸箱']],
+    t: ['Give her something to push around the room', '给她一样东西，推着满屋子走'],
+    how: ['A toy pram, a small trolley, a box with a few books in it: anything stable that she can push across the room and turn round. Later, add a pull-along toy on a short cord.', '玩具推车、小拖车、放了几本书的纸箱：只要稳当，她能推着穿过房间再掉头的都行。以后再加一个系着短绳的拖拉玩具。'],
+    builds: ['Walking with her hands busy, steering and turning. Hong Kong\'s Family Health Service lists push and pull along toys for one to two year olds, and CDC suggests toys she can push or pull safely.', '手上有事的时候走路、拐弯、掉头。香港卫生署家庭健康服务给 1 到 2 岁的孩子列了推拉玩具，CDC 也建议给她能安全推拉的玩具。'],
+    stop: ['When she tires. A clear floor, away from stairs. Keep any pull cord short and put the toy away afterwards: NHS warns that cords left lying around can strangle.', '她累了就停。地面收拾干净，离楼梯远一点。拖拉绳要短，玩完把玩具收起来：NHS 提醒，随手放着的绳子可能勒住孩子。'],
+    src: ['ty-hk-dev6', 'cdc-18', 'nhs-safety'], pic: ['room', 'box@206,164,1.2', 'bear@206,116,.7', 'baby:stand-reach:yum@142,164', 'gran:stand:smile@56,164'] },
+  { id: 'd12-bubbles', topic: 'play', aims: ['sport', 'talk'], mins: 5, where: 'any', need: [['Bubble mix and a wand', '泡泡水和泡泡棒']],
+    t: ['Blow bubbles for her to chase and pop', '吹泡泡，让她追、让她戳'],
+    how: ['Blow a few bubbles low down and say "pop!" each time she touches one. Then blow them a little further away, so that she has to walk, reach up and bend down.', '在低处吹几个泡泡，她每碰破一个，你就说一声“啪！”。然后吹得远一点，让她得走过去、伸手够、弯下腰。'],
+    builds: ['Chasing, reaching and timing a poke. Hong Kong\'s Family Health Service says blowing bubbles and chasing them trains hand and eye to work together.', '追、够、算准时机戳一下。香港卫生署家庭健康服务说，吹泡泡、追泡泡能训练手眼协调。'],
+    stop: ['When the floor gets slippery or she wants to drink the mix. You hold the pot and the wand.', '地滑了，或者她想喝泡泡水，就停。瓶子和泡泡棒由你拿着。'],
+    src: ['cdc-15', 'cdc-18', 'ty-hk-active'], pic: ['out', 'adult:kneel:smile@84,164', 'bubbles@170,96,1.2', 'bubbles@226,60', 'baby:stand-reach:o@230,164,1,1', ['say', ['Pop!', '啪！'], 150, 40]] },
+  { id: 'd12-squat', topic: 'move', aims: ['sport'], mins: 5, where: 'any', need: [['A few toys', '几个玩具'], ['A small basket', '一个小筐']],
+    once: ['Once she walks on her own.', '等她能自己走了再做。'],
+    t: ['Scatter toys for her to squat down and collect', '把玩具散开放，让她蹲下去捡'],
+    how: ['Put five toys on the floor a few steps apart and give her a small basket. Ask for them one at a time: "Can you get the ball?" She walks, squats, picks up, stands and carries.', '在地上隔几步放一个玩具，一共五个，再给她一个小筐。一次要一样：“能把球拿来吗？”她要走过去、蹲下、捡起来、站起来、拿着走。'],
+    builds: ['Squatting and standing up again without holding on. China\'s guideline names walking alone, squatting and standing up as things to encourage at 12 to 18 months.', '不扶东西蹲下再站起来。中国的指南把独自行走、蹲下和站起列为 12 到 18 个月要鼓励的动作。'],
+    stop: ['When the basket is full or she sits down to play with what she found. Landing on her bottom is part of it.', '筐满了，或者她坐下来玩捡到的东西，就停。一屁股坐到地上也是过程的一部分。'],
+    src: ['cn-guide', 'ty-hk-dev6', 'ty-aap-toddler'], pic: ['room', 'basket@96,164', 'ball@170,166', 'bear@236,166,.9', 'blocks@286,166,.8', 'baby:stand-reach:smile@136,164', 'gran:stand:smile@40,164'] },
+  { id: 'd12-ball', topic: 'move', aims: ['sport'], mins: 5, where: 'any', need: [['A soft ball', '一个软球']],
+    t: ['Roll a ball away and let her fetch it', '把球滚出去，让她去追回来'],
+    how: ['Roll a ball slowly across the room. She goes after it, picks it up and brings or throws it back. Then let her roll it for you to fetch.', '把球慢慢滚到房间另一头。她追过去、捡起来，拿回来或者扔回来。然后换她滚，你去追。'],
+    builds: ['Walking fast, stopping, bending and letting go on purpose. China\'s 2024 guide lists passing a ball back and forth with someone among what children do by 18 months.', '快走、停住、弯腰、有意地松手。中国 2024 年的服务指南把“能和别人玩传球这类互动游戏”列为 18 个月的发育标志。'],
+    stop: ['When she decides to keep the ball. Soft balls indoors, and none small enough to fit in her mouth.', '她决定把球留着不还了，就停。室内用软球，不要用小到能塞进她嘴里的球。'],
+    src: ['cdc-18', 'ty-cn-early', 'aap-chokeprev'], pic: ['room', 'rug', 'adult:kneel:smile@76,164', 'ball@170,166', 'baby:walk:yum@246,164,1,1'] },
+  { id: 'd12-park', topic: 'move', aims: ['sport'], mins: 20, where: 'out', need: [],
+    t: ['Take her to the baby swings and the small slide', '带她去玩婴儿秋千和小滑梯'],
+    how: ['Use the bucket seat swing and push gently. On the small slide, let her climb with your hand behind her and slide down on her own while you wait at the bottom.', '用带围栏座椅的秋千，轻轻地推。在小滑梯上，让她自己爬，你的手护在她身后，然后她自己滑下来，你在底下等。'],
+    builds: ['Climbing, balance and holding on. Hong Kong\'s Family Health Service suggests visiting a park with slides and swings at one to two years.', '攀爬、平衡、抓稳。香港卫生署家庭健康服务建议带 1 到 2 岁的孩子去有滑梯和秋千的公园。'],
+    stop: ['When she is tired, or the equipment is hot to your hand. Do not go down the slide with her on your lap: AAP warns against it. Stay within arm\'s reach.', '她累了，或者设施摸着烫手，就收。不要把她放在腿上一起滑滑梯：AAP 明确提醒不要这样做。始终待在伸手够得到她的地方。'],
+    src: ['ty-hk-dev6', 'ty-aap-playground', 'nhs-active'], pic: ['out', 'swingset@112,164,1.3', 'slide@262,164', 'baby:stand:yum@190,164', 'adult:stand:smile@40,164'] },
+  { id: 'd12-swim', topic: 'move', aims: ['sport', 'heart'], mins: 20, where: 'any', need: [['A swim nappy', '游泳纸尿裤'], ['A towel', '一条毛巾']],
+    t: ['Go to a parent and child swim session', '带她去上一次亲子游泳'],
+    how: ['In warm, shallow water, hold her under the arms facing you. Let her kick and splash, pour water over her shoulders and sing. Your hands stay on her the whole time.', '在温暖的浅水里，面对面托住她的腋下。让她踢水、拍水，往她肩上淋水，唱歌。你的手从头到尾都在她身上。'],
+    builds: ['Being at ease in water. AAP says swimming lessons can begin for many children from age 1 and that a parent and child water play class is fine before then. NHS says there is no need to wait: babies can go swimming from a very young age.', '在水里自在。AAP 说，很多孩子从 1 岁起可以开始上游泳课，在那之前参加亲子玩水班也没问题。NHS 说不必等：宝宝很小就可以去游泳。'],
+    stop: ['When she shivers or cries to get out. No lesson makes a child safe in water: AAP says to stay within arm\'s reach at all times.', '她发抖或者哭着要出来，就结束。任何课程都不能让孩子在水里“保险”：AAP 说，任何时候都要待在伸手可及的距离内。'],
+    src: ['ty-aap-swim', 'nhs-active', 'aap-water', 'cn-guide'], pic: ['out', 'pool@176,176,1.5', 'baby:sit-up:yum@186,166,.8', 'adult:kneel:smile@84,168'] },
+  /* ---- hands and thinking ---- */
+  { id: 'd12-scribble', topic: 'learn', aims: ['hands'], mins: 5, where: 'in', need: [['A fat crayon', '一支粗蜡笔'], ['A big sheet of paper', '一大张纸']],
+    t: ['Give her a fat crayon and a big sheet of paper', '给她一支粗蜡笔和一大张纸'],
+    how: ['Tape a big sheet of paper to the table or the floor and give her one fat crayon. Make a mark yourself, then leave her to it. Any grip and any mark will do.', '把一大张纸用胶带贴在桌上或地上，给她一支粗蜡笔。你先画一道，然后交给她。怎么握都行，画成什么样都行。'],
+    builds: ['Holding a tool and making a mark on purpose. China\'s guideline suggests holding a pen and scribbling at 12 to 18 months.', '握住一件工具，有意地留下痕迹。中国的指南建议 12 到 18 个月握笔涂画。'],
+    stop: ['When the crayon goes into her mouth or onto the wall. Sit with her, and put the crayons away afterwards.', '蜡笔进了嘴里或者上了墙，就停。坐在她旁边，画完把蜡笔收起来。'],
+    src: ['cn-guide'], pic: ['room', 'rug', 'baby:sit-reach:smile@126,164', 'crayon@200,168,1.3', 'adult:kneel:smile@272,164,1,1'] },
+  { id: 'd12-nest', topic: 'learn', aims: ['hands', 'think'], mins: 5, where: 'in', need: [['Plastic cups or bowls of different sizes', '大小不同的塑料杯或碗']],
+    t: ['Stack cups and bowls, and fit one inside another', '把杯子和碗叠起来、套进去'],
+    how: ['Give her three or four plastic cups or bowls of different sizes. Show how one fits inside another and how they stack into a tower. Then give her a box and some lids to post in and tip out.', '给她三四只大小不同的塑料杯或碗。示范怎么把一只套进另一只，怎么叠成一座塔。再给她一个盒子和几个盖子，放进去、倒出来。'],
+    builds: ['Big and small, in and out, and steady hands. China\'s guideline suggests stacking games with nesting cups, bowls and drink bottles at 12 to 18 months.', '大和小、里和外，还有手上的稳当。中国的指南建议 12 到 18 个月用套叠杯、碗、饮料瓶玩堆叠游戏。'],
+    stop: ['When things start being thrown. Plastic or metal only: no glass and no china.', '东西开始被扔了就停。只用塑料或金属的，不要玻璃和瓷器。'],
+    src: ['cn-guide'], pic: ['room', 'rug', 'baby:sit-reach:smile@120,164', 'cup@190,166,1.3', 'beaker@228,166,1.1', 'bowl@262,166,1.2', 'gran:stand:smile@300,164,.9,1'] },
+  /* ---- safe home ---- */
+  { id: 'd12-basin', topic: 'safe', aims: ['safe'], mins: 5, where: 'in', need: [],
+    t: ['Empty every basin and bucket straight after use', '每只盆、每只桶，用完马上倒空'],
+    how: ['Walk through the bathroom, the balcony and the kitchen. Tip out the foot bath, the mop bucket and the washing basin, and keep the toilet lid down and the bathroom door shut. Tell everyone at home, grandparents and helpers too.', '把卫生间、阳台和厨房走一遍。泡脚盆、拖把桶、洗衣盆都倒空，马桶盖盖上，卫生间门关上。家里每个人都要知道，祖辈和阿姨也一样。'],
+    builds: ['A home with no standing water at her height. AAP says a young child can drown in an inch or two of water, and China\'s guideline says buckets and basins should be covered.', '一个在她够得着的高度没有积水的家。AAP 说，两三厘米深的水就能让幼儿溺水。中国的指南说，水桶、水盆要加盖。'],
+    stop: ['This one is for you, and it is for every day. Where water is stored in buckets, put a lid on it or keep the door closed.', '这件事是给你做的，而且天天要做。习惯用桶存水的家里，给桶加盖，或者把门关好。'],
+    src: ['aap-water', 'cn-guide', 'nhs-safety'], pic: ['bath', 'bucket@220,164,1.2', 'adult:reach:smile@130,164', 'baby:stand:o@56,164', 'no@270,96'] },
+  { id: 'd12-noisy', topic: 'safe', aims: ['safe'], mins: 5, where: 'in', need: [],
+    t: ['Hold her noisiest toy up to your own ear', '把她最吵的玩具放到你自己耳边听一听'],
+    how: ['Switch on each toy that plays music or sirens and hold it as close to your ear as she holds it to hers. If it is unpleasant, stick tape over the speaker, take the batteries out or give the toy away.', '把每个会放音乐、会鸣笛的玩具打开，放到离你耳朵那么近的地方，就像她平时拿着那样。听着难受，就用胶带贴住喇叭、取出电池，或者把玩具送人。'],
+    builds: ['Ears that are protected while she is too young to say that it hurts. AAP says some toys made for babies and toddlers are loud enough to damage hearing, all the more because young children hold them close to their face.', '在她还小、说不出“耳朵疼”的时候，护住她的耳朵。AAP 说，有些给婴幼儿设计的玩具响到足以伤害听力，而小孩子又爱把玩具贴着脸拿。'],
+    stop: ['This one is for you. No earphones for her either: China\'s guideline says children should avoid them.', '这件事是给你做的。也不要给她戴耳机：中国的指南说要避免儿童使用耳机。'],
+    src: ['ty-aap-hearing', 'ty-aap-toys', 'cn-guide'], pic: ['room', 'toybox@236,164', 'adult:kneel:hmm@120,164', 'ear@186,84', 'bang@206,60', 'baby:sit:o@286,164,.8'] },
+]);
+
+/* try-18-24.js */
+/* Little by Little: more things to try with her at 18 to 24 months, with real weight on music, dance and sport.
+   Each one says what it is for (aims), how long, where, what you need, how, what it builds, when to stop, and where the advice comes from.
+   Every fact was read on the page named in src (see sources-try.js). No medicine or supplement amounts. */
+LBL_TRY('18-24', [
+  /* ---- music ---- */
+  { id: 'd18-headsong', topic: 'talk', aims: ['music', 'talk'], mins: 3, where: 'any', need: [],
+    t: ['Sing a body parts song, then stop and wait', '唱一首身体部位的歌，然后停下来等她'],
+    how: ['Sing "Head, Shoulders, Knees and Toes", or any song from home that names parts of the body, and touch each part as you sing. After a few days, touch a part, stop singing and wait for her to fill in the word.', '唱《头、肩膀、膝盖、脚》，或者家里会唱的任何一首说到身体部位的歌，唱到哪里就摸到哪里。过几天，摸着一个部位，停下不唱，等她把那个词接上。'],
+    builds: ['The names of the parts of her body. CDC suggests exactly this at 2 years: sing the song, then touch a part, wait, and see whether she sings some of the words.', '身体各部位的名字。CDC 给 2 岁孩子的建议正是这样：先唱这首歌，然后摸着一个部位，等一等，看她会不会唱出几个词。'],
+    stop: ['When she walks off. If she fills in nothing, sing the word yourself and carry on: it is a song, not a quiz.', '她走开了就停。她什么都没接上，你就自己唱出来，接着往下唱：这是唱歌，不是测验。'],
+    src: ['cdc-24', 'ty-harvard18', 'cn-guide'], pic: ['room', 'rug', 'adult:kneel:smile@100,164', 'baby:stand-up:yum@204,164', 'note@152,50', ['say', ['Head...', '头……'], 60, 40]] },
+  { id: 'd18-name', topic: 'bond', aims: ['music', 'heart'], mins: 3, where: 'any', need: [],
+    t: ['Make up a song with her name in it', '编一首带着她名字的歌'],
+    how: ['Put her name into any tune she knows: "Mei-mei claps her hands, claps her hands, claps her hands." Everyone does what the song says she does. Then let her pick the next action.', '把她的名字放进任何一个她熟悉的调子里：“妹妹拍拍手，拍拍手，拍拍手。”歌里说她做什么，全家就跟着做什么。然后让她来挑下一个动作。'],
+    builds: ['Listening, remembering and waiting. Harvard\'s Center on the Developing Child describes a copying song sung with the child\'s own name, and says games like it exercise working memory, attention and self-control.', '听、记、等。哈佛大学儿童发展中心介绍过一种唱着孩子名字的模仿歌，并说这类游戏锻炼工作记忆、注意力和自控力。'],
+    stop: ['After a few verses. If she goes shy with everyone looking at her, sing it about the teddy instead.', '唱几段就好。大家都看着她，她害羞了，就改成唱小熊。'],
+    src: ['ty-harvard18', 'ty-nhs-1to2'], pic: ['room', 'sofa@78,164', 'gran:sit:smile@78,164', 'adult:kneel:smile@178,164', 'baby:stand-up:yum@262,164', 'note@130,48', 'heart@226,60'] },
+  { id: 'd18-band', topic: 'play', aims: ['music', 'hands'], mins: 10, where: 'in', need: [['A pot and a wooden spoon', '一只锅和一把木勺'], ['A sealed shaker', '一个封好口的沙锤']],
+    t: ['Start a kitchen band with the whole family', '全家一起组一支“厨房乐队”'],
+    how: ['Everyone gets something: a pot and a wooden spoon, a sealed shaker, two chopsticks to tap together for a grown-up. Play along to a song, then stop together and start together. Swap instruments.', '每人拿一样：一只锅配一把木勺，一个封好口的沙锤，大人用两根筷子对敲。跟着一首歌一起奏，然后一起停、一起开始。再交换乐器。'],
+    builds: ['Joining in with a rhythm. AAP suggests singing songs and playing rhythms so that a child of 1 to 3 can learn and join in, and NHS suggests pots, pans and rattling keys as instruments.', '加入一段节奏。AAP 建议给 1 到 3 岁的孩子唱歌、打节奏，让她能学着加入。NHS 建议把锅、盆和哗啦响的钥匙当乐器。'],
+    stop: ['When it is too loud for the grown-ups, it is too loud for her. Chopsticks stay in adult hands, and no walking about with a spoon in her mouth.', '大人都觉得吵了，对她就更吵。筷子留在大人手里，她不能含着勺子到处走。'],
+    src: ['aap-play', 'ty-nhs-1to2', 'ty-hk-dev6', 'ty-aap-loud'], pic: ['room', 'rug', 'gran:sit:smile@62,164', 'shaker@104,112,.9', 'baby:sit-up:yum@170,164', 'potup@228,168,1.3', 'adult:kneel:smile@290,164,1,1', 'note@150,48', 'music@230,60'] },
+  { id: 'd18-fast', topic: 'play', aims: ['music', 'think'], mins: 3, where: 'any', need: [],
+    t: ['Sing it slowly, then fast, then stop', '慢慢唱，再快快唱，然后停住'],
+    how: ['Take a song with actions that she knows well. Sing it very slowly, then quickly, then freeze in the middle of a line and wait. Start again when she moves or laughs.', '挑一首她很熟的带动作的歌。先唱得很慢，再唱得很快，然后在一句的中间突然停住，等着。她一动或者一笑，就接着唱。'],
+    builds: ['Stopping and starting on a signal. Harvard\'s Center on the Developing Child says song games that make children start and stop, or slow down and speed up, practise holding back and paying attention.', '听到信号就停、就开始。哈佛大学儿童发展中心说，让孩子开始和停止、放慢和加快的歌曲游戏，练的是克制和专注。'],
+    stop: ['A few rounds. Harvard notes that games like this may not last very long at this age.', '玩几轮就好。哈佛提到，这个年龄的孩子玩这类游戏，可能持续不了多久。'],
+    src: ['ty-harvard18', 'aap-play'], pic: ['room', 'rug', 'adult:kneel:o@100,164', 'baby:stand-up:o@204,164', 'note@152,50', 'hand@152,104'] },
+  { id: 'd18-teeth', topic: 'act', aims: ['music', 'daily'], mins: 2, where: 'in', need: [['Her toothbrush', '她的牙刷']],
+    t: ['Sing a brushing song at the basin', '在洗手池边唱一首刷牙歌'],
+    how: ['Make up a song that lasts as long as the brushing: "Brush the top, brush the bottom, brush the front, brush the back." Let her hold her brush first, then you finish the job while you sing.', '编一首和刷牙一样长的歌：“刷刷上面，刷刷下面，刷刷外面，刷刷里面。”先让她自己拿着牙刷刷，然后你一边唱一边把牙刷完。'],
+    builds: ['A habit she joins in with. China\'s guideline suggests using rhymes and stories to show a child how to wash hands, wash her face and brush her teeth, and encouraging her to do it herself.', '一个她愿意参与的习惯。中国的指南建议借助唱儿歌、讲故事，给孩子示范怎么洗手、洗脸、刷牙，并鼓励她自己动手。'],
+    stop: ['When the song ends, the brushing ends. If she clamps her mouth shut, sing while you brush your own teeth and try again tonight.', '歌唱完，牙也刷完。她紧闭着嘴，你就一边唱一边刷自己的牙，晚上再试。'],
+    src: ['cn-guide', 'cdc-12'], pic: ['bath', 'sink@240,150', 'mirror@240,96', 'adult:kneel:smile@104,164', 'baby:stand-hold:yum@176,164', 'brush@204,112', 'note@60,60'] },
+  { id: 'd18-listen', topic: 'talk', aims: ['music', 'talk'], mins: 10, where: 'out', need: [],
+    t: ['Go on a listening walk and copy the sounds', '来一次“听声音”散步，把听到的学出来'],
+    how: ['Outside, stop and say "Listen!" Name what you hear and copy it together: a bird, a dog, a street sweeper, the square dance music across the road. Ask "What was that?" and wait.', '到了外面，停下来说“听！”把听到的东西说出来，一起学它的声音：小鸟、小狗、扫街车、马路对面广场舞的音乐。问一句“那是什么声音？”然后等她。'],
+    builds: ['Listening and new sound words. NHS suggests copying the sounds you hear when you are out and about with a child of 1 to 2.', '听，还有新的象声词。NHS 建议带 1 到 2 岁的孩子外出时，把听到的声音学出来。'],
+    stop: ['When she has had enough of stopping. Move on from anything that is loud at her ear, and stay well back from speakers.', '她不想再停下来了就结束。在她耳边显得很响的东西，就带她离开，离音箱远一点。'],
+    src: ['ty-nhs-1to2', 'ty-aap-loud', 'cn-guide'], pic: ['out', 'tree@264,164', 'dog@206,164', 'adult:stand:smile@70,164', 'baby:stand-reach:o@134,164', 'ear@150,60', 'note@238,56'] },
+  /* ---- dance ---- */
+  { id: 'd18-freeze', topic: 'play', aims: ['dance', 'think'], mins: 5, where: 'any', need: [['Music you can stop and start', '可以随时暂停的音乐']],
+    t: ['Dance, then freeze when the music stops', '跟着音乐跳，音乐一停就定住'],
+    how: ['Dance together. Stop the music and freeze like a statue, with a big gasp. Start it again. Do the freezing yourself every time and say "Stop!" out loud.', '一起跳舞。把音乐停掉，深吸一口气，像雕像一样定住。再把音乐打开。每次你自己都要定住，并且大声说“停！”'],
+    builds: ['Holding still on purpose. Harvard\'s Center on the Developing Child lists freeze dance for 18 to 36 months and says not to expect a child to freeze without a few reminders.', '有意地让自己不动。哈佛大学儿童发展中心把“音乐停就定住”列给 18 到 36 个月的孩子，并说不要指望孩子不用提醒就能定住。'],
+    stop: ['After a few rounds, or when she stops enjoying the stops. Bodies differ on timing here: AAP places its own stop and go game later, at 31 to 36 months, so if she just keeps dancing, that is fine.', '玩几轮，或者她不喜欢“停”了就结束。这一点各机构的时间不同：AAP 自己的“停和走”游戏放在更晚的 31 到 36 个月，所以她一直跳、不肯停，也没关系。'],
+    src: ['ty-harvard18', 'ty-aap-toddler', 'ty-aap-todact'], pic: ['room', 'rug', 'adult:stand:o@100,164', 'baby:stand-up:o@200,164', 'music@150,52', 'no@150,58,.8'] },
+  { id: 'd18-animal', topic: 'move', aims: ['dance', 'sport'], mins: 5, where: 'any', need: [],
+    t: ['Move like animals: hop, stomp, slither', '学动物走路：蹦、跺、爬'],
+    how: ['Call out an animal and move like it across the room: hop like a rabbit, stomp like an elephant with one arm for a trunk, slither like a snake on your tummy. Then ask her which animal comes next.', '说出一种动物，学着它的样子穿过房间：像兔子一样蹦，像大象一样跺着走、一只手臂当鼻子，像蛇一样趴着爬。然后问她下一个是什么动物。'],
+    builds: ['Using her whole body in new ways. AAP suggests walking and moving like different animals for toddlers, and Hong Kong\'s Family Health Service suggests an elephant walk and a snake crawl for days at home.', '用新的方式活动全身。AAP 建议让幼儿学不同动物的样子走和动，香港卫生署家庭健康服务建议待在家里的日子可以学大象走、学蛇爬。'],
+    stop: ['When she is out of breath or flops down. A clear floor, away from table corners.', '她喘了或者瘫坐下来就停。地面收拾干净，离桌角远一点。'],
+    src: ['ty-aap-todact', 'ty-hk-home', 'cn-guide'], pic: ['room', 'rug', 'adult:lie:smile@104,164', 'baby:crawl:yum@214,164', ['say', ['Sss...', '嘶嘶……'], 110, 96]] },
+  { id: 'd18-ribbon', topic: 'play', aims: ['dance'], mins: 5, where: 'any', need: [['A short ribbon or a light cloth', '一条短丝带或一块轻薄的布']],
+    t: ['Dance with a ribbon in her hand', '让她手里拿一条丝带跳舞'],
+    how: ['Give her a short ribbon or a light cloth to hold and take one yourself. Wave it high, low, in circles, fast and slow, to music. Try a different kind of music and see how the waving changes.', '给她一条短丝带或一块轻薄的布拿着，你自己也拿一条。跟着音乐举高了挥、放低了挥、画圈、快挥、慢挥。换一种音乐，看看挥法怎么变。'],
+    builds: ['Big arm movements and moving to a beat. Australia\'s Raising Children Network suggests ribbons and home-made shakers as props for toddlers moving to music, and says this builds strength and control of the body.', '手臂的大动作，还有跟着节拍动。澳大利亚的 Raising Children Network（育儿网）建议幼儿跟着音乐动的时候用丝带和自制沙锤当道具，并说这能锻炼力气和对身体的控制。'],
+    stop: ['The ribbon stays in her hand, with you right there, and never goes round her neck. Put it away when the music ends: AAP and NHS both warn that loose ribbons and cords can strangle.', '丝带只拿在手里，你就在旁边，绝不能绕到她脖子上。音乐一停就收起来：AAP 和 NHS 都提醒，松散的丝带和绳子可能勒住孩子。'],
+    src: ['ty-rcn-move', 'ty-aap-toys', 'nhs-safety'], pic: ['room', 'rug', 'baby:stand-up:yum@150,164', 'scarf@198,122', 'adult:kneel:smile@262,164,1,1', 'music@70,60'] },
+  { id: 'd18-ring', topic: 'bond', aims: ['dance', 'heart'], mins: 3, where: 'any', need: [],
+    t: ['Hold hands in a ring, walk round, and all sit down', '手拉手围成圈，转着走，然后一起蹲下'],
+    how: ['Hold hands in a ring with her and anyone else at home. Walk round singing a ring song, such as "Ring a Ring o\' Roses" or "Make a circle and walk, walk, walk", and all drop to the floor on the last word.', '和她、还有家里其他人手拉手围成一圈。一边转着走一边唱转圈的歌，比如“拉个圆圈走走”，唱到最后一个字，大家一起蹲下。'],
+    builds: ['Moving together and waiting for the signal. Harvard\'s Center on the Developing Child lists ring games among the song games that make children start and stop.', '一起动，一起等信号。哈佛大学儿童发展中心把转圈游戏列在让孩子“开始和停止”的歌曲游戏里。'],
+    stop: ['When she lets go. Hold hands loosely, go down gently, and do not pull her along or lift her by the hands.', '她松手了就停。手松松地拉着，轻轻地蹲下，不要拽着她走，也不要拉着手把她提起来。'],
+    src: ['ty-harvard18', 'e8-aap-elbow'], pic: ['room', 'rug', 'gran:stand:smile@70,164', 'baby:stand-up:yum@150,164', 'adult:stand:smile@234,164,1,1', 'note@150,44'] },
+  { id: 'd18-lead', topic: 'play', aims: ['dance', 'think', 'heart'], mins: 5, where: 'any', need: [],
+    t: ['Follow the leader, and let her be the leader', '“跟我做”，并且让她来当带头的'],
+    how: ['Walk round the flat doing something simple: arms out, big steps, a pat on the head. She follows. Then swap: she leads, and every grown-up copies exactly what she does.', '在家里一边走一边做个简单的动作：伸开手臂、迈大步、拍拍头。她跟着做。然后交换：她带头，每个大人都一模一样地学她。'],
+    builds: ['Watching, remembering and holding back her own idea for a moment. Harvard\'s Center on the Developing Child lists follow the leader for older toddlers, and AAP suggests it for children of 1 to 3.', '看、记，还有先把自己的主意放一放。哈佛大学儿童发展中心把“跟我做”列给大一点的幼儿，AAP 也建议 1 到 3 岁的孩子玩。'],
+    stop: ['When she stops looking back to check that you are following.', '她不再回头看你有没有跟上，就可以结束了。'],
+    src: ['ty-harvard18', 'ty-aap-todact'], pic: ['room', 'rug', 'baby:walk:yum@230,164', 'adult:stand:smile@140,164', 'gran:stand:smile@56,164', 'star@262,52'] },
+  /* ---- sport ---- */
+  { id: 'd18-climb', topic: 'move', aims: ['sport'], mins: 20, where: 'out', need: [],
+    t: ['Let her climb at the playground, with your hands close', '让她在游乐场上攀爬，你的手护在旁边'],
+    how: ['Find the low climbing frame built for small children. Let her work out where her hands and feet go while you stand right behind with your hands ready. Then the baby swing: say "ready, steady, go" before each push.', '找到给小小孩设计的矮攀爬架。让她自己琢磨手脚往哪里放，你紧跟在她身后，手随时准备着。然后去荡婴儿秋千：每推一下之前说一声“预备，开始”。'],
+    builds: ['Climbing, gripping and balance. NHS lists using a climbing frame among the ways toddlers can be active, and says parks give a child the chance to climb, swing and run. CDC suggests a push on the swing as a "ready, set, go" game.', '攀爬、抓握和平衡。NHS 把玩攀爬架列在幼儿活动的方式里，并说公园让孩子有机会爬、荡、跑。CDC 建议把推秋千玩成“预备，开始”的游戏。'],
+    stop: ['When she is tired, or the equipment is hot to the back of your hand. Stay close enough to catch her, and do not go down the slide with her on your lap.', '她累了，或者设施用手背摸着发烫，就收。离她近到能接住她，不要把她放在腿上一起滑滑梯。'],
+    src: ['ty-nhs-guide', 'nhs-active', 'cdc-24', 'ty-hk-dev6', 'ty-aap-playground'], pic: ['out', 'swingset@30,164', 'slide@196,164,1.2', 'baby:stand-up:yum@272,164,1,1', 'adult:kneel:smile@90,164'] },
+  { id: 'd18-stairs', topic: 'move', aims: ['sport'], mins: 5, where: 'any', need: [['A few steps', '几级台阶']],
+    t: ['Climb a few steps holding your hand, and jump off the last one', '牵着你的手上下几级台阶，最后一级蹦下来'],
+    how: ['Hold her hand, or let her hold the rail, and go up three steps and down again. Say "up" and "down". On the bottom step, hold both her hands, bend your knees together and let her jump down with two feet.', '牵着她的手，或者让她扶着栏杆，上三级台阶再下来。一边说“上”“下”。到了最后一级，拉着她的两只手，一起屈膝，让她双脚蹦下来。'],
+    builds: ['Stairs and a first jump. AAP describes this game for 19 to 24 months, and China\'s guideline encourages going up and down steps holding on to a support at 18 to 24 months.', '上下台阶和第一次跳。AAP 把这个游戏介绍给 19 到 24 个月的孩子，中国的指南鼓励 18 到 24 个月扶着支撑物上下台阶。'],
+    stop: ['When her legs tire. NHS says to teach stairs but never let a child go up and down on her own, and to keep the gates on until at least 2. Steady her with your hands, and do not lift her by them.', '她腿累了就停。NHS 说，要教孩子上下楼梯，但绝不能让她自己上下，护栏门至少用到 2 岁。用手扶稳她，不要拉着手把她提起来。'],
+    src: ['ty-aap-toddler', 'cn-guide', 'nhs-safety', 'ty-cn-early', 'e8-aap-elbow'], pic: ['room', 'stairs@238,164', 'adult:stand:smile@96,164', 'baby:stand-up:yum@166,164'] },
+  { id: 'd18-go', topic: 'move', aims: ['sport', 'think'], mins: 10, where: 'out', need: [],
+    t: ['Play "ready, steady, go!" outside', '在户外玩“预备，开始！”'],
+    how: ['Pick a tree or a bench as the finish. Hold hands, say "Ready... steady..." and wait, then "Go!" and run there together. Then let her say the words. Try it on the swing as well, before each push.', '选一棵树或一张长椅当终点。手拉手，说“预备……”，等一等，再说“开始！”，一起跑过去。然后让她来喊。荡秋千的时候也可以玩，每推一下之前喊一次。'],
+    builds: ['Running, and waiting for the word. CDC suggests "ready, set, go" games outside at 2 years, and Harvard\'s Center on the Developing Child says taking turns running to a finish line and back takes focus and holding back.', '跑，还有等那一声。CDC 建议 2 岁在户外玩“预备，开始”的游戏。哈佛大学儿童发展中心说，轮流跑到终点再跑回来，需要专注和克制。'],
+    stop: ['When she is puffed or it is hot. On grass or a soft surface, well away from roads, bikes and water.', '她喘了或者天热了就停。在草地或软一点的地面上，离马路、自行车和水边都远一点。'],
+    src: ['cdc-24', 'ty-harvard18', 'ty-hk-active'], pic: ['out', 'tree@276,164', 'adult:stand:smile@70,164', 'baby:walk:yum@150,164', ['say', ['Go!', '开始！'], 60, 36]] },
+  { id: 'd18-walk', topic: 'act', aims: ['sport', 'daily'], mins: 15, where: 'out', need: [['Shoes with soles that do not slip', '一双防滑的鞋']],
+    t: ['Let her walk some of the way', '让她自己走一段路'],
+    how: ['On the way to the market or the park, take her out of the pushchair for one stretch and walk at her pace. Stop when she stops. Name what she looks at.', '去菜场或公园的路上，挑一段让她从推车里出来，按她的速度走。她停，你也停。她看什么，你就说什么。'],
+    builds: ['Walking as part of every day. NHS suggests letting a toddler walk some of the way, and UNICEF says walking at her pace helps her feel more confident. China\'s guideline asks for at least 3 hours of activity a day for toddlers, 2 of them outdoors.', '让走路成为每天的一部分。NHS 建议让幼儿自己走一段路，联合国儿童基金会说按她的速度走能让她更有信心。中国的指南要求幼儿每天至少活动 3 小时，其中 2 小时在户外。'],
+    stop: ['When she asks to be carried. Hold hands near roads: NHS notes that running off is normal at this age. Bodies differ on sitting strapped in: WHO, Hong Kong and China say no more than 1 hour at a time, and the UK sets no time limit.', '她要抱了就结束。靠近马路要牵着手：NHS 提到，这个年龄突然跑开是正常的。关于绑在座椅里坐着，各机构说法不同：世卫组织、香港和中国说一次不超过 1 小时，英国没有定时间上限。'],
+    src: ['ty-nhs-toddler', 'unicef-play', 'cn-guide', 'who-move', 'ty-uk-cmo', 'aap-shoes'], pic: ['out', 'pram@70,164', 'adult:stand:smile@150,164', 'baby:walk:yum@220,164', 'tree@290,164'] },
+  { id: 'd18-course', topic: 'move', aims: ['sport', 'think'], mins: 10, where: 'in', need: [['Cushions', '几个垫子'], ['A chair', '一把椅子'], ['A big box', '一个大纸箱']],
+    t: ['Build an obstacle course in the living room', '在客厅里搭一条障碍路线'],
+    how: ['Lay out a route: over two cushions, round a chair, through a big box open at both ends, and back to the sofa. Go round it with her the first time, then change one thing.', '摆出一条路线：翻过两个垫子，绕过一把椅子，钻过一个两头打开的大纸箱，再回到沙发。第一遍陪她走，然后改动一个地方。'],
+    builds: ['Climbing, crawling and planning a route. NHS lists an obstacle course among the things to do at home with a toddler, and says short bursts of activity all count.', '爬高、钻爬，还有规划路线。NHS 把障碍路线列在和幼儿在家可以做的事情里，并说短短的一阵阵活动都算数。'],
+    stop: ['When she starts climbing the furniture instead. Floor level only, away from windows, corners and the television.', '她开始改爬家具了就停。只在地面上搭，离窗户、桌角和电视都远一点。'],
+    src: ['ty-nhs-toddler', 'ty-hk-home', 'nhs-safety'], pic: ['room', 'cushion@96,166,1.2', 'tunnel@190,164', 'baby:crawl:yum@136,164', 'adult:kneel:smile@282,164,1,1'] },
+  { id: 'd18-toss', topic: 'move', aims: ['sport', 'hands'], mins: 5, where: 'any', need: [['A bean bag or a rolled pair of socks', '一个沙包或一双卷起来的袜子'], ['A basin or basket', '一个盆或筐']],
+    t: ['Toss a bean bag into a basin', '把沙包扔进盆里'],
+    how: ['Put a washing basin one step in front of her and give her a bean bag or a rolled pair of socks. Cheer when it lands near. Then toss it gently to each other and try to keep it off the floor.', '把一只洗衣盆放在她前面一步远的地方，给她一个沙包或一双卷起来的袜子。落在附近就为她欢呼。然后两个人轻轻地互相抛，尽量不让它掉到地上。'],
+    builds: ['Throwing at a target. Hong Kong\'s Family Health Service suggests tossing and catching games with bean bags for one to two year olds. Catching comes later, so expect drops.', '朝着目标扔。香港卫生署家庭健康服务建议 1 到 2 岁的孩子玩抛接沙包的游戏。接住要晚一些才会，所以掉地上很正常。'],
+    stop: ['When things other than the bean bag start flying. Bodies differ here: the Hong Kong page also suggests balloons, but AAP says balloons are a choking risk for children up to 8, so this game leaves them out. Check the bean bag for split seams.', '除了沙包别的东西也开始乱飞，就停。这一点各机构说法不同：香港的那一页也建议用气球，但 AAP 说气球对 8 岁以下的孩子有噎住的危险，所以这个游戏不用气球。检查沙包有没有开线。'],
+    src: ['ty-hk-active', 'aap-chokeprev'], pic: ['room', 'rug', 'baby:stand-reach:yum@110,164', 'basket@210,166,1.3', 'star@210,104', 'gran:stand:smile@280,164,1,1'] },
+  { id: 'd18-line', topic: 'move', aims: ['sport', 'think'], mins: 5, where: 'any', need: [['Tape or chalk', '胶带或粉笔']],
+    t: ['Walk along a line on the floor', '沿着地上的一条线走'],
+    how: ['Stick a line of tape on the floor, or draw one in chalk outside. Walk along it with your arms out and say "on the line". Let her try it her way: beside it and across it both count.', '在地上贴一条胶带，或者在户外用粉笔画一条线。伸开手臂沿着线走，说“走在线上”。让她用自己的办法试：走在线旁边、横着跨过去，都算。'],
+    builds: ['Balance and keeping to a simple rule. Harvard\'s Center on the Developing Child suggests new movement challenges such as walking along a low beam for 18 to 36 months. A line on the floor is the same game with nothing to fall off.', '平衡，还有守住一条简单的规则。哈佛大学儿童发展中心建议给 18 到 36 个月的孩子一些新的动作挑战，比如走矮矮的平衡木。地上的一条线是同一个游戏，只是不会摔下来。'],
+    stop: ['After a few goes. It is play, not a test: China\'s table of signs places standing on one foot for 5 seconds at 3 years, not now.', '走几趟就好。这是玩，不是测验：中国的发育标志表把“单脚站 5 秒以上”放在 3 岁，不是现在。'],
+    src: ['ty-harvard18', 'ty-cn-early', 'aap-play'], pic: ['room', 'chalk@176,172,2.2', 'baby:stand-up:yum@140,164', 'adult:stand:smile@262,164,1,1'] },
+  /* ---- hands, thinking, daily life ---- */
+  { id: 'd18-lids', topic: 'learn', aims: ['hands', 'think'], mins: 5, where: 'in', need: [['Empty plastic bottles and jars with lids', '带盖的空塑料瓶和罐子'], ['A board book', '一本纸板书']],
+    t: ['Twist lids off, and turn the pages herself', '拧开瓶盖，自己翻书页'],
+    how: ['Give her two or three clean, empty plastic jars with wide lids, done up loosely, with a toy inside one. Show the twist once. At story time, let her turn the pages.', '给她两三个洗干净的空塑料罐，盖子要宽、拧得松一点，其中一个里面放个玩具。把“拧”示范一次。讲故事的时候，书页让她来翻。'],
+    builds: ['Turning her wrist and using two hands together. China\'s guideline suggests practising turning pages and unscrewing bottle lids at 18 to 24 months.', '转动手腕，两只手配合。中国的指南建议 18 到 24 个月练习翻书、拧开瓶盖。'],
+    stop: ['When she loses interest. Only lids too big to fit in her mouth, and only empty, washed containers: now that she can open lids, medicines and cleaning products go up high and locked away.', '她没兴趣了就停。只用大到塞不进她嘴里的盖子，只用洗干净的空容器：她现在会开盖子了，药品和清洁用品要放到高处并锁好。'],
+    src: ['cn-guide', 'aap-chokeprev', 'nhs-safety'], pic: ['room', 'rug', 'baby:sit-reach:smile@120,164', 'bottle@196,166,1.2', 'tin@236,166', 'book@282,168', 'lock@282,96,.9'] },
+  { id: 'd18-tower', topic: 'learn', aims: ['hands', 'think'], mins: 5, where: 'in', need: [['Blocks', '积木']],
+    t: ['Take turns building a tower and knocking it down', '轮流搭一座塔，再把它推倒'],
+    how: ['You put a block on, she puts a block on. Count them as they go up. When it falls, or when she knocks it down, say "crash!" and start again. Let her do the knocking down.', '你放一块，她放一块。一边搭一边数。塔倒了，或者她把它推倒了，就说“哗啦！”，再来一次。推倒这一步留给她。'],
+    builds: ['Careful hands and taking turns. CDC suggests taking turns building and knocking down block towers at 2 years.', '手上的仔细，还有轮流。CDC 建议 2 岁时轮流搭积木塔、再推倒。'],
+    stop: ['When blocks start being thrown. Blocks too big to fit in her mouth.', '积木开始被扔了就停。积木要大到塞不进她嘴里。'],
+    src: ['cdc-24', 'unicef-play', 'aap-chokeprev'], pic: ['room', 'rug', 'adult:kneel:smile@92,164', 'blocks@170,166,1.3', 'blocks@170,138', 'baby:sit-reach:yum@246,164,1,1', 'bang@170,96'] },
+  { id: 'd18-sort', topic: 'act', aims: ['daily', 'think'], mins: 5, where: 'in', need: [['A pile of clean washing', '一堆洗干净的衣服']],
+    t: ['Sort the clean washing together', '一起把洗干净的衣服分一分'],
+    how: ['Tip the clean washing onto the bed. Ask her to find the socks, then to find one that matches the sock you are holding. Make a pile for each person: "This is Grandma\'s. Whose is this?"', '把洗干净的衣服倒在床上。请她把袜子找出来，再找一只和你手里那只一样的。给每个人堆一堆：“这是奶奶的。这是谁的？”'],
+    builds: ['A real job done together. NHS suggests getting a child involved in household tasks such as unpacking shopping, tidying or sorting washing, and China\'s guideline encourages a young child to tidy her own clothes, toys and books.', '一起做一件真正的家务。NHS 建议让孩子参与拆购物袋、收拾、分衣服这类家务，中国的指南也鼓励幼儿整理自己的衣服、玩具和图书。'],
+    stop: ['When the piles turn into a game of throwing clothes. Thank her for what she found, and finish the rest yourself.', '一堆堆衣服变成了扔衣服的游戏，就结束。谢谢她找到的那几件，剩下的你来收。'],
+    src: ['nhs-active', 'cn-guide', 'cdc-24'], pic: ['room', 'bed@226,164', 'socks@204,124', 'jumper@254,124,.9', 'baby:stand-reach:smile@136,164', 'gran:stand:smile@56,164'] },
+  /* ---- safe home ---- */
+  { id: 'd18-playsafe', topic: 'safe', aims: ['safe'], mins: 2, where: 'out', need: [],
+    t: ['Check the playground before she plays', '她玩之前，先把游乐场地检查一遍'],
+    how: ['Touch the slide with the back of your hand: metal gets very hot in the sun. Look at the ground under the equipment. Pick the pieces built for small children. Take off her necklace and anything with a drawstring.', '用手背摸一下滑梯：金属在太阳下会非常烫。看看设施下面的地面。挑给小小孩设计的那几样。把她的项链和带抽绳的东西取下来。'],
+    builds: ['A playground visit without a trip to hospital. AAP says equipment should stand over a soft surface, not concrete or asphalt, should suit the child\'s age, and that an adult watching closely is the best protection.', '去一趟游乐场，而不是去一趟医院。AAP 说，设施下面应该是软的地面，不能是水泥或沥青，要适合孩子的年龄，而大人近处看护是最好的保护。'],
+    stop: ['This one is for you. Two more from AAP: do not slide with her on your lap, and no trampoline for children under 6.', '这件事是给你做的。AAP 还有两条：不要把她放在腿上一起滑滑梯，6 岁以下不上蹦床。'],
+    src: ['ty-aap-playground', 'ty-aap-tramp', 'nhs-sun'], pic: ['out', 'slide@230,164,1.2', 'adult:reach:hmm@120,164', 'baby:stand:smile@50,164', 'sweat@236,74'] },
+  { id: 'd18-reach', topic: 'safe', aims: ['safe'], mins: 1, where: 'out', need: [],
+    t: ['Near any water, stay within arm\'s reach', '只要在水边，就待在伸手够得到她的地方'],
+    how: ['At the pool, the fountain in the square, a pond in the park or the river bank, stay close enough to touch her the whole time, with your phone in your pocket. Agree out loud which grown-up is watching her.', '在泳池、广场的喷泉、公园的池塘或者河边，全程待在伸手就能碰到她的距离内，手机放进口袋。大人之间要说清楚，现在由谁看着她。'],
+    builds: ['A habit that guards against drowning. AAP says to stay within arm\'s length whenever a young child is in or near water, and China\'s guideline says the same. AAP adds that swimming lessons do not make a child drown proof.', '一个防溺水的习惯。AAP 说，幼儿在水里或水边时，要待在一臂之内，中国的指南也是同样的说法。AAP 还说，游泳课并不能让孩子“不会溺水”。'],
+    stop: ['This one is for you, every time. If you have to leave the water\'s edge, she comes with you.', '这件事是给你做的，每一次都要做。你要离开水边，就把她一起带走。'],
+    src: ['aap-water', 'cn-guide', 'ty-aap-swim'], pic: ['out', 'pool@206,176,1.4', 'baby:stand:smile@120,164', 'adult:kneel:smile@56,164', 'hand@92,120'] },
+]);
 
 /* sources.js */
 /* Little by Little: where the advice comes from. Every card, milestone list and "when to call" line names its sources by id.
@@ -2609,6 +3101,53 @@ LBL_SOURCES_ADD({
   'e8-cdc-antibiotic': { org: 'CDC', n: ['Antibiotic use: the basics', '抗生素的使用：基本知识'], url: 'https://www.cdc.gov/antibiotic-use/about/index.html' },
 });
 
+/* sources-try.js */
+/* Sources added with the music, dance and sport activities in "Try with her". Each page was opened and read in December 2026.
+   Not used because they could not be opened: Zero to Three (blocked), AAP "Movement and Coordination" (page gone). */
+LBL_SOURCES_ADD({
+  /* ---- AAP (healthychildren.org): play ---- */
+  'ty-aap-home': { org: 'AAP', n: ['Simple ways to entertain and boost your baby\'s development at home', '在家陪宝宝玩、促进发育的简单办法'], url: 'https://www.healthychildren.org/English/family-life/power-of-play/Pages/simple-ways-to-entertain-and-boost-your-babys-development-at-home.aspx' },
+  'ty-aap-cog8': { org: 'AAP', n: ['Cognitive development in infants: 8 to 12 months', '8 到 12 个月婴儿的认知发育'], url: 'https://www.healthychildren.org/English/ages-stages/baby/Pages/Cognitive-Development-8-to-12-Months.aspx' },
+  'ty-aap-activebaby': { org: 'AAP', n: ['How active is your baby?', '你的宝宝活动得够吗？'], url: 'https://www.healthychildren.org/English/ages-stages/baby/pages/How-Active-is-Your-Baby.aspx' },
+  'ty-aap-infact': { org: 'AAP', n: ['Infant activity', '婴儿的活动'], url: 'https://www.healthychildren.org/English/healthy-living/growing-healthy/Pages/baby-activity.aspx' },
+  'ty-aap-toddler': { org: 'AAP', n: ['How active is your toddler?', '你的幼儿活动得够吗？'], url: 'https://www.healthychildren.org/English/ages-stages/toddler/fitness/Pages/The-Active-Toddler.aspx', y: 2026 },
+  'ty-aap-todact': { org: 'AAP', n: ['Toddler activity', '幼儿的活动'], url: 'https://www.healthychildren.org/English/healthy-living/growing-healthy/Pages/toddler-activity.aspx' },
+  'ty-aap-outside': { org: 'AAP', n: ['Playing outside: why it\'s important for kids', '户外玩耍：为什么对孩子很重要'], url: 'https://www.healthychildren.org/English/family-life/power-of-play/Pages/playing-outside-why-its-important-for-kids.aspx', y: 2026 },
+  'ty-aap-mood': { org: 'AAP', n: ['Music and mood', '音乐与情绪'], url: 'https://www.healthychildren.org/English/healthy-living/emotional-wellness/pages/music-and-mood.aspx' },
+  /* ---- AAP: safety ---- */
+  'ty-aap-loud': { org: 'AAP', n: ['AAP sounds alarm on excessive noise risks to children', 'AAP 就过量噪音对儿童的风险发出警示'], url: 'https://www.healthychildren.org/English/news/Pages/sounds-the-alarm-on-excessive-noise-and-risks-to-children.aspx', y: 2023 },
+  'ty-aap-noise': { org: 'AAP', n: ['How noise affects children', '噪音怎样影响孩子'], url: 'https://www.healthychildren.org/English/safety-prevention/all-around/Pages/how-noise-affects-your-child.aspx' },
+  'ty-aap-hearing': { org: 'AAP', n: ['Tips to preserve your child\'s hearing during the holidays', '节日期间保护孩子听力的建议'], url: 'https://www.healthychildren.org/English/health-issues/conditions/ear-nose-throat/Pages/Tips-Preserve-Childs-Hearing-Holidays.aspx' },
+  'ty-aap-toys': { org: 'AAP', n: ['How to buy safe toys: a parent\'s guide', '怎样买到安全的玩具：给父母的指南'], url: 'https://www.healthychildren.org/English/safety-prevention/at-home/Pages/how-to-buy-safe-toys.aspx' },
+  'ty-aap-shake': { org: 'AAP', n: ['Shaken baby syndrome: protect your infant from abusive head trauma', '摇晃婴儿综合征：保护宝宝免受虐待性头部创伤'], url: 'https://www.healthychildren.org/English/safety-prevention/at-home/Pages/Abusive-Head-Trauma-Shaken-Baby-Syndrome.aspx' },
+  'ty-aap-swim': { org: 'AAP', n: ['Swim lessons for children: when to start and what to consider', '孩子的游泳课：什么时候开始、要考虑什么'], url: 'https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Swim-Lessons.aspx', y: 2026 },
+  'ty-aap-playground': { org: 'AAP', n: ['Playground safety: how to ensure injury-free fun', '游乐场安全：怎样玩得开心又不受伤'], url: 'https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Safety-on-the-Playground.aspx' },
+  'ty-aap-tramp': { org: 'AAP', n: ['Are trampolines safe for kids?', '蹦床对孩子安全吗？'], url: 'https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Trampolines-What-You-Need-to-Know.aspx' },
+  /* ---- Harvard Center on the Developing Child ---- */
+  'ty-harvard6': { org: 'Harvard Center on the Developing Child', n: ['Executive function activities for 6 to 18 month olds', '给 6 到 18 个月孩子的执行功能小游戏'], url: 'https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-6-to-18-month-olds.pdf' },
+  'ty-harvard18': { org: 'Harvard Center on the Developing Child', n: ['Executive function activities for 18 to 36 month olds', '给 18 到 36 个月孩子的执行功能小游戏'], url: 'https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-18-to-36-month-olds.pdf' },
+  /* ---- NHS (England) ---- */
+  'ty-nhs-guide': { org: 'NHS', n: ['Physical activity guidelines for children (under 5 years)', '儿童身体活动指南（5 岁以下）'], url: 'https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-children-under-five-years/', y: 2025 },
+  'ty-nhs-moves': { org: 'NHS', n: ['Baby moves (Best Start in Life)', '宝宝动起来（Best Start in Life）'], url: 'https://www.nhs.uk/best-start-in-life/baby/baby-moves/' },
+  'ty-nhs-6to12': { org: 'NHS', n: ['Listening and learning: 6 to 12 months (Best Start in Life)', '听和学：6 到 12 个月（Best Start in Life）'], url: 'https://www.nhs.uk/best-start-in-life/baby/learning-to-talk/listening-and-learning-6-to-12-months/' },
+  'ty-nhs-1to2': { org: 'NHS', n: ['First words and little sentences: 1 to 2 years (Best Start in Life)', '最初的词和短句：1 到 2 岁（Best Start in Life）'], url: 'https://www.nhs.uk/best-start-in-life/toddler/learning-to-talk/first-words-and-little-sentences-1-to-2-years/' },
+  'ty-nhs-toddler': { org: 'NHS', n: ['Playtime and bonding with your toddler (Best Start in Life)', '和幼儿一起玩、建立亲密关系（Best Start in Life）'], url: 'https://www.nhs.uk/best-start-in-life/toddler/activities-for-toddlers/' },
+  /* ---- UK Chief Medical Officers ---- */
+  'ty-uk-cmo': { org: 'UK Chief Medical Officers', n: ['UK Chief Medical Officers\' physical activity guidelines', '英国首席医疗官身体活动指南'], url: 'https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report/uk-chief-medical-officers-physical-activity-guidelines', y: 2019 },
+  /* ---- Hong Kong Department of Health, Family Health Service ---- */
+  'ty-hk-active': { org: 'HK DH', n: ['Active babies, smart babies', '活力宝宝，聪明宝宝'], url: 'https://www.fhs.gov.hk/english/health_info/child/30109.html', y: 2024 },
+  'ty-hk-connect': { org: 'HK DH', n: ['Connecting with your baby: for parents with babies under one', '与宝宝建立联系：给一岁以下宝宝的父母'], url: 'https://www.fhs.gov.hk/english/health_info/child/13046.html' },
+  'ty-hk-dev6': { org: 'HK DH', n: ['Child development 6: one to two years', '儿童发展 6：一至两岁'], url: 'https://www.fhs.gov.hk/english/health_info/child/15654.html', y: 2023 },
+  'ty-hk-home': { org: 'HK DH', n: ['Having fun with your kids while stuck at home', '留在家中也能和孩子玩得开心'], url: 'https://www.fhs.gov.hk/english/health_info/child/30143.html', y: 2020 },
+  'ty-hk-crawl': { org: 'HK DH', n: ['My baby does not know how to crawl, are there any problems?', '我的宝宝不会爬，有问题吗？'], url: 'https://www.fhs.gov.hk/english/health_info/faq/child_health/PD1_4_2_1.html' },
+  /* ---- China, National Health Commission ---- */
+  'ty-cn-early': { org: 'NHC China', n: ['Guide to early development services for infants and toddlers (trial), with its table of developmental signs', '婴幼儿早期发展服务指南（试行）及其心理行为发育标志自评表'], url: 'https://www.gov.cn/zhengce/zhengceku/202502/content_7002859.htm', y: 2024 },
+  /* ---- UNICEF ---- */
+  'ty-unicef-music': { org: 'UNICEF', n: ['How music affects your baby\'s brain: mini parenting master class', '音乐怎样影响宝宝的大脑：迷你育儿大师课'], url: 'https://www.unicef.org/parenting/child-development/how-music-affects-your-babys-brain-class' },
+  /* ---- Raising Children Network (Australia): used for one activity only, the ribbon dance ---- */
+  'ty-rcn-move': { org: 'Raising Children Network (Australia)', n: ['Play ideas for physical activity in toddlers', '幼儿身体活动的玩法'], url: 'https://raisingchildren.net.au/toddlers/play-learning/play-toddler-development/movement-play-toddlers' },
+});
+
 /* calls.js */
 /* Little by Little: when to get help. One list for all ages; from and to are months, so each line shows only at the ages it fits.
    level: now (ambulance or emergency department), today (her doctor or an advice line the same day), visit (raise it at the next check-up).
@@ -2671,7 +3210,14 @@ const TEXT = { ui: {
   soonP: ['This age is not written yet and will be added later. The list below is what it will cover.', '这一段还没有写，以后会补上。下面是到时候要写的内容。'], willH: ['What will be here', '以后会有什么'], soonNowH: ['What already works', '现在已经能用的'], soonNowP: ['Her growth chart covers birth to five years, and the list of signs that need a doctor is always one tap away.', '她的生长曲线涵盖出生到五岁；需要就医的信号清单随时点一下就能看到。'],
   jumpA11y: ['Parts of this age', '这一段的各部分'], dayH: ['A day with her', '和她的一天'], dayP: ['Moments in the order of the day, with something for your hands in between. Nothing is locked.', '按一天的先后排列的时刻，中间穿插动手的小练习。全部可以随意打开。'], nextTag: ['next', '下一步'], toyL: ['Hands on', '动手'],
   chkH: ['Check-up', '小测'], chkP: ['{1} everyday questions, {0} to pass', '{1} 道生活里的题，答对 {0} 道通过'], chkPass: ['Passed. You would know what to do.', '通过了。遇到这些事你知道该怎么办。'], chkFail: ['{0} right answers pass. The reasons are worth a second look.', '答对 {0} 道才通过。那些解释值得再看一遍。'],
-  dosH: ['Try with her', '和她试一试'], dosP: ['Small things to do in real life this week. Tick one when you have done it.', '这周可以在生活里做的小事。做过了就打个勾。'], doTick: ['Done it', '做过了'], doDone: ['Lovely. Kept on her page.', '真好。记在她的一页里了。'],
+  navTry: ['Try', '试一试'], tryLead: ['Small games and jobs for real life. Choose her age and what you would like her to grow in. Tick one when you have done it.', '可以在生活里做的小游戏和小事。选她的年龄，再选你想让她多练的方面。做过了就打个勾。'], tryFilters: ['Filters', '筛选'],
+  tryAgeH: ['Her age', '她的年龄'], tryAimH: ['What for', '想练什么'], tryMoreH: ['Also', '其他条件'], tryAll: ['All ages', '全部年龄'], tryAnyAim: ['Everything', '全部'], tryHerAge: ['her age now', '她现在'], tryOr: [' or ', '或'],
+  tryW_in: ['Indoors', '室内'], tryW_out: ['Outdoors', '户外'], tryW_any: ['Indoors or outdoors', '室内户外都行'], tryBare: ['Needs nothing', '不用准备东西'], tryQuick: ['5 minutes or less', '5 分钟以内'], tryMin: ['{0} min', '{0} 分钟'], tryNeed0: ['Needs nothing', '不用准备东西'],
+  tryCount: ['{0} activities', '共 {0} 个活动'], tryCount1: ['1 activity', '共 1 个活动'], tryDone: ['{0} done', '已做 {0} 个'], tryClear: ['Clear filters', '清除筛选'], tryNoAge: ['{0} is {1}. Activities for that age are not written yet, so all the written ages are shown.', '{0}现在{1}。这个年龄的活动还没有写，所以先显示已写好的全部年龄。'],
+  tryNone: ['Nothing fits all of that', '没有同时符合这些条件的活动'], tryNoneP: ['The nearest that do. Tap one to see them.', '下面是最接近的，点一下就能看。'], near_quick: ['Any length of time: {0}', '不限时长：{0} 个'], near_bare: ['With a few things to hand: {0}', '可以准备点东西：{0} 个'], near_where: ['Indoors or outdoors: {0}', '室内户外都行：{0} 个'], near_plain: ['Without the extra conditions: {0}', '去掉其他条件：{0} 个'], near_all: ['Show everything: {0}', '显示全部：{0} 个'], nearAge: ['{0}: {1}', '{0}：{1} 个'], nearAim: ['{0} instead: {1}', '换成“{0}”：{1} 个'],
+  tryHowH: ['How', '怎么做'], tryNeedH: ['You need', '需要准备'], tryBuildsH: ['What it builds', '练的是什么'], tryStopH: ['Stop when', '什么时候停'], tryOnceH: ['When she is ready', '等她准备好'], tryMoreAge: ['All {0} activities for this age', '这个年龄的全部 {0} 个活动'], tryPinned: ['The one you opened', '你打开的这一个'],
+  savedDo: ['Activities', '活动'], savedDo1: ['Activity', '活动'], savedOpenDo: ['Open in Try with her', '在“和她试一试”里打开'],
+  dosH: ['Try with her', '和她试一试'], dosP: ['Small things to do in real life this week. Tap what you want her to grow in, or tick one when you have done it.', '这周可以在生活里做的小事。点一下你想让她多练的方面，或者做过了就打个勾。'], doTick: ['Done it', '做过了'], doDone: ['Lovely. Kept on her page.', '真好。记在她的一页里了。'],
   marksH: ['What most children do', '大多数孩子会的事'], marksP: ['Things three in four children can do by each age. Tick what you have seen her do.', '到每个年龄时，四个孩子里有三个会做的事。看到她做过的就打勾。'], marksCount: ['{0} of {1} seen', '已看到 {0}/{1}'], gotTick: ['Seen it', '看到过'],
   marksNote: ['A missing tick is not a diagnosis. If she is past the age and something is missing, or she loses a skill she had, tell her doctor and ask about a developmental check.', '少一个勾不等于有问题。如果她已经过了这个年龄还有没做到的，或者原来会的本领不见了，请告诉她的医生，并询问发育筛查。'],
   guideH: ['The guide for this age', '这个年龄段的指南'], guideP: ['One card for each subject, with where the advice comes from.', '每个主题一张卡片，写明建议出自哪里。'], bodyH: ['Body', '身体'], mindH: ['Mind', '心智'],
@@ -3011,7 +3557,7 @@ root.LWG_CODE = LWG_CODE; if (typeof module !== 'undefined') module.exports = LW
 const STAGES = LBL_STAGES, SRC = LBL_SOURCES, CALLS = LBL_CALLS, TX = TEXT, url = new URLSearchParams(location.search);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = 'little-by-little', HUB = 'lwg:learning-parenting';
-const blank = () => ({ lang: /^zh/i.test(navigator.language || '') ? 1 : 0, size: '', sound: 0, seen: 0, xp: 0, mom: {}, toy: {}, chk: {}, card: {}, dos: {}, got: {}, read: {}, fav: {}, quick: { best: 0, n: 0, day: 0, today: 0 }, her: { name: '', born: '', early: 0, log: [] }, day: 0, streak: 0, badges: {} });
+const blank = () => ({ lang: /^zh/i.test(navigator.language || '') ? 1 : 0, size: '', sound: 0, seen: 0, xp: 0, mom: {}, toy: {}, chk: {}, card: {}, dos: {}, got: {}, read: {}, fav: {}, quick: { best: 0, n: 0, day: 0, today: 0 }, her: { name: '', born: '', early: 0, log: [] }, day: 0, streak: 0, badges: {}, tryf: null });
 let M = blank(); try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') M = { ...blank(), ...s, her: { ...blank().her, ...(s.her || {}) } }; } catch (e) { /* a broken save starts fresh */ }
 for (const k of ['mom', 'toy', 'chk', 'card', 'dos', 'got', 'read', 'fav', 'badges']) if (!M[k] || typeof M[k] !== 'object') M[k] = {}; if (!Array.isArray(M.her.log)) M.her.log = []; M.quick = { ...blank().quick, ...(M.quick && typeof M.quick === 'object' ? M.quick : {}) };
 if (url.has('lang')) M.lang = url.get('lang') === 'zh' ? 1 : 0;
@@ -3057,17 +3603,17 @@ function touchDay() { const d = dayN(); if (M.day === d) return; const y = LB.da
 /* ---------- moving between screens, and the way back ----------
    Three screens sit at the top (the path, the guide, her page). Every deeper screen has one way back, and it returns to the
    exact place it was opened from, at the same height: the trail remembers it. The browser's own Back does the same. */
-const SCREENS = {}, TOP = { home: 1, guide: 1, saved: 1, her: 1 }, TABS = [['home', 'navPath'], ['guide', 'navGuide'], ['saved', 'navSaved'], ['her', 'navHer']];
+const SCREENS = {}, TOP = { home: 1, guide: 1, try: 1, saved: 1, her: 1 }, TABS = [['home', 'navPath'], ['guide', 'navGuide'], ['try', 'navTry'], ['saved', 'navSaved'], ['her', 'navHer']];
 let view = 'home', arg = '', trail = [], wantY = 0, byApp = false, quiz = null, quick = null, guideSide = -1, herTab = 'w';
 const here = () => ({ v: view, a: arg, y: scrollY }), hashOf = (v, a) => (v === 'home' && !a ? '' : `#${v}${a ? '/' + a : ''}`);
 function setHash(v, a) { byApp = true; const h = hashOf(v, a); if (location.hash === h || (!h && !location.hash)) route(); else location.hash = h || '#home'; }
-function go(v, a = '', o = {}) { if (TOP[v]) trail = []; else if (!o.keep) trail.push(here()); wantY = o.y || 0; setHash(v, a); }
+function go(v, a = '', o = {}) { if (TOP[v] && !o.stay) trail = []; else if (!o.keep) trail.push(here()); wantY = o.y || 0; setHash(v, a); }
 const parentOf = () => { if (view === 'moment') return { v: 'stage', a: momOf(arg)[1].id, y: 0 }; if (view === 'toy') return { v: 'stage', a: toyOf(arg)[1].id, y: 0 }; if (view === 'check') return { v: 'stage', a: arg, y: 0 }; return { v: 'home', a: '', y: 0 }; };
 const backTo = () => trail[trail.length - 1] || parentOf();
 function back() { const o = trail.pop() || parentOf(); wantY = o.y || 0; setHash(o.v, o.a); }
-const placeName = o => o.v === 'home' ? t('allAges') : o.v === 'guide' ? t('navGuide') : o.v === 'her' ? t('navHer') : o.v === 'saved' ? t('navSaved') : o.v === 'quick' ? t('quickH') : o.v === 'stage' ? L(stageBy(o.a).n) : o.v === 'moment' ? L(momOf(o.a)[0].t) : o.v === 'toy' ? L(toyOf(o.a)[0].t) : t('allAges');
+const placeName = o => o.v === 'home' ? t('allAges') : o.v === 'guide' ? t('navGuide') : o.v === 'her' ? t('navHer') : o.v === 'saved' ? t('navSaved') : o.v === 'try' ? t('dosH') : o.v === 'quick' ? t('quickH') : o.v === 'stage' ? L(stageBy(o.a).n) : o.v === 'moment' ? L(momOf(o.a)[0].t) : o.v === 'toy' ? L(toyOf(o.a)[0].t) : t('allAges');
 const backBtn = () => `<button class="lk" data-back>${ic('back')}${esc(placeName(backTo()))}</button>`;
-function route() { let [v, a = ''] = location.hash.slice(1).split('/'); if (!SCREENS[v]) { v = 'home'; a = ''; }
+function route() { let [v, a = ''] = location.hash.slice(1).split('/'); if (!SCREENS[v]) { v = 'home'; a = ''; } if (v === 'try' && a && !find('dos', a)[0]) a = '';
   if ((v === 'stage' && !stageBy(a)) || (v === 'check' && !(stageBy(a) && !stageBy(a).soon)) || (v === 'moment' && !momOf(a)[0]) || (v === 'toy' && !toyOf(a)[0]) || (v === 'guide' && a && !(stageBy(a) && !stageBy(a).soon))) { v = 'home'; a = ''; }
   /* the browser's Back or Forward: if it lands on the place the trail remembers, take that entry off and use its height */
   if (!byApp) { const top = trail[trail.length - 1]; if (top && top.v === v && top.a === a) { trail.pop(); wantY = top.y || 0; } else { wantY = 0; if (TOP[v]) trail = []; } }
@@ -3094,7 +3640,39 @@ const cardBody = (c, short) => `<p class="one">${esc(L(c.one))}</p>${c.fig ? FIG
 /* My collection: a moment, a card or a check-up question can be saved, to come back to */
 const favBtn = key => `<button class="fav ${M.fav[key] ? 'on' : ''}" data-fav="${key}" aria-pressed="${!!M.fav[key]}">${ic('mark')}<span>${t(M.fav[key] ? 'favOn' : 'favAdd')}</span></button>`;
 const cardChip = c => `<button class="gcard ${side(c.topic)} ${M.card[c.id] ? 'seen' : ''}" data-card="${c.id}">${c.icon ? `<i class="gi">${PIC.icon(c.icon, 38)}</i>` : ''}${tag(c.topic)}<b>${esc(L(c.t))}</b><span>${esc(L(c.one))}</span>${M.card[c.id] ? `<i class="seenmark">${ic('check')}</i>` : ''}</button>`;
-const doRow = d => `<li class="do ${M.dos[d.id] ? 'done' : ''}"><button class="tick" data-do="${d.id}" role="checkbox" aria-checked="${!!M.dos[d.id]}" aria-label="${t('doTick')}">${M.dos[d.id] ? ic('check') : ''}</button><div>${tag(d.topic)}<b>${esc(L(d.t))}</b><p>${esc(L(d.how))}</p></div></li>`;
+/* ---------- try with her: one activity as a card that opens, and the filters ---------- */
+const aimChip = a => `<span class="twaim a-${a}">${esc(L(LB.AIM[a].n))}</span>`, needText = d => d.need.length ? d.need.map((x, i) => (i && !M.lang ? L(x).replace(/^[A-Z](?=[a-z ])/, c => c.toLowerCase()) : L(x))).join(M.lang ? '、' : ', ') : t('tryNeed0');
+const doFacts = d => [d.once && ['tryOnceH', L(d.once)], ['tryHowH', L(d.how)], ['tryNeedH', needText(d)], ['tryBuildsH', L(d.builds)], ['tryStopH', L(d.stop)]].filter(Boolean);
+const doBody = d => `<dl class="twfacts">${doFacts(d).map(([k, v]) => `<div class="${k}"><dt>${t(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${srcChips(d.src)}`;
+const doRow = (d, s = find('dos', d.id)[1], open = false) => `<li class="do tw ${M.dos[d.id] ? 'done' : ''}" data-id="${d.id}"><button class="tick" data-do="${d.id}" role="checkbox" aria-checked="${!!M.dos[d.id]}" aria-label="${t('doTick')}">${M.dos[d.id] ? ic('check') : ''}</button>
+  <details${open ? ' open' : ''}><summary><span class="twpic">${PIC.scene(d.pic, M.lang)}</span><span class="twtx"><span class="twaims">${d.aims.map(aimChip).join('')}</span><b>${esc(L(d.t))}</b><small>${esc(L(s.short))} · ${t('tryMin', d.mins)} · ${t('tryW_' + d.where)} · ${esc(needText(d))}</small><span class="twmore">${t('tryHowH')}${ic('arrow')}</span></span></summary>
+  <div class="twbody">${doBody(d)}<div class="row">${favBtn('do:' + d.id)}</div></div></details></li>`;
+/* the filter in use: what was last chosen; until an age is chosen it follows her own age */
+const tryAuto = () => { const cur = herStage(); return cur && !cur.soon ? cur.id : ''; };
+const tryF = () => { const f = LB.tryClean(M.tryf, STAGES); if (!(M.tryf && typeof M.tryf.age === 'string')) f.age = tryAuto(); return f; };
+const trySet = patch => { M.tryf = { ...(M.tryf && typeof M.tryf === 'object' ? M.tryf : {}), ...patch }; save(); };
+/* a few to show inside an age: one each for music, dance and sport first, the ones not yet done before the done ones */
+const tryPick = (s, n = 4) => { const left = s.dos.filter(d => !M.dos[d.id]), out = []; for (const a of ['music', 'dance', 'sport']) { const d = left.find(x => x.aims[0] === a); if (d) out.push(d); } for (const d of [...left, ...s.dos]) { if (out.length >= n) break; if (!out.includes(d)) out.push(d); } return out; };
+const aimPic = a => PIC.icon(LB.AIM[a].pic, 20);
+SCREENS.try = main => { const f = tryF(), list = LB.tryList(STAGES, f), auto = tryAuto(), a = herAge(), cur = herStage(), [pin, pinS] = arg ? find('dos', arg) : [null, null], n = patch => LB.tryCount(STAGES, f, patch), near = list.length ? [] : LB.tryNear(STAGES, f);
+  const chip = (key, label, count, on, more = '') => `<button class="chip tf ${count ? '' : 'none'}" data-tf="${key}" aria-pressed="${!!on}">${more}<span>${label}</span><i>${count}</i></button>`;
+  const words = [f.age ? L(stageBy(f.age).short) : t('tryAll'), f.aims.length ? f.aims.map(x => L(LB.AIM[x].n)).join(t('tryOr')) : '', f.where ? t('tryW_' + f.where) : '', f.bare ? t('tryBare') : '', f.quick ? t('tryQuick') : ''].filter(Boolean);
+  const nearLab = x => x.kind === 'age' ? t('nearAge', L(stageBy(x.stage).short), x.n) : x.kind === 'aim' ? t('nearAim', L(LB.AIM[x.aim].n), x.n) : t('near_' + x.kind, x.n);
+  main.innerHTML = `<div class="wrap">${trail.length ? backBtn() : ''}<div class="shead top"><h1>${t('dosH')}</h1><p>${t('tryLead')}</p></div>
+    ${pin ? `<section class="twpin"><h2>${t('tryPinned')}</h2><ul class="dos">${doRow(pin, pinS, true)}</ul></section>` : ''}
+    <div class="twf" role="group" aria-label="${t('tryFilters')}">
+      <div class="twrow"><b>${t('tryAgeH')}</b><div class="chips">${chip('age:', t('tryAll'), n({ age: '' }), !f.age)}${LIVE().map(s => chip('age:' + s.id, esc(L(s.short)) + (s.id === auto ? ` <small>${t('tryHerAge')}</small>` : ''), n({ age: s.id }), f.age === s.id)).join('')}</div></div>
+      ${a && !auto ? `<p class="twnote">${t('tryNoAge', esc(herName()), esc(ageText(a)))}</p>` : ''}
+      <div class="twrow"><b>${t('tryAimH')}</b><div class="chips">${chip('aim:', t('tryAnyAim'), n({ aims: [] }), !f.aims.length)}${LB.AIMS.map(x => chip('aim:' + x.id, esc(L(x.n)), n({ aims: [x.id] }), f.aims.includes(x.id), aimPic(x.id))).join('')}</div></div>
+      <div class="twrow"><b>${t('tryMoreH')}</b><div class="chips">${chip('where:in', t('tryW_in'), n({ where: 'in' }), f.where === 'in')}${chip('where:out', t('tryW_out'), n({ where: 'out' }), f.where === 'out')}${chip('bare', t('tryBare'), n({ bare: 1 }), f.bare)}${chip('quick', t('tryQuick'), n({ quick: 1 }), f.quick)}</div></div>
+    </div>
+    <div class="twcount" aria-live="polite"><b id="twn">${list.length === 1 ? t('tryCount1') : t('tryCount', list.length)}</b><span>${words.map(esc).join(' · ')}</span>${list.length ? `<span class="twdone">${t('tryDone', list.filter(x => M.dos[x.d.id]).length)}</span>` : ''}${LB.tryOn(f) ? `<button class="lkin" data-tfclear>${ic('x')}${t('tryClear')}</button>` : ''}</div>
+    ${list.length ? `<ul class="dos twlist">${list.map(x => doRow(x.d, x.s)).join('')}</ul>`
+    : `<div class="twnone"><div class="frame">${PIC.scene(['room', 'rug', 'baby:sit:o@150,164', 'quest@196,72', 'toybox@252,164'], M.lang)}</div><div><h2>${t('tryNone')}</h2><p>${t('tryNoneP')}</p><div class="twnear">${near.map((x, i) => `<button class="btn ghost" data-near="${i}">${esc(nearLab(x))}${ic('arrow')}</button>`).join('')}</div></div></div>`}${foot()}</div>`;
+  main.onclick = e => { const b = e.target.closest('[data-tf],[data-near],[data-tfclear]'); if (!b) return; const ds = b.dataset;
+    if (ds.tfclear != null) trySet(LB.tryBlank()); else if (ds.near) trySet(near[+ds.near].patch);
+    else { const [k, v = ''] = ds.tf.split(':'); if (k === 'age') trySet({ age: v }); else if (k === 'aim') trySet({ aims: v ? (f.aims.includes(v) ? f.aims.filter(x => x !== v) : [...f.aims, v]) : [] }); else if (k === 'where') trySet({ where: f.where === v ? '' : v }); else trySet({ [k]: f[k] ? 0 : 1 }); }
+    FX.tick(); const y = scrollY, xs = $$('.twf .chips', main).map(c => c.scrollLeft); refresh(); scrollTo(0, y); $$('.twf .chips', main).forEach((c, i) => { c.scrollLeft = xs[i] || 0; }); const again = ds.tf ? $(`[data-tf="${ds.tf}"]`, main) : $('#twn', main); if (again && again.focus) again.focus({ preventScroll: true }); }; };
 
 /* ---------- sheets: one dialog; a sheet opened from a sheet gets its own way back ---------- */
 let sheets = [];
@@ -3131,7 +3709,7 @@ SCREENS.home = main => { const a = herAge(), mo = herMonths(), cur = herStage(),
     <div class="wrap"><div class="notice"><p><b>${t('noticeH')}</b> ${t('noticeP')}</p><button class="btn ghost sm" data-call>${ic('phone')}${t('callBtn')}</button></div>
     <section class="find"><div class="shead"><h2>${t('findH')}</h2><p>${t('findP')}</p></div><div class="chips">${quickChips('data-find', null)}<button class="chip q more" data-find="">${ic('search')}${t('findBtn')}</button></div></section>
     ${DECK().length >= 6 ? `<section class="quickin"><div class="qkart" aria-hidden="true">${DECK().slice(0, 3).map((x, i) => `<i class="q${i}">${PIC.icon(x.icon, 44)}</i>`).join('')}</div><div><h2>${t('quickH')}</h2><p>${t('quickP')}</p>${M.quick.best ? `<p class="note">${t('quickBest', M.quick.best)}</p>` : ''}</div><button class="btn pri" data-go="quick">${t('quickGo')}${ic('arrow')}</button></section>` : ''}
-    ${todo ? `<section class="today"><div class="shead"><h2>${t('todayH')}</h2><p>${t('todayP', esc(L(showS.short)))}</p></div><ul class="dos">${doRow(todo)}</ul><button class="lkin" data-stage="${showS.id}" data-at="s-dos">${t('moreDos')}${ic('arrow')}</button></section>` : ''}
+    ${todo ? `<section class="today"><div class="shead"><h2>${t('todayH')}</h2><p>${t('todayP', esc(L(showS.short)))}</p></div><ul class="dos">${doRow(todo, showS)}</ul><button class="lkin" data-tryage="${showS.id}">${t('moreDos')}${ic('arrow')}</button></section>` : ''}
     <div class="shead"><h2>${t('pathH')}</h2><p>${t('pathP')}</p></div>
     <ol class="path">${STAGES.map(s => { const isHere = cur === s, pc = LB.stagePct(M, s); return `<li class="${s.soon ? 'soon' : 'live'} ${isHere ? 'here' : ''}"><div class="tape"><b>${tickLab(s)}</b></div><button class="stcard" data-stage="${s.id}"><span class="spic">${PIC.scene(s.pic || ['room', 'baby:sit:smile'], M.lang)}</span><span class="sbody"><small>${s.soon ? t('soon') : pc >= 1 ? t('stDone') : pc > 0 ? t('stPct', Math.round(pc * 100)) : t('stNew', s.moments.length, s.toys.length)}${isHere ? `<em>${t('hereTag', esc(herName()))}</em>` : ''}</small><b class="sname">${esc(L(s.n))}</b><span class="sintro">${s.soon ? s.will.slice(0, 3).map(w => esc(L(w))).join(' · ') : esc(L(s.intro))}</span>${s.soon ? '' : dots(s)}</span></button></li>`; }).join('')}<li class="end"><div class="tape"><b>${t('tickY', 5)}</b></div></li></ol>${foot()}</div>`;
   const c = $('#cont'); if (c) c.onclick = () => go(nx.k === 'mom' ? 'moment' : nx.k === 'toy' ? 'toy' : 'check', nx.id); };
@@ -3147,7 +3725,8 @@ SCREENS.stage = main => { const s = stageBy(arg), i = STAGES.indexOf(s), prev = 
       if (it.k === 'mom') { const m = s.moments.find(x => x.id === it.id); return `<li><button class="tr mom ${cls}" data-mom="${m.id}"><span class="tm">${m.time}</span><span class="tx"><small>${tag(m.topic)}${nxTag}</small><b>${esc(L(m.t))}</b></span><span class="te">${done ? ic('check') : ''}${done ? `<span class="rd sm" title="${t('pRead')} ${bitN(readOf(m.id))}/3">${[0, 1, 2].map(k => `<i class="${k < bitN(readOf(m.id)) ? 'on' : ''}"></i>`).join('')}</span>` : ''}</span></button></li>`; }
       if (it.k === 'toy') { const y = s.toys.find(x => x.id === it.id); return `<li><button class="tr toy ${cls}" data-toy="${y.id}"><span class="tm">${ic('hand')}</span><span class="tx"><small>${t('toyL')} · ${esc(L(topic(y.topic).n))}${nxTag}</small><b>${esc(L(y.t))}</b></span><span class="te">${stars(M.toy[y.id] || 0)}</span></button></li>`; }
       return `<li><button class="tr chk ${cls}" data-chk="${s.id}"><span class="tm">${ic('check')}</span><span class="tx"><small>${t('chkP', LB.PASS, s.check.length)}${nxTag}</small><b>${t('chkH')}</b></span><span class="te">${M.chk[s.id] != null ? `${M.chk[s.id]}/${s.check.length}` : ''}</span></button></li>`; }).join('')}</ol></section>
-    <section id="s-dos"><div class="shead"><h2>${t('dosH')}</h2><p>${t('dosP')}</p></div><ul class="dos">${s.dos.map(doRow).join('')}</ul></section>
+    <section id="s-dos"><div class="shead"><h2>${t('dosH')}</h2><p>${t('dosP')}</p></div><div class="chips twpick" role="group" aria-label="${t('tryAimH')}">${LB.AIMS.map(x => `<button class="chip tf" data-tryage="${s.id}" data-tryaim="${x.id}">${aimPic(x.id)}<span>${esc(L(x.n))}</span><i>${s.dos.filter(d => d.aims.includes(x.id)).length}</i></button>`).join('')}</div>
+      <ul class="dos">${tryPick(s).map(d => doRow(d, s)).join('')}</ul><div class="row"><button class="btn ghost" data-tryage="${s.id}">${t('tryMoreAge', s.dos.length)}${ic('arrow')}</button></div></section>
     <section id="s-marks"><div class="shead"><h2>${t('marksH')}</h2><p>${t('marksP')}</p></div>${s.marks.map(g => `<div class="marks"><h3>${esc(L(g.n))}${mo != null && mo >= g.at ? `<em class="${g.items.every(x => tick(x.id)) ? 'all' : ''}">${t('marksCount', g.items.filter(x => tick(x.id)).length, g.items.length)}</em>` : ''}</h3><ul>${g.items.map(x => `<li><button class="tick sm" data-got="${x.id}" role="checkbox" aria-checked="${tick(x.id)}" aria-label="${t('gotTick')}">${tick(x.id) ? ic('check') : ''}</button><span>${esc(L(x.t))}</span>${tag(x.topic)}</li>`).join('')}</ul><div class="srcs"><span>${t('srcH')}</span>${g.src.map(k => `<button class="srcchip" data-src="${k}">${esc(SRC[k].org)}</button>`).join('')}</div></div>`).join('')}<div class="marknote"><p>${t('marksNote')}</p><button class="btn ghost sm" data-call>${ic('phone')}${t('callBtn')}</button></div></section>
     <section id="s-guide"><div class="shead"><h2>${t('guideH')}</h2><p>${t('guideP')}</p></div><div class="gsplit">${[0, 1].map(sd => `<div><h3 class="${sd ? 'mind' : 'body'}">${t(sd ? 'mindH' : 'bodyH')}</h3><div class="gcards">${s.cards.filter(c => topic(c.topic).side === sd).map(cardChip).join('')}</div></div>`).join('')}</div></section>${nav}${foot()}</div>`; };
 
@@ -3233,7 +3812,7 @@ function findHtml(q, stageId) { FINDX = FINDX || LB.findIndex(STAGES, CALLS); co
   const row = x => { if (x.k === 'call') return `<button class="res call" data-call><small>${ic('phone')}${t('callBtn')} · ${t(LVK[x.level])}</small><b>${mark(L(x.p))}</b></button>`;
     if (x.k === 'card') { const [c] = cardOf(x.id); return `<button class="res ${side(c.topic)}" data-card="${x.id}"><small>${tag(c.topic)}${esc(L(c.t))} · ${age(x.stage)}</small><b>${mark(L(x.p))}</b></button>`; }
     if (x.k === 'mom') return `<button class="res mom" data-mom="${x.id}"><small>${ic('clock')}${t('findMom')} · ${age(x.stage)}</small><b>${mark(L(x.p))}</b></button>`;
-    return `<button class="res do" data-stage="${x.stage}" data-at="s-dos"><small>${ic('check')}${t('findDo')} · ${age(x.stage)}</small><b>${mark(L(x.p))}</b></button>`; };
+    return `<button class="res do" data-try="${x.id}"><small>${ic('check')}${t('findDo')} · ${age(x.stage)}</small><b>${mark(L(x.p))}</b></button>`; };
   return `<p class="fcount"><b>${t('findCount', hits.length, esc(q.trim()))}</b><button class="lkin" data-qx>${ic('x')}${t('findClear')}</button></p><div class="reslist">${hits.slice(0, MAX).map(row).join('')}</div>${hits.length > MAX ? `<p class="note">${t('findMore', MAX)}</p>` : ''}`; }
 SCREENS.guide = main => { const cur = herStage(), s = (arg && stageBy(arg)) || (cur && !cur.soon ? cur : LIVE()[0]), cards = s.cards.filter(c => guideSide < 0 || topic(c.topic).side === guideSide);
   main.innerHTML = `<div class="wrap"><div class="shead top"><h1>${t('guideTitle')}</h1><p>${t('guideLead')}</p></div>
@@ -3250,9 +3829,10 @@ SCREENS.guide = main => { const cur = herStage(), s = (arg && stageBy(arg)) || (
 let savedTab = 'all';
 const favItem = key => { const [k, ...r] = key.split(':'); if (k === 'mom') { const [m, s] = momOf(r[0]); return m ? { k, key, s, m, title: m.t, topic: m.topic } : null; } if (k === 'card') { const [c, s] = cardOf(r[0]); return c ? { k, key, s, c, title: c.t, topic: c.topic } : null; }
   if (k === 'toy') { const [y, s] = toyOf(r[0]); return y ? { k, key, s, y, title: y.t, topic: y.topic } : null; }
+  if (k === 'do') { const [d, s] = find('dos', r[0]); return d ? { k, key, s, d, title: d.t, topic: d.topic } : null; }
   if (k === 'chk') { const s = stageBy(r[0]), q = s && !s.soon ? s.check[+r[1]] : null; return q ? { k, key, s, q, title: q.q, topic: (s.cards.find(x => x.id === q.card) || {}).topic } : null; } return null; };
 const favList = () => Object.keys(M.fav).map(favItem).filter(Boolean).sort((a, b) => (M.fav[b.key].at || 0) - (M.fav[a.key].at || 0));
-const VLK = { best: 'vBest', ok: 'vOk', no: 'vNo' }, VORD = { best: 0, ok: 1, no: 2 }, FAVK = { mom: 'savedMom1', card: 'savedCard1', chk: 'savedChk1', toy: 'savedToy1' };
+const VLK = { best: 'vBest', ok: 'vOk', no: 'vNo' }, VORD = { best: 0, ok: 1, no: 2 }, FAVK = { mom: 'savedMom1', card: 'savedCard1', chk: 'savedChk1', toy: 'savedToy1', do: 'savedDo1' };
 /* what a hands-on piece teaches, as plain lines: each thing in it with its answer and its reason */
 const toyFacts = y => { const d = y.data, P = L, out = [], add = (h, ...p) => out.push({ h, p: p.filter(Boolean) });
   if (y.kind === 'windows') { for (const b of d.bars) add(P(b.n), t('factBar', b.a, b.b, b.mid)); for (const q of d.asks) add(P(q.q), P(q.why)); }
@@ -3265,21 +3845,22 @@ const toyFacts = y => { const d = y.data, P = L, out = [], add = (h, ...p) => ou
   else if (y.kind === 'plate') { for (const f of d.foods.filter(x => x.bad)) add(P(f.n), P(f.bad), f.fix ? `${P(f.fix.how)}: ${P(f.fix.n)}` : ''); }
   else if (y.kind === 'day') for (const k of Object.keys(d.note || {})) add(t('rule_' + k), P(d.note[k]));
   return out; };
-const favBody = x => x.k === 'mom' ? `${x.m.s.map(p => `<p class="st">${esc(L(p))}</p>`).join('')}<p class="svq">${esc(L(x.m.q))}</p><ul class="svopts">${x.m.opts.slice().sort((a, b) => VORD[a.v] - VORD[b.v]).map(o => `<li class="v-${o.v}"><b>${t(VLK[o.v])}</b><p class="svo">${esc(L(o.t))}</p><p>${esc(L(o.why))}</p>${srcChips(o.src)}</li>`).join('')}</ul>`
+const favBody = x => x.k === 'do' ? `<div class="twsaved"><span class="twpic">${PIC.scene(x.d.pic, M.lang)}</span><div><p class="twaims">${x.d.aims.map(aimChip).join('')}</p><p class="st">${t('tryMin', x.d.mins)} · ${t('tryW_' + x.d.where)}</p></div></div>${doBody(x.d)}` : x.k === 'mom' ? `${x.m.s.map(p => `<p class="st">${esc(L(p))}</p>`).join('')}<p class="svq">${esc(L(x.m.q))}</p><ul class="svopts">${x.m.opts.slice().sort((a, b) => VORD[a.v] - VORD[b.v]).map(o => `<li class="v-${o.v}"><b>${t(VLK[o.v])}</b><p class="svo">${esc(L(o.t))}</p><p>${esc(L(o.why))}</p>${srcChips(o.src)}</li>`).join('')}</ul>`
   : x.k === 'card' ? cardBody(x.c) : x.k === 'toy' ? `<p class="st">${esc(L(x.y.say))}</p><ul class="svopts facts">${toyFacts(x.y).map(f => `<li><p class="svo">${esc(f.h)}</p>${f.p.map(p => `<p>${esc(p)}</p>`).join('')}</li>`).join('')}</ul><p class="svq">${t('afterH')}</p><p class="st">${esc(L(x.y.after))}</p>${srcChips(x.y.src || ((x.s.cards.find(c => c.id === x.y.card) || {}).src))}`
   : `<ul class="svopts">${x.q.opts.map((o, i) => `<li class="${i === x.q.a ? 'v-best' : 'v-no'}"><b>${t(i === x.q.a ? 'savedRight' : 'savedWrong')}</b><p class="svo">${esc(L(o))}</p>${i === x.q.a ? `<p>${esc(L(x.q.why))}</p>` : x.q.not && x.q.not[i] ? `<p>${esc(L(x.q.not[i]))}</p>` : ''}</li>`).join('')}</ul>${srcChips(x.q.src || ((x.s.cards.find(c => c.id === x.q.card) || {}).src))}`;
 /* the same thing as plain text, to paste into one's own notes */
 const favText = x => { const head = `${t(FAVK[x.k])} · ${L(x.s.short)}\n${L(x.title)}`, note = (M.fav[x.key].note || '').trim(), tail = note ? `\n${t('savedNote')}: ${note}` : '';
+  if (x.k === 'do') return `${head}\n${x.d.aims.map(a => L(LB.AIM[a].n)).join(' · ')} · ${t('tryMin', x.d.mins)} · ${t('tryW_' + x.d.where)}\n${doFacts(x.d).map(([k, v]) => `${t(k)}: ${v}`).join('\n')}${tail}`;
   if (x.k === 'mom') return `${head}\n${x.m.s.map(L).join('\n')}\n${L(x.m.q)}\n${x.m.opts.slice().sort((a, b) => VORD[a.v] - VORD[b.v]).map(o => `[${t(VLK[o.v])}] ${L(o.t)}\n  ${L(o.why)}`).join('\n')}${tail}`;
   if (x.k === 'toy') return `${head}\n${L(x.y.say)}\n${toyFacts(x.y).map(f => `· ${f.h}\n${f.p.map(p => '  ' + p).join('\n')}`).join('\n')}\n${L(x.y.after)}${tail}`;
   if (x.k === 'card') return `${head}\n${L(x.c.one)}\n${x.c.pts.map(p => '· ' + L(p)).join('\n')}${(x.c.says || []).map(y => `\n${SRC[y.src].org}: ${L(y.t)}`).join('')}${x.c.home ? `\n${t('homeH')}: ${L(x.c.home)}` : ''}${x.c.call ? `\n${t('seeDocH')}: ${L(x.c.call)}` : ''}${tail}`;
   return `${head}\n${x.q.opts.map((o, i) => `[${t(i === x.q.a ? 'savedRight' : 'savedWrong')}] ${L(o)}${i !== x.q.a && x.q.not && x.q.not[i] ? `\n  ${L(x.q.not[i])}` : ''}`).join('\n')}\n${L(x.q.why)}${tail}`; };
 SCREENS.saved = main => { const all = favList(), list = all.filter(x => savedTab === 'all' || x.k === savedTab), n = k => all.filter(x => x.k === k).length;
   main.innerHTML = `<div class="wrap"><div class="shead top"><h1>${t('savedTitle')}</h1><p>${t('savedLead')}</p></div>
-    ${all.length ? `<div class="svbar"><div class="seg">${[['all', 'savedAll', all.length], ['mom', 'savedMom', n('mom')], ['toy', 'savedToy', n('toy')], ['card', 'savedCard', n('card')], ['chk', 'savedChk', n('chk')]].map(([k, w, c]) => `<button data-svtab="${k}" aria-pressed="${savedTab === k}">${t(w)} ${c}</button>`).join('')}</div><button class="btn ghost sm" id="svcopy">${ic('copy')}${t('savedCopy')}</button></div><div id="svtext"></div>
+    ${all.length ? `<div class="svbar"><div class="seg">${[['all', 'savedAll', all.length], ['mom', 'savedMom', n('mom')], ['toy', 'savedToy', n('toy')], ['do', 'savedDo', n('do')], ['card', 'savedCard', n('card')], ['chk', 'savedChk', n('chk')]].map(([k, w, c]) => `<button data-svtab="${k}" aria-pressed="${savedTab === k}">${t(w)} ${c}</button>`).join('')}</div><button class="btn ghost sm" id="svcopy">${ic('copy')}${t('savedCopy')}</button></div><div id="svtext"></div>
     <div class="svlist">${list.length ? list.map((x, i) => `<details class="sv ${x.topic ? side(x.topic) : ''}" ${i === 0 ? 'open' : ''}><summary><small>${t(FAVK[x.k])} · ${esc(L(x.s.short))}${x.topic ? tag(x.topic) : ''}</small><b>${esc(L(x.title))}</b></summary><div class="svbody">${favBody(x)}
       <label class="svnote">${t('savedNote')}<textarea data-note="${x.key}" rows="2" maxlength="600" placeholder="${t('savedNotePh')}">${esc(M.fav[x.key].note || '')}</textarea></label>
-      <div class="row">${x.k === 'mom' ? `<button class="btn ghost sm" data-mom="${x.m.id}">${t('savedOpen')}${ic('arrow')}</button>` : x.k === 'toy' ? `<button class="btn ghost sm" data-toy="${x.y.id}">${t('savedOpenToy')}${ic('arrow')}</button>` : x.k === 'chk' ? `<button class="btn ghost sm" data-chk="${x.s.id}">${t('savedOpenChk')}${ic('arrow')}</button>` : `<button class="btn ghost sm" data-stage="${x.s.id}" data-at="s-guide">${t('savedOpenAge', esc(L(x.s.short)))}${ic('arrow')}</button>`}<button class="lkin danger" data-drop="${x.key}">${ic('x')}${t('savedDrop')}</button></div></div></details>`).join('') : `<p class="fnone">${t('savedNoneTab')}</p>`}</div>`
+      <div class="row">${x.k === 'do' ? `<button class="btn ghost sm" data-try="${x.d.id}">${t('savedOpenDo')}${ic('arrow')}</button>` : x.k === 'mom' ? `<button class="btn ghost sm" data-mom="${x.m.id}">${t('savedOpen')}${ic('arrow')}</button>` : x.k === 'toy' ? `<button class="btn ghost sm" data-toy="${x.y.id}">${t('savedOpenToy')}${ic('arrow')}</button>` : x.k === 'chk' ? `<button class="btn ghost sm" data-chk="${x.s.id}">${t('savedOpenChk')}${ic('arrow')}</button>` : `<button class="btn ghost sm" data-stage="${x.s.id}" data-at="s-guide">${t('savedOpenAge', esc(L(x.s.short)))}${ic('arrow')}</button>`}<button class="lkin danger" data-drop="${x.key}">${ic('x')}${t('savedDrop')}</button></div></div></details>`).join('') : `<p class="fnone">${t('savedNoneTab')}</p>`}</div>`
     : `<div class="svnone"><div class="frame">${PIC.scene(['room', 'shelf', 'baby:sit-reach:smile@150,164', 'book@214,164', 'heart@190,84'], M.lang)}</div><div><h2>${t('savedNone')}</h2><p>${t('savedNoneP')}</p><p class="svhow">${ic('mark')}<span>${t('favAdd')}</span></p><div class="row"><button class="btn pri" data-go="home">${t('savedGo')}${ic('arrow')}</button><button class="btn ghost" data-go="guide">${t('navGuide')}${ic('arrow')}</button></div></div></div>`}${foot()}</div>`;
   main.oninput = e => { const el = e.target.closest('[data-note]'); if (el && M.fav[el.dataset.note]) { M.fav[el.dataset.note].note = el.value.slice(0, 600); save(); } };
   main.onclick = e => { const b = e.target.closest('button'); if (!b) return; const keepY = () => { const y = scrollY; refresh(); scrollTo(0, y); };
@@ -3301,7 +3882,7 @@ SCREENS.her = main => { const a = herAge(), cur = herStage(), r = LB.rank(M.xp),
     <section class="panel growth"><div class="ghead"><h2>${t('growH')}</h2><div class="seg">${[['w', 'growW'], ['h', 'growL']].map(([k, w]) => `<button data-htab="${k}" aria-pressed="${herTab === k}">${t(w)}</button>`).join('')}</div></div><p class="sub">${t('growP')}</p>
       <div class="tchart">${GROW.svg({ k: herTab, from: span[0], to: span[1], series: pts.length ? [{ pts, c: '#C8432B' }] : [], lang: M.lang, t })}</div><p class="tlegend">${t('chartLegend')}</p>${readout(herTab)}
       <div class="logform ${M.her.born ? '' : 'off'}"><label>${t('fDate')}<input id="ld" type="date" value="${todayISO()}" max="${todayISO()}" ${M.her.born ? `min="${esc(M.her.born)}"` : 'disabled'}></label><label>${t('fW')}<input id="lw" type="number" inputmode="decimal" step="0.01" min="1" max="35" placeholder="8.9" ${M.her.born ? '' : 'disabled'}></label><label>${t('fH')}<input id="lh" type="number" inputmode="decimal" step="0.1" min="38" max="130" placeholder="74" ${M.her.born ? '' : 'disabled'}></label><button class="btn pri" id="ladd" ${M.her.born ? '' : 'disabled'}>${ic('plus')}${t('logAdd')}</button></div>
-      <p class="note" id="lmsg">${M.her.born ? t('logHint') : t('logNeedBorn')}</p>${log.length ? `<ul class="log">${log.map(x => `<li><span>${x.d}</span><b>${x.w != null ? x.w + ' kg' : ''}${x.w != null && x.h != null ? ' · ' : ''}${x.h != null ? x.h + ' cm' : ''}</b><button class="lkin" data-del="${M.her.log.indexOf(x)}" aria-label="${t('logDel')}">${ic('x')}</button></li>`).join('')}</ul>` : ''}
+      <p class="note" id="lmsg">${M.her.born ? t('logHint') : t('logNeedBorn')}</p>${log.length ? `<ul class="log">${log.map(x => `<li><span>${x.d}</span><b>${x.w != null ? `<span>${x.w} kg</span>` : ''}${x.h != null ? `<span>${x.h} cm</span>` : ''}</b><button class="lkin" data-del="${M.her.log.indexOf(x)}" aria-label="${t('logDel')}">${ic('x')}</button></li>`).join('')}</ul>` : ''}
       <div class="srcs"><span>${t('srcH')}</span><button class="srcchip" data-src="who-growth">${esc(SRC['who-growth'].org)}</button></div></section>
     <section class="panel me" id="s-me"><h2>${t('meH')}</h2><div class="rankrow"><b>${L(r.n)}</b><span>${M.xp} ${t('points')}${r.next ? ` · ${t('toNext', r.next - M.xp)}` : ''}</span><i class="bar"><i style="width:${Math.round(r.part * 100)}%"></i></i></div>
       <ul class="nums">${[['pMom', 0], ['pToy', 1], ['pChk', 2]].map(([k, i]) => `<li><b>${p.parts[i][0]}<small>/${p.parts[i][1]}</small></b>${t(k)}</li>`).join('')}<li><b>${readAll()}<small>/${allMoms().length * 3}</small></b>${t('pRead')}</li><li><b>${nDone(M.dos)}</b>${t('pDos')}</li><li><b>${p.stars}<small>/${p.starMax}</small></b>${t('pStars')}</li><li><b>${M.streak}</b>${t('pDays')}</li></ul>
@@ -3316,7 +3897,7 @@ SCREENS.her = main => { const a = herAge(), cur = herStage(), r = LB.rank(M.xp),
     else if (b.id === 'forget') { if (b.dataset.sure) { M.her = blank().her; save(); keepY(); header(); toast(t('forgot')); } else { b.dataset.sure = 1; b.textContent = t('forgetSure'); } } }; };
 
 /* ---------- one listener for every jump. Its data- names belong to it alone; the toys use data-x. ---------- */
-document.addEventListener('click', e => { const el = e.target.closest('[data-go],[data-stage],[data-mom],[data-toy],[data-chk],[data-card],[data-call],[data-src],[data-allsrc],[data-set],[data-intro],[data-back],[data-close],[data-sback],[data-jump],[data-do],[data-got],[data-opt],[data-find],[data-fav],[data-code],#reset'); const d = $('dialog');
+document.addEventListener('click', e => { const el = e.target.closest('[data-go],[data-stage],[data-mom],[data-toy],[data-chk],[data-card],[data-call],[data-src],[data-allsrc],[data-set],[data-intro],[data-back],[data-close],[data-sback],[data-jump],[data-do],[data-try],[data-tryage],[data-got],[data-opt],[data-find],[data-fav],[data-code],#reset'); const d = $('dialog');
   if (!el) { if (e.target === d) closeSheets(); return; } const ds = el.dataset, inSheet = d.contains(el);
   if (ds.close != null) return closeSheets(); if (ds.sback != null) { sheets.pop(); return paintSheet(); }
   if (ds.card) return openCard(ds.card); if (ds.src) return openSource(ds.src); if (ds.allsrc != null) return openSources(); if (ds.call != null) return openCall(); if (ds.set != null) return openSettings(); if (ds.intro != null) return openIntro();
@@ -3325,7 +3906,9 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-go]
   if (ds.opt) { const k = ds.opt; M[k] = k === 'size' ? ds.v : +ds.v; save(); const y = scrollY; refresh(); scrollTo(0, y); return paintSheet(); }
   if (el.id === 'reset') { if (ds.sure) { const { lang, size, sound, her, seen, fav } = M; M = { ...blank(), lang, size, sound, her, seen, fav }; save(); closeSheets(); trail = []; go('home'); toast(t('resetDone')); } else { ds.sure = 1; el.textContent = t('resetSure'); } return; }
   if (ds.jump) { const s = document.getElementById(ds.jump); if (s) { s.scrollIntoView({ behavior: fast ? 'auto' : 'smooth', block: 'start' }); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash'); setTimeout(() => s.classList.remove('flash'), 1200); } return; }
-  if (ds.do) { const id = ds.do; if (M.dos[id]) delete M.dos[id]; else { M.dos[id] = dayN(); gain(10); touchDay(); FX.good(); toast(t('doDone')); } save(); keeps(); const li = el.closest('.do'); li.classList.toggle('done', !!M.dos[id]); el.setAttribute('aria-checked', !!M.dos[id]); el.innerHTML = M.dos[id] ? ic('check') : ''; header(); return; }
+  if (ds.do) { const id = ds.do; if (M.dos[id]) delete M.dos[id]; else { M.dos[id] = dayN(); gain(10); touchDay(); FX.good(); toast(t('doDone')); } save(); keeps(); const on = !!M.dos[id]; $$(`.do[data-id="${id}"]`).forEach(li => { li.classList.toggle('done', on); const b = $('.tick', li); b.setAttribute('aria-checked', on); b.innerHTML = on ? ic('check') : ''; }); header(); return; }
+  if (ds.try) { if (inSheet) closeSheets(); return go('try', ds.try, { stay: 1 }); }
+  if (ds.tryage) { trySet({ ...LB.tryBlank(), age: ds.tryage, aims: ds.tryaim ? [ds.tryaim] : [] }); return go('try', '', { stay: 1 }); }
   if (ds.got) { const id = ds.got; if (M.got[id]) delete M.got[id]; else M.got[id] = dayN(); save(); el.setAttribute('aria-checked', !!M.got[id]); el.innerHTML = M.got[id] ? ic('check') : ''; FX.tick(); return; }
   if (inSheet) closeSheets();
   if (ds.back != null) return back(); if (ds.go) return go(ds.go);
@@ -3334,8 +3917,13 @@ document.addEventListener('click', e => { const el = e.target.closest('[data-go]
   if (ds.mom) return go('moment', ds.mom); if (ds.toy) return go('toy', ds.toy); if (ds.chk) return go('check', ds.chk); });
 /* the browser reports a close a moment after it happens: if a new sheet has opened by then, its list must stay */
 $('dialog').addEventListener('close', () => { if (!$('dialog').open) sheets = []; });
+/* on a phone the bar of tabs is fixed to the bottom, and with the keyboard open it would sit on top of the field being filled in: it steps aside while she types */
+const typesIn = el => el && (el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !/^(range|checkbox|radio|button)$/.test(el.type)));
+/* a field that is redrawn while it has the cursor says nothing when it goes, so the bar is also looked at after every change, press and move to another screen */
+const typingNow = () => setTimeout(() => document.body.classList.toggle('typing', !!typesIn(document.activeElement) && document.activeElement.isConnected), 60);
+for (const ev of ['focusin', 'focusout', 'change', 'click']) document.addEventListener(ev, typingNow); addEventListener('hashchange', typingNow);
 addEventListener('hashchange', route);
-window.__LBL__ = { M: () => M, LB, STAGES, CALLS, SRC, go, back, view: () => view, arg: () => arg, trail: () => trail.slice(), nextUp: () => LB.nextUp(M, STAGES, herMonths()), sheets: () => sheets.length, KEY, HUB };
+window.__LBL__ = { M: () => M, LB, STAGES, CALLS, SRC, go, back, view: () => view, arg: () => arg, trail: () => trail.slice(), nextUp: () => LB.nextUp(M, STAGES, herMonths()), sheets: () => sheets.length, refresh: () => refresh(), tryF: () => tryF(), KEY, HUB };
 share(); route(); if (!M.seen && !url.has('fast')) openIntro(); else if (!M.seen) { M.seen = 1; save(); }
 })();
 

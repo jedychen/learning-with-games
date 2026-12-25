@@ -8,6 +8,13 @@ Open `index.html` in a browser. It is one file and works offline, in English and
 - **Explore 探索**: eight real cases. Each asks a question, lets you guess, plays the future, shows the clue, asks how often it works in 100 cases, gives the real number, and leaves you one rule. Nothing is locked. Cases are in `src/story.js` and `src/cases.js`; `test/story.test.js` checks each case against the prices.
 - **My method 我的方法**: combine the rules you earned (signals, conditions, stop, exit) and run them on 1,000 real charts from 2018 to 2022, next to random buying and buy-and-hold. The years from 2023 are a separate final exam. The engine is `src/method.js`. Its error range is taken between calendar quarters, because shares move together.
 - **Practice 练习**: quick calls, placing a stop, curve puzzles, pattern hunt, and full trading rounds. Each case also links three matching exercises with up to three stars (`src/quest.js`, `src/arcade.js`).
+- **Lessons 课程**: under Learn. Fifteen lessons, one for each idea the game tests, and each is read before its test. A lesson has eight parts, in this order: what it is (with a picture from daily life), how to recognise it, real examples from the game's own data (one where it worked, one where it failed, one for each answer of its quick call), why it matters for a turn, how it is calculated, common misreadings, the exact rules its tests are marked by, and **Test yourself**, which starts its test. How the pieces fit:
+  - The lesson list and the three steps of each lesson are in `src/lessons.js`. What was added to each lesson (calculation, why it matters, marking rules in words, the finder of worked and failed examples) is in `src/teach.js`, which has no screen code so node can test it.
+  - A lesson reuses what was there: the indicator guide and its traps (`src/text.js`), the rule lists of the quick calls (`Q.rules`, the same list the Rules button shows during a test), the goal lists of the tests, the measured rows of the per-example analysis (`src/explain.js`, `src/notes.js`), the measured odds of its case, the term panels (`src/terms.js`) and the atlas shapes. Longer theory stays in the term panels and the atlas; the lesson links to them.
+  - Lesson first: the card of a test and the Investigate button of a case offer the lesson first until it has been read, with a button to skip it. Every test screen has a lesson button (in a trading round it is in the Goals tab), and the lesson's return button leads back to the same question. Examples in a lesson opened from a question never use that question's stock.
+  - A wrong answer links to the part of the lesson that explains it (the rule list of the right answer, the stop rule, the discipline rules, how to find a shape) and returns to the same result.
+  - The measured odds of a lesson's case show in the lesson only after that case is solved, because estimating them is step 4 of the case.
+  - A lesson counts as read when its Test yourself section has been reached or one of its tests was started from it. "Lessons read" is the fourth part of the progress record `lwg:learning-stock`, next to cases, stars and shapes.
 - **Rewards**: XP, 12 ranks, 25 badges, daily goals, a chart of the day and four colour themes. A round is scored mostly on discipline (a signal at entry, a sensible stop, a planned exit), not on luck.
 - **Look**: `src/style.css` and `src/world.js`. The mountain ridges are drawn from real closing prices. New interface text is in `src/words.js`.
 - **Today 今日**: under Market. Type a code (159915, 600519, AAPL) to fetch the latest daily and 60-minute bars for one stock or fund. The page then reads the latest session hour by hour and the last weeks: opening gap, path of the day, volume against the usual for each hour, weekly and monthly stage, signals with their tested odds, finished shapes, the buy and sell checklist, and the price levels to watch. The rules are in `src/today.js`, the screen in `src/live.js`. Nothing is sent to an AI model. This is the only screen that needs the local server, see below.
@@ -30,6 +37,8 @@ Open `index.html` in a browser. It is one file and works offline, in English and
 - A-shares and ETFs: long only, lots of 100, T+1. A buy order cannot fill on a day that opens or closes at limit-up (涨停). It waits for the next open and is sized again for 1R. This is strict: an order that could have filled before the price ran to the limit is also held back. ETFs pay no stamp duty. Short selling is available on US charts only.
 - Factors: only accounts already announced that day, bought at the next open, held to the next month-end, trading costs charged. Limit-up and suspended stocks are skipped.
 - Indicators, signals and patterns use past bars only. `test/` checks this.
+- A question shows what it is marked by. Before the answer, the chart shows every series the answer and its explanation depend on: MACD, RSI, ATR, volume, large orders, the averages that define a shape, and the weekly chart with its 30-week average where the text speaks of weeks. After the answer the same panes stay and read the question day, so the numbers match the explanation. `Q.sight(kind, q)` in `src/quest.js` is the one place that says what each question kind draws, `C.SEE` and `C.TF` in `src/story.js` say it for the cases, and `test/sight.test.js` fails if a marking rule reads a series that was not drawn.
+- Nothing shown before the answer gives it away: charts stop at the question day, and the lesson of a question does not use its stock.
 
 ## Limits
 
@@ -40,6 +49,8 @@ Open `index.html` in a browser. It is one file and works offline, in English and
 - Factor results leave out companies that were later delisted, because the source does not have them. That flatters every recipe. Analyst forecasts, a large part of the Barra weights, have no free history and are left out. The feed holds the latest version of each report, so later corrections can leak in.
 - The factor recipes follow published descriptions with simpler stand-ins. They are not the institutions' own models. Two Sigma and Citadel do not publish their signals or weights.
 - Pattern rules are my own definitions of textbook shapes. Another definition gives other counts and odds.
+- On a narrow screen a trading round shows volume and one more pane under the price. The "Pane" button next to the timeframes switches it, and the Indicators tab lists every reading.
+- `test/sight.test.js` covers quick calls, the stop game, the shape hunt, the curve puzzles, the discipline score and the cases. The factor task and the self-check questions inside a lesson have no chart question and are not covered.
 - Large-order flow is Sina's estimate. US charts have none, because no free public source was found. ETF history starts in early 2025, so older ETF charts hide that pane.
 - Some funds are young: satellites and aerospace start in 2025, grid equipment in 2024.
 
@@ -60,6 +71,10 @@ Run these from this folder. Needs Python 3 and Node 20, nothing to install.
     node scripts/factors.js
     node --test test/
     node scripts/build.js
+
+`test/sight.test.js` checks that every question shows what it is marked by, and `test/lessons.test.js` that every test, case and quick-call topic has a lesson with all its parts in both languages and a real worked and failed example.
+
+`scripts/walk.browser.js` is a check to run in the browser: open the game with `?fast` in the address, paste the file into the console and run `await __walk()`. It presses every control on every screen, checks on each question screen that the chart shows what the answer needs before and after answering, walks every lesson, follows the wrong-answer links there and back, and returns `{ errs: [...] }`; an empty list means every rule held. It puts the saved progress back when it ends.
 
 `scripts/balance.js` compares a coin-flip trader with one who waits for signals.
 To change the stock list, edit the top of `scripts/fetch_data.py`.

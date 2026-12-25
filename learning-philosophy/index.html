@@ -205,11 +205,23 @@ dialog.sheet[open] { display: flex; flex-direction: column; } dialog.sheet .shbo
 .sodt { font: 500 clamp(28px, 3.4vw, 40px)/1.12 var(--disp); font-style: italic; } :lang(zh) .sodt { font-style: normal; line-height: 1.3; } .sodh { font-size: 19px; } .sodp { color: var(--mut); font-size: 16px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .sod .btn { margin-top: 6px; }
 .page { border: 1px solid var(--line); background: var(--card); padding: 34px 38px 30px; display: grid; gap: 22px; position: relative; } .page::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--line2); pointer-events: none; }
 .pghead { display: flex; gap: 22px; align-items: center; } .pghead > div { display: grid; gap: 6px; } .pghead h1 { font-size: clamp(32px, 5vw, 50px); font-style: italic; } :lang(zh) .pghead h1 { font-style: normal; } .pghead .kick .lk { letter-spacing: inherit; font: inherit; text-transform: inherit; } .hook { font-size: 19px; color: var(--mut); font-style: italic; } :lang(zh) .hook { font-style: normal; }
-.pgfoot { border-top: 1px solid var(--line2); padding-top: 18px; display: grid; gap: 4px; } .pgfoot .row.end { margin-top: 12px; }
+.pgfoot { border-top: 1px solid var(--line2); padding-top: 18px; display: grid; gap: 4px; }
+/* the way on from a story: the next one large, the one before quiet. Every name here starts with stn and is used on the story page alone. */
+.stntop { flex-wrap: wrap; align-items: center; gap: 4px 12px; } .stnpos { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.stnstep { flex: none; width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--card); color: var(--gold); font: 500 20px/1 var(--serif); padding-bottom: 3px; } button.stnstep:hover { border-color: var(--gold); box-shadow: var(--glow); } .stnnone { visibility: hidden; }
+.stn { display: grid; gap: 14px; }
+.stnnext { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'k k a' 's b a' 's m a'; gap: 2px 14px; align-items: center; width: 100%; padding: 14px 16px 16px; text-align: left; border: 2px solid var(--gold); background: var(--bg); transition: box-shadow .15s, transform .15s; } .stnnext:hover { box-shadow: 0 0 22px var(--glowc); transform: translateY(-2px); }
+.stnk { grid-area: k; font: 600 12px/1.5 var(--serif); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); padding-bottom: 8px; } :lang(zh) .stnk { font-size: 13.5px; letter-spacing: .12em; } .stnk span { white-space: nowrap; }
+.stnnext .seal { grid-area: s; width: 52px; height: 52px; } .stnnext b { grid-area: b; align-self: end; font: 500 25px/1.2 var(--disp); } .stnnext small { grid-area: m; align-self: start; font-size: 15px; line-height: 1.45; color: var(--mut); }
+.stnarr { grid-area: a; width: 46px; height: 46px; display: grid; place-items: center; background: var(--gold); color: var(--ongold); font: 500 24px/1 var(--serif); font-style: normal; }
+.stnend { grid-template-areas: 'k k a' 'b b a' 'm m a'; }
+.stnrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 18px; }
+.stnprev { text-align: left; font-size: 15.5px; line-height: 1.45; color: var(--mut); padding: 6px 0; max-width: 100%; } .stnprev i { font-style: normal; color: var(--gold); } .stnprev b { font-weight: 500; color: var(--fg); border-bottom: 1px solid var(--line); } .stnprev:hover b { color: var(--gold); border-bottom-color: var(--gold); }
+.stnkeys { display: none; font-size: 13.5px; color: var(--mut); } @media (hover: hover) and (pointer: fine) { .stnkeys { display: block; } }
 .say.tale { font-style: normal; font-size: 23px; } .chn { font: 600 12px var(--serif); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
 .sech .lk { margin-left: auto; font-size: 15px; }
 @media (max-width: 980px) { .hero { grid-template-columns: 1fr; } .stgrid.three { grid-template-columns: 1fr; } .jgrid, .plays { grid-template-columns: repeat(2, 1fr); } .gymgrid { grid-template-columns: repeat(3, 1fr); } .labgrid { grid-template-columns: repeat(2, 1fr); } .jbody, .lean2 { grid-template-columns: 1fr; gap: 6px; } .tiles { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 640px) { body { font-size: 16.5px; } .skywrap { max-height: 74vh; } .skgut b { padding: 7px 2px 7px 9px; font-size: 11.5px; letter-spacing: 0; text-transform: none; } :lang(zh) .skgut b { font-size: 12.5px; letter-spacing: .04em; } .skrul .skcorner { padding-left: 9px; letter-spacing: .08em; } .skstat { font-size: 13px; line-height: 1.4; padding: 7px 40px 7px 10px; gap: 0 12px; } .skstat b { font-size: 14px; } .hub { padding: 0 8px; margin-right: 0; } .hub span { display: none; } .page { padding: 22px 18px 20px; } .pghead { flex-direction: column; align-items: flex-start; gap: 12px; } .pghead .seal.xl { width: 72px; height: 72px; } .sttext { font-size: 18.5px; } :lang(zh) .sttext { font-size: 18px; } .stgrid { grid-template-columns: 1fr; } .sod { padding: 24px 20px 20px; } .pgfoot .row.end .btn { flex: 1 1 auto; justify-content: center; } main { padding: 16px 14px 92px; } #app > header { padding: 8px 14px; gap: 10px; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; } .logo b { display: none; } .rank { min-width: 64px; }
+@media (max-width: 640px) { body { font-size: 16.5px; } .skywrap { max-height: 74vh; } .skgut b { padding: 7px 2px 7px 9px; font-size: 11.5px; letter-spacing: 0; text-transform: none; } :lang(zh) .skgut b { font-size: 12.5px; letter-spacing: .04em; } .skrul .skcorner { padding-left: 9px; letter-spacing: .08em; } .skstat { font-size: 13px; line-height: 1.4; padding: 7px 40px 7px 10px; gap: 0 12px; } .skstat b { font-size: 14px; } .hub { padding: 0 8px; margin-right: 0; } .hub span { display: none; } .page { padding: 22px 18px 20px; } .stnpos { width: 100%; justify-content: space-between; } .stnstep { width: 40px; height: 40px; } .stnnext { padding: 12px 12px 14px; gap: 2px 11px; } .stnnext .seal { width: 44px; height: 44px; } .stnnext b { font-size: 21px; } .stnarr { width: 40px; height: 40px; } .stnprev { padding: 10px 0; } .pghead { flex-direction: column; align-items: flex-start; gap: 12px; } .pghead .seal.xl { width: 72px; height: 72px; } .sttext { font-size: 18.5px; } :lang(zh) .sttext { font-size: 18px; } .stgrid { grid-template-columns: 1fr; } .sod { padding: 24px 20px 20px; } .pgfoot .row.end .btn { flex: 1 1 auto; justify-content: center; } main { padding: 16px 14px 92px; } #app > header { padding: 8px 14px; gap: 10px; background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; } .logo b { display: none; } .rank { min-width: 64px; }
   header nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg2); border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); justify-content: space-around; z-index: 30; } header nav button { font-size: 13.5px; padding: 8px 7px; letter-spacing: 0; } #app > footer { padding-bottom: 76px; }
   .jgrid, .labgrid, .plays.two { grid-template-columns: 1fr; } .play b { font-size: 20px; } .jcard { min-height: 0; } .gymgrid { grid-template-columns: repeat(2, 1fr); } .gym small { min-height: 0; }
   .opts { grid-template-columns: 1fr; } .opts.two { grid-template-columns: 1fr 1fr; } .rcard { padding: 18px; } .say { font-size: 19px; } .ask { font-size: 22px; } .arg li { font-size: 17px; } .askban { grid-template-columns: 1fr; }
@@ -5222,6 +5234,13 @@ P.STORIES = [...SW1, ...SW2, ...SEA].filter(x => tById[x.by]).map((x, i) => [x, 
 const stById = Object.fromEntries(P.STORIES.map(x => [x.id, x]));
 P.story = id => stById[id]; P.storiesOf = tid => P.STORIES.filter(x => x.by === tid);
 P.nextStory = (read, after) => { const L = P.STORIES, from = after ? L.findIndex(x => x.id === after) + 1 : 0; for (let k = 0; k < L.length; k++) { const x = L[(from + k) % L.length]; if (!read || !read[x.id]) return x; } return null; };
+/* the list a story is read in: every story, or the stories of one tradition (what the Library shows under a filter), in the same order */
+P.storyList = trad => (trad && P.TRADS[trad] ? P.STORIES.filter(x => tById[x.by].trad === trad) : P.STORIES);
+/* where a story stands in its list: the one before and the one after. On the last one there is no next;
+   'unread' is then the first story not read yet, looked for in the list first and then among all stories (null once all are read). */
+P.storyNav = (id, trad, read) => { let list = P.storyList(trad), at = list.findIndex(x => x.id === id); if (at < 0) { trad = ''; list = P.STORIES; at = list.findIndex(x => x.id === id); } if (at < 0) return null;
+  const open = x => x.id !== id && !(read && read[x.id]), next = list[at + 1] || null;
+  return { trad: list === P.STORIES ? '' : trad, n: list.length, at, prev: list[at - 1] || null, next, unread: next ? null : list.find(open) || P.STORIES.find(open) || null }; };
 P.storyOfDay = day => (P.STORIES.length ? P.STORIES[(Math.floor(day / 10000) * 372 + (Math.floor(day / 100) % 100) * 31 + day % 100) * 7 % P.STORIES.length] : null);
 /* a stored question comes back with its options in a new order */
 P.reshuffle = (q, seed) => { const R = P.rng(seed), right = q.opts[q.a], opts = q.k === 'valid' ? q.opts.slice() : R.shuffle(q.opts); const c = { ...q, opts, a: opts.indexOf(right) }; delete c.r; return c; };
@@ -5323,7 +5342,7 @@ const TEXT = { ui: {
   ctaJourney: ['Go on with:', '继续：'], storyOfDay: ['Story of the day', '今日故事'], readStory: ['Read the story', '读这个故事'], keepReading: ['Keep reading', '接着读'], startHere: ['Start here', '从这里读起'], shelfLead: ['In the order the thinkers were born.', '按思想家出生的先后排列。'], allStories: ['All {0} stories', '全部 {0} 个故事'], alsoPlay: ['Then play with the ideas', '读完故事，再来玩一玩'],
   theirStories: ['Stories', '故事'], theirIdeas: ['The ideas', '思想'], kind_life: ['From life', '生平'], kind_legend: ['Legend', '传说'], kind_parable: ['A story they told', '思想家讲述的故事'], philOf: ['The philosophy of {0}', '{0}的哲学'], trFrom: ['translated from {0}', '译自{0}'], lang_zh: ['Chinese', '中文'], lang_en: ['English', '英文'], lang_grc: ['Greek', '古希腊文'], lang_la: ['Latin', '拉丁文'], lang_de: ['German', '德文'], lang_fr: ['French', '法文'], lang_it: ['Italian', '意大利文'], lang_da: ['Danish', '丹麦文'], lang_nl: ['Dutch', '荷兰文'], lang_sa: ['Sanskrit', '梵文'], lang_pi: ['Pali', '巴利文'], lang_ja: ['Japanese', '日文'], lang_ar: ['Arabic', '阿拉伯文'], lang_fa: ['Persian', '波斯文'], lang_gu: ['Gujarati', '古吉拉特文'], source: ['Source:', '出处：'], legendNote: ['a traditional story that may not have happened this way', '流传下来的说法，未必确有其事'], readDone: ['read', '已读'],
   allStoriesShort: ['All stories', '全部故事'], storyNo: ['Story {0} of {1}', '第 {0} 个故事，共 {1} 个'], storyOf: ['A story of {0}', '{0}的故事'],
-  prevStory: ['Previous', '上一个'], nextStory: ['Next story', '下一个故事'], bookEnd: ['Back to the start', '回到首页'], openCardOf: ['About {0}', '关于{0}'],
+  prevStory: ['Previous', '上一个'], nextStory: ['Next story', '下一个故事'], stnPrev: ['Previous story', '上一个故事'], stnPos: ['{0} of {1}', '第 {0} 个，共 {1} 个'], storyNoIn: ['{2}: story {0} of {1}', '{2}：第 {0} 个故事，共 {1} 个'], stnEndUnread: ['End of this list. A story you have not read yet', '这个列表读完了。还有一个没读过的故事'], stnAllRead: ['You have read all {0} stories', '{0} 个故事都读过了'], stnAgain: ['Pick any one to read again', '挑一个再读一遍'], stnLabel: ['Other stories', '其他故事'], stnKeys: ['On a keyboard, the left and right arrow keys turn to the previous and the next story.', '用键盘时，按左、右方向键可以翻到上一个、下一个故事。'], openCardOf: ['About {0}', '关于{0}'],
   tab_stories: ['Stories', '故事'], storiesLead: ['Two stories for every thinker: something that happened to them, and the story they are remembered for. Read them in any order.', '每位思想家都有两个故事，有的是生平轶事，有的是传说或寓言。挑一个感兴趣的读吧。'], storiesCount: ['{0} of {1} read', '已读 {0}/{1}'], chapter: ['Chapter {0}', '第 {0} 章'], st_read: ['stories read', '已读故事'],
   c_story: ['Stories', '故事'], k_story: ['Whose story?', '这是谁的故事'], d_story: ['One line from a life. Pick the thinker.', '根据一句故事简介，猜猜讲的是哪位思想家。'], q_story: ['Whose story is this?', '这是谁的故事？'], readInCard: ['Read the whole story', '读完整的故事'],
   b_read10: ['Ten stories', '十个故事'], bd_read10: ['Read ten stories', '读完十个故事'], b_readEach: ['Everyone has a story', '人人有故事'], bd_readEach: ['Read a story of every thinker', '每位思想家的故事至少读一篇'], b_readAll: ['The whole book', '读完全书'], bd_readAll: ['Read every story', '读完所有故事'],
@@ -5796,7 +5815,7 @@ function logic(el) { const F2 = LB.LOGIC.forms;
     <h2 class="sec">${t('fallTitle')}</h2><div class="fgrid">${LB.FALLACIES.map(f => `<article class="fcard"><header><b>${esc(L(f.n))}</b></header><p>${esc(L(f.d))}</p><details class="acc"><summary>${t('example')}</summary>${f.ex.map(e => `<p class="say sm">${esc(L(e))}</p>`).join('')}</details></article>`).join('')}</div><p class="row"><button class="btn pri" id="lgf">${t('practiseFallacy')}</button></p>`;
   $('#lgv').onclick = () => c.gym('valid'); $('#lgf').onclick = () => c.gym('fallacy'); }
 
-return { lab, mini, TABS, get tab() { return tab; } };
+return { lab, mini, TABS, get tab() { return tab; }, get trad() { return F.trad; } };
 }
 </script>
 <script>/* Think Again: screens, saved progress, cards, rewards. */
@@ -5831,7 +5850,8 @@ const DR = DRILLS(C), PL = PLAY(C);
    (next story, next puzzle) keeps the place you first came from. */
 const ROOT = ['home', 'gym', 'labs', 'lib', 'me'], PASSING = ['run', 'sprint', 'result'], trail = [];
 const BACKWORD = { home: 'backHome', gym: 'backGym', labs: 'allLabs', lib: 'backLib', me: 'backMe', journey: 'backJourney' };
-function go(v, a, o = {}) { if (!o.back && v !== view && !PASSING.includes(view)) { trail.push({ view, arg: view === 'lib' ? PL.tab : arg, y: scrollY }); if (trail.length > 24) trail.shift(); }
+function go(v, a, o = {}) { if (v === 'story' && view !== 'story' && !o.back) stScope = view === 'lib' && PL.tab === 'stories' ? PL.trad : '';
+  if (!o.back && v !== view && !PASSING.includes(view)) { trail.push({ view, arg: view === 'lib' ? PL.tab : arg, y: scrollY }); if (trail.length > 24) trail.shift(); }
   view = v; arg = a === undefined ? null : a; closeSheet(); refresh(); scrollTo(0, o.y || 0); }
 /* back to where you came from; fv and fa name the usual parent, used when nothing was remembered */
 function back(fv = 'home', fa) { const p = trail.pop(); if (p) go(p.view, p.arg, { back: true, y: p.y }); else go(fv, fa, { back: true }); }
@@ -5840,14 +5860,14 @@ function backTo(fv = 'home', fa, own = {}) { const p = trail[trail.length - 1] |
 /* leaving a round: o says how it was started, in case nothing was remembered */
 const home0 = o => (o && o.journey ? ['journey', o.journey] : [(o && o.from) || 'gym']);
 function leave(o) { back(...home0(o)); }
-function refresh() { if (ROOT.includes(view)) trail.length = 0; hsync(); document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme || ''; V.theme(M.theme === 'dark' ? 'night' : 'paper'); document.title = t('title'); header(); const main = $('main'); main.className = ''; document.body.classList.toggle('full', FULL.includes(view)); (SCREENS[view] || SCREENS.home)(main, arg); $('footer').innerHTML = FULL.includes(view) ? '' : `<p>${t('foot')}</p>`; }
+function refresh() { if (ROOT.includes(view)) trail.length = 0; hsync(); document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme || ''; V.theme(M.theme === 'dark' ? 'night' : 'paper'); document.title = t('title'); header(); const main = $('main'); main.className = ''; document.body.classList.toggle('full', FULL.includes(view)); (SCREENS[view] || SCREENS.home)(main, arg); $('#app > footer').innerHTML = FULL.includes(view) ? '' : `<p>${t('foot')}</p>`; }
 
 /* ---------- header ---------- */
 const NAV = [['home', 'nav_home'], ['gym', 'nav_gym'], ['labs', 'nav_labs'], ['lib', 'nav_lib'], ['me', 'nav_me']];
 function header() { const r = P.rank(M.xp), pct = r.next ? Math.round((M.xp - r.at) / (r.next - r.at) * 100) : 100, on = v => v === view || (v === 'home' && view === 'journey') || (v === 'labs' && (view === 'lab' || view === 'ask')) || (v === 'lib' && view === 'story');
-  $('header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.500 3L4.500 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t('hub')}</span></a><button class="logo" data-go="home" aria-label="${t('title')}"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2-2.2 8.3-2.2-8.3L1.5 12l8.3-2.2z" fill="currentColor"/></svg></span><b>${t('title')}</b></button><nav>${NAV.map(([v, k]) => `<button data-go="${v}" class="${on(v) ? 'on' : ''}">${t(k)}</button>`).join('')}</nav>
+  $('#app > header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.500 3L4.500 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t('hub')}</span></a><button class="logo" data-go="home" aria-label="${t('title')}"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.2 8.3 8.3 2.2-8.3 2.2-2.2 8.3-2.2-8.3L1.5 12l8.3-2.2z" fill="currentColor"/></svg></span><b>${t('title')}</b></button><nav>${NAV.map(([v, k]) => `<button data-go="${v}" class="${on(v) ? 'on' : ''}">${t(k)}</button>`).join('')}</nav>
     <div class="hr">${M.streak ? `<span class="streak" title="${t('streakTip')}">◆ ${M.streak}</span>` : ''}<span class="rank"><b>${L(r.name)}</b><i><u style="width:${pct}%"></u></i></span><button class="btn sm" id="set">${t('settings')}</button></div>`;
-  $$('[data-go]', $('header')).forEach(b => b.onclick = () => go(b.dataset.go)); $('#set').onclick = settings; }
+  $$('[data-go]', $('#app > header')).forEach(b => b.onclick = () => go(b.dataset.go)); $('#set').onclick = settings; }
 
 /* ---------- cards ---------- */
 const whoBtn = (id, cls = '') => { const x = P.t(id); return `<button class="who ${cls}" data-t="${id}">${V.seal(x, M.lang)}<b>${x.n[M.lang]}</b>${V.orig(x, M.lang)}</button>`; };
@@ -5936,17 +5956,29 @@ SCREENS.home = main => { const cur = LB.JOURNEYS.find(j => !jDone(j)) || LB.JOUR
   $('#cta').onclick = () => (nx ? go('story', nx.id) : go('journey', cur.id)); $('#skyc').onclick = () => go('lib', 'time'); if ($('#allst')) $('#allst').onclick = () => go('lib', 'stories'); $$('[data-j]', main).forEach(b => b.onclick = () => go('journey', b.dataset.j)); $$('[data-play]', main).forEach(b => b.onclick = () => play(b.dataset.play)); };
 /* ---------- the reader: one story to a page ---------- */
 /* a story counts as read once its end (where the philosophy begins) has come into view */
-let stIO = null;
-SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), at = P.STORIES.indexOf(st), prev = P.STORIES[at - 1], next = P.STORIES[at + 1], other = P.storiesOf(st.by).find(q => q.id !== st.id);
-  const no = () => t('storyNo', at + 1, P.STORIES.length) + (M.read[st.id] ? ` · ✓ ${t('readDone')}` : '');
-  main.className = 'run'; main.innerHTML = `<p class="crumbs"><button class="lk" id="stall" data-back>← ${backTo('lib', 'stories')}</button><span id="stno">${no()}</span></p>
+/* The next and the previous story follow the list the story was opened from. Opened from the Library's story list with a tradition chosen,
+   that is the stories of that tradition (stScope names it); opened from anywhere else, it is every story, in the order the home page reads them.
+   Turning the page keeps the list, and the way back still leads to the place the first story was opened from. */
+let stIO = null, stScope = '';
+SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), nav = P.storyNav(id, stScope, M.read), at = nav.at, prev = nav.prev, next = nav.next, to = next || nav.unread;
+  const inList = nav.trad ? L(P.TRADS[nav.trad].n) : '', pos = k => `${inList ? inList + ' · ' : ''}<span>${t('stnPos', k + 1, nav.n)}</span>`;
+  const no = () => (inList ? t('storyNoIn', at + 1, nav.n, inList) : t('storyNo', at + 1, nav.n)) + (M.read[st.id] ? ` · ✓ ${t('readDone')}` : '');
+  const name = q => `${esc(L(q.t))} (${V.short(P.t(q.by), M.lang)})`, step = (q, k, ch) => (q ? `<button class="stnstep" data-st="${q.id}" title="${t(k)}: ${name(q)}" aria-label="${t(k)}: ${name(q)}">${ch}</button>` : '<span class="stnstep stnnone"></span>');
+  /* the way on: the next story by title and thinker; on the last one, a story not read yet, or the whole list once all are read */
+  const big = to ? `<button class="stnnext" data-st="${to.id}"><span class="stnk">${next ? `${t('nextStory')} · ${pos(at + 1)}` : t('stnEndUnread')}</span>${V.seal(P.t(to.by), M.lang)}<b>${esc(L(to.t))}</b><small>${V.short(P.t(to.by), M.lang)} · ${esc(L(to.where))}${M.read[to.id] ? ` · ✓ ${t('readDone')}` : ''}</small><i class="stnarr" aria-hidden="true">→</i></button>`
+    : `<button class="stnnext stnend" id="stnall"><span class="stnk">${t('stnAllRead', P.STORIES.length)}</span><b>${t('allStoriesShort')}</b><small>${t('stnAgain')}</small><i class="stnarr" aria-hidden="true">→</i></button>`;
+  main.className = 'run'; main.innerHTML = `<p class="crumbs stntop"><button class="lk" id="stall" data-back>← ${backTo('lib', 'stories')}</button><span class="stnpos">${step(prev, 'stnPrev', '‹')}<span id="stno">${no()}</span>${step(next, 'nextStory', '›')}</span></p>
     <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('storyOf', `<button class="lk" data-t="${x.id}">${x.n[M.lang]}${V.origText(x, M.lang)}</button>`)} · ${P.years(x, M.lang)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
       ${storyHTML(st)}
-      <footer class="pgfoot">${other ? stCard(other, 'sm') : ''}<p class="row end">${prev ? `<button class="btn" data-st="${prev.id}">← ${t('prevStory')}</button>` : '<span></span>'}<button class="btn" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button>${next ? `<button class="btn pri" data-st="${next.id}">${t('nextStory')} →</button>` : `<button class="btn pri" id="stend">${t('bookEnd')} →</button>`}</p></footer></article>`;
-  $('#stall').onclick = () => back('lib', 'stories'); link(main); if ($('#stend')) $('#stend').onclick = () => go('home');
+      <footer class="pgfoot"><div class="stn" role="navigation" aria-label="${t('stnLabel')}">${big}
+        <p class="stnrow">${prev ? `<button class="stnprev" data-st="${prev.id}"><i aria-hidden="true">←</i> <span>${t('stnPrev')}</span> <b>${esc(L(prev.t))}</b></button>` : '<span></span>'}<button class="lk" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button></p>
+        ${prev || next ? `<p class="stnkeys">${t('stnKeys')}</p>` : ''}</div></footer></article>`;
+  $('#stall').onclick = () => back('lib', 'stories'); link(main); if ($('#stnall')) $('#stnall').onclick = () => go('lib', 'stories');
   if (stIO) { stIO.disconnect(); stIO = null; }
   if (!M.read[st.id]) { const done = () => { if (readStory(st.id, 0) && $('#stno')) { $('#stno').textContent = no(); FX.play('star'); } };
     if (!('IntersectionObserver' in window)) done(); else { stIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stIO.disconnect(); stIO = null; if (view === 'story' && arg === id) done(); } }); stIO.observe($('.stphil', main)); } } };
+/* the arrow keys turn the page on a story: right for the next one, left for the one before */
+function stKey(e) { if (view !== 'story' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return false; const b = $(e.key === 'ArrowRight' ? '.stnnext[data-st]' : '.stnprev'); if (!b) return false; b.click(); return true; }
 function play(k) { if (k === 'daily') { const d = P.daily(TODAY); DR.start({ id: 'daily', title: TX.ui.k_daily, items: [{ k: 'stand', lab: d.lab }, ...d.items] }, { daily: true, from: 'home' }); } else if (k === 'sprint') DR.sprint(); else if (k === 'labs') go('labs'); else if (k === 'time') go('lib', 'time'); else if (k === 'ask') go('ask'); }
 
 SCREENS.journey = (main, id) => { const j = P.journey(id); if (!j) return go('home'); const i = LB.JOURNEYS.indexOf(j), st = M.j[j.id] || {}, nx = jNext(j);
@@ -6012,7 +6044,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-t],[
 $('dialog').addEventListener('click', e => { if (e.target === $('dialog')) $('dialog').close(); }); $('dialog').addEventListener('close', () => { stack.length = 0; hsync(); });
 /* opening a story inside a card counts as reading it */
 document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.stx && d.open) readStory(d.dataset.stx, 0); }, true);
-document.addEventListener('keydown', e => { if (e.target.matches('input,textarea') || $('dialog').open) return; if (DR.key(e)) e.preventDefault(); });
+document.addEventListener('keydown', e => { if (e.target.matches('input,textarea') || $('dialog').open) return; if (DR.key(e) || stKey(e)) e.preventDefault(); });
 /* ---------- the browser's own Back ----------
    Every step the game remembers (a screen on the trail, an open card, the settings) is also one step in the browser's history,
    so the browser's Back button and the swipe-back gesture do what the way back on the screen does.
@@ -6031,7 +6063,7 @@ function hstep() { const d = $('dialog'); if (d.open) { if (stack.length > 1) { 
 addEventListener('popstate', () => { if (HS.wait) { HS.wait = 0; HS.fails = 0; clearTimeout(HS.timer); hsync(); return; }
   HS.busy = true; try { for (let n = hwant() - hpos(); n > 0; n--) { const w = hwant(); if (!hstep() || hwant() >= w) break; } } finally { HS.busy = false; } hsync(); });
 try { history.scrollRestoration = 'manual'; } catch (e) { }
-window.__TA__ = { get M() { return M; }, P, go, back, trail, arg: () => arg, hist: () => ({ pos: hpos(), want: hwant(), wait: HS.wait }), DR, PL, play, startGym, startReview, startStep, settings, sheet, GYM, STEPS, BAD, view: () => view };
+window.__TA__ = { get M() { return M; }, P, go, back, trail, arg: () => arg, hist: () => ({ pos: hpos(), want: hwant(), wait: HS.wait }), DR, PL, play, startGym, startReview, startStep, settings, sheet, GYM, STEPS, BAD, view: () => view, scope: () => stScope };
 refresh(); share();
 })();
 </script></body></html>

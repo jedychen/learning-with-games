@@ -1,17 +1,18 @@
 /* Presses every control on every screen through the real page and checks how the game moves between screens.
    Paste this file into the browser console on the game's page (best with ?seed=3 in the address), then run:  await __walk()
-   It returns a report: { errs: [...], clicks, cards, jumps, backs, rounds, browser, sky }. An empty errs list means every rule below held.
+   It returns a report: { errs: [...], clicks, cards, jumps, backs, rounds, browser, sky, stories }. An empty errs list means every rule below held.
 
    The rules:
    1. An answer button never changes the screen.
    2. A card (thinker, idea, school) opens over the page and closes back onto the same page. A card opened from a card has a Back button.
    3. A jump to a deeper screen (a story, a puzzle, a question's steps, a round) always shows one way back, marked data-back,
       and it leads to the place the jump started from, at the same height on the page.
-   4. A deeper screen only reaches a top screen through that way back (two named exceptions: the end of the book, a finished question).
+   4. A deeper screen only reaches a top screen through that way back (two named exceptions: the end of the storybook once every story is read, a finished question).
    5. The browser's own Back button does what the way back on the screen does: one press, one step, same place, same height.
       It closes an open card or the settings first. The browser's Forward button changes nothing.
    9. Running text is never squeezed: a paragraph of some length, on a page or in a card, is at least 140 pixels wide,
       and each switch in the settings sits inside its own row. (A style meant for one screen once reached the text of the cards.)
+   10 to 12 are the pages of the storybook, see __walkStories below.
    The walk changes saved progress while it runs and puts the old progress back at the end. Reload the page afterwards. */
 window.__walk = async function () {
   const T = window.__TA__, P = T.P, LB = P.LABS, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -90,7 +91,7 @@ window.__walk = async function () {
     rep.jumps++; const v = T.view();
     if (answer) err(`${where}: the answer ${what} moved the screen to ${after}`);
     if (isBack) { const want = t0 || null; if (want && after !== want) err(`${where}: the way back ${what} led to ${after}, not to ${want}`); else rep.backs++; return; }
-    if (deep0 && ROOT.includes(v) && !b.matches('#stend, #r1')) err(`${where}: ${what} left for the top screen ${after} without being the way back`);
+    if (deep0 && ROOT.includes(v) && !b.matches('#stnall, #r1')) err(`${where}: ${what} left for the top screen ${after} without being the way back`);
     if (ROOT.includes(v)) return;
     const same = before.split(':')[0] === v || PASSING.includes(before.split(':')[0]), want = same ? t0 : before;
     const bk = $('main [data-back]'); if (!bk) return err(`${where}: after ${what} the screen ${after} shows no way back`);
@@ -166,6 +167,8 @@ window.__walk = async function () {
 
   /* ---------- the star map: rules 6 to 8, written out at the end of this file ---------- */
   try { const k = window.__walkSky(); rep.sky = { periods: k.periods, lives: k.lives, frozen: k.frozen, slides: k.slides }; k.errs.forEach(err); } catch (e) { err('star map: the walk broke: ' + e.message); }
+  try { const k = await window.__walkStories(); rep.stories = { turned: k.turned, lists: k.lists, keys: k.keys, read: k.read, backs: k.backs }; k.errs.forEach(err); } catch (e) { err('storybook: the walk broke: ' + e.message); }
+  T.go('home'); M().sound = 0;
   if (dlg().open) dlg().close();
 
   /* ---------- settings: open, change, close: the page behind stays ---------- */
@@ -243,5 +246,86 @@ window.__walkSky = function () {
   box.dispatchEvent(new MouseEvent('click', { bubbles: true })); if (box.classList.contains('hot')) err('a press on bare sky did not clear the highlight');
   $('.skseg', box).click(); T.go('home'); T.go('lib', 'time'); if ($('#sky').classList.contains('hot')) err('a highlight was still on after leaving and coming back');
   if (rep.periods < 50 || rep.lives !== P.T.length || rep.slides < 10) err(`walked ${rep.periods} periods, ${rep.lives} lives and ${rep.slides} sliding names`);
+  return rep;
+};
+
+/* Turning the pages of the storybook:  await __walkStories()  returns { errs, turned, lists, keys, read, backs }. It is also part of __walk().
+   10. Every story page ends with a way on: a large control naming the next story, which a finger can reach. Pressing it opens that story
+       at the top of the page. A quieter control leads to the story before, and two small arrows at the top do the same.
+       Started from the home page, the pages run through every story in the order the home page reads them. The right and left arrow keys
+       turn the page too, except while a card is open or another key is held.
+   11. The last story still has a way on: a story not read yet, or the list of stories once all are read. It is never a missing or dead control.
+   12. Turning pages never adds to the way back: after any number of turns it leads to the place the first story was opened from.
+       Opened from the Library's list with a tradition chosen, the pages stay in that tradition and say so; the way back returns to that list
+       with the tradition still chosen. A story opened by turning the page is recorded as read the same way as any other.
+   (For a long time the page's bottom line was written into the first footer on the page, which wiped these controls out. The walk now looks for them.) */
+window.__walkStories = async function () {
+  const T = window.__TA__, P = T.P, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const errs = [], rep = { errs, turned: 0, lists: 0, keys: 0, read: 0, backs: 0 }, err = m => { if (errs.length < 40 && !errs.includes(m)) errs.push(m); };
+  const wait = ms => new Promise(r => setTimeout(r, ms)), M = T.M, snap = JSON.stringify(M), KEYS = ['think-again', 'lwg:learning-philosophy'], kept = KEYS.map(k => localStorage.getItem(k));
+  const S = P.STORIES, N = S.length, lang = M.lang, all = () => Object.fromEntries(S.map(x => [x.id, 1]));
+  /* what a finger would hit in the middle of a control, once it is scrolled into view (fading reward notices are cleared first) */
+  const reach = e => { const tz = $('#toasts'); if (tz) tz.textContent = ''; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width >= 30 && r.height >= 30 && !!h && (h === e || e.contains(h)); };
+  /* a key pressed with nothing in particular chosen arrives at the body of the page */
+  const key = (k, o = {}) => document.body.dispatchEvent(new KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, o)));
+  const here = () => T.view() + ':' + T.arg();
+  /* one story page, looked at: list is the list it is read in, k its place there */
+  function look(list, k, where) { const id = list[k].id, w = `${where}, story ${k + 1} (${id})`;
+    if (here() !== 'story:' + id) { err(`${w}: the page shown is ${here()}`); return false; }
+    if (!$('#app > footer p') || $('#app > footer .stn')) err(w + ': the bottom line of the page is not in its own place');
+    const big = $('.pgfoot .stn .stnnext'); if (!big) { err(w + ': no way on at the end of the story'); return false; }
+    if (!reach(big)) err(w + ': a finger cannot reach the way on');
+    const nx = list[k + 1], pv = list[k - 1], no = $('#stno').textContent;
+    if (!no.includes(String(k + 1)) || !no.includes(String(list.length))) err(`${w}: the count reads "${no}"`);
+    if (nx) { if (big.dataset.st !== nx.id) err(`${w}: the way on leads to ${big.dataset.st}, not to ${nx.id}`); if (!big.textContent.includes(nx.t[lang]) || !$('.seal', big) || $('small', big).textContent.trim().length < 3) err(w + ': the way on does not name the next story and its thinker'); }
+    const quiet = $('.stnprev'); if (pv) { if (!quiet || quiet.dataset.st !== pv.id || !quiet.textContent.includes(pv.t[lang])) err(w + ': the control for the story before is missing or wrong'); else if (!reach(quiet)) err(w + ': a finger cannot reach the control for the story before'); } else if (quiet) err(w + ': the first story shows a control for a story before it');
+    const steps = $$('button.stnstep'), wantSteps = [pv, nx].filter(Boolean).map(x => x.id); if (steps.map(b => b.dataset.st).join() !== wantSteps.join()) err(`${w}: the arrows at the top lead to "${steps.map(b => b.dataset.st)}"`); for (const b of steps) if (!reach(b) || !b.getAttribute('aria-label')) err(w + ': an arrow at the top cannot be reached or has no name');
+    return true; }
+  const turned = (w, want) => { rep.turned++; if (here() !== 'story:' + want) { err(`${w}: turning the page led to ${here()}, not to ${want}`); T.go('story', want); } else if (scrollY > 2) err(`${w}: the next story did not open at its top (${Math.round(scrollY)} px down)`); };
+
+  try {
+    /* rule 10: from the home page through every story */
+    M.read = {}; M.sound = 0; T.go('home'); const cta = $('#cta'); if (!cta) err('home shows no start button'); else cta.click();
+    if (here() !== 'story:' + S[0].id) { err('the start button of the home page did not open the first story'); T.go('home'); T.go('story', S[0].id); }
+    for (let k = 0; k < N; k++) { const w = 'from home'; if (!look(S, k, w)) break;
+      if (T.trail.length !== 1 || T.trail[0].view !== 'home') err(`${w}, story ${k + 1}: the way back remembers ${T.trail.map(p => p.view)}`);
+      if (T.scope()) err(w + ': a story opened from home follows the list ' + T.scope());
+      if (k < 3) { $('.stphil').scrollIntoView(); for (let i = 0; i < 60 && !M.read[S[k].id]; i++) await wait(50); if (M.read[S[k].id]) rep.read++; else err(`${w}, story ${k + 1}: reaching the philosophy did not record the story as read`); }
+      if (k === 4 && $('.stnprev')) { $('.stnprev').click(); turned(w + ', one back', S[3].id); $('.stnnext').click(); turned(w + ', forward again', S[4].id);
+        key('ArrowLeft'); turned(w + ', left arrow key', S[3].id); key('ArrowRight', { altKey: true }); if (here() !== 'story:' + S[3].id) err('the arrow key turned the page while Alt was held'); key('ArrowRight'); turned(w + ', right arrow key', S[4].id); rep.keys += 2;
+        const who = $('.pghead [data-t]'); who.click(); if (!$('dialog').open) err('the thinker of the story did not open as a card'); else { key('ArrowRight'); if (here() !== 'story:' + S[4].id) err('the arrow key turned the page behind an open card'); $('dialog').close(); } }
+      if (k === N - 1) break;
+      const on = k % 7 === 6 ? $$('button.stnstep').pop() : $('.stnnext'); if (!on) { err(`${w}, story ${k + 1}: the way on is gone from the page`); break; }
+      if (k % 10 === 9) { key('ArrowRight'); rep.keys++; } else on.click();
+      turned(`${w}, after story ${k + 1}`, S[k + 1].id); }
+    /* rule 11: the last story */
+    const last = S[N - 1].id, gap = S[40];
+    if (here() === 'story:' + last) {
+      M.read = all(); delete M.read[gap.id]; T.go('story', last); let big = $('.stnnext');
+      if (!big || big.dataset.st !== gap.id || !big.textContent.includes(gap.t[lang]) || !reach(big)) err('the last story does not lead on to the story that is still unread'); else { big.click(); turned('from the last story to the unread one', gap.id); T.go('story', last); }
+      M.read = all(); T.go('story', last); big = $('.stnnext');
+      if (!big || big.id !== 'stnall' || big.dataset.st != null || !reach(big)) err('with every story read, the last story shows no way to the list');
+      key('ArrowRight'); if (here() !== 'story:' + last) err('the right arrow key left the last story');
+      /* rule 12: after 113 turns the way back still leads home */
+      const bk = $('main [data-back]'); if (!bk) err('the last story shows no way back'); else { bk.click(); if (T.view() !== 'home' || T.trail.length) err('after all the turns the way back led to ' + here()); else rep.backs++; }
+      T.go('story', last); if ($('#stnall')) { $('#stnall').click(); if (T.view() !== 'lib' || T.PL.tab !== 'stories' || T.trail.length) err('the end of the storybook did not open the list of stories'); } }
+
+    /* rule 12: opened from the Library with a tradition chosen */
+    for (const trad of Object.keys(P.TRADS)) { const list = P.storyList(trad), w = 'from the list of ' + trad; if (list.length < 2) continue;
+      M.read = {}; T.go('home'); T.go('lib', 'stories'); const chip = $(`[data-ft="${trad}"]`); if (!chip) { err(w + ': the Library has no such filter'); continue; } chip.click();
+      const cardB = $(`#libbody .stcard[data-st="${list[1].id}"]`); if (!cardB) { err(w + ': the second story is not in the list'); continue; } cardB.scrollIntoView({ block: 'center' }); cardB.click();
+      if (T.scope() !== trad) err(w + ': the story does not follow that list'); if (!$('#stno').textContent.includes(P.TRADS[trad].n[lang])) err(w + ': the count does not name the list');
+      if (!look(list, 1, w) || !$('.stnprev')) { T.go('home'); continue; } $('.stnprev').click(); turned(w + ', one back', list[0].id);
+      for (let k = 0; k < list.length; k++) { if (!look(list, k, w)) break; if (P.t(list[k].by).trad !== trad) err(w + ': the pages left the tradition'); if (!$('.stnnext')) break; if (T.trail.length !== 1 || T.trail[0].view !== 'lib') err(w + ': the way back remembers ' + T.trail.map(p => p.view)); if (k === list.length - 1) break; $('.stnnext').click(); turned(`${w}, after story ${k + 1}`, list[k + 1].id); }
+      /* at the end of a list with nothing read, the way on is the first unread story of that list */
+      const end = $('.stnnext'), first = list.find(x => x.id !== T.arg() && !M.read[x.id]); if (first && (!end || end.dataset.st !== first.id)) err(w + ': the end of the list does not lead to its first unread story');
+      const bk = $('main [data-back]'); if (!bk) err(w + ': no way back'); else { bk.click(); const on = $('#libbody .chip.on'); if (T.view() !== 'lib' || T.PL.tab !== 'stories' || !on || on.dataset.ft !== trad) err(w + ': the way back did not return to that list'); else rep.backs++; }
+      rep.lists++; }
+    /* with the filter taken off, and from the home page, the pages run through every story again */
+    T.go('lib', 'stories'); const off = $('[data-ft=""]'); if (off) off.click(); const any = $('#libbody .stcard[data-st]'); if (any) { any.click(); if (T.scope() || !$('#stno').textContent.includes(String(N))) err('with no tradition chosen the story still follows a shorter list'); }
+    T.go('lib', 'stories'); $(`[data-ft="${Object.keys(P.TRADS)[0]}"]`).click(); T.go('home'); const hc = $('main .stcard[data-st]'); if (hc) { hc.click(); if (T.scope()) err('a story opened from home follows the list last chosen in the Library'); }
+    T.go('lib', 'stories'); if ($('[data-ft=""]')) $('[data-ft=""]').click();
+  } finally { const o = JSON.parse(snap); for (const k of Object.keys(M)) delete M[k]; Object.assign(M, o); KEYS.forEach((k, i) => (kept[i] == null ? localStorage.removeItem(k) : localStorage.setItem(k, kept[i]))); T.go('home'); }
+  if (rep.turned < N || rep.lists < 4 || rep.read < 3) err(`turned ${rep.turned} pages in ${rep.lists} lists, ${rep.read} recorded as read`);
   return rep;
 };

@@ -142,5 +142,5 @@ function logic(el) { const F2 = LB.LOGIC.forms;
     <h2 class="sec">${t('fallTitle')}</h2><div class="fgrid">${LB.FALLACIES.map(f => `<article class="fcard"><header><b>${esc(L(f.n))}</b></header><p>${esc(L(f.d))}</p><details class="acc"><summary>${t('example')}</summary>${f.ex.map(e => `<p class="say sm">${esc(L(e))}</p>`).join('')}</details></article>`).join('')}</div><p class="row"><button class="btn pri" id="lgf">${t('practiseFallacy')}</button></p>`;
   $('#lgv').onclick = () => c.gym('valid'); $('#lgf').onclick = () => c.gym('fallacy'); }
 
-return { lab, mini, TABS, get tab() { return tab; } };
+return { lab, mini, TABS, get tab() { return tab; }, get trad() { return F.trad; } };
 }

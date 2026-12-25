@@ -37,7 +37,7 @@ Every learning game starts by choosing the format that fits its subject. Looking
 - **My collection**: a Save button on every moment, hands-on piece, guide card and check-up question. Saved things wait on their own tab with their answers, a note of your own for each, and "Copy as text" to paste them into your notes. Reset progress keeps the collection.
 - **Find an answer**: the search box on the guide, and the quick questions on the home screen. It looks through every sentence of every card, every moment, every thing to try and the "when to call" list, in both languages at once. A whole question can be typed ("can she have honey?"); words from another country's English find the same thing (diaper and nappy, crib and cot).
 - **When to call**: one tap away on every screen, in three levels, shown for her age when it is known.
-- **Try with her**: small things to do in real life, ticked off as they are done, and the CDC milestone lists for 9, 12, 15, 18 and 24 months as plain checklists.
+- **Try with her**: its own tab. 90 small things to do in real life, each tagged with what it is for (music, dance, sport, hand skills, talking, thinking, feelings, daily life, safe home), how long it takes, where it is done and what it needs. Filters by her age and by purpose work together, with indoors, outdoors, "needs nothing" and "5 minutes or less"; every chip shows how many it would give, an empty answer offers the nearest choices, and the choice is remembered. Until an age is chosen the list follows her own age. Each card opens to how, what it builds, when to stop and its sources, can be ticked off and saved. Inside an age there are also the CDC milestone lists for 9, 12, 15, 18 and 24 months as plain checklists.
 - **Her page**: name, birthday, weeks born early (the corrected age is used under 2 years for a baby born 3 or more weeks early), a log of weight and length drawn on the WHO girls' chart with a plain reading of it, and what has been collected.
 - **Settings**: language, text size, sound, "Move progress to another device" (a progress code for this game alone, see the top README), and Reset progress.
 
@@ -51,7 +51,8 @@ Every learning game starts by choosing the format that fits its subject. Looking
 | `src/figs.js` | Draws a guide card's figure: `yesno` (do / leave out), `range` (bars of ages or amounts), `steps`, `count` (how many of each), `day` (a 24-hour strip) or `scene`. |
 | `src/stages.js` | The six ages with their months, names and placeholder lists, and `LBL_STAGE`, which fills one in. |
 | `src/stage-8-12.js`, `stage-12-18.js`, `stage-18-24.js` | One file per written age: moments, hands-on pieces, guide cards, things to try, milestones, check-up. |
-| `src/sources.js`, `sources-8-12.js`, `sources-12-18.js`, `sources-18-24.js` | Every source: the body, the title and the address. A per-age file adds its own with `LBL_SOURCES_ADD`. One address has one id. |
+| `src/try-8-12.js`, `try-12-18.js`, `try-18-24.js` | More things to try for a written age, added with `LBL_TRY('<age>', [...])`. Each has `aims` (1 to 3 purposes), `mins`, `where` (`in`, `out`, `any`), `need`, `how`, `builds`, `stop`, `src` and `pic`. The checker asks for at least 5 per age for music, dance and sport and 3 for every other purpose. |
+| `src/sources.js`, `sources-8-12.js`, `sources-12-18.js`, `sources-18-24.js`, `sources-try.js` | Every source: the body, the title and the address. A per-age file adds its own with `LBL_SOURCES_ADD`. One address has one id. |
 | `src/calls.js` | The "when to call" list, each line with its level, its ages and its sources. |
 | `src/text.js` | Every label as a pair `[English, 中文]`, and the quick questions. |
 | `src/toys.js` | The nine hands-on pieces and the growth chart. |

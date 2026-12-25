@@ -5,6 +5,7 @@ const root = path.join(__dirname, '..'), src = f => path.join(root, 'src', f), r
 const LB = require(src('core.js')), STAGES = require(src('stages.js'));
 const stageFiles = fs.readdirSync(path.join(root, 'src')).filter(f => /^stage-.+\.js$/.test(f)).sort();
 for (const f of stageFiles) require(src(f));
+for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => /^try-.+\.js$/.test(f)).sort()) require(src(f));
 const PIC = require(src('pics.js')), SOURCES = require(src('sources.js')); for (const f of fs.readdirSync(path.join(root, 'src')).filter(f => /^sources-.+\.js$/.test(f)).sort()) require(src(f));
 const FIG = require(src('figs.js')), CODE = require(path.join(root, '..', 'shared', 'transfer.js')), CALLS = require(src('calls.js')), TEXT = require(src('text.js')), WHO = require(src('who.js'));
 const live = STAGES.filter(s => !s.soon), byId = id => STAGES.find(s => s.id === id), clone = x => JSON.parse(JSON.stringify(x));
@@ -37,6 +38,10 @@ test('the checker catches what it is there to catch', () => {
   bad(st => { s1(st).moments[0].t[1] = 'Three bottles'; }, /no Chinese/);
   bad(st => { s1(st).moments[0].opts[1].v = 'best'; }, /best/);
   bad(st => { s1(st).moments[0].card = 'nope'; }, /card/);
+  /* something to try with her says what it is for, where, how long, what it needs, what it builds, when to stop, and where the advice comes from */
+  bad(st => { s1(st).dos[0].aims = ['maths']; }, /aims/); bad(st => { s1(st).dos[0].aims = []; }, /aims/); bad(st => { s1(st).dos[0].where = 'garden'; }, /where/); bad(st => { s1(st).dos[0].mins = 0; }, /mins/);
+  bad(st => { delete s1(st).dos[0].need; }, /need/); bad(st => { delete s1(st).dos[0].stop; }, /stop/); bad(st => { delete s1(st).dos[0].builds; }, /builds/); bad(st => { s1(st).dos[0].src = []; }, /no source/); bad(st => { s1(st).dos[0].pic = ['room', 'unicorn']; }, /picture/);
+  bad(st => { s1(st).dos = s1(st).dos.filter(d => !d.aims.includes('dance')); }, /things to try for dance/);
   bad(st => { s1(st).cards[0].src = ['nope']; }, /unknown source/);
   bad((st, so) => { so['who-growth'].url = 'http://example.org'; }, /https/);
   bad(st => { s1(st).cards = s1(st).cards.filter(c => c.topic !== 'teeth'); }, /teeth/);
@@ -175,6 +180,7 @@ test('every picture draws, in both languages', () => {
   for (const s of STAGES) { if (s.pic) draw(s.pic, {}, s.id); if (s.soon) continue;
     for (const m of s.moments) { draw(m.pic, { time: m.time }, m.id); if (m.picEnd) draw(m.picEnd, {}, m.id + ' end'); m.opts.forEach((o, k) => draw(o.pic, {}, `${m.id} choice ${k + 1}`)); }
     for (const c of s.cards) if (c.fig.k === 'scene') draw(c.fig.pic, {}, c.id);
+    for (const d of s.dos) draw(d.pic, {}, d.id);
     for (const y of s.toys) { if (y.kind === 'rally' || y.kind === 'cues') for (const u of y.data.turns) { draw(u.pic, {}, y.id); if (u.picEnd) draw(u.picEnd, {}, y.id + ' end'); }
       if (y.kind === 'dress') for (const r of y.data.rounds) for (const f of ['smile', 'hot', 'flat', 'yum', 'hmm']) draw([r.bg || 'room', `baby:sit:${f}@160,164`], {}, y.id);
       if (y.kind === 'room') { const d = y.data; draw([d.bg, ...d.items, ...d.spots.flatMap(x => x.show || [])], { w: 480, h: 270 }, y.id); draw([d.bg, ...d.items, ...d.spots.flatMap(x => x.fixed || x.show || [])], { w: 480, h: 270 }, y.id + ' fixed');
@@ -224,11 +230,45 @@ test('a progress code carries one game, and only that game, to another browser',
 });
 
 test('everything that teaches can be saved: moments, hands-on pieces, guide cards and check-up questions', () => {
-  const app = read(src('app.js')); for (const k of ["favBtn('mom:' + m.id)", "favBtn('toy:' + y.id)", "favBtn('card:' + c.id)", 'favBtn(`chk:${s.id}:${quiz.i}`)']) assert.ok(app.includes(k), `a save button: ${k}`);
-  const LABEL = { mom: 'savedMom1', toy: 'savedToy1', card: 'savedCard1', chk: 'savedChk1' };
+  const app = read(src('app.js')); for (const k of ["favBtn('mom:' + m.id)", "favBtn('toy:' + y.id)", "favBtn('card:' + c.id)", "favBtn('do:' + d.id)", 'favBtn(`chk:${s.id}:${quiz.i}`)']) assert.ok(app.includes(k), `a save button: ${k}`);
+  const LABEL = { mom: 'savedMom1', toy: 'savedToy1', card: 'savedCard1', chk: 'savedChk1', do: 'savedDo1' };
   for (const k of Object.keys(LABEL)) { assert.ok(app.includes(`if (k === '${k}')`), `the collection knows "${k}"`); assert.ok(TEXT.ui[LABEL[k]], LABEL[k]); }
   /* a saved hands-on piece keeps its answers: every kind of piece has something to list */
   const kinds = new Set(live.flatMap(s => s.toys.map(t => t.kind))); for (const k of kinds) assert.ok(app.includes(`y.kind === '${k}'`), `a saved "${k}" piece lists what it teaches`);
+});
+
+test('try with her: every activity can be found by her age and by what it is for', () => {
+  const blank = LB.tryBlank(), all = LB.tryList(STAGES, blank), n = f => LB.tryList(STAGES, { ...blank, ...f }).length;
+  assert.equal(all.length, live.reduce((a, s) => a + s.dos.length, 0)); assert.ok(all.length >= 70, `${all.length} activities`);
+  assert.deepEqual(LB.AIMS.slice(0, 3).map(a => a.id), ['music', 'dance', 'sport'], 'music, dance and sport come first');
+  /* a real choice at every age: at least 5 each for music, dance and sport, at least 3 for every other purpose */
+  for (const s of live) for (const a of LB.AIMS) assert.ok(n({ age: s.id, aims: [a.id] }) >= (a.main ? 5 : 3), `${s.id} ${a.id}: ${n({ age: s.id, aims: [a.id] })}`);
+  /* the ages add up, and so do the purposes: everything has at least one */
+  assert.equal(live.reduce((a, s) => a + n({ age: s.id }), 0), all.length); assert.equal(n({ aims: LB.AIMS.map(a => a.id) }), all.length);
+  /* two purposes mean either one */
+  const m = n({ aims: ['music'] }), d = n({ aims: ['dance'] }), both = all.filter(x => x.d.aims.includes('music') && x.d.aims.includes('dance')).length; assert.equal(n({ aims: ['music', 'dance'] }), m + d - both);
+  /* indoors takes what can be done either way; so does outdoors */
+  assert.equal(n({ where: 'in' }), all.filter(x => x.d.where !== 'out').length); assert.equal(n({ where: 'out' }), all.filter(x => x.d.where !== 'in').length); assert.ok(n({ where: 'out' }) >= 15 && n({ where: 'in' }) >= 40);
+  assert.equal(n({ bare: 1 }), all.filter(x => !x.d.need.length).length); assert.equal(n({ quick: 1 }), all.filter(x => x.d.mins <= LB.QUICK).length); assert.ok(n({ bare: 1 }) >= 15 && n({ quick: 1 }) >= 30);
+  /* the practical data is real for every activity */
+  for (const { d } of all) { assert.ok(LB.WHERE.includes(d.where) && Number.isInteger(d.mins) && Array.isArray(d.need), d.id); assert.ok(d.aims.length >= 1 && d.aims.length <= 3, d.id); assert.ok(d.src.length >= 1 && d.src.every(x => SOURCES[x]), d.id); }
+  /* whatever is chosen, an empty answer always points somewhere that is not empty */
+  let empty = 0, combos = 0;
+  for (const age of ['', ...live.map(s => s.id)]) for (const aims of [[], ...LB.AIMS.map(a => [a.id]), ['music', 'dance'], ['sport', 'safe']]) for (const where of ['', 'in', 'out']) for (const bare of [0, 1]) for (const quick of [0, 1]) { const f = { age, aims, where, bare, quick }; combos++;
+    if (LB.tryList(STAGES, f).length) continue; empty++; const near = LB.tryNear(STAGES, f); assert.ok(near.length >= 1 && near.length <= 5, `nothing to suggest for ${JSON.stringify(f)}`);
+    for (const x of near) { assert.equal(LB.tryList(STAGES, { ...f, ...x.patch }).length, x.n, `the count of a suggestion for ${JSON.stringify(f)}`); assert.ok(x.n > 0); }
+    if (age && (bare || quick || where)) assert.ok(near.some(x => x.kind !== 'all'), 'a nearer suggestion than "everything"'); }
+  assert.ok(combos === 4 * 12 * 3 * 2 * 2, `${combos} combinations`);
+  /* what was kept from last time is made safe */
+  assert.deepEqual(LB.tryClean({ age: '99-100', aims: ['music', 'nope', 'music'], where: 'moon', bare: 'yes', quick: 0 }, STAGES), { age: '', aims: ['music'], where: '', bare: 1, quick: 0 });
+  assert.deepEqual(LB.tryClean(null, STAGES), blank); assert.deepEqual(LB.tryClean({ age: '12-18', aims: ['sport', 'dance'], where: 'out' }, STAGES), { age: '12-18', aims: ['dance', 'sport'], where: 'out', bare: 0, quick: 0 });
+  assert.equal(LB.tryOn(blank), false); assert.equal(LB.tryOn({ ...blank, quick: 1 }), true);
+  /* the screen: filters, a count, a way to clear, the nearest when empty, and what was chosen is kept */
+  const app = read(src('app.js')); for (const k of ['SCREENS.try', 'data-tf="', 'data-tfclear', 'data-near=', 'M.tryf', 'tryAuto()', "['try', 'navTry']"]) assert.ok(app.includes(k), `the app has ${k}`);
+  for (const k of ['navTry', 'tryAll', 'tryAnyAim', 'tryCount', 'tryCount1', 'tryClear', 'tryNone', 'tryNoneP', 'nearAge', 'nearAim', 'near_quick', 'near_bare', 'near_where', 'near_plain', 'near_all', 'tryW_in', 'tryW_out', 'tryW_any', 'tryHowH', 'tryNeedH', 'tryBuildsH', 'tryStopH', 'tryOnceH']) assert.equal(LB.pairErr(TEXT.ui[k]), '', k);
+  for (const a of LB.AIMS) { assert.equal(LB.pairErr(a.n), '', a.id); assert.ok(PIC.names().includes(a.pic), `${a.id} has a picture`); }
+  /* a search finds an activity by what it builds or needs, not only by its name */
+  const ix = LB.findIndex(STAGES, CALLS); assert.ok(ix.filter(x => x.k === 'do').length === all.length); assert.ok(ix.filter(x => x.k === 'do').every(x => x.more.length >= 3));
 });
 
 test('the built page holds every source file and is up to date', () => {

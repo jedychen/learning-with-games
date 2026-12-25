@@ -139,7 +139,14 @@ function validate(stages, sources, calls, pic) {
     const times = (s.moments || []).map(m => m.time); if (times.join() !== times.slice().sort().join()) e(at, 'moments must be in the order of the day');
     for (const side of [0, 1]) if ((s.moments || []).filter(m => TOPIC[m.topic] && TOPIC[m.topic].side === side).length < 3) e(at, `needs at least 3 moments for the ${side ? 'mind' : 'body'}`);
     for (const t of s.toys || []) { const a = `toy ${t.id}`; uid(t.id, a); if (!TOYS.includes(t.kind)) e(a, 'unknown kind'); if (!TOPIC[t.topic]) e(a, 'unknown topic'); for (const k of ['t', 'say', 'after']) pair(t[k], `${a} ${k}`); if (t.card && !cards.has(t.card)) e(a, `card "${t.card}" is not in this age`); if (t.src) src(t.src, a); else if (!t.card) e(a, 'needs a card or its own sources'); if (!t.data) e(a, 'needs data'); else toyErr(t, a, e, pair, pic); }
-    for (const d of s.dos || []) { const a = `do ${d.id}`; uid(d.id, a); if (!TOPIC[d.topic]) e(a, 'unknown topic'); pair(d.t, a + ' t'); pair(d.how, a + ' how'); }
+    /* something to try with her: what it is for, how long, where, what you need, how, what it builds, when to stop, where the advice comes from, and a picture */
+    for (const d of s.dos || []) { const a = `do ${d.id}`; uid(d.id, a); if (!TOPIC[d.topic]) e(a, 'unknown topic'); for (const k of ['t', 'how', 'builds', 'stop']) pair(d[k], `${a} ${k}`); if (d.once) pair(d.once, a + ' once');
+      if (!Array.isArray(d.aims) || !d.aims.length || d.aims.length > 3 || d.aims.some(x => !AIM[x]) || new Set(d.aims).size !== d.aims.length) e(a, 'aims: 1 to 3 of ' + AIMS.map(x => x.id).join(', '));
+      if (!WHERE.includes(d.where)) e(a, 'where must be in, out or any'); if (!(Number.isInteger(d.mins) && d.mins >= 1 && d.mins <= 30)) e(a, 'mins: whole minutes, 1 to 30');
+      if (!Array.isArray(d.need)) e(a, 'need: a list of things, empty when nothing is needed'); else d.need.forEach((x, i) => { pair(x, `${a} need ${i}`); if (x && String(x[0]).length > 40) e(a, `need ${i}: name the thing in a few words`); });
+      if (d.how && String(d.how[0]).length < 30) e(a, 'how: too short to follow'); if (d.builds && String(d.builds[0]).length < 30) e(a, 'builds: too short'); if (d.stop && String(d.stop[0]).length < 30) e(a, 'stop: too short');
+      src(d.src, a); scene(d.pic, a); }
+    for (const x of AIMS) { const n = (s.dos || []).filter(d => (d.aims || []).includes(x.id)).length, min = x.main ? 5 : 3; if (n < min) e(at, `only ${n} things to try for ${x.id}: needs ${min}`); }
     for (const g of s.marks || []) { const a = `${at} milestones at ${g.at}`; if (!(g.at >= s.from && g.at <= s.to)) e(a, 'outside this age'); pair(g.n, a); src(g.src, a); if (!Array.isArray(g.items) || !g.items.length) e(a, 'no items'); else g.items.forEach((it, i) => { uid(it.id, `${a} item ${i}`); if (!TOPIC[it.topic]) e(`${a} item ${i}`, 'unknown topic'); pair(it.t, `${a} item ${i}`); }); }
     (s.check || []).forEach((q, i) => { const a = `${at} check ${i}`; pair(q.q, a); if (!Array.isArray(q.opts) || q.opts.length !== 3) e(a, 'needs 3 answers'); else q.opts.forEach((o, j) => pair(o, `${a} answer ${j}`)); if (!(q.a >= 0 && q.a < 3)) e(a, 'a must be 0, 1 or 2'); pair(q.why, a + ' why'); if (q.why && String(q.why[0]).length < 80) e(a, 'why: too short'); if (!q.not || typeof q.not !== 'object') e(a, 'needs not: why each wrong answer is wrong'); else for (let j = 0; j < 3; j++) { if (j === q.a) { if (q.not[j]) e(a, `not ${j}: that is the right answer`); } else pair(q.not[j], `${a} not ${j}`); } if (q.card && !cards.has(q.card)) e(a, `card "${q.card}" is not in this age`); if (q.src) src(q.src, a); else if (!q.card) e(a, 'needs the card or the sources its answer comes from'); });
     if ((s.check || []).length < 6) e(at, 'the check-up needs at least 6 questions');
@@ -171,7 +178,7 @@ function toyErr(t, a, e, pair, pic) { const d = t.data, list = (x, n, what) => {
 function findIndex(stages, calls) { const out = [];
   for (const s of live(stages)) { for (const c of s.cards) for (const p of [c.one, ...c.pts, c.home, ...(c.says || []).map(x => x.t), c.differ, c.call]) if (p) out.push({ k: 'card', id: c.id, stage: s.id, p, call: p === c.call });
     for (const m of s.moments) out.push({ k: 'mom', id: m.id, stage: s.id, p: m.t, more: [m.q, ...m.s] });
-    for (const d of s.dos) out.push({ k: 'do', id: d.id, stage: s.id, p: d.t, more: [d.how] }); }
+    for (const d of s.dos) out.push({ k: 'do', id: d.id, stage: s.id, p: d.t, more: [d.how, d.builds, d.stop, ...(d.need || [])].filter(Boolean) }); }
   for (const c of calls) out.push({ k: 'call', id: c.id, level: c.level, p: c.t });
   for (const x of out) x.hay = [x.p, ...(x.more || [])].map(p => p[0] + ' ' + p[1]).join(' ').toLowerCase();
   return out; }
@@ -205,6 +212,31 @@ function deck(stages) { const out = []; for (const s of live(stages)) for (const
 /* one round: up to n cards, her own age first when it is known, never two with the same words */
 function round(all, n, rnd, stageId) { const seen = new Set(), uniq = shuffle(all, rnd).filter(x => { const k = x.n[0] + '|' + x.card; if (seen.has(k)) return false; seen.add(k); return true; }), mine = uniq.filter(x => x.stage === stageId).slice(0, Math.ceil(n * .6)), rest = uniq.filter(x => !mine.includes(x)); return shuffle([...mine, ...rest].slice(0, n), rnd); }
 
-const LB = { deck, round, sceneErr, figErr, FIGS, DAYC, findIndex, findTerms, findRe, search, ALIAS, WHO, TOPICS, TOPIC, TOYS, MONTH, iso, date, age, stageAt, lms, valOf, zOf, pctOf, Z, LINES, band, LIMIT, measureOk, nightHours, sleepHours, dayRules, clock, live, trail, PASS, isDone, nextUp, progress, stagePct, RANKS, rank, stars, rng, shuffle, pairErr, validate };
+/* ---------- try with her: what each activity is for, and finding the ones that fit ---------- */
+/* main: the three the game promises a real choice of at every age */
+const AIMS = [{ id: 'music', n: ['Music', '音乐'], pic: 'music', main: 1 }, { id: 'dance', n: ['Dance', '舞蹈律动'], pic: 'scarf', main: 1 }, { id: 'sport', n: ['Sport', '运动'], pic: 'ball', main: 1 },
+  { id: 'hands', n: ['Hand skills', '小手'], pic: 'blocks' }, { id: 'talk', n: ['Talking', '说话'], pic: 'book' }, { id: 'think', n: ['Thinking', '动脑'], pic: 'quest' },
+  { id: 'heart', n: ['Feelings', '情感'], pic: 'heart' }, { id: 'daily', n: ['Daily life', '日常'], pic: 'cup' }, { id: 'safe', n: ['Safe home', '安全的家'], pic: 'lock' }];
+const AIM = Object.fromEntries(AIMS.map(a => [a.id, a])), WHERE = ['in', 'out', 'any'], QUICK = 5;
+/* A filter: { age: '' or an age id, aims: [] (any of these), where: '' or in or out, bare: needs nothing, quick: 5 minutes or less } */
+const tryBlank = () => ({ age: '', aims: [], where: '', bare: 0, quick: 0 });
+/* whatever was kept, made safe: unknown ages and purposes are dropped */
+function tryClean(f, stages) { const o = tryBlank(), ids = live(stages).map(s => s.id); if (!f || typeof f !== 'object') return o;
+  if (ids.includes(f.age)) o.age = f.age; if (Array.isArray(f.aims)) o.aims = AIMS.map(a => a.id).filter(a => f.aims.includes(a)); if (f.where === 'in' || f.where === 'out') o.where = f.where; o.bare = f.bare ? 1 : 0; o.quick = f.quick ? 1 : 0; return o; }
+const tryFits = (d, s, f) => (!f.age || s.id === f.age) && (!f.aims.length || f.aims.some(a => d.aims.includes(a))) && (!f.where || d.where === 'any' || d.where === f.where) && (!f.bare || !d.need.length) && (!f.quick || d.mins <= QUICK);
+const tryList = (stages, f) => live(stages).flatMap(s => s.dos.filter(d => tryFits(d, s, f)).map(d => ({ d, s })));
+const tryCount = (stages, f, patch) => tryList(stages, { ...f, ...patch }).length;
+const tryOn = f => !!(f.age || f.aims.length || f.where || f.bare || f.quick);
+/* When nothing fits: the smallest changes that do give something. First let go of one practical filter, then the nearest age, then another purpose at this age, and last everything. */
+function tryNear(stages, f) { const out = [], L = live(stages), add = (kind, patch, more = {}) => { const n = tryCount(stages, f, patch); if (n) out.push({ kind, patch, n, ...more }); return n; };
+  const loose = [f.quick && ['quick', { quick: 0 }], f.bare && ['bare', { bare: 0 }], f.where && ['where', { where: '' }]].filter(Boolean);
+  for (const [k, patch] of loose) add(k, patch);
+  if (loose.length > 1 && !out.length) add('plain', { quick: 0, bare: 0, where: '' });
+  if (f.age) { const i = L.findIndex(s => s.id === f.age); L.map((s, j) => [s, Math.abs(j - i)]).filter(x => x[1]).sort((a, b) => a[1] - b[1]).forEach(([s]) => add('age', { age: s.id }, { stage: s.id })); }
+  if (f.aims.length) AIMS.filter(a => !f.aims.includes(a.id)).map(a => ({ a, n: tryCount(stages, f, { aims: [a.id] }) })).filter(x => x.n).sort((x, y) => y.n - x.n).slice(0, 2).forEach(x => out.push({ kind: 'aim', patch: { aims: [x.a.id] }, n: x.n, aim: x.a.id }));
+  if (!out.length) add('all', tryBlank());
+  return out.slice(0, 5); }
+
+const LB = { AIMS, AIM, WHERE, QUICK, tryBlank, tryClean, tryFits, tryList, tryCount, tryOn, tryNear, deck, round, sceneErr, figErr, FIGS, DAYC, findIndex, findTerms, findRe, search, ALIAS, WHO, TOPICS, TOPIC, TOYS, MONTH, iso, date, age, stageAt, lms, valOf, zOf, pctOf, Z, LINES, band, LIMIT, measureOk, nightHours, sleepHours, dayRules, clock, live, trail, PASS, isDone, nextUp, progress, stagePct, RANKS, rank, stars, rng, shuffle, pairErr, validate };
 root.LB = LB; if (typeof module !== 'undefined') module.exports = LB;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

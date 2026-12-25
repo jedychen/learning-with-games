@@ -292,3 +292,42 @@ test('chart of lives: its styles keep to themselves', () => {
   /* the two names that were bent keep their own rules */
   assert.ok(/\.seg \{ display: flex; border: 1px solid var\(--line\); \}/.test(rest), 'the settings switch'); assert.ok(!/(^|[\s}])\.gl \{/.test(css), 'glossary text is left unstyled');
 });
+
+/* ---------- from one story to the next ---------- */
+test('storybook: next and previous follow the list the story was opened from', () => {
+  const S = P.STORIES, ids = l => l.map(x => x.id).join();
+  /* every story, in the order the home page starts in */
+  assert.strictEqual(ids(P.storyList()), ids(S)); assert.strictEqual(ids(P.storyList('nowhere')), ids(S)); assert.strictEqual(P.nextStory({}).id, S[0].id);
+  const walk = (first, trad) => { const out = []; for (let n = P.storyNav(first, trad, {}); n; n = n.next ? P.storyNav(n.next.id, trad, {}) : null) { const id = out.length ? out[out.length - 1].next.id : first; out.push({ id, ...n }); assert.ok(out.length <= S.length); } return out; };
+  const whole = walk(S[0].id, ''); assert.strictEqual(whole.map(x => x.id).join(), ids(S)); assert.strictEqual(whole[0].prev, null); assert.strictEqual(whole[whole.length - 1].next, null);
+  whole.forEach((n, k) => { assert.strictEqual(n.at, k); assert.strictEqual(n.n, S.length); assert.strictEqual(n.trad, ''); if (k) assert.strictEqual(n.prev.id, S[k - 1].id); });
+  /* one tradition: the same order, never leaving it; together the traditions hold every story once */
+  let sum = 0; for (const trad of Object.keys(P.TRADS)) { const list = P.storyList(trad); sum += list.length; assert.ok(list.length >= 2, trad); assert.ok(list.every(x => P.t(x.by).trad === trad));
+    assert.strictEqual(ids(list), ids(S.filter(x => P.t(x.by).trad === trad))); const w = walk(list[0].id, trad); assert.strictEqual(w.map(x => x.id).join(), ids(list)); assert.ok(w.every(n => n.trad === trad && n.n === list.length)); }
+  assert.strictEqual(sum, S.length);
+  /* a story that is not in the list named falls back on every story; an unknown story has no place */
+  const greek = P.storyList('greek')[0], n0 = P.storyNav(greek.id, 'china', {}); assert.strictEqual(n0.trad, ''); assert.strictEqual(n0.n, S.length); assert.strictEqual(P.storyNav('no-such-story', '', {}), null);
+  /* the end of a list: a story not read yet, from the list first, then from anywhere; nothing once all are read */
+  const china = P.storyList('china'), endC = china[china.length - 1].id, all = Object.fromEntries(S.map(x => [x.id, 1])), readC = Object.fromEntries(china.map(x => [x.id, 1]));
+  assert.strictEqual(P.storyNav(endC, 'china', {}).unread.id, china[0].id); assert.strictEqual(P.storyNav(endC, 'china', { [china[0].id]: 1 }).unread.id, china[1].id);
+  const out = P.storyNav(endC, 'china', readC).unread; assert.ok(out && P.t(out.by).trad !== 'china' && out.id === S.find(x => !readC[x.id]).id);
+  assert.strictEqual(P.storyNav(endC, 'china', all).unread, null); assert.strictEqual(P.storyNav(S[S.length - 1].id, '', all).unread, null); assert.strictEqual(P.storyNav(S[S.length - 1].id, '', {}).unread.id, S[0].id);
+  assert.strictEqual(P.storyNav(S[3].id, '', {}).unread, null, 'only the last story looks for an unread one'); assert.notStrictEqual(P.storyNav(endC, 'china', { [endC]: 0 }).unread.id, endC);
+});
+test('story page: the way on is drawn, keeps its own names, and nothing else writes over it', () => {
+  const app = src('app.js'), css = src('style.css'), a = app.indexOf('SCREENS.story = '), b = app.indexOf('function play(k)'); assert.ok(a > 0 && b > a); const page = app.slice(a, b);
+  /* the page's bottom line and top bar are found by their place, never as "the first footer" or "the first header":
+     the story's own footer comes first on its page, and its buttons were once wiped out that way */
+  for (const f of ['app.js', 'play.js', 'drills.js', 'labs.js', 'ask.js']) assert.ok(!/\$\(\s*['"`](footer|header|nav|main p|article)['"`]/.test(src(f)), f + ' looks up a bare footer or header');
+  assert.ok(app.includes("$('#app > footer').innerHTML") && app.includes("$('#app > header').innerHTML"));
+  assert.ok(/<footer class="pgfoot"><div class="stn" role="navigation"/.test(page) && /<button class="stnnext" data-st="\$\{to\.id\}">/.test(page) && /<button class="stnprev" data-st="\$\{prev\.id\}">/.test(page) && /id="stnall"/.test(page) && /class="stnstep" data-st=/.test(page));
+  assert.ok(/\$\('#stnall'\)\.onclick = \(\) => go\('lib', 'stories'\)/.test(page), 'once all is read the end leads to the list'); assert.ok(/P\.storyNav\(id, stScope, M\.read\)/.test(page));
+  assert.ok(/esc\(L\(to\.t\)\)/.test(page) && /V\.short\(P\.t\(to\.by\), M\.lang\)/.test(page), 'the way on names the story and its thinker');
+  assert.ok(/function stKey\(e\) \{ if \(view !== 'story' \|\| e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.shiftKey/.test(page) && app.includes('if (DR.key(e) || stKey(e)) e.preventDefault();'));
+  assert.ok(app.includes("if (v === 'story' && view !== 'story' && !o.back) stScope = view === 'lib' && PL.tab === 'stories' ? PL.trad : '';"), 'the list is chosen when a story is opened, and kept while pages turn');
+  /* names: everything of the way on starts with stn; no other screen uses such a name, and each one used has a style */
+  const used = new Set(); for (const m of page.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/)) if (/^stn/.test(c)) used.add(c); assert.ok(used.size >= 9 && used.has('stnnext') && used.has('stnprev'));
+  const rest = [app.slice(0, a), app.slice(b), src('play.js'), src('drills.js'), src('labs.js'), src('ask.js'), src('view.js')].join('\n'); assert.ok(!/["' .]stn[a-z]*["' ]/.test(rest), 'another screen uses a name of the story page');
+  const styled = new Set((css.match(/\.stn[a-z]*/g) || []).map(c => c.slice(1))); for (const c of used) assert.ok(styled.has(c), 'no style for ' + c); for (const c of styled) assert.ok(used.has(c), 'a style for a name the page does not use: ' + c);
+  for (const k of ['stnPrev', 'stnPos', 'storyNoIn', 'stnEndUnread', 'stnAllRead', 'stnAgain', 'stnLabel', 'stnKeys', 'nextStory']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], k); assert.ok(!TEXT.ui.bookEnd);
+});

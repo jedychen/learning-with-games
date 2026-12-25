@@ -116,6 +116,7 @@ T.fact = (q, lang) => { const H = root.HISTORY; if (q.kind === 'aa') return f(['
   if (q.kind === 'scheme') return f(['The hues are {0}.', '这些颜色的色相是{0}。'][lang], [q.hues.map(h => h + '°').join(lang ? '、' : ', ')]);
   if (q.kind === 'font') return ['The sample is set in one of your system\'s typefaces of this family.', '示例使用的是你系统中这一类别的字体。'][lang];
   if (q.kind === 'same') return q.a === 'yes' ? f(['Both squares are {0}. Their surroundings make them look different.', '两个方块都是{0}。周围的颜色让它们看起来不同。'][lang], [q.c1]) : f(['The squares are {0} and {1}: a difference of {2}.', '两个方块分别是{0}和{1}，差别值为{2}。'][lang], [q.c1, q.c2, q.dE.toFixed(1)]);
+  if (q.kind === 'swiss') return f(['Five of the six habits are on. The missing one is: {0}.', '六个习惯里有五个在起作用。缺少的是：{0}。'][lang], [T.ui['sw_' + q.a][lang]]);
   const e = H.ERAS.find(x => x.style === q.a); return f(['This page is drawn in the manner of: {0}.', '这个页面是按照以下时期的手法绘制的：{0}。'][lang], [e.n[lang]]); };
 T.fontWords = [['Hamburger', 'Typography', 'Quick brown fox', 'Design & Form', 'Ragged right', 'Minimum 123'], ['Design 设计 2024', 'Type 字体排印 123', 'Grid 网格系统 45', 'Form 形式与功能 6', 'Swiss 瑞士风格 78', 'Color 色彩理论 90']];
 T.fontName = { sans: ['Sans', '黑体'], serif: ['Serif', '宋体'], slab: ['Slab', '粗衬线'], mono: ['Mono', '等宽'], script: ['Script', '手写'], display: ['Display', '标题体'] };
@@ -172,5 +173,23 @@ Object.assign(T.ui, {
 });
 T.ui.keysTip = ['Arrow keys nudge by 1, with Shift by 8. Dragging snaps to other elements, the margin and the grid. Drag the blue corner to resize.', '方向键每次移动1，按住Shift每次移动8。拖动时会吸附到其他元素、页边距和网格。拖动蓝色角点可以缩放。'];
 T.opt.aa2 = { pass: ['Yes, it passes', '是，合格'], fail: ['No, it fails', '否，不合格'] };
+/* ---------- the lessons ---------- */
+Object.assign(T.ui, {
+ lsTab: ['Lessons', '课程'], lsH: ['Lessons', '课程'], lsP: ['One lesson for every topic the game tests. Each is a short deck of pictures: the principle, how it works, why it matters, where you can see it in the real world, and what to look for. Then test yourself.', '游戏测验的每个主题都有一课。每一课是一小叠图片：原则是什么、怎样起作用、为什么重要、在现实世界里哪里能看到、测验时看什么。读完就可以自测。'],
+ lsCount: ['{0} of {1} lessons read', '已读{0}/{1}课'], lsK: ['Lesson', '课程'], lsRead: ['Read the lesson', '阅读这一课'], lsAgain: ['Read again', '重新阅读'], lsCont: ['Continue reading', '继续阅读'], lsTest: ['Test yourself', '开始自测'], lsSkip: ['Skip the lesson', '跳过这一课'],
+ lsSkipP: ['Know this already? You can go straight to the test, and open the lesson later from the test.', '已经会了？可以直接开始测验，之后在测验里随时可以打开这一课。'], lsBack: ['Back', '返回'], lsBackQ: ['Back to the question', '回到题目'], lsBackR: ['Back to the result', '回到结果'], lsBackB: ['Back to the list', '回到列表'], lsPrev: ['Previous', '上一页'], lsNext: ['Next', '下一页'],
+ lsOf: ['{0} / {1}', '{0} / {1}'], lsMin: ['about {0} min', '约{0}分钟'], lsPlates: ['{0} pictures', '{0}张图'], lsDone: ['Read', '已读'], lsAt: ['{0} of {1} read', '已读{0}/{1}页'], lsNew: ['Not read yet', '还没读'],
+ p_idea: ['The principle', '原则'], p_how: ['How it works', '怎样起作用'], p_why: ['Why it matters', '为什么重要'], p_real: ['In the real world', '现实世界里'], p_miss: ['Common mistakes', '常见错误'], p_look: ['What to look for', '看什么'],
+ lsStd: ['The standard the test uses', '测验采用的标准'], lsWeak: ['Weaker', '较差'], lsStrong: ['Stronger', '较好'], lsSquint: ['Squint', '眯眼看'], lsGrid: ['Show the grid', '显示网格'], lsTouch: ['Try it', '动手试试'],
+ lsBriefH: ['Before this test', '测验之前'], lsBriefP: ['This test draws on {0} lessons. Read the ones that are new to you, or start right away.', '这次测验涉及{0}课的内容。读一读你还不熟悉的，或者直接开始。'], lsBriefGo: ['Start the test', '开始测验'],
+ lsHereH: ['Lessons for this test', '这次测验涉及的课程'], lsHereP: ['This question can come from any of these lessons. Open one, and you come back to the same question.', '这道题可能出自下面任何一课。打开其中一课，读完会回到同一道题。'],
+ lsGot: ['Lesson read', '读完一课'], lsReview: ['What to review', '需要复习的地方'], lsReviewP: ['Each line opens the part of the lesson that explains it, and brings you back here.', '每一行都会打开讲解它的那一页课程，读完再回到这里。'], lsGoto: ['Lesson: {0}', '课程：{0}'], lsQn: ['Question {0}', '第{0}题'],
+ lsNextL: ['Next lesson: {0}', '下一课：{0}'], toLessons: ['All lessons', '全部课程'], sLessons: ['lessons read', '已读课程'], lsFirstH: ['Lessons for this job', '这个任务的课程'], lsMany: ['{0} lessons: {1}', '{0}课：{1}'], lsOpen: ['Lesson', '课程'], lsShow: ['Show them', '查看'], lsJobP: ['This job draws on {0} lessons. Read the ones that are new to you.', '这个任务涉及{0}课的内容。读一读你还不熟悉的。'],
+ lsProve: ['Bring them together', '把它们放到一起'], lsOther: ['Another pair', '换一对'], lsSameY: ['They are the same colour.', '它们是同一种颜色。'], lsSameN: ['They are two different colours.', '它们是两种不同的颜色。'], lsBase: ['Base hue', '基础色相'], lsHex: ['This colour', '这个颜色'],
+ lsPause: ['The clock is paused while you read.', '阅读的时候，计时会暂停。'], lsInTest: ['Lessons', '课程'],
+ k_quiz_swiss: ['Which habit is missing?', '缺了哪个习惯？'], d_quiz_swiss: ['A poster with five of the six Swiss habits. Name the one that is missing.', '一张具备六个瑞士风格习惯中五个的海报。说出缺少的那一个。'], n_quiz_swiss: ['Check the six in order: letters, edge, sizes, colours, frame, grid.', '按顺序检查这六项：字母、边线、字号、颜色、边框、网格。'],
+ q_swiss: ['Which Swiss habit is missing here?', '这里缺少哪个瑞士风格的习惯？'], swFull: ['With all six', '六个齐全'], swMiss: ['One missing', '缺少一个'],
+ b_lessons: ['Well read', '博览'], bd_lessons: ['Read every lesson to the end.', '把每一课都读完。'], b_lesson1: ['First lesson', '第一课'], bd_lesson1: ['Read one lesson to the end.', '读完一课。']
+});
 root.TEXT = T; if (typeof module !== 'undefined') module.exports = T;
 })(globalThis);

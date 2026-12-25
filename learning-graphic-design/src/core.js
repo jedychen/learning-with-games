@@ -163,6 +163,8 @@ G.QUIZ = {
     return { kind: 'same', a: same ? 'yes' : 'no', opts: ['yes', 'no'], c1, c2, s1: R() < .5 ? dark : far, s2: 0, dE: G.dE(c1, c2), far, dark }; },
   /* which movement does this poster belong to? */
   era(R) { const a = pick(R, G.ERAS); return { kind: 'era', a, opts: G.shuffle(R, [a, ...G.shuffle(R, G.ERAS.filter(e => e !== a)).slice(0, 3)]), seed: Math.floor(R() * 2 ** 31) + 1 }; },
+  /* which of the six Swiss habits is missing from this poster? 'grid' is offered as a wrong answer only where the rest of the page still sits on the grid */
+  swiss(R) { const a = pick(R, G.SWISS), onGrid = ['type', 'scale', 'colour'].includes(a), keep = G.shuffle(R, G.SWISS.filter(k => k !== a && (onGrid || k !== 'grid'))).slice(0, 3); return { kind: 'swiss', a, opts: G.SWISS.filter(k => k === a || keep.includes(k)) }; },
   /* which family does this typeface belong to? */
   font(R) { const a = pick(R, ['serif', 'sans', 'mono', 'script']); return { kind: 'font', a, opts: ['serif', 'sans', 'mono', 'script'], weight: a === 'script' ? 400 : pick(R, [400, 700]), word: Math.floor(R() * 6) }; }
 };

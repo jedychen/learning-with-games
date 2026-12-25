@@ -14,5 +14,7 @@ const LBL_STAGES = [
     will: [['Friends, sharing and taking turns', '朋友、分享和轮流'], ['Stories, drawing and getting ready for school', '故事、画画和入学准备'], ['Fears, bad dreams and telling the truth', '害怕、噩梦和说真话'], ['Food, teeth and sleep for a growing child', '长大以后的吃饭、牙齿和睡眠'], ['Screens, and how much is enough', '屏幕，以及看多少合适'], ['Road, water and playground safety', '马路、水边和游乐场的安全']] },
 ];
 function LBL_STAGE(id, content) { const s = LBL_STAGES.find(x => x.id === id); if (!s) throw new Error('no such age: ' + id); delete s.will; Object.assign(s, content, { soon: false }); }
-if (typeof globalThis !== 'undefined') { globalThis.LBL_STAGES = LBL_STAGES; globalThis.LBL_STAGE = LBL_STAGE; }
+/* More things to try with her live in src/try-<id>.js, which calls LBL_TRY('<id>', [ ...activities ]). They join the age's own list. */
+function LBL_TRY(id, list) { const s = LBL_STAGES.find(x => x.id === id); if (!s || s.soon) throw new Error('no such written age: ' + id); s.dos.push(...list); }
+if (typeof globalThis !== 'undefined') { globalThis.LBL_STAGES = LBL_STAGES; globalThis.LBL_STAGE = LBL_STAGE; globalThis.LBL_TRY = LBL_TRY; }
 if (typeof module !== 'undefined') module.exports = LBL_STAGES;

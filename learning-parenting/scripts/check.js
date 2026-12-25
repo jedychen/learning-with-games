@@ -5,6 +5,7 @@ const fs = require('fs'), path = require('path'), src = path.join(__dirname, '..
 const LB = require(path.join(src, 'core.js'));
 const STAGES = require(path.join(src, 'stages.js'));
 for (const f of fs.readdirSync(src).filter(f => /^stage-.+\.js$/.test(f)).sort()) require(path.join(src, f));
+for (const f of fs.readdirSync(src).filter(f => /^try-.+\.js$/.test(f)).sort()) require(path.join(src, f));
 const SOURCES = require(path.join(src, 'sources.js'));
 for (const f of fs.readdirSync(src).filter(f => /^sources-.+\.js$/.test(f)).sort()) require(path.join(src, f));
 const CALLS = require(path.join(src, 'calls.js'));

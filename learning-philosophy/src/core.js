@@ -154,6 +154,13 @@ P.STORIES = [...SW1, ...SW2, ...SEA].filter(x => tById[x.by]).map((x, i) => [x, 
 const stById = Object.fromEntries(P.STORIES.map(x => [x.id, x]));
 P.story = id => stById[id]; P.storiesOf = tid => P.STORIES.filter(x => x.by === tid);
 P.nextStory = (read, after) => { const L = P.STORIES, from = after ? L.findIndex(x => x.id === after) + 1 : 0; for (let k = 0; k < L.length; k++) { const x = L[(from + k) % L.length]; if (!read || !read[x.id]) return x; } return null; };
+/* the list a story is read in: every story, or the stories of one tradition (what the Library shows under a filter), in the same order */
+P.storyList = trad => (trad && P.TRADS[trad] ? P.STORIES.filter(x => tById[x.by].trad === trad) : P.STORIES);
+/* where a story stands in its list: the one before and the one after. On the last one there is no next;
+   'unread' is then the first story not read yet, looked for in the list first and then among all stories (null once all are read). */
+P.storyNav = (id, trad, read) => { let list = P.storyList(trad), at = list.findIndex(x => x.id === id); if (at < 0) { trad = ''; list = P.STORIES; at = list.findIndex(x => x.id === id); } if (at < 0) return null;
+  const open = x => x.id !== id && !(read && read[x.id]), next = list[at + 1] || null;
+  return { trad: list === P.STORIES ? '' : trad, n: list.length, at, prev: list[at - 1] || null, next, unread: next ? null : list.find(open) || P.STORIES.find(open) || null }; };
 P.storyOfDay = day => (P.STORIES.length ? P.STORIES[(Math.floor(day / 10000) * 372 + (Math.floor(day / 100) % 100) * 31 + day % 100) * 7 % P.STORIES.length] : null);
 /* a stored question comes back with its options in a new order */
 P.reshuffle = (q, seed) => { const R = P.rng(seed), right = q.opts[q.a], opts = q.k === 'valid' ? q.opts.slice() : R.shuffle(q.opts); const c = { ...q, opts, a: opts.indexOf(right) }; delete c.r; return c; };

@@ -215,3 +215,23 @@ svg.pc-v{display:block;width:100%;height:100%}.pc-v *{stroke-linecap:round;strok
 .lsws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}.lsw{background:var(--card);border-radius:14px;padding:12px 15px;text-align:left;display:block;font-weight:400;box-shadow:0 3px 0 var(--line)}.lsw:hover{background:var(--tint)}.lsw b{display:block;font:700 19px/1.2 var(--disp)}.lsw span{display:block;color:var(--mut);font-size:14.5px;line-height:1.4;margin-top:3px}
 .lsdeep{margin-top:18px;background:var(--card);border-radius:18px;padding:4px 20px}.lsdeep>summary{cursor:pointer;padding:14px 0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.lsdeep>summary b{font:700 21px/1.2 var(--disp)}.lsdeep .lsn-2{margin:0 0 16px}.lsdeep .panel{background:var(--tint)}.lsn>.panel{margin-top:18px}
 @media(max-width:860px){.lsh{grid-template-columns:1fr;padding:16px}.lsh h1{font-size:32px}.lsone{font-size:20px}.lss,.lss.n2{grid-template-columns:1fr}.lsx2{grid-template-columns:1fr}.lsx .fig{height:270px}.lsp.big{width:92px;height:69px}.lsm{padding:12px 14px;gap:12px}}
+/* what a question shows: the pane switch of the desk on a narrow screen, and room for three panes in a case */
+.pnb{display:none}
+@media(max-width:860px){.pnb{display:inline-flex;align-items:center;min-height:40px;padding:0 11px;font-weight:600}.duel.p3{grid-template-rows:auto minmax(320px,1fr) auto}.duel.p3 .rbody{max-height:44dvh}}
+/* lessons: parts of the page, worked and failed examples, marking rules, test yourself, and the lesson button used on test screens */
+.lsn [id^="ls-"]{scroll-margin-top:72px}
+.lsj{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 2px}.lsj b{font-size:14px;color:var(--mut);font-weight:600;margin-right:2px}.lsj .btn{font-weight:400;min-height:40px;padding:5px 11px;font-size:14.5px}
+.lsr{display:flex;gap:8px;align-items:flex-start;font-weight:600;line-height:1.4;margin:6px 0 8px;padding:9px 11px;border-radius:12px;background:var(--tint)}.lsr .ic{width:20px;height:20px;margin-top:1px}.lsr.y{color:var(--green)}.lsr.n{color:#C2410C}.lsr span{color:var(--ink)}
+.lsx .chk li{font-size:14.5px;padding:5px 0}.lsx .ana h3,.lsx #lsc>h3{font-size:17px}
+.lsc0::before,.lsc1::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}.lsc1::before{background:#C2410C}
+.lsug{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}.lsn .lsu h3{font-size:19px;margin:0 0 6px}.lsu h4{font-size:15px;color:var(--mut);margin:12px 0 0}.lsn .lsu .rl h3{font-size:16.5px;margin:10px 0 2px}
+.lsul{padding-left:18px;margin:6px 0 0}.lsul li{font-size:15.5px;line-height:1.5;margin:6px 0}
+.lsq p+p{margin-top:10px}
+.lsy{margin-top:18px;border:2px solid var(--coin)}.lsy #lsgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:520px;min-height:56px;font-size:19px;margin-top:12px;white-space:normal;line-height:1.2}
+.lsok{display:inline-flex;align-items:center;gap:3px;color:var(--green);font:600 13px/1 var(--body);text-transform:none;letter-spacing:0;margin-left:8px;vertical-align:middle}.lsok[hidden]{display:none}.lsok .ic{width:15px;height:15px}
+.lsn-k i .lsok{display:flex;margin:0 0 4px;justify-content:flex-end}
+.lshi{outline:3px solid var(--coin);outline-offset:6px;border-radius:14px}
+.btn.lsl,.duel .rbody>.btn.lsl{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:15.5px;font-weight:400;white-space:normal;text-align:left;line-height:1.25}.lsl .ic{width:18px;height:18px}
+.panel>.btn.lsl,.cards+.btn.lsl,.task .btn.lsl{margin-top:12px}
+@media(max-width:860px){.lsug{grid-template-columns:1fr}.lsy #lsgo{font-size:17px}}
+.lsan.ana{background:none;padding:0;margin-top:4px;border-radius:0}.lsan.ana h3{font-size:17px;margin:8px 0 4px}
