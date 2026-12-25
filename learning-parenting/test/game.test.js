@@ -216,7 +216,7 @@ test('the quick round deals picture cards that belong clearly on one side', () =
 test('a progress code carries one game, and only that game, to another browser', async () => {
   const store = init => { const m = new Map(Object.entries(init || {})); return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }, keys: () => [...m.keys()].sort() }; };
   const mine = JSON.stringify({ v: 1, xp: 40, mom: { 'm8-a': 2 }, fav: { 'mom:m8-a': { at: 1, note: '记一笔 note' } } }), a = store({ 'little-by-little': mine, 'lwg:learning-parenting': '{"v":1}', 'square-one': '{"x":1}', other: 'private' });
-  assert.deepEqual(CODE.GAMES['learning-parenting'].keys, ['little-by-little']); assert.deepEqual(Object.keys(CODE.GAMES).sort(), ['learning-graphic-design', 'learning-linear-algebra', 'learning-parenting', 'learning-philosophy', 'learning-stock']);
+  assert.deepEqual(CODE.GAMES['learning-parenting'].keys, ['little-by-little']); assert.deepEqual(Object.keys(CODE.GAMES).sort(), ['learning-graphic-design', 'learning-linear-algebra', 'learning-logo-design', 'learning-parenting', 'learning-philosophy', 'learning-stock']);
   const code = await CODE.make(['learning-parenting'], a); assert.match(code, /^LWG[01]-[A-Za-z0-9_-]+-[A-Za-z0-9]{4}$/); assert.ok(!code.includes('private'));
   const r = await CODE.read(`  ${code.slice(0, 40)}\n${code.slice(40)} `); assert.ok(r.ok, 'spaces and line breaks from a chat app do no harm'); assert.deepEqual(r.games, ['learning-parenting']);
   const b = store({ 'square-one': '{"keep":1}', 'little-by-little': '{"old":1}' }); assert.deepEqual(CODE.apply(r, ['learning-parenting'], b), ['learning-parenting']);

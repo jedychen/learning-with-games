@@ -17,7 +17,8 @@ const GAMES = {
   'learning-graphic-design': { keys: ['good-eye'], n: ['Good Eye', '好眼力'] },
   'learning-philosophy': { keys: ['think-again'], n: ['Think Again', '三思'] },
   'learning-linear-algebra': { keys: ['square-one'], n: ['Square One', '从一格开始'] },
-  'learning-parenting': { keys: ['little-by-little'], n: ['Little by Little', '慢慢长大'] }
+  'learning-parenting': { keys: ['little-by-little'], n: ['Little by Little', '慢慢长大'] },
+  'learning-logo-design': { keys: ['make-your-mark'], n: ['Make Your Mark', '金字招牌'] }
 };
 const keysOf = f => [...GAMES[f].keys, 'lwg:' + f], BACKUP = 'lwg-before-code';
 const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };

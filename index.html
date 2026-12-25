@@ -74,6 +74,10 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .kid { --c-bg: #FFF7EE; --c-fg: #3A2E2A; --c-mut: #6F5F58; --c-line: #EBDDCD; --c-acc: #C4452A; --c-on: #FFFFFF; --c-r: 999px; border-radius: 22px; }
 .kid h2 { font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Arial Rounded MT Bold", "PingFang SC", sans-serif; font-weight: 800; letter-spacing: -.01em; }
 .kid .tags li { background: #FDF0CF; border-color: transparent; color: #6B4B00; }
+/* 06 the logo and brand game: a printer's proof on a grey pasteboard */
+.mark { --c-bg: #FFFFFF; --c-fg: #16181D; --c-mut: #5B616B; --c-line: #C9CDD3; --c-acc: #C40064; --c-on: #FFFFFF; --c-r: 999px; border-radius: 0; }
+.mark h2 { font-family: Futura, "Century Gothic", "Avenir Next", "Trebuchet MS", "PingFang SC", sans-serif; font-weight: 700; letter-spacing: -.01em; }
+.mark .no, .mark .tags li { font-family: ui-monospace, Menlo, Consolas, "PingFang SC", monospace; } .mark .tags li { font-size: 12px; letter-spacing: .02em; border-radius: 0; border-style: dashed; }
 /* five or six games sit three to a row, so the last row is never one card alone */
 @media (min-width: 1181px) { .shelf.n5, .shelf.n6 { grid-template-columns: repeat(3, 1fr); } }
 footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--mut); font-size: 14px; }
@@ -101,6 +105,7 @@ footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--m
     <a href="learning-philosophy/index.html">Think Again · 三思</a>
     <a href="learning-linear-algebra/index.html">Square One · 从一格开始</a>
     <a href="learning-parenting/index.html">Little by Little · 慢慢长大</a>
+    <a href="learning-logo-design/index.html">Make Your Mark · 金字招牌</a>
   </main>
   <footer id="foot"></footer>
 </div>
@@ -126,7 +131,8 @@ const GAMES = {
   'learning-graphic-design': { keys: ['good-eye'], n: ['Good Eye', '好眼力'] },
   'learning-philosophy': { keys: ['think-again'], n: ['Think Again', '三思'] },
   'learning-linear-algebra': { keys: ['square-one'], n: ['Square One', '从一格开始'] },
-  'learning-parenting': { keys: ['little-by-little'], n: ['Little by Little', '慢慢长大'] }
+  'learning-parenting': { keys: ['little-by-little'], n: ['Little by Little', '慢慢长大'] },
+  'learning-logo-design': { keys: ['make-your-mark'], n: ['Make Your Mark', '金字招牌'] }
 };
 const keysOf = f => [...GAMES[f].keys, 'lwg:' + f], BACKUP = 'lwg-before-code';
 const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
@@ -252,6 +258,15 @@ const ART = {
     <circle cx="156" cy="71" r="2.6" fill="#3A2E2A"/><circle cx="172" cy="71" r="2.6" fill="#3A2E2A"/><circle cx="149" cy="78" r="4" fill="#F2A28C" opacity=".7"/><circle cx="179" cy="78" r="4" fill="#F2A28C" opacity=".7"/><path d="M158 79Q164 85 170 79" stroke="#3A2E2A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
     <circle cx="220" cy="126" r="12" fill="#E2603F"/><path d="M208.5 123Q220 130 231.5 123" stroke="#FFF1DF" stroke-width="3" fill="none"/>
     <rect y="150" width="320" height="20" fill="#F5B93A"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${8 + i * 15.2} 150v${i % 4 ? 6 : 11}" stroke="#3A2E2A" stroke-width="1.6"/>`).join('')}${[0, 1, 2, 3, 4, 5].map(n => `<text x="${12 + n * 60.8}" y="167" font-family="ui-rounded, Arial Rounded MT Bold, Arial, sans-serif" font-size="9" font-weight="800" fill="#3A2E2A">${n}</text>`).join('')}</svg>`,
+  /* 06 the logo and brand game: a printer's proof on a pasteboard. The mark is this game's own invention. */
+  mark: `<svg viewBox="0 0 320 180" role="img" aria-hidden="true"><rect width="320" height="180" fill="#E9EAEC"/><rect x="26" y="22" width="268" height="136" fill="#FFFFFF"/>
+    <path d="M14 22h8M26 10v8M298 22h8M294 10v8M14 158h8M26 162v8M298 158h8M294 162v8" stroke="#16181D" stroke-width="1.2"/>
+    <g stroke="#0092C7" stroke-width="1" fill="none"><circle cx="104" cy="90" r="46"/><path d="M48 90H160M104 34V146M58 44H150M58 136H150" stroke-dasharray="3 3"/></g>
+    <path d="M104 50C128 62 136 86 126 108C120 122 104 130 104 130C104 130 88 122 82 108C72 86 80 62 104 50Z" fill="#D6006F"/><path d="M104 72V130" stroke="#FFFFFF" stroke-width="6"/>
+    <g fill="#16181D"><rect x="176" y="62" width="86" height="12"/><rect x="176" y="82" width="58" height="12"/></g><g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="9" font-weight="700" fill="#5B616B" letter-spacing="1.2"><text x="176" y="110">16 PX</text><text x="176" y="124">1 INK</text><text x="226" y="110">7 SHAPES</text><text x="226" y="124">3 COLOURS</text></g>
+    <g>${['#0092C7', '#D6006F', '#FFD400', '#16181D'].map((c, i) => `<rect x="${176 + i * 22}" y="38" width="22" height="8" fill="${c}"/>`).join('')}</g>
+    <g transform="rotate(-7 254 144)" fill="none" stroke="#1A7F4B" stroke-width="2"><rect x="222" y="134" width="64" height="19" rx="3"/><path d="M233 143l5 5l9-10" stroke-linecap="round" stroke-linejoin="round"/><path d="M254 140h24M254 147h17" stroke-linecap="round"/></g>
+    <g stroke="#16181D" stroke-width="1.2" fill="none"><circle cx="40" cy="146" r="5"/><path d="M32 146h16M40 138v16"/></g></svg>`,
 };
 const GAMES = [
   { k: 'stock', id: 'learning-stock', c: '#3F64E0', n: ['Turning Point', '拐点'], one: ['Read a price chart and find the moment a trend turns, on real US and China market data.', '用真实的美股和 A 股行情，学会看图，找出趋势转向的那一刻。'], tags: [['MACD · RSI · ATR', 'MACD · RSI · ATR'], ['Volume', '成交量'], ['Large orders', '大单'], ['Chart patterns', '形态结构']] },
@@ -259,6 +274,7 @@ const GAMES = [
   { k: 'phil', id: 'learning-philosophy', c: '#9A7016', n: ['Think Again', '三思'], one: ['A storybook of philosophy. Read what happened to each thinker of East and West, then see the idea that grew out of it.', '一本哲学故事书。先读东西方每位思想家经历了什么，再看由此生出的思想。'], tags: [['114 stories', '114 个故事'], ['57 thinkers', '57 位思想家'], ['Thought experiments', '思想实验'], ['East and West', '东方与西方'], ['Logic', '逻辑']] },
   { k: 'la', id: 'learning-linear-algebra', c: '#0E9F8A', n: ['Square One', '从一格开始'], one: ['Linear algebra you can see. Drag two arrows, watch the whole grid move, and find out what a matrix really does.', '看得见的线性代数。拖动两个箭头，看整张网格跟着变，弄明白矩阵到底做了什么。'], tags: [['Vectors', '向量'], ['Matrices', '矩阵'], ['Determinant', '行列式'], ['Equations', '方程组'], ['Eigenvectors', '特征向量']] },
   { k: 'kid', id: 'learning-parenting', c: '#F08A6E', n: ['Little by Little', '慢慢长大'], one: ['Raising a child from birth to five, body and mind. Step into the real moments of a day, choose what to do, then see what the WHO and the paediatric bodies advise.', '从出生到五岁，照顾一个孩子的身体和心智。走进一天里的真实时刻，选出你的做法，再看世卫组织和各国儿科机构怎么建议。'], tags: [['Feeding · sleep · safety', '吃 · 睡 · 安全'], ['Language · play · feelings', '语言 · 玩耍 · 情绪'], ['WHO growth chart', '世卫组织生长曲线'], ['When to call the doctor', '何时就医']] },
+  { k: 'mark', id: 'learning-logo-design', c: '#D6006F', n: ['Make Your Mark', '金字招牌'], one: ['Logo and brand design from scratch. Repair real faults in a mark, measure every choice, and build the brand book of a brand of your own, one signed page at a time.', '从零学标志和品牌设计。动手修好标志里的毛病，每个决定都用数字来量，再一页一页签出你自己品牌的品牌手册。'], tags: [['Marks that work at 16 px', '16 像素也立得住的标志'], ['Kerning · colour · grids', '字距 · 颜色 · 网格'], ['Brand strategy', '品牌策略'], ['Designers’ stories', '设计师的故事']] },
 ];
 const UI = { title: ['Learning with Games', '边玩边学'], h1: ['Learn it by playing it.', '边玩边学，从零开始。'], lead: ['Small games for learning a subject from scratch, in English or Chinese. Your progress in each one shows up here.', '几个从零学起的小游戏，有中文和英文。每个游戏学到哪里，这里都看得到。'],
   play: ['Start', '开始'], cont: ['Continue', '继续'], foot: ['Nothing to install and no account. Progress is kept in this browser only. To carry on in another browser or on another device, take a progress code with you.', '不用安装，也不用注册。进度只保存在这个浏览器里。想在另一个浏览器或另一台设备上接着学，带上进度码就行。'],

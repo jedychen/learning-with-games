@@ -62,7 +62,7 @@ LBL_TRY('8-12', [
   { id: 'd8-copy', topic: 'play', aims: ['dance', 'think', 'heart'], mins: 3, where: 'any', need: [],
     t: ['Copy cat: clap, wave, arms up', '学样子：拍手、挥手、举高高'],
     how: ['Do one clear action to a song or a chant: clap, wave, both arms up, pat your head. Then wait. When she copies any part of it, cheer and do it again. Then copy whatever she does.', '跟着一首歌或者一句顺口溜，做一个清楚的动作：拍手、挥手、双手举高、拍拍头。然后等一等。她只要学了一点点，就为她欢呼，再来一遍。接着换你来学她的动作。'],
-    builds: ['Watching, remembering and taking turns. Harvard\'s Center on the Developing Child says that when babies copy, they practise attention, working memory and self-control.', '看、记、轮流。哈佛大学儿童发展中心说，宝宝模仿的时候，是在练注意力、工作记忆和自控力。'],
+    builds: ['Watching, remembering and taking turns. Harvard\'s Center on the Developing Child says that when babies copy, they practise attention, working memory and self-control.', '她要看清动作、记住顺序，再和你轮流做。哈佛大学儿童发展中心说，宝宝模仿的时候，是在练注意力、工作记忆和自控力。'],
     stop: ['After a few rounds, or when she turns to something else. One action at a time.', '玩几轮，或者她转去玩别的了就停。一次只做一个动作。'],
     src: ['unicef-play', 'ty-harvard6', 'cdc-9'], pic: ['room', 'rug', 'adult:kneel:smile@100,164', 'baby:sit-up:yum@204,164', 'star@152,60'] },
   /* ---- sport: getting about ---- */
@@ -94,7 +94,7 @@ LBL_TRY('8-12', [
     once: ['Once she pulls herself up to stand and walks along furniture.', '等她能自己拉着站起来、扶着家具走了再做。'],
     t: ['Let her push a box across the floor', '让她推着纸箱在地上走'],
     how: ['Give her a big cardboard box with a few books in it for weight, or a sturdy push toy. Walk beside her on a clear floor. Skip the sit-in baby walker: it does not teach walking.', '给她一个大纸箱，里面放几本书压重，或者一个稳当的推行玩具。在收拾干净的地上陪她走。不要用坐进去的学步车：它教不会走路。'],
-    builds: ['Steps, with something to hold. CDC suggests boxes and push toys for practising walking and does not recommend baby walkers. AAP says walkers can delay walking and calls them a dangerous choice.', '有东西可扶的迈步。CDC 建议用纸箱和推行玩具练走路，不建议用学步车。AAP 说学步车会让走路变晚，并称它是“危险的选择”。'],
+    builds: ['Steps, with something to hold. CDC suggests boxes and push toys for practising walking and does not recommend baby walkers. AAP says walkers can delay walking and calls them a dangerous choice.', '练习扶着东西迈步。CDC 建议用纸箱和推行玩具练走路，不建议用学步车。AAP 说学步车会让走路变晚，并称它是“危险的选择”。'],
     stop: ['When she drops down to crawl. Keep away from steps and stairs, and weight the box so that it does not shoot forward.', '她蹲下去改成爬就停。离台阶和楼梯远一点，纸箱要压重，免得一下子冲出去。'],
     src: ['cdc-12', 'aap-walker', 'ty-hk-active'], pic: ['room', 'box@200,164,1.25', 'baby:stand-reach:yum@136,164', 'gran:stand:smile@56,164'] },
   { id: 'd8-grass', topic: 'move', aims: ['sport'], mins: 15, where: 'out', need: [['A mat or blanket', '一块垫子或毯子'], ['A sunhat', '一顶遮阳帽']],
@@ -120,6 +120,6 @@ LBL_TRY('8-12', [
     t: ['Go through her toys for small parts, strings and noise', '把她的玩具查一遍：小零件、绳子和音量'],
     how: ['Tip the toy basket out. Take away anything that could fit in her mouth, anything broken, toys meant for older children, loose ribbons and strings, and any toy whose button battery she could get at. Hold the noisy ones up to your own ear.', '把玩具筐倒出来。能塞进她嘴里的、坏了的、给大孩子玩的、带着松脱丝带或绳子的、纽扣电池她能抠出来的，都拿走。会响的玩具，放到你自己耳边听一听。'],
     builds: ['A toy basket she can explore on her own. AAP says every toy and part should be larger than her mouth, loud toys are best avoided, and loose ribbons or strings should come off.', '一筐她可以自己放心翻的玩具。AAP 说，每件玩具和每个零件都应该比她的嘴大，太响的玩具最好不要，松脱的丝带和绳子要取下来。'],
-    stop: ['This one is for you. Do it again after birthdays, festivals and visits, when new toys arrive.', '这件事是给你做的。过完生日、过完节、有人来做客带来新玩具之后，都再查一遍。'],
+    stop: ['This one is for you. Do it again after birthdays, festivals and visits, when new toys arrive.', '这一步由大人来做。过完生日、过完节、有人来做客带来新玩具之后，都再查一遍。'],
     src: ['ty-aap-toys', 'nhs-safety', 'cn-guide'], pic: ['room', 'toybox@214,164', 'adult:kneel:hmm@112,164', 'bear@162,166,.8', 'coin@262,168', 'no@262,112,.9'] },
 ]);

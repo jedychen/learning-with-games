@@ -9,6 +9,7 @@ Small bilingual (English / 中文) games for learning a subject from scratch. Ea
 | `learning-philosophy/` | Think Again · 三思 | Philosophy, East and West, ancient and modern |
 | `learning-linear-algebra/` | Square One · 从一格开始 | Linear algebra you can see: vectors, matrices, determinants, equations, eigenvectors |
 | `learning-parenting/` | Little by Little · 慢慢长大 | Raising a child from birth to five, body and mind: feeding, sleep, growth, safety, language, play, feelings. Filled in for 8 months to 2 years |
+| `learning-logo-design/` | Make Your Mark · 金字招牌 | Logo and brand design: what makes a mark work, form, lettering, colour, the logo family, then strategy, the identity system, applying it and protecting it. Ends in a brand book of your own |
 
 `index.html` at the top is the home page and the progress dashboard: one overall ring, a bar for each game, and on each card the percentage, the rank and when it was last played. It passes its language on (`?lang=en` or `?lang=zh`). Each game's top bar has an "All games" button that goes back to it (`../index.html`, in the game's current language), so the games expect to sit in a folder next to the home page. Each game has its own README, sources in `src/`, a build script and tests.
 

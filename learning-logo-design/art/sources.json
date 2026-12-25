@@ -1,0 +1,448 @@
+[
+ {
+  "id": "ibm1956",
+  "file": "ibm1956.svg",
+  "from": "IBM Logo 1956 1972.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:IBM_Logo_1956_1972.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "ibm1972",
+  "file": "ibm1972.svg",
+  "from": "IBM logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:IBM_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "registered sign left out",
+   "去掉了注册标记"
+  ]
+ },
+ {
+  "id": "fedex",
+  "file": "fedex.svg",
+  "from": "FedEx Corporation - 2016 Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:FedEx_Corporation_-_2016_Logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the word under the wordmark left out",
+   "去掉了字标下方的小字"
+  ]
+ },
+ {
+  "id": "nasa",
+  "file": "nasa.svg",
+  "from": "NASA Worm logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:NASA_Worm_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "britishrail",
+  "file": "britishrail.svg",
+  "from": "British Rail - Flame Red logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:British_Rail_-_Flame_Red_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "mastercard2016",
+  "file": "mastercard2016.svg",
+  "from": "Mastercard-logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mastercard-logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "mastercard2019",
+  "file": "mastercard2019.svg",
+  "from": "Mastercard 2019 logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mastercard_2019_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "hsbc",
+  "file": "hsbc.svg",
+  "from": "HSBC logo (2018).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:HSBC_logo_(2018).svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the symbol alone, without the letters",
+   "只取图形，不含字母"
+  ]
+ },
+ {
+  "id": "nike",
+  "file": "nike.svg",
+  "from": "Logo NIKE.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "cocacola",
+  "file": "cocacola.svg",
+  "from": "Coca-Cola logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coca-Cola_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "uniqlo_kana",
+  "file": "uniqlo_kana.svg",
+  "from": "Uniqlo logo Japanese.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Uniqlo_logo_Japanese.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the left half of the file",
+   "取文件的左半"
+  ]
+ },
+ {
+  "id": "uniqlo_latin",
+  "file": "uniqlo_latin.svg",
+  "from": "Uniqlo logo Japanese.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Uniqlo_logo_Japanese.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the right half of the file",
+   "取文件的右半"
+  ]
+ },
+ {
+  "id": "muji_latin",
+  "file": "muji_latin.svg",
+  "from": "MUJI logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:MUJI_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the upper line of the file",
+   "取文件的上一行"
+  ]
+ },
+ {
+  "id": "muji_kanji",
+  "file": "muji_kanji.svg",
+  "from": "MUJI logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:MUJI_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the lower line of the file",
+   "取文件的下一行"
+  ],
+  "part": true
+ },
+ {
+  "id": "gap1986",
+  "file": "gap1986.svg",
+  "from": "Gap logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gap_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "tokyo1964",
+  "file": "tokyo1964.svg",
+  "from": "Tokyo 1964 Summer Olympics logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tokyo_1964_Summer_Olympics_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "chinarailway",
+  "file": "chinarailway.svg",
+  "from": "China Railways.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:China_Railways.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "bankofchina",
+  "file": "bankofchina.svg",
+  "from": "Bank of China Holdings Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bank_of_China_Holdings_Logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the symbol alone, without the name",
+   "只取图形，不含名称"
+  ]
+ },
+ {
+  "id": "icbc",
+  "file": "icbc.svg",
+  "from": "ICBC China logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:ICBC_China_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the symbol alone, without the letters",
+   "只取图形，不含字母"
+  ]
+ },
+ {
+  "id": "next1986",
+  "file": "next1986.svg",
+  "from": "NeXT logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:NeXT_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "xiaomi2021",
+  "file": "xiaomi2021.svg",
+  "from": "Xiaomi logo (2021-).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Xiaomi_logo_(2021-).svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "bass",
+  "file": "bass.svg",
+  "from": "Bass logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bass_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "ilny",
+  "file": "ilny.svg",
+  "from": "I Love New York.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:I_Love_New_York.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "registered sign left out",
+   "去掉了注册标记"
+  ]
+ },
+ {
+  "id": "lufthansa",
+  "file": "lufthansa.svg",
+  "from": "Lufthansa Logo 2018 crane.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lufthansa_Logo_2018_crane.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "mitml2014",
+  "file": "mitml2014.svg",
+  "from": "MIT Media Lab logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:MIT_Media_Lab_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the symbol alone, without the words",
+   "只取图形，不含文字"
+  ]
+ },
+ {
+  "id": "tiffany_word",
+  "file": "tiffany_word.svg",
+  "from": "Tiffany Logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tiffany_Logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "part": true
+ },
+ {
+  "id": "muji",
+  "file": "muji.svg",
+  "from": "MUJI logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:MUJI_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "att1983",
+  "file": "att1983.svg",
+  "from": "AT&T logo 12-bar vertical lockup.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:AT%26T_logo_12-bar_vertical_lockup.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the globe alone, without the letters",
+   "只取地球图形，不含字母"
+  ]
+ },
+ {
+  "id": "tokyo2020_sano",
+  "file": "tokyo2020_sano.svg",
+  "from": "2020 Summer Olympics logo.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:2020_Summer_Olympics_logo.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true
+ },
+ {
+  "id": "tokyo2020_tokolo",
+  "file": "tokyo2020_tokolo.svg",
+  "from": "2020 Summer Olympics logo new.svg",
+  "page": "https://en.wikipedia.org/wiki/File:2020_Summer_Olympics_logo_new.svg",
+  "licence": "Fair use",
+  "at": "Wikipedia",
+  "free": false
+ },
+ {
+  "id": "starbucks2011",
+  "file": "starbucks2011.svg",
+  "from": "Starbucks Corporation Logo 2011.svg",
+  "page": "https://en.wikipedia.org/wiki/File:Starbucks_Corporation_Logo_2011.svg",
+  "licence": "Fair use",
+  "at": "Wikipedia",
+  "free": false,
+  "changed": [
+   "trade mark sign left out",
+   "去掉了商标标记"
+  ]
+ },
+ {
+  "id": "shell1971",
+  "file": "shell1971.svg",
+  "from": "Shell logo.svg",
+  "page": "https://en.wikipedia.org/wiki/File:Shell_logo.svg",
+  "licence": "Fair use",
+  "at": "Wikipedia",
+  "free": false
+ },
+ {
+  "id": "bibendum_later",
+  "file": "bibendum_later.svg",
+  "from": "Michelin (2017).svg",
+  "page": "https://en.wikipedia.org/wiki/File:Michelin_(2017).svg",
+  "licence": "Fair use",
+  "at": "Wikipedia",
+  "free": false
+ },
+ {
+  "id": "beijing2008bid",
+  "file": "beijing2008bid.svg",
+  "from": "Beijing 2008 Olympic bid logo.svg",
+  "page": "https://en.wikipedia.org/wiki/File:Beijing_2008_Olympic_bid_logo.svg",
+  "licence": "Fair use",
+  "at": "Wikipedia",
+  "free": false
+ },
+ {
+  "id": "gap2010",
+  "file": "gap2010.svg",
+  "from": "Gap logo in October 2010.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gap_logo_in_October_2010.svg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "changed": [
+   "the 174 steps of the blue blend thinned to 9",
+   "蓝色渐变的 174 级简化为 9 级"
+  ]
+ },
+ {
+  "id": "bibendum1898",
+  "file": "bibendum1898.jpg",
+  "from": "Michelin Poster 1898.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Michelin_Poster_1898.jpg",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "size": [
+   446,
+   600
+  ],
+  "changed": [
+   "the whole poster, made smaller",
+   "整张海报，缩小了尺寸"
+  ]
+ },
+ {
+  "id": "aa1967",
+  "file": "aa1967.png",
+  "from": "Logo text American Airlines (1967-2013).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Logo_text_American_Airlines_(1967-2013).png",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "size": [
+   640,
+   66
+  ],
+  "split": 0.5624,
+  "changed": [
+   "lifted off its white ground, registered sign left out, made smaller",
+   "去掉白底和注册标记，缩小了尺寸"
+  ]
+ },
+ {
+  "id": "aa1967_ink",
+  "file": "aa1967_ink.png",
+  "from": "Logo text American Airlines (1967-2013).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Logo_text_American_Airlines_(1967-2013).png",
+  "licence": "Public domain",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "size": [
+   640,
+   66
+  ],
+  "split": 0.5624,
+  "part": true,
+  "changed": [
+   "the same shapes in one dark colour, for the lesson on the missing space",
+   "同样的字形改为单一深色，用于讲解省去空格的那一课"
+  ]
+ },
+ {
+  "id": "rabbit_photo",
+  "file": "rabbit_photo.jpg",
+  "from": "Bronze printing plate for an advertisement.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bronze_printing_plate_for_an_advertisement.jpg",
+  "licence": "CC BY-SA 3.0",
+  "at": "Wikimedia Commons",
+  "free": true,
+  "size": [
+   440,
+   433
+  ],
+  "part": true,
+  "author": "BabelStone",
+  "changed": [
+   "the photograph, made smaller",
+   "照片，缩小了尺寸"
+  ]
+ }
+]

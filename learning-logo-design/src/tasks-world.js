@@ -1,0 +1,208 @@
+/* Make Your Mark: the proofs of sheets 09 and 10. Policing a brand's rules, choosing files, sizing signs and repairing a misused logo;
+   then naming a brand's architecture, placing names on the spectrum, counting how close two marks are, and deciding whether to rebrand. */
+(function (root) {
+'use strict';
+const C = root.MYM || require('./core.js'), MK = root.MK || require('./marks.js'), K = root.KIT || require('./kit.js'), LZ = root.LESSONS || require('./lessons.js'), TK = root.TASKS || require('./tasks.js');
+if (!LZ.W) require('./lesson-world.js');
+const W = LZ.W, T = C.STD, { fit, warp } = W, S = W.SIGN, r1 = v => C.round(v, 1), f1 = v => +(+v).toFixed(2);
+const SHORT = MK.NAMES.filter(n => n.length <= 9 && !/\s/.test(n)), PALS = MK.PAL.filter(p => !C.neutral(p[0]) && C.ratio(p[0], '#F4F1EA') >= 4.5);
+/* an invented brand with a one colour logo: symbol and name side by side */
+const brand = (r, o = {}) => { const pal = o.pal || C.pick(r, PALS), name = o.name || C.pick(r, SHORT); let s = MK.make(r, 'combo', { pal, name, box: 'none' }); if (!s.name) s = { k: 'combo', g: 'drop', w: 10, box: 'none', c: pal[0], name, font: 'geo', wt: 700, lay: 'h' }; return { ...s, caps: 0, cw: s.c }; };
+const sector = r => C.pick(r, MK.SECTORS);
+
+/* ================= sheet 09 · applications and guidelines ================= */
+/* a poster with the logo on it. st: sx (width as % of its true width), h (height of the symbol, px), gap (clear space to the headline, in x),
+   ground, ink (a recolouring, or null), rev (the white version), rot (degrees). x is half the height of the symbol. */
+const poster = (spec, st, L, o = {}) => { const Wd = 320, Ht = 206, [w0, h0] = MK.size(spec, 'h'), h = st.h, x = h / 2, lx = 32, ly = 30, dw = h * w0 / h0 * st.sx / 100, on = C.on(st.ground), ny = ly + h + st.gap * x;
+  return K.svg(Wd, Ht + 28, K.rect(6, 6, Wd - 12, Ht - 12, st.ground, { s: K.LINE, r: 3 }) + K.rect(6, Ht - 34, Wd - 12, 28, on, { op: .08 })
+    + (o.guides ? K.rect(lx - x, ly - x, dw + 2 * x, h + 2 * x, 'none', { s: K.CY, dash: '4 3' }) + K.dim(lx + dw + x + 8, ly + h, lx + dw + x + 8, ly + h + x, 'x', { c: K.CYT }) : '')
+    + warp(spec, lx, ly, dw, h, { lay: 'h', mono: st.ink || (st.rev ? '#FFFFFF' : null), bg: st.ground, rot: st.rot })
+    + K.rect(lx, ny, 176, 11, on, { op: .9 }) + K.rect(lx, ny + 17, 124, 11, on, { op: .9 }) + (ny + 62 < Ht - 36 ? K.rect(lx, ny + 42, 150, 3, on, { op: .5 }) + K.rect(lx, ny + 50, 150, 3, on, { op: .5 }) + K.rect(lx, ny + 58, 90, 3, on, { op: .5 }) : '')
+    + K.cap(8, Ht + 17, L ? '色板' : 'palette') + [spec.c, '#16181D', '#FFFFFF'].map((c, i) => K.rect((L ? 44 : 66) + i * 30, Ht + 4, 24, 18, c, { s: K.LINE, r: 2 })).join('') + K.t(Wd - 8, Ht + 17, L ? 'x = 图形高度的一半' : 'x = half the symbol’s height', { a: 'end', sz: 9.5, c: K.CYT, w: 600 })); };
+const inkOf = (spec, st) => st.ink || (st.rev ? '#FFFFFF' : spec.c), contrast = (spec, st) => r1(C.ratio(inkOf(spec, st), st.ground));
+/* a ground too close to the brand colour, and a colour that is not in the palette but still reads on the ground */
+const weak = c => { for (const t of [.35, .3, .25, .2, .15, .1]) { const g2 = C.mix(c, '#FFFFFF', t), q = C.ratio(c, g2); if (q >= 1.2 && q <= 1.8) return g2; } return C.mix(c, '#FFFFFF', .2); };
+const offPal = (c, ground) => { const [h, s] = C.toHsl(c); for (let l = .4; l >= .14; l -= .04) { const k = C.hsl((h + 150) % 360, Math.max(s, .6), l); if (C.ratio(k, ground) >= 4.5) return k; } return C.hsl((h + 150) % 360, .7, .14); };
+const RK = ['stretch', 'clear', 'small', 'ground', 'colour', 'turn'];
+const RULE = {
+  stretch: { n: ['Stretched', '被拉伸'], rule: ['Width and height scale by the same amount.', '宽和高按同一个比例缩放。'] },
+  clear: { n: ['Crowded', '被挤占'], rule: [`At least ${T.clear} x of clear space on every side.`, `四周至少各留 ${T.clear} x 的安全空间。`] },
+  small: { n: ['Too small', '太小'], rule: [`The symbol is at least ${W.MINH} px high.`, `图形至少高 ${W.MINH} 像素。`] },
+  ground: { n: ['Weak ground', '底色太近'], rule: [`Contrast with the ground of at least ${T.con}:1.`, `与底色的对比度至少 ${T.con}:1。`] },
+  colour: { n: ['Recoloured', '改了颜色'], rule: ['Only the brand colour, black or white.', '只用品牌色、黑色或白色。'] },
+  turn: { n: ['Rotated', '被旋转'], rule: ['The logo is never turned: 0°.', '标志从不旋转：0°。'] } };
+W.RULE = RULE;
+const fact = (k, spec, st) => (k === 'stretch' ? (st.sx === 100 ? ['width 100%, height 100%: the same', '宽 100%，高 100%：相同'] : [`width ${st.sx}%, height 100%: not the same`, `宽 ${st.sx}%，高 100%：不相同`])
+  : k === 'clear' ? [`clear space ${st.gap} x: ${st.gap >= T.clear ? 'enough' : 'under ' + T.clear + ' x'}`, `安全空间 ${st.gap} x：${st.gap >= T.clear ? '够了' : '不到 ' + T.clear + ' x'}`]
+  : k === 'small' ? [`symbol ${st.h} px high: ${st.h >= W.MINH ? 'enough' : 'under ' + W.MINH + ' px'}`, `图形高 ${st.h} 像素：${st.h >= W.MINH ? '够了' : '不到 ' + W.MINH + ' 像素'}`]
+  : k === 'ground' ? [`contrast ${contrast(spec, st)}:1: ${contrast(spec, st) >= T.con ? 'enough' : 'under ' + T.con + ':1'}`, `对比度 ${contrast(spec, st)}:1：${contrast(spec, st) >= T.con ? '够了' : '不到 ' + T.con + ':1'}`]
+  : k === 'colour' ? (st.ink ? [`colour ${st.ink}: not in the palette`, `颜色 ${st.ink}：不在色板里`] : [`colour ${spec.c}: the brand colour`, `颜色 ${spec.c}：是品牌色`])
+  : [`turned ${Math.abs(st.rot)}°${st.rot ? ': the rule is 0°' : ''}`, `转了 ${Math.abs(st.rot)}°${st.rot ? '：规则是 0°' : ''}`]);
+const factsLine = (spec, st, L) => (L ? `宽 ${st.sx}% · 高 100% · 安全空间 ${st.gap} x · 图形高 ${st.h} 像素 · 对比度 ${contrast(spec, st)}:1 · 颜色 ${inkOf(spec, st)} · 转角 ${Math.abs(st.rot)}°`
+  : `width ${st.sx}% · height 100% · clear space ${st.gap} x · symbol ${st.h} px high · contrast ${contrast(spec, st)}:1 · colour ${inkOf(spec, st)} · turned ${Math.abs(st.rot)}°`);
+TK.add('police', { plate: 'apply/donts', n: ['Brand police', '品牌警察'],
+  make(r, i) { const bad = RK[(i + C.int(r, 0, 5)) % 6], spec = brand(r), good = { sx: 100, h: C.pick(r, [28, 32, 36]), gap: bad === 'turn' ? 2 : C.pick(r, [1.5, 2]), ground: C.pick(r, ['#FFFFFF', '#F4F1EA']), ink: null, rot: 0 }, st = { ...good };
+    if (bad === 'stretch') st.sx = C.pick(r, [60, 70, 130, 140, 150]); else if (bad === 'clear') st.gap = C.pick(r, [.2, .3, .4]); else if (bad === 'small') st.h = C.pick(r, [8, 9, 10]); else if (bad === 'ground') st.ground = weak(spec.c); else if (bad === 'colour') st.ink = offPal(spec.c, st.ground); else st.rot = C.pick(r, [-15, -12, 12, 15]);
+    const opts = C.shuffle(r, [bad, ...C.sample(r, RK.filter(k => k !== bad), 3)]);
+    return { t: 'pick', spec, st, bad, ask: ['This poster breaks exactly one rule of the brand’s sheet. Which one?', '这张海报恰好违反了品牌图纸上的一条规则。是哪一条？'], fig: L => poster(spec, st, L) + `<p class="pf-facts">${factsLine(spec, st, L)}</p>`,
+      opts: opts.map(k => ({ cap: [RULE[k].n[0] + ': ' + RULE[k].rule[0], RULE[k].n[1] + '：' + RULE[k].rule[1]], k })), ans: opts.indexOf(bad), per: opts.map(k => fact(k, spec, st)),
+      why: [`${RULE[bad].n[0]}. ${RULE[bad].rule[0]} Measured here: ${fact(bad, spec, st)[0]}. Every other measure is inside its rule.`, `${RULE[bad].n[1]}。${RULE[bad].rule[1]}这里量出来的是：${fact(bad, spec, st)[1]}。其余每一项都在规则以内。`],
+      after: L => poster(spec, good, L, { guides: 1 }) }; } });
+
+/* the right file for the job. Each job is decided by one stated fact. */
+const FILES = { svg: ['SVG (vector, for screens)', 'SVG（矢量，用于屏幕）'], pdf: ['PDF (vector, for print)', 'PDF（矢量，用于印刷）'], png: ['PNG (pixels, the ground can be transparent)', 'PNG（像素，底可以透明）'], jpg: ['JPEG (pixels, no transparent ground)', 'JPEG（像素，底不能透明）'] }, FK = Object.keys(FILES);
+const JOBS = [
+  { k: 'van', ans: 'pdf', t: ['A sign maker will cut {0}’s logo out of vinyl, 2 m wide, for the side of a van. The workshop asks for a print file.', '做招牌的师傅要用贴膜切出 {0} 的标志，宽 2 米，贴在货车侧面。工坊要一份印刷用的文件。'] },
+  { k: 'web', ans: 'svg', t: ['{0}’s logo goes in the header of its website. It must stay sharp on every screen, from a phone to a wall display.', '{0} 的标志要放在网站的页头。从手机到大屏幕，它在每一块屏幕上都得清楚。'] },
+  { k: 'card', ans: 'pdf', t: ['A print shop will print 500 business cards for {0} and asks for the logo.', '一家印刷店要给 {0} 印 500 张名片，来要标志文件。'] },
+  { k: 'avatar', ans: 'png', t: ['A social platform asks for a profile picture and accepts only PNG or JPEG. {0} uploads its symbol, which has flat colour and sharp edges.', '一个社交平台要一张头像，只接受 PNG 或 JPEG。{0} 要上传自己的图形，它是平涂的颜色，边缘很清晰。'] },
+  { k: 'slide', ans: 'png', t: ['A partner will place {0}’s logo on a coloured slide. Their program takes only pixel pictures, and no white box may show around the logo.', '一位合作伙伴要把 {0} 的标志放到一张有底色的幻灯片上。对方的软件只接受像素图片，而且标志周围不能露出白框。'] },
+  { k: 'photo', ans: 'jpg', t: ['{0}’s website needs a photograph of the new shop front.', '{0} 的网站需要一张新店面的照片。'] },
+  { k: 'news', ans: 'pdf', t: ['A newspaper will print an advertisement for {0} and asks for the logo.', '一家报纸要刊登 {0} 的广告，来要标志文件。'] },
+  { k: 'app', ans: 'svg', t: ['{0}’s web app shows the logo small in the menu and large on the welcome screen, from one file.', '{0} 的网页应用要用同一个文件显示标志：菜单里小，欢迎页上大。'] },
+  { k: 'person', ans: 'jpg', t: ['A magazine’s website wants a photograph of {0}’s founder for an article.', '一家杂志的网站想要一张 {0} 创始人的照片，配在文章里。'] },
+  { k: 'mail', ans: 'png', t: ['{0}’s logo goes into an email signature. The mail program takes only PNG or JPEG, and the logo has flat colours and sharp edges.', '{0} 的标志要放进邮件签名。邮件软件只接受 PNG 或 JPEG，而标志是平涂的颜色，边缘很清晰。'] }];
+const FWHY = { pdf: ['It will be printed or cut, so it must scale: a vector file. For print that is a PDF.', '它要被印出来或切出来，所以必须能缩放：用矢量文件。印刷用的矢量文件就是 PDF。'], svg: ['On screens at many sizes it must scale: a vector file. For screens that is an SVG.', '它要在屏幕上以许多尺寸出现，所以必须能缩放：用矢量文件。屏幕上用的矢量文件就是 SVG。'],
+  png: ['Only pixel files are accepted, and a logo has flat colour and sharp edges: PNG keeps them exactly and can have a transparent ground.', '这里只接受像素文件，而标志是平涂的颜色、清晰的边缘：PNG 能原样保存，底还可以透明。'], jpg: ['It is a photograph. JPEG is made for photographs and is used for nothing else in this game.', '这是一张照片。JPEG 就是为照片而生的，在这个游戏里它不作别的用途。'] };
+const FNOT = { pdf: { svg: ['vector, but SVG is the format for screens', '是矢量，但 SVG 是给屏幕用的'], png: ['pixels: enlarged for print they show as squares', '像素：放大去印，小方块就露出来了'], jpg: ['pixels, and smudged edges as well', '像素，而且边缘还有污迹'] },
+  svg: { pdf: ['vector, but PDF is the format for print', '是矢量，但 PDF 是给印刷用的'], png: ['pixels: sharp at one size only', '像素：只在一个尺寸下清楚'], jpg: ['pixels: sharp at one size only, with smudged edges', '像素：只在一个尺寸下清楚，边缘还有污迹'] },
+  png: { svg: ['vector files are not accepted here', '这里不接受矢量文件'], pdf: ['vector files are not accepted here', '这里不接受矢量文件'], jpg: ['no transparent ground, and smudges around sharp edges', '底不能透明，清晰的边缘周围还会有污迹'] },
+  jpg: { svg: ['vector is for drawn shapes, not photographs', '矢量是给画出来的图形用的，不是给照片用的'], pdf: ['vector is for drawn shapes, not photographs', '矢量是给画出来的图形用的，不是给照片用的'], png: ['it keeps every pixel exactly, so a photograph becomes a very large file', '它把每个像素都原样存下，照片会变成一个非常大的文件'] } };
+const scene = (k, spec, L) => { const c = spec.c, on = C.on(c); let b;
+  if (k === 'van') b = K.van(spec, 56, 22, 208) + K.dim(56, 140, 193, 140, '2 m', { side: 'b' });
+  else if (k === 'web' || k === 'app') b = K.tab(spec, 30, 12, 260, spec.name) + K.rect(30, 42, 260, 100, '#FFFFFF', { s: K.LINE }) + (k === 'web' ? K.lock(spec, 40, 50, 16) + [0, 1, 2].map(i => K.rect(196 + i * 30, 55, 22, 5, K.LINE)).join('') + K.rect(30, 74, 260, 44, c) + K.rect(44, 88, 110, 8, on) + K.textRows(44, 126, 200, 1, K.LINE) : K.rect(30, 42, 64, 100, K.SOFT) + K.lock(spec, 36, 50, 9) + K.textRows(38, 70, 44, 5, K.LINE, 11, 4) + fit(spec, 192, 90, 150, 44));
+  else if (k === 'card') b = K.card(spec, 78, 28, 164);
+  else if (k === 'avatar') b = K.avatar(spec, 96, 78, 42);
+  else if (k === 'slide') b = K.rect(46, 14, 228, 128, c, { r: 3 }) + fit(spec, 126, 46, 130, 28, { mono: on, bg: c }) + K.rect(62, 80, 140, 9, on) + K.rect(62, 96, 100, 9, on, { op: .7 });
+  else if (k === 'photo') b = K.rect(62, 6, 196, 144, '#FFFFFF', { s: K.INK, sw: 1.5 }) + K.shop(spec, 72, 14, 176);
+  else if (k === 'news') b = K.rect(60, 8, 200, 140, '#FBFAF7', { s: K.LINE }) + K.rect(72, 18, 120, 10, K.INK) + [0, 1].map(i => K.textRows(72 + i * 94, 38, 82, 5, K.LINE, 8, 3)).join('') + K.rect(72, 86, 176, 52, '#FFFFFF', { s: K.INK, sw: 1.2 }) + fit(spec, 160, 112, 150, 30);
+  else if (k === 'person') b = K.rect(96, 8, 128, 140, '#DCEAF2', { s: K.INK, sw: 1.5 }) + LZ.H.person(160, 34, 150, K.MUT);
+  else b = K.rect(40, 12, 240, 132, '#FFFFFF', { s: K.LINE, r: 3 }) + K.textRows(54, 28, 200, 4, K.LINE, 10, 4) + K.line(54, 82, 266, 82, K.LINE) + K.lock(spec, 54, 94, 18) + K.textRows(54, 124, 110, 2, K.LINE, 8, 3);
+  return K.svg(320, 156, b); };
+TK.add('file', { plate: 'apply/files', n: ['The right file', '选对文件'],
+  make(r, i, seed) { const j = C.shuffle(C.rng(seed + 11), JOBS)[i % JOBS.length], spec = brand(r), opts = C.shuffle(r, FK), fill = s => s.replace('{0}', spec.name);
+    return { t: 'pick', job: j, spec, ask: ['Which file do you send?', '你发哪一种文件？'], text: [fill(j.t[0]), fill(j.t[1])], fig: L => scene(j.k, spec, L), opts: opts.map(k => ({ cap: FILES[k], k })), ans: opts.indexOf(j.ans), why: FWHY[j.ans],
+      per: opts.map(k => (k === j.ans ? [['right: vector for print', '对：印刷用的矢量'], ['right: vector for screens', '对：屏幕用的矢量'], ['right: clean pixels', '对：干净的像素'], ['right: made for photographs', '对：为照片而生']][['pdf', 'svg', 'png', 'jpg'].indexOf(k)] : FNOT[j.ans][k])) }; } });
+
+/* a sign and how far away it is read from */
+const board = (h, need) => { const bh = C.clamp(h / need * 20, 4, 44), n = 5, bw = bh * .55, gap = bh * .28, tw = n * bw + (n - 1) * gap; return K.svg(160, 96, K.rect(8, 8, 144, 62, '#FFFFFF', { s: K.INK, sw: 1.5 }) + Array.from({ length: n }, (_, i) => K.rect(80 - tw / 2 + i * (bw + gap), 39 - bh / 2, bw, bh, K.INK)).join('') + K.t(80, 88, h + ' mm', { a: 'middle', sz: 11, c: K.INK, w: 700 })); };
+TK.add('sign', { plate: 'apply/sign', n: ['Size the sign', '给招牌定尺寸'],
+  make(r) { const d = C.pick(r, [6, 9, 12, 15, 18, 24, 30, 45, 60]), need = d / S.per * S.mm, rd = v => Math.round(v / 5) * 5, right = rd(need * C.pick(r, [1.2, 1.5])), hs = C.shuffle(r, [right, rd(need * .3), rd(need * .5), rd(need * .7)]), spec = brand(r);
+    return { t: 'pick', d, need, ask: [`The sign is read from ${d} m away. Which letter height is tall enough?`, `这块招牌要从 ${d} 米外看。哪一个字高够大？`], text: [`The rule of thumb in this game: ${S.mm} mm of letter height for every ${S.per} m of viewing distance.`, `这个游戏用的经验法则：观看距离每 ${S.per} 米，字高 ${S.mm} 毫米。`],
+      fig: L => K.svg(320, 164, K.line(8, 132, 312, 132, K.LINE) + K.shop(spec, 196, 22, 112, {}) + LZ.H.person(34, 82, 50, K.INK) + K.dim(34, 144, 196, 144, d + ' m', { side: 'b' })),
+      opts: hs.map(h => ({ fig: () => board(h, need), h })), ans: hs.indexOf(right), per: hs.map(h => [`${h} mm reads to ${r1(h / S.mm * S.per)} m`, `${h} 毫米能看到 ${r1(h / S.mm * S.per)} 米`]),
+      why: [`${d} m ÷ ${S.per} × ${S.mm} = ${need} mm. Only ${right} mm reaches that. It is a rule of thumb, so a sign maker would still test it on the wall.`, `${d} 米 ÷ ${S.per} × ${S.mm} = ${need} 毫米。只有 ${right} 毫米达到了。这只是经验法则，做招牌的人仍然会贴到墙上试一试。`] }; } });
+
+/* a misused logo on a poster, and the controls to put it right */
+TK.add('misuse', { plate: 'apply/donts', n: ['Repair the poster', '修好海报'],
+  make(r) { const spec = brand(r), sx = C.pick(r, [60, 70, 130, 140, 150]), grounds = [weak(spec.c), '#FFFFFF', spec.c], st = s => ({ sx: s.lock ? 100 : sx, h: s.h, gap: s.gap, ground: grounds[s.g], rev: s.rev, ink: null, rot: 0 });
+    return { t: 'tune', spec, ask: ['Someone made this poster in a hurry. Repair it until all four rules pass.', '有人匆匆忙忙做了这张海报。把它修到四条规则全部通过。'],
+      ctl: [{ id: 'lock', k: 't', n: ['Lock the proportions', '锁住比例'], v: 0 }, { id: 'h', k: 'r', min: 8, max: 40, step: 2, v: C.pick(r, [8, 10, 12]), n: ['Symbol height', '图形高度'], u: ' px' }, { id: 'gap', k: 'r', min: 0, max: 2.5, step: .25, v: C.pick(r, [0, .25, .5]), n: ['Clear space', '安全空间'], u: ' x' },
+        { id: 'g', k: 's', o: [['Tint', '浅色'], ['White', '白色'], ['Brand colour', '品牌色']], v: C.pick(r, [0, 0, 2]), n: ['Ground', '底色'] }, { id: 'rev', k: 't', n: ['Use the white logo', '用白色的标志'], v: 0 }],
+      sol: { lock: 1, h: 32, gap: 1.5, g: 1, rev: 0 }, fig: (L, s) => poster(spec, st(s), L, { guides: 1 }),
+      checks: s => { const q = st(s), con = contrast(spec, q); return [
+        { id: 'scale', ok: !!s.lock, n: ['Proportions', '比例'], v: [`width ${q.sx}%, height 100%`, `宽 ${q.sx}%，高 100%`], m: s.lock ? 1 : .4 },
+        { id: 'size', ok: s.h >= W.MINH, n: ['Size', '尺寸'], v: [`symbol ${s.h} px high (needs ${W.MINH})`, `图形高 ${s.h} 像素（需要 ${W.MINH}）`], m: Math.min(1, s.h / W.MINH) },
+        { id: 'clear', ok: s.gap >= T.clear, n: ['Clear space', '安全空间'], v: [`${s.gap} x (needs ${T.clear} x)`, `${s.gap} x（需要 ${T.clear} x）`], m: Math.min(1, s.gap / T.clear) },
+        { id: 'ground', ok: con >= T.con, n: ['Ground', '底色'], v: [`contrast ${con}:1 (needs ${T.con}:1)`, `对比度 ${con}:1（需要 ${T.con}:1）`], m: Math.min(1, con / T.con) }]; },
+      why: ['Nothing was redrawn. The proportions were locked, the logo was given its size and its empty margin, and it was put on a ground it can stand out from. On the brand colour the white logo passes too.', '什么都没有重画。锁住了比例，给了标志应有的尺寸和空白，再把它放到一个能衬出它的底色上。在品牌色的底上，用白色的标志也能通过。'] }; } });
+TK.proof('apply', { id: 'police', n: ['Brand police', '品牌警察'], tasks: ['police'], q: 6 });
+TK.proof('apply', { id: 'file', n: ['The right file', '选对文件'], tasks: ['file'], q: 5 });
+TK.proof('apply', { id: 'sign', n: ['Size the sign', '给招牌定尺寸'], tasks: ['sign'], q: 4 });
+TK.proof('apply', { id: 'misuse', n: ['Repair the poster', '修好海报'], tasks: ['misuse'], q: 3 });
+
+/* ================= sheet 10 · architecture, rebrands and trademarks ================= */
+const ARCH = W.ARCH, PARENTS = [{ name: 'Halden', g: 'peak', c: '#1F3A93' }, { name: 'Oakmere', g: 'tree', c: '#14532D' }, { name: 'Calloway', g: 'anchor', c: '#9D174D' }, { name: 'Wrenfield', g: 'bird', c: '#7C2D12' }, { name: 'Sablewood', g: 'leaf', c: '#3F6212' }], TAGSET = [['Bank', '银行'], ['Travel', '旅行'], ['Energy', '能源'], ['Homes', '住宅'], ['Foods', '食品'], ['Books', '图书'], ['Cycles', '自行车'], ['Coffee', '咖啡'], ['Tools', '工具']];
+const parent = p => ({ k: 'combo', g: p.g, w: 10, box: 'none', c: p.c, name: p.name, font: 'grot', wt: 700, lay: 'h', cw: p.c });
+/* a family tree reduced to dots, for an answer card */
+const archMini = kind => { const P = '#1F3A93', cs = kind === 0 ? [P, P, P] : ['#C2410C', '#0F6E8C', '#5B2A86'];
+  return K.svg(160, 110, K.circ(80, 26, 13, kind === 2 ? '#FFFFFF' : P, kind === 2 ? { s: K.MUT, dash: '3 3', sw: 1.5 } : {}) + [34, 80, 126].map((x, i) => K.line(80, 39, x, 62, K.LINE, 1.5, kind === 2 ? '3 4' : null) + K.circ(x, 78, 15, cs[i]) + (kind === 1 ? K.circ(x + 13, 91, 6, P, { s: '#FFFFFF', sw: 1.5 }) : '')).join('')); };
+const REQ = [
+  { ans: 0, t: ['{0} is trusted by nine buyers in ten. It wants every new product to start with that trust from the first day, and to pay for building one brand only.', '十位买家里有九位信任 {0}。它希望每个新产品从第一天起就带着这份信任，而且只花钱养一个品牌。'], why: ['Trust travels through what is shared. To pass on all of it, the products share everything: the name and the mark.', '信任是顺着共用的东西传下去的。要把它全部传下去，产品就得什么都共用：名字和标志。'] },
+  { ans: 2, t: ['{0} sells a budget product and a luxury one, and a third that is risky. A failure of one must never touch the others, and buyers of one should not think of the others.', '{0} 卖一个平价产品、一个奢侈产品，还有一个有风险的产品。一个出事绝不能连累其他，买其中一个的人也不该想到其他几个。'], why: ['Trouble travels through what is shared too. To keep the products apart, they share nothing a buyer can see.', '麻烦也是顺着共用的东西传开的。要把几个产品隔开，就不能让它们共用任何买家看得见的东西。'] },
+  { ans: 1, t: ['{0}’s three products each speak to a different kind of buyer and need their own names and characters. Each should still borrow a little trust from {0}.', '{0} 的三个产品各自面对不同的买家，需要有自己的名字和个性。但每一个仍然要向 {0} 借一点信任。'], why: ['Own name and mark for the character, and the parent named in small for the borrowed trust.', '用自己的名字和标志来表现个性，再用小字写上母公司，借来一点信任。'] }];
+TK.add('arch', { plate: 'protect/house', n: ['Family tree', '家族树'],
+  make(r, i) { const p = C.pick(r, PARENTS), par = parent(p), names = C.sample(r, SHORT.filter(n => n !== p.name), 3), pals = C.sample(r, PALS.filter(x => x[0] !== p.c), 3), kids = names.map((n, j) => brand(r, { name: n, pal: pals[j] })), tags = C.sample(r, TAGSET, 3);
+    if (i % 2 === 0) { const kind = (Math.floor(i / 2) + C.int(r, 0, 2)) % 3, opts = C.shuffle(r, [0, 1, 2]);
+      return { t: 'pick', kind, ask: ['Which brand architecture is this family?', '这个家族是哪一种品牌架构？'], fig: L => K.svg(360, 168, W.tree(L, kind, { par, kids, tags })), opts: opts.map(k => ({ cap: ARCH[k].n, k })), ans: opts.indexOf(kind), per: opts.map(k => ARCH[k].by),
+        why: [[`All three carry the name ${p.name} and its mark. Only the describing word changes: a branded house.`, `三个产品都用 ${p.name} 这个名字和它的标志，只有说明用的词不同：单一品牌。`], [`Each product has its own name and mark, and “by ${p.name}” stands beside each: endorsed brands.`, `每个产品有自己的名字和标志，旁边都写着“${p.name} 旗下”：背书品牌。`], ['Each product has its own name and mark, and nothing on them shows the owner: a house of brands.', '每个产品有自己的名字和标志，上面看不出它属于谁：多品牌。']][kind] }; }
+    const q = REQ[(Math.floor(i / 2) + C.int(r, 0, 2)) % 3], opts = C.shuffle(r, [0, 1, 2]), fill = s => s.replace(/\{0\}/g, p.name);
+    return { t: 'pick', req: q, ask: ['Which structure fits what the company wants?', '哪一种结构符合这家公司的要求？'], text: [fill(q.t[0]), fill(q.t[1])], opts: opts.map(k => ({ fig: () => archMini(k), cap: ARCH[k].n, k })), ans: opts.indexOf(q.ans), per: opts.map(k => ARCH[k].sh), why: q.why }; } });
+
+/* names on the five steps, by the goods they are used for. cls: 0 generic, 1 descriptive, 2 suggestive, 3 arbitrary, 4 fanciful */
+const SP = W.STEPS, NAMESETS = [
+  { goods: ['a bakery', '一家面包店'], n: [['Bread', '面包'], ['Fresh Loaf', '新鲜面包'], ['Morning Rise', '清晨升起'], ['Thimble', '顶针'], ['Zolvy', null]] },
+  { goods: ['a bike courier', '一家自行车快递'], n: [['Courier', '快递'], ['Fast Delivery', '快速送达'], ['Swiftwing', '迅捷的翅膀'], ['Teapot', '茶壶'], ['Quivo', null]] },
+  { goods: ['a juice bar', '一家果汁店'], n: [['Juice', '果汁'], ['Fresh Squeezed', '鲜榨'], ['Sunsip', '啜一口阳光'], ['Ladder', '梯子'], ['Yondo', null]] },
+  { goods: ['a savings bank', '一家储蓄银行'], n: [['Bank', '银行'], ['Safe Savings', '安全储蓄'], ['Steadyoak', '稳稳的橡树'], ['Mitten', '连指手套'], ['Bralto', null]] },
+  { goods: ['a swim school', '一家游泳学校'], n: [['Swimming Lessons', '游泳课'], ['Learn to Swim', '学游泳'], ['Little Otters', '小水獭'], ['Lantern', '灯笼'], ['Plimsa', null]] },
+  { goods: ['a bookshop', '一家书店'], n: [['Books', '书'], ['Cheap Books', '便宜的书'], ['Pageturn', '翻页'], ['Pepper', '胡椒'], ['Ombry', null]] }];
+/* the same words on other goods, where they become the name of the thing itself */
+const TWIST = [{ goods: ['a shop that sells ladders', '一家卖梯子的店'], n: ['Ladder', '梯子'] }, { goods: ['a shop that sells teapots', '一家卖茶壶的店'], n: ['Teapot', '茶壶'] }, { goods: ['a shop that sells lanterns', '一家卖灯笼的店'], n: ['Lantern', '灯笼'] }];
+const nameShow = n => [n[1] ? n[0] : `${n[0]} (a made-up word)`, n[1] ? `${n[0]}（意思是“${n[1]}”）` : `${n[0]}（生造的词，没有意思）`];
+const CLSWHY = (n, goods) => [
+  [`${n[0]} is the word for the goods themselves, so for ${goods[0]} it is generic. Nobody can own it.`, `${n[0]} 就是这种商品本身的叫法，所以对${goods[1]}来说它是通用名称。谁也不能独占。`],
+  [`${n[0]} says directly what the goods are or how good they are: descriptive. It is protected only after buyers have learned to link it with one maker.`, `${n[0]} 直接说出了商品是什么、有多好：描述性。只有等买家把它和某一家联系起来以后，它才受保护。`],
+  [`${n[0]} does not name the goods. It hints at a quality and the buyer makes the link: suggestive.`, `${n[0]} 没有说出商品是什么。它暗示某种特点，由买家自己去联想：暗示性。`],
+  [`${n[0]} is a real word that has nothing to do with the goods of ${goods[0]}: arbitrary.`, `${n[0]} 是真实存在的词，但和${goods[1]}的商品毫无关系：任意性。`],
+  [`${n[0]} meant nothing before it was used as a name: fanciful, the strongest step.`, `${n[0]} 在被用作名字以前没有任何意思：臆造词，最强的一级。`]];
+const signFig = (name, goods, L) => K.svg(320, 96, K.rect(40, 8, 240, 50, '#FFFFFF', { s: K.INK, sw: 1.5 }) + K.t(160, 42, name.toUpperCase(), { f: 'disp', a: 'middle', sz: name.length > 12 ? 17 : 22, c: K.INK }) + K.cap(160, 80, goods[L], { a: 'middle' }));
+TK.add('spectrum', { plate: 'protect/spectrum', n: ['Strong names', '强名字'],
+  make(r, i) { const set = C.pick(r, NAMESETS), form = i % 3;
+    if (form === 0) { const top = C.pick(r, [3, 4]), ks = C.shuffle(r, [0, 1, 2, top]);
+      return { t: 'pick', set, ask: [`Which of these names is the strongest for ${set.goods[0]}?`, `对${set.goods[1]}来说，下面哪个名字最强？`], opts: ks.map(k => ({ cap: nameShow(set.n[k]), k })), ans: ks.indexOf(top), per: ks.map(k => [`step ${k + 1}: ${SP[k].n[0]}`, `第 ${k + 1} 级：${SP[k].n[1]}`]),
+        why: [`${set.n[top][0]} stands on step ${top + 1} of 5 (${SP[top].n[0]}), higher than the other three. The higher the step, the easier the name is to protect.`, `${set.n[top][0]} 站在五级里的第 ${top + 1} 级（${SP[top].n[1]}），比另外三个都高。台阶越高，名字越容易保护。`] }; }
+    let goods = set.goods, cls = (Math.floor(i / 3) + C.int(r, 0, 4)) % 5, n = set.n[cls];
+    if (form === 2 && r() < .5) { const tw = C.pick(r, TWIST); goods = tw.goods; n = tw.n; cls = 0; }
+    const others = C.shuffle(r, [0, 1, 2, 3, 4].filter(k => k !== cls && !(cls === 1 && k === 2) && !(cls === 2 && k === 1))).slice(0, 3), ks = C.shuffle(r, [cls, ...others]);
+    return { t: 'pick', goods, name: n, cls, ask: [`On which step does this name stand for ${goods[0]}?`, `对${goods[1]}来说，这个名字站在哪一级？`], text: nameShow(n).map((x, j) => (j ? `名字：${x}。商品：${goods[1]}。` : `Name: ${x}. Goods: ${goods[0]}.`)), fig: L => signFig(n[0], goods, L),
+      opts: ks.map(k => ({ cap: [`${SP[k].n[0]}: ${SP[k].gl[0].replace(' to bread', ' to the goods')}`, `${SP[k].n[1]}：${SP[k].gl[1].replace('和面包无关', '和这种商品无关')}`], k })), ans: ks.indexOf(cls), why: CLSWHY(n, goods)[cls] }; } });
+
+/* how close two marks are: picture, outer shape and the name said aloud */
+const PICT = MK.GLYPHS.filter(k => MK.G[k].k === 'pict'), BOXES = ['circle', 'square', 'shield', 'hex', 'round'], BOXN = { circle: ['circle', '圆形'], square: ['square', '方形'], round: ['rounded square', '圆角方形'], shield: ['shield', '盾形'], hex: ['hexagon', '六边形'] };
+const SOUND = [['Tamsin', 'Tamsyn'], ['Lumby', 'Loomo'], ['Kiln', 'Kyln'], ['Fennel', 'Fenel'], ['Pippin', 'Pipin'], ['Mossa', 'Mosa'], ['Tessel', 'Tesel'], ['Sundry', 'Sundri'], ['Nimbu', 'Nimboo'], ['Zephra', 'Sefra'], ['Calloway', 'Kaloway'], ['Arlow', 'Arloe']].filter(([a, b]) => C.soundsLike(a, b));
+const FONTS = ['geo', 'grot', 'slab', 'round'], M3 = W.M3, matches = W.matches, ABC = ['A', 'B', 'C'];
+const quiet = (r, taken, n) => { const out = []; for (const x of C.shuffle(r, SHORT)) { if (out.length === n) break; if (![...taken, ...out].some(t => C.soundsLike(t, x) || t === x)) out.push(x); } return out; };
+const vcard = (s, o = {}) => TK.card(s, { lay: 'v', W: o.W || 150, H: o.H || 132, max: o.max || 104 });
+const tally = (m, L) => { const same = M3.filter((x, i) => m[i]).map(x => x[L]), n = same.length; return n ? (L ? `${same.join('、')}相同：3 项里 ${n} 项` : `same ${same.join(' and ').replace(/ and (?=.* and )/, ', ')}: ${n} of 3`) : (L ? '没有相同的：3 项里 0 项' : 'nothing the same: 0 of 3'); };
+const describe = (s, L) => (L ? `图画：${MK.G[s.g].n[1]} · 外形：${BOXN[s.box][1]} · 名字：${s.name}` : `picture: ${MK.G[s.g].n[0]} · shape: ${BOXN[s.box][0]} · name: ${s.name}`);
+TK.add('clash', { plate: 'protect/clash', n: ['Too close', '太像了'],
+  make(r, i) { const gs = C.sample(r, PICT, 3), bs = C.sample(r, BOXES, 3), pr = C.pick(r, SOUND), ns = quiet(r, pr, 3), cols = C.sample(r, MK.PAL, 4).map(p => p[0]), fs = C.shuffle(r, FONTS), goods = sector(r), type = ['ps', 'pn', 'sn', 'psn'][(i + C.int(r, 0, 3)) % 4];
+    const mine = W.vmark(gs[0], bs[0], cols[0], pr[0], fs[0]), hit = W.vmark(type.includes('p') ? gs[0] : gs[1], type.includes('s') ? bs[0] : bs[1], cols[1], type.includes('n') ? pr[1] : ns[0], fs[1]);
+    const d1 = W.vmark(gs[0], bs[2], cols[2], ns[1], fs[2]), d2 = W.vmark(gs[2], r() < .5 ? bs[0] : bs[2], cols[3], ns[2], fs[3]), opts = C.shuffle(r, [hit, d1, d2]);
+    return { t: 'pick', mine, opts0: opts, ask: ['Which registered mark does your new mark clash with?', '你的新标志和哪一个已注册的标志撞了？'], text: [`All four are used for the same kind of goods: ${goods[0]}. Count picture, outer shape and the name said aloud. At least ${T.sim} of 3 is a clash. Colour and typeface are not counted.`, `四个标志都用在同一类商品上：${goods[1]}。数图画、外形和名字读出来的声音，三项里至少 ${T.sim} 项相同就是撞了。颜色和字体不算。`],
+      fig: L => vcard(mine, { W: 320, H: 150, max: 118 }) + `<p class="pf-facts">${L ? '你的新标志 · ' : 'your new mark · '}${describe(mine, L)}</p>`, opts: opts.map(s => ({ fig: () => vcard(s), s })), ans: opts.indexOf(hit), per: opts.map(s => [tally(matches(mine, s), 0), tally(matches(mine, s), 1)]),
+      why: [`With ${hit.name}: ${tally(matches(mine, hit), 0)}, which reaches ${T.sim}. The other two match on one thing at most. This is a first check and not legal advice.`, `和 ${hit.name} 比：${tally(matches(mine, hit), 1)}，达到了 ${T.sim} 项。另外两个最多只有一项相同。这只是第一道检查，不是法律意见。`] }; } });
+
+/* design around three registered marks: change picture, shape and name until none of them is too close */
+TK.add('around', { plate: 'protect/clash', n: ['Design around', '绕开已注册的标志'],
+  make(r) { const gs = C.sample(r, PICT, 4), bs = C.sample(r, BOXES, 4), pr = C.pick(r, SOUND), ns = quiet(r, pr, 4), cols = C.sample(r, MK.PAL, 4).map(p => p[0]), goods = sector(r), names = [pr[0], ns[0], ns[1]];
+    const rivals = [W.vmark(gs[0], bs[0], cols[1], pr[1], 'slab'), W.vmark(gs[1], bs[0], cols[2], ns[2], 'grot'), W.vmark(gs[0], bs[1], cols[3], ns[3], 'round')], mine = s => W.vmark(gs[s.g], bs[s.b], cols[0], names[s.n], 'geo');
+    return { t: 'tune', rivals, ask: ['Your sketch is too close to a registered mark. Change it until it clashes with none of the three.', '你的草图和一个已注册的标志太像了。改一改，直到它和三个标志都不撞。'], text: [`All are used for the same kind of goods: ${goods[0]}. At least ${T.sim} of 3 the same (picture, outer shape, name said aloud) is a clash.`, `它们都用在同一类商品上：${goods[1]}。图画、外形、名字读音三项里至少 ${T.sim} 项相同，就是撞了。`],
+      ctl: [{ id: 'g', k: 's', o: gs.map(k => MK.G[k].n), v: 0, n: ['Picture', '图画'] }, { id: 'b', k: 's', o: bs.map(k => BOXN[k]), v: 0, n: ['Outer shape', '外形'] }, { id: 'n', k: 's', o: names.map(x => [x, x]), v: 0, n: ['Name', '名字'] }], sol: { g: 2, b: 2, n: 1 },
+      fig: (L, s) => K.svg(320, 214, LZ.H.panel(6, 6, 150, 202, L ? '你的标志' : 'your mark') + fit(mine(s), 81, 112, 126, 150, { lay: 'v' }) + LZ.H.panel(164, 6, 150, 202, L ? '已注册' : 'registered') + rivals.map((R, j) => K.circ(182, 52 + j * 62, 9, K.INK) + K.t(182, 55.5 + j * 62, ABC[j], { a: 'middle', sz: 10, c: '#FFFFFF', w: 700 }) + fit(R, 252, 52 + j * 62, 104, 54, { lay: 'v' })).join('')),
+      checks: s => rivals.map((R, j) => { const m = matches(mine(s), R), n = m.filter(Boolean).length; return { id: 'r' + j, ok: n < T.sim, n: [`Mark ${ABC[j]}`, `标志 ${ABC[j]}`], v: [tally(m, 0), tally(m, 1)], m: 1 - n / 3 }; }),
+      why: ['A mark is designed around the ones that already exist. Colour and typeface would not have helped: only the picture, the outer shape and the sound of the name are counted. In real life a name that sounds the same can be enough alone, so a careful designer changes that too.', '设计标志要绕开已经存在的那些。换颜色、换字体帮不上忙：只数图画、外形和名字的读音。在现实里，光是名字读音相同就可能足够，所以细心的设计师会把名字也改掉。'] }; } });
+
+/* keep, evolve or replace: by a real fault and by the share of buyers who recognise the mark */
+const DO = [['Keep it as it is', '原样保留'], ['Evolve it: mend the fault and keep what people know', '演进：修掉毛病，留下大家认得的部分'], ['Replace it with a new mark', '换成一个新标志']];
+const BORED = [['The owner is bored with it.', '老板看腻了它。'], ['A rival has just launched a new logo.', '一个竞争对手刚刚发布了新标志。'], ['The new marketing director would like a mark of their own.', '新来的市场总监想要一个属于自己的标志。']];
+const mend = s => { const boxed = s.box && s.box !== 'none', m = { k: s.k, g: s.g, ini: s.ini, font: s.font, wt: s.wt, box: s.box, w: boxed ? 12 : 10, c: s.c, knock: 1 }; return s.g && !MK.fails(m).length ? m : null; };
+TK.add('rebrand', { plate: 'protect/rec', n: ['Rebrand or not', '换不换标'],
+  make(r, i) { const kind = (i + C.int(r, 0, 2)) % 3, lo = T.rec[0], hi = T.rec[1], goods = sector(r), name = C.pick(r, SHORT), rec = kind === 2 ? C.pick(r, [4, 7, 9, 12]) : kind === 1 ? C.pick(r, [72, 78, 85, 91]) : C.pick(r, [6, 14, 38, 76, 90]);
+    const spec = kind === 0 ? MK.make(r, C.pick(r, ['pict', 'abs']), { name }) : MK.flawed(r, C.pick(r, ['thin', 'busy', 'rainbow', 'blob'])), bad = MK.fails(spec)[0], CH = TK.CHK, bore = C.pick(r, BORED), opts = C.shuffle(r, [0, 1, 2]), fixed = kind === 1 ? mend(spec) : null;
+    const state = kind === 0 ? [`It passes all four tests and the business has not changed. ${bore[0]}`, `它四关全过，生意也没有变。${bore[1]}`] : [`It fails one of the four tests: ${CH[bad].n[0].toLowerCase()}. ${CH[bad].rule[0]}`, `四关里它有一关没过：${CH[bad].n[1]}。${CH[bad].rule[1]}`];
+    const per = [kind === 0 ? ['no fault, so no reason to change', '没有毛病，所以没有理由改'] : ['it fails a test, so it cannot stay as it is', '它有一关没过，不能原样留着'],
+      kind === 0 ? ['there is no fault to mend', '没有需要修的毛病'] : kind === 1 ? [`${rec}% is over ${hi}%: too much to throw away`, `${rec}% 超过了 ${hi}%：要扔掉的太多`] : [`only ${rec}% know it, under ${lo}%: little to protect`, `只有 ${rec}% 的人认识它，不到 ${lo}%：没多少可保的`],
+      kind === 0 ? [`no fault, and ${rec}% recognition would be thrown away`, `没有毛病，还会白白扔掉 ${rec}% 的认知度`] : kind === 1 ? [`${rec}% recognition would be thrown away`, `会扔掉 ${rec}% 的认知度`] : [`${rec}% is under ${lo}%: nothing to lose`, `${rec}% 不到 ${lo}%：没什么可失去的`]];
+    return { t: 'pick', kind, rec, spec, ask: ['The client asks for a new logo. What do you advise?', '客户想要一个新标志。你怎么建议？'], text: [`${name}, ${goods[0]}. ${rec} of 100 buyers recognise the mark. ${state[0]}`, `${name}，${goods[1]}。100 位买家里有 ${rec} 位认得这个标志。${state[1]}`],
+      fig: L => K.svg(320, 158, fit(spec, 84, 70, 120, 104) + K.cap(84, 150, L ? '现在的标志' : 'the mark today', { a: 'middle' }) + W.dots(184, 16, rec, 12.4) + K.cap(240, 150, L ? `认得的：${rec}%` : `recognised: ${rec}%`, { a: 'middle', c: K.MAG })) + `<p class="pf-facts">${TK.factLine(spec, L)}</p>`,
+      opts: opts.map(k => ({ cap: DO[k], k })), ans: opts.indexOf(kind), per: opts.map(k => per[k]),
+      why: kind === 0 ? ['A rebrand needs a reason, and boredom is not one. The mark passes every test, so it stays.', '换标需要理由，看腻了不算理由。这个标志每一关都过了，所以留着。'] : kind === 1 ? [`It has a real fault, and ${rec}% of buyers know it. Over ${hi}% is too much to throw away: mend the fault in a small step and keep what people recognise.`, `它有真正的毛病，而 ${rec}% 的买家认识它。超过 ${hi}% 就舍不得扔了：用一小步把毛病修掉，留下大家认得的部分。`]
+        : [`It has a real fault, and only ${rec}% of buyers know it. Under ${lo}% there is nothing to lose, so a new mark is free to fix everything at once.`, `它有真正的毛病，而只有 ${rec}% 的买家认识它。不到 ${lo}% 就没什么可失去的，所以新标志可以一次把所有问题都解决。`],
+      after: fixed ? L => K.svg(320, 130, K.m(spec, 50, 16, 84) + K.path('M150 58H178M171 51l7 7l-7 7', '', { s: K.MAG, sw: 1.5 }) + K.m(fixed, 194, 16, 84) + K.cap(92, 122, L ? '之前' : 'before', { a: 'middle' }) + K.cap(236, 122, L ? '演进以后' : 'evolved', { a: 'middle' })) : null }; } });
+TK.proof('protect', { id: 'arch', n: ['Family tree', '家族树'], tasks: ['arch'], q: 6 });
+TK.proof('protect', { id: 'names', n: ['Strong names', '强名字'], tasks: ['spectrum'], q: 6 });
+TK.proof('protect', { id: 'clash', n: ['Too close', '太像了'], tasks: ['clash', 'clash', 'around'], q: 6 });
+TK.proof('protect', { id: 'rebrand', n: ['Rebrand or not', '换不换标'], tasks: ['rebrand'], q: 6 });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
