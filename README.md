@@ -11,7 +11,7 @@ Small bilingual (English / 中文) games for learning a subject from scratch. Ea
 | `learning-parenting/` | Little by Little · 慢慢长大 | Raising a child from birth to five, body and mind: feeding, sleep, growth, safety, language, play, feelings. Filled in for 8 months to 2 years |
 | `learning-logo-design/` | Make Your Mark · 金字招牌 | Logo and brand design: what makes a mark work, form, lettering, colour, the logo family, then strategy, the identity system, applying it and protecting it. Ends in a brand book of your own |
 
-`index.html` at the top is the home page and the progress dashboard: one overall ring, a bar for each game, and on each card the percentage, the rank and when it was last played. It passes its language on (`?lang=en` or `?lang=zh`). Each game's top bar has an "All games" button that goes back to it (`../index.html`, in the game's current language), so the games expect to sit in a folder next to the home page. Each game has its own README, sources in `src/`, a build script and tests.
+`index.html` at the top is the home page and the progress dashboard: one overall ring, a bar for each game, and on each card the percentage, the rank and when it was last played. It passes its language on (`?lang=en` or `?lang=zh`). Each game's top bar has an "All games" button at its top left that goes back to it (`../index.html`, in the game's current language), so the games expect to sit in a folder next to the home page. Each game has its own README, sources in `src/`, a build script and tests.
 
 ## Progress
 
@@ -77,6 +77,6 @@ One feature does not work on the web server: "check one stock today" in Turning 
 
 1. Put its folder next to the others, named `learning-<subject>`, with an `index.html` inside (and `scripts/build.js` if it has a build step). `deploy.sh` picks it up by name.
 2. Add one entry to the `GAMES` list in the top-level `index.html`, a small drawing for it in `ART`, a palette class in the styles, and a plain link in `#shelf` for browsers without scripts.
-3. Make it write the shared progress record `lwg:learning-<subject>` (see Progress above), so the dashboard shows it, and give it an "All games" link to `../index.html?lang=`.
+3. Make it write the shared progress record `lwg:learning-<subject>` (see Progress above), so the dashboard shows it, and give it an "All games / 全部游戏" link to `../index.html?lang=` (class `hub`) as the first thing at the top left of its top bar, on every screen and at phone widths, so it is clear that this button goes back to the home page.
 4. Add it to `GAMES` in `shared/transfer.js` with the key it saves under, pack that file in its build, and put the "Move progress to another device" row in its Settings (`LWG_CODE.open({ folder, lang, accent })`), so its progress can travel like the others'. Then run `node shared/pack.js`.
 5. Give it its own look. Every game here has a visual identity that fits its subject; the home page draws each card in that game's style.

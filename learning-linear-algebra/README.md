@@ -123,4 +123,6 @@ Presses every button under every moving picture, in each of the four parts, and 
 
 `scripts/walk-rounds.browser.js` checks the rounds of questions: `await __walkRounds()`. A round must stop when it is left (through the header, by Quit, or at its end): no clock and no key listener may stay alive, and a sprint must not end on another page. A round must also go on where it was when the page is drawn again, for a new language, look or sound in the settings: same question, same score, same clock. The script turns the clock by hand, so a sprint takes no time.
 
+`scripts/walk-header.browser.js` checks the top row on every screen, in both languages: `await __walkHeader()`. The "All games" button must be the first thing, in the top left corner of the window, with its name readable, not covered, and with no sideways scroll. The row runs the full width of the window for that reason. Run it on a desktop width, at 375 px and at 320 px. On phones up to 430 px wide the rank leaves the top row to make room (it is on the Me page).
+
 Address options for testing: `?lang=en|zh`, `?fast=1` (no waiting), `?seed=n` (same questions each time), `?day=yyyymmdd` (pretend it is another day).

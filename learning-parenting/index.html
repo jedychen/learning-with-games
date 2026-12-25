@@ -35,9 +35,10 @@ h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -.01em; font-weight: 80
 .bar { display: block; height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; } .bar i { display: block; height: 100%; border-radius: 99px; background: var(--coral); transition: width .4s; }
 .seg { display: inline-flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--paper); } .seg button { min-height: 38px; padding: 4px 16px; font-weight: 700; font-size: .9rem; color: var(--mut); } .seg button[aria-pressed="true"] { background: var(--ink); color: #FFFFFF; }
 /* top bar */
-header { position: sticky; top: 0; z-index: 20; background: rgba(255, 247, 238, .94); backdrop-filter: blur(8px); border-bottom: 1.5px solid var(--line); }
-.hin { max-width: 1120px; margin: 0 auto; padding: 8px 22px; display: flex; align-items: center; gap: 10px; }
-.hub { display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 13px 0 9px; border: 2px solid var(--line); border-radius: 999px; color: var(--mut); font-size: .84rem; font-weight: 700; text-decoration: none; white-space: nowrap; background: var(--paper); } .hub:hover { color: var(--ink); border-color: var(--ink); }
+header { position: sticky; top: 0; z-index: 20; background: rgba(255, 247, 238, .94); backdrop-filter: blur(8px); border-bottom: 1.5px solid var(--line); display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 1120px) minmax(0, 1fr); align-items: center; }
+/* the home button holds the left edge of the window; the rest of the header stays in the centred column and lines up with the page once the window is wide enough */
+.hin { min-width: 0; padding: 8px 22px 8px 10px; display: flex; align-items: center; gap: 10px; } @media (min-width: 1400px) { .hin { padding-left: 22px; } }
+.hub { justify-self: start; margin-left: 22px; display: flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 13px 0 9px; border: 2px solid var(--line); border-radius: 999px; color: var(--mut); font-size: .84rem; font-weight: 700; text-decoration: none; white-space: nowrap; background: var(--paper); } .hub:hover { color: var(--ink); border-color: var(--ink); }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.06rem; white-space: nowrap; } .mark { width: 32px; height: 32px; flex: none; }
 .tabs { display: flex; gap: 2px; margin-left: 8px; } .tabs button { min-height: 40px; padding: 0 14px; border-radius: 999px; font-weight: 700; font-size: .94rem; color: var(--mut); white-space: nowrap; } .tabs button:hover { background: var(--paper); } .tabs button[aria-current] { background: var(--sun2); color: var(--ink); box-shadow: inset 0 -3px 0 var(--sun); }
 .rank { margin-left: auto; display: grid; gap: 3px; min-width: 96px; padding: 3px 4px; font-size: .78rem; font-weight: 700; color: var(--mut); white-space: nowrap; } .rank i { display: block; height: 5px; border-radius: 9px; background: var(--line); overflow: hidden; } .rank b { display: block; height: 100%; background: var(--sun); border-radius: 9px; }
@@ -155,9 +156,12 @@ dialog { border: 0; padding: 0; background: none; max-width: none; max-height: n
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* narrower screens */
 @media (max-width: 1020px) { .rank { display: none; } .callbtn { margin-left: auto; } .hergrid { grid-template-columns: 1fr; } .panel.growth { grid-row: auto; } }
+/* a narrow window: the tabs give up some air so the header fits beside the home button */
+@media (max-width: 1040px) { .rank { display: none; } .callbtn { margin-left: auto; } } @media (max-width: 960px) { .tabs { margin-left: 2px; } .tabs button { padding: 0 9px; } } @media (max-width: 900px) { .tabs button { padding: 0 7px; } }
+@media (max-width: 800px) { .callbtn .ic { display: none; } .tabs { margin-left: 0; } .logo { min-width: 0; flex: 0 1 auto; } .logo b { overflow: hidden; text-overflow: ellipsis; } } @media (min-width: 641px) and (max-width: 767px) { .logo b { display: none; } }
 @media (max-width: 860px) { .heroin, .bandin, .mgrid, .trally { grid-template-columns: 1fr; gap: 18px; } .heropic { order: -1; max-width: 460px; } .bandin .frame { max-width: 460px; } .mpic { position: static; max-width: 520px; } .gsplit { grid-template-columns: 1fr; } .hub span { display: none; } .hub { padding: 0 9px; } }
 /* a phone: the three sections move to a bar at the bottom, under the thumb */
-@media (max-width: 640px) { html { font-size: 16.5px; } html[data-size="l"] { font-size: 19px; } .wrap, .hin { padding-left: 14px; padding-right: 14px; } .logo b { font-size: .98rem; } .callbtn { padding: 0 11px; }
+@media (max-width: 640px) { html { font-size: 16.5px; } html[data-size="l"] { font-size: 19px; } .wrap { padding-left: 14px; padding-right: 14px; } .hub { margin-left: 14px; } .hin { padding-left: 8px; padding-right: 14px; } .logo b { font-size: .98rem; } .callbtn { padding: 0 11px; }
   /* The tabs become a bar at the foot of the screen. A blurred backdrop would make the top bar the box that "fixed" is measured from, and the tabs would land on top of it, so the top bar is plain here. */
   header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); } main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
   .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: rgba(255, 247, 238, .97); border-top: 1.5px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .tabs button { min-height: 46px; text-align: center; }
@@ -252,7 +256,7 @@ ul.pts.pic li { display: flex; gap: 10px; align-items: flex-start; padding-left:
 .svopts.facts li { background: var(--milk, #FFF7EE); border: 1px solid var(--line); } .svopts.facts .svo { font-weight: 700; }
 .svbar .seg { flex-wrap: wrap; }
 /* a narrow phone: the top bar has to hold the way home, the name, "When to call" and Settings on one line */
-@media (max-width: 420px) { .hin { gap: 6px; padding-left: 10px; padding-right: 10px; } .logo { min-width: 0; flex: 0 1 auto; gap: 6px; } .logo b { overflow: hidden; text-overflow: ellipsis; } .callbtn { padding: 0 10px; gap: 4px; flex: none; } .callbtn .ic { display: none; } .hub, header [data-set] { flex: none; } }
+@media (max-width: 420px) { .hub { margin-left: 10px; } .hin { gap: 6px; padding-left: 6px; padding-right: 10px; } .logo { min-width: 0; flex: 0 1 auto; gap: 6px; } .logo b { overflow: hidden; text-overflow: ellipsis; } .callbtn { padding: 0 10px; gap: 4px; flex: none; } .callbtn .ic { display: none; } .hub, header [data-set] { flex: none; } }
 /* the save button of a card stays beside the close button while the card scrolls */
 .shr { display: flex; align-items: center; gap: 8px; }
 
@@ -3700,8 +3704,9 @@ function route() { let [v, a = ''] = location.hash.slice(1).split('/'); if (!SCR
   if (!byApp) { const top = trail[trail.length - 1]; if (top && top.v === v && top.a === a) { trail.pop(); wantY = top.y || 0; } else { wantY = 0; if (TOP[v]) trail = []; } }
   byApp = false; view = v; arg = a; quiz = null; quick = null; refresh(); scrollTo(0, wantY); wantY = 0; }
 const LOGO = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#F5B93A"/><ellipse cx="16" cy="5.5" rx="2.2" ry="3.6" fill="#4A342B"/><rect x="13.6" y="7" width="4.8" height="2.4" rx="1.2" fill="#E2603F"/><circle cx="16" cy="18" r="9.5" fill="#F5CBAA"/><path d="M6 17.5A10 10 0 0126 17.5Q21.5 12.5 16 12.2Q10.5 12.5 6 17.5Z" fill="#4A342B"/><circle cx="12.6" cy="19" r="1.2" fill="#3A2E2A"/><circle cx="19.4" cy="19" r="1.2" fill="#3A2E2A"/><path d="M13.5 22.5Q16 24.8 18.5 22.5" stroke="#3A2E2A" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>`;
+/* "All games" is the first thing in the header and sits at the left edge of the window, outside the centred column, as in the other games */
 function header() { const r = LB.rank(M.xp), tab = TOP[view] ? view : backTopTab();
-  $('header').innerHTML = `<div class="hin"><a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}">${ic('back')}<span>${t('hub')}</span></a><button class="logo" data-go="home">${LOGO}<b>${t('title')}</b></button>
+  $('header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}">${ic('back')}<span>${t('hub')}</span></a><div class="hin"><button class="logo" data-go="home">${LOGO}<b>${t('title')}</b></button>
     <nav class="tabs" aria-label="${t('navA11y')}">${TABS.map(([v, w]) => `<button data-go="${v}" ${tab === v ? 'aria-current="page"' : ''}>${t(w)}</button>`).join('')}</nav>
     <button class="rank" ${view === 'her' ? 'data-jump="s-me"' : 'data-go="her"'} title="${M.xp} ${t('points')}"><span>${L(r.n)}</span><i><b style="width:${Math.round(r.part * 100)}%"></b></i></button>
     <button class="callbtn" data-call>${ic('phone')}<span>${t('callBtn')}</span></button><button class="gear" data-set aria-label="${t('settings')}">${ic('gear')}</button></div>`; }

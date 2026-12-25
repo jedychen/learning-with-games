@@ -171,3 +171,12 @@ test('rounds: only one runs, a page change stops it, and a redraw goes on where 
   assert.ok(!dr.includes('isConnected') && dr.includes('if (!dead && at.left > 0)') && dr.includes('if (dead || C.covered()) return;'));
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'walk-rounds.browser.js')));
 });
+
+test('header: the way back to all games is first, in the top left corner, with its name at every width', () => {
+  const app = src('app.js'), css = src('style.css');
+  assert.ok(app.includes('innerHTML = `<div class="hin"><a class="hub" href="../index.html?lang='), 'the button is the first thing in the top row');
+  /* the row is as wide as the window: a centred row would move the button away from the corner on a wide screen */
+  const hin = css.match(/^\.hin \{[^}]*\}/m)[0]; assert.ok(!/max-width|margin/.test(hin), 'the top row is not centred');
+  assert.ok(!/\.hub span \{ display: none/.test(css) && !/\.hub \{[^}]*display: none/.test(css), 'the name of the button is never hidden');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'walk-header.browser.js')));
+});

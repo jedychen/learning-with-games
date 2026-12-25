@@ -5,7 +5,13 @@
 //        any jump that does not come back to the screen and scroll position it started from, and any text that looks broken.
 // It clears the game's saved progress when it starts and again when it ends. It takes two to three minutes, because
 // Chrome ignores address changes that come faster than about 20 a second and the walk has to stay under that.
+// Options: { play: false } skips part 1; { only: ['home'] } or { skip: ['try'] } picks screens for part 2;
+// { unthrottle: true } is for a page that is not on screen (a hidden pane or a background tab), where Chrome slows
+// timers down until a walk takes hours: it swaps setTimeout for one that keeps real time. Test use only.
 window.__walk = async function (opt = {}) {
+  if (opt.unthrottle && !window.__realTime) { const q = new Map(), ch = new MessageChannel(), old = window.clearTimeout.bind(window); let n = 1e6, live = false; const kick = () => { if (!live && q.size) { live = true; ch.port2.postMessage(0); } };
+    ch.port1.onmessage = () => { live = false; const t = performance.now(); for (const [id, x] of [...q]) if (x.t <= t) { q.delete(id); try { x.f(...x.a); } catch (e) { console.error(e); } } kick(); };
+    window.setTimeout = (f, ms = 0, ...a) => { const id = ++n; q.set(id, { f, a, t: performance.now() + (+ms || 0) }); kick(); return id; }; window.clearTimeout = id => { if (!q.delete(id)) old(id); }; window.__realTime = true; }
   const G = window.__LBL__, W = ms => new Promise(r => setTimeout(r, ms)), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const log = [], errs = [], onErr = e => errs.push(e.message || String(e.reason)); addEventListener('error', onErr); addEventListener('unhandledrejection', onErr);
   const dlg = () => $('dialog'), main = () => $('main'), L = p => p[G.M().lang];
@@ -68,13 +74,16 @@ window.__walk = async function (opt = {}) {
   const textOk = where => { const t = main().innerText + '\n' + (dlg().open ? dlg().innerText : ''); const m = t.match(BROKEN) || (G.M().lang === 0 && t.match(/\b[a-z]+[A-Z][a-z]+[A-Za-z]*\b/)); if (m) log.push(`broken text "${m[0]}" at ${where}`); };
   const name = el => (el.getAttribute('aria-label') || el.textContent || el.id || el.className).trim().replace(/\s+/g, ' ').slice(0, 40);
   const TOPV = { home: 1, guide: 1, try: 1, saved: 1, her: 1 }; const SKIP = el => el.hasAttribute('data-drop') || (el.getAttribute('aria-current') && TOPV[G.view()]) || el.getAttribute('aria-pressed') === 'true' || (el.classList.contains('logo') && G.view() === 'home') || el.id === 'reset' || el.id === 'forget' || el.classList.contains('hub') || (el.tagName === 'A' && el.target === '_blank');
+  /* "All games" is the first thing in the header, at the left edge of the window, on top, on every screen */
+  const hubOk = where => { const h = $('header .hub'), r = h && h.getBoundingClientRect(); if (!h || $('header').firstElementChild !== h) { log.push(`${where}: "All games" is not first in the header`); return; }
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (r.left > 23 || r.top > 14 || r.width < 35 || r.height < 35 || !h.contains(hit) || !/^\.\.\/index\.html\?lang=(en|zh)$/.test(h.getAttribute('href'))) log.push(`${where}: "All games" is not at the top left (${Math.round(r.left)}, ${Math.round(r.top)}, ${Math.round(r.width)} wide)`); if (document.documentElement.scrollWidth > innerWidth) log.push(`${where}: the page scrolls sideways`); };
   let pressed = 0, jumps = 0, sheetsSeen = 0, codeSeen = 0;
   async function pressAll(v, a, prep) { const where = v + (a ? '/' + a : '');
     const open = async () => { await goto(v, a); if (prep) await prep(); await W(5); };
-    await open(); textOk(where); const list = () => $$('header button, header a, main button, main a, main [role="checkbox"], main summary').filter(shown).filter(el => !SKIP(el));
+    await open(); textOk(where); hubOk(where); const list = () => $$('header button, header a, main button, main a, main [role="checkbox"], main summary').filter(shown).filter(el => !SKIP(el));
     const total = list().length;
     for (let k = 0; k < total; k++) { await open(); const el = list()[k]; if (!el) break;
-      el.scrollIntoView({ block: 'center' }); await W(2); const y0 = Math.round(scrollY), v0 = G.view(), a0 = G.arg(), before = snap(), label = name(el); await pace(); if (!el.isConnected) { log.push(`${where}: "${label}" was redrawn before it could be pressed`); continue; }
+      el.scrollIntoView({ block: 'center' }); await W(2); const y0 = Math.round(scrollY), v0 = G.view(), a0 = G.arg(), before = snap(), label = name(el), nx = el.id === 'nx', back0 = $('main [data-back]') ? $('main [data-back]').textContent : ''; await pace(); if (!el.isConnected) { log.push(`${where}: "${label}" was redrawn before it could be pressed`); continue; }
       /* a scripted click works even on a control that something else is drawn over, so look at what a finger would really hit */
       { const r = el.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit && hit !== el && !el.contains(hit) && !hit.contains(el)) log.push(`COVERED ${where}: "${label}" is under "${name(hit.closest('button, a, nav, header, div') || hit) || hit.className || hit.tagName}"`); }
       el.click(); await settle(); pressed++;
@@ -84,6 +93,8 @@ window.__walk = async function (opt = {}) {
       else if (dlg().open) { sheetsSeen++; await pressSheet(`${where} > ${label}`); await closeAll(); if (G.view() !== v0 || G.arg() !== a0) log.push(`${where}: closing the sheet "${label}" left the screen`); else if (Math.abs(scrollY - y0) > 4) log.push(`${where}: the sheet "${label}" moved the page from ${y0} to ${Math.round(scrollY)}`); }
       else if (G.view() !== v0 || G.arg() !== a0) { jumps++; const b = $('main [data-back]'); const top = TOPV[G.view()];
         if (!b && !top) log.push(`NO WAY BACK ${where}: "${label}" went to ${G.view()}/${G.arg()}`);
+        /* "Next" moves along the day and keeps the way back of the page it left: Back still goes to where that page was opened from */
+        else if (b && nx) { const same = b.textContent === back0; b.click(); await settle(); if (!same || ['moment', 'toy', 'check'].includes(G.view())) log.push(`BACK WRONG ${where}: after "${label}" Back does not go to where the first page was opened from (${G.view()}/${G.arg()})`); }
         else if (b) { b.click(); await settle(); if (G.view() !== v0 || G.arg() !== a0) log.push(`BACK WRONG ${where}: "${label}" came back to ${G.view()}/${G.arg()}`); else if (Math.abs(scrollY - y0) > 4) log.push(`BACK SCROLL ${where}: "${label}" came back to ${Math.round(scrollY)}, started at ${y0}`); } } } }
   const inSheet = () => $$('button, a', dlg()).filter(shown).filter(el => !SKIP(el) && !el.hasAttribute('data-close') && !el.hasAttribute('data-opt'));
   async function pressSheet(where) { const n = inSheet().length;
@@ -107,8 +118,8 @@ window.__walk = async function (opt = {}) {
     const noFit = (() => { for (const s of live) for (const a of G.LB.AIMS) for (const where of ['out', 'in', '']) for (const bare of [1, 0]) for (const quick of [1, 0]) { const f = { age: s.id, aims: [a.id], where, bare, quick }; if (!G.LB.tryList(G.STAGES, f).length) return f; } return null; })();
     const routes = [['home'], ['try', '', tryWith({ age: first.id }, true)], ['try', '', tryWith({})], ...(noFit ? [['try', '', tryWith(noFit)]] : []), ['try', live[live.length - 1].dos[0].id, tryWith({ age: first.id, aims: ['music'] })], ['guide', '', ask('')], ['guide', '', ask(G.M().lang ? '发烧' : 'fever')], ['guide', '', ask(G.M().lang ? '什么时候可以喝牛奶' : 'when can she drink milk?')], ['her'], ...G.STAGES.map(s => ['stage', s.id]), ['guide', live[live.length - 1].id, ask('')], ['saved'], ['quick'], ['quick', '', async () => { $('[data-qk="1"]').click(); }], ['moment', m1.id], ['moment', m1.id, async () => { $(`[data-pick="${m1.opts.findIndex(o => o.v === 'best')}"]`).click(); }],
       ...Object.values(toys).map(y => ['toy', y.id]), ...Object.values(toys).map(y => ['toy', y.id, async () => { await SOLVE[y.kind](y); }]), ['check', first.id], ['check', first.id, async () => { $('[data-ans="0"]').click(); }]];
-    /* opt.only: ['home', 'her'] walks only those screens, for a quick look at one place */
-    for (const [v, a, prep] of routes.filter(r => !opt.only || opt.only.includes(r[0]))) { try { await pressAll(v, a, prep); } catch (e) { log.push(`EXC press ${v}/${a || ''} ${e.message}`); } }
+    /* opt.only: ['home', 'her'] walks only those screens, for a quick look at one place; opt.skip: ['try'] leaves those out */
+    for (const [v, a, prep] of routes.filter(r => (!opt.only || opt.only.includes(r[0])) && !(opt.skip || []).includes(r[0]))) { try { await pressAll(v, a, prep); } catch (e) { log.push(`EXC press ${v}/${a || ''} ${e.message}`); } }
     /* the search: a word finds answers, nonsense says so plainly, Clear brings the cards back */
     try { await goto('guide'); await ask(G.M().lang ? '蜂蜜' : 'honey')(); await W(4); if (!$$('#gres .res').length || !$('#gres mark')) log.push('search: nothing found for honey');
       if (!$('#gnorm').hidden) log.push('search: the cards are still shown under the answers');
