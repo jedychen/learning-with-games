@@ -25,14 +25,18 @@ localStorage['lwg:<folder>'] = { v: 1, pct: 0.42, parts: [[['Label', '标签'], 
 
 ## Progress code
 
-Progress lives in one browser. A progress code carries it to another browser, phone or computer, with no account and no server: the player copies a short text on one device and pastes it on the other.
+Progress lives in one browser. A progress code carries it to another browser, phone or computer, with no account and no server. The window offers it three ways, simplest first:
+
+- **A QR picture** to scan with the other device's camera. It holds a link to the same page with the code after the `#` of the address, the part a browser never sends to a server. A picture holds up to 1952 characters; past that the window says to use the link.
+- **A link** ("Copy link", and "Send link" where the device has a share sheet). Opening it shows the window by itself, which says what the link holds and asks before anything is replaced. The code is taken out of the address at once.
+- **The bare code** ("Use a code instead"), to copy on one device and paste on the other. The paste box takes a link as well.
 
 - **In a game** (Settings, "Move progress to another device") the code is that game's alone. It holds only that game, and a code entered there replaces only that game. A code made in another game is refused with a line saying which game it belongs to.
 - **On the home page** ("Move progress to another device") one code holds every game that has been started, and entering it replaces each game the code holds. Games the code does not hold are left alone.
 
 A code looks like `LWG1-<text>-<4 letters>`: the saved data, packed and written in letters that survive a chat app, then four check letters, so a code with a missing or changed part is refused instead of half applied. Before anything is replaced, the window says when the code was made and which games it holds, and asks. What was replaced is kept once under `lwg-before-code`.
 
-All of it is `shared/transfer.js` (the code, the checks and the window, in both languages). Each game's `scripts/build.js` packs that file into its `index.html`; the home page carries its own copy between two marker comments, written by:
+All of it is `shared/transfer.js` (the code, the checks, the QR maker and the window, in both languages; nothing is loaded from outside). Each game's `scripts/build.js` packs that file into its `index.html`; the home page carries its own copy between two marker comments, written by:
 
 ```bash
 node shared/pack.js
