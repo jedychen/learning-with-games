@@ -14,6 +14,10 @@
    9. Every icon and picture that is shown has room to draw in and draws something (a star icon once took its size from another feature's style and was all padding),
       and no card, button or list row holds an empty band more than 72 px high.
    8. Settings: language, theme and sound switch; the progress code window opens; Reset asks twice. The record for the home page is well formed.
+  10. The way on: every result, every lesson end and every signed page offers the next step, also when a proof was not passed. Played from
+      Take the job by pressing only that button, the game reaches every lesson, proof and brand book page once and ends in My studio, and it
+      never stops at a sheet or at home on the way. Back from a step reached that way leads to the sheet the step belongs to.
+  11. A sheet says what is done: a state on each of its steps, a tick on each picture that was opened and on each proof that was passed.
    The walk changes saved progress while it runs and puts the old progress back at the end. Reload the page afterwards. */
 window.__walk = async function (opt = {}) {
   const A = window.__MYM__, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], LZ = A.LZ, TK = A.TK, BK = window.BOOK;
@@ -68,7 +72,12 @@ window.__walk = async function (opt = {}) {
   const sweep = async (tag, setup, skip) => { setup(); const n = ctrls().length; if (!n && !opt.quiet) err(`${tag}: no controls at all`); for (let i = 0; i < n; i++) { setup(); const b = ctrls()[i]; if (!b || (skip && skip(b))) continue; await press(tag, b); tidy(); } setup(); };
   /* a slider is moved to both ends; the picture must follow */
   const slide = (tag, host) => { for (const r of $$('input[type=range]', host)) { const fig = $('.ty-fig', host), id = r.dataset.c, seen = new Set(); for (const v of [r.min, r.max, (+r.min + +r.max) / 2]) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); seen.add(hash(fig.innerHTML + (($('.pf-checks, .bp-checks', host) || {}).innerHTML || ''))); layout(`${tag} · ${id}=${v}`); } if (seen.size < 2) err(`[${lang()}] ${tag}: slider ${id} moves nothing`); rep.presses += 3; } };
-  const fresh = () => { const keep = { lang: A.M.lang, theme: 'light', sound: 0 }; A.M = Object.assign(JSON.parse(keptM), { xp: 0, read: {}, skip: {}, proofs: {}, book: {}, words: {}, seenStory: {} }, keep); A.save(); };
+  const fresh = () => { const keep = { lang: A.M.lang, theme: 'light', sound: 0 }; A.M = Object.assign(JSON.parse(keptM), { xp: 0, read: {}, seen: {}, skip: {}, proofs: {}, book: {}, words: {}, seenStory: {} }, keep); A.save(); };
+  /* a brand that passes every page of the book */
+  const GOOD = () => Object.assign(BK.get(A.M), BK.DEF(), { sector: 0, name: 'Yarrow', kind: 4, g: 'moon', w: 12, ring: 0, rib: 0, box: 1, solid: 1, font: 0, wt: 700, hue: 280, sat: 60, lig: 35, cs: 1, ms: 24, x: 150, y: 150, voice: 'Slow tea for fast days', s1: 30, s2: 10, a4: 1, a6: 1 });
+  /* answer the question on screen, rightly or wrongly, and press on */
+  const answerQ = async right => { const run = A.arg(), q = run.qs[run.i]; if (q.t === 'pick') $$('.pf-opt')[right ? q.ans : (q.ans + 1) % q.opts.length].click(); else { if (right) Object.assign(run.st.s, q.sol); else $('[data-show]').click(); $('[data-hand]').click(); } await 0; const nx = $('[data-nextq]'); if (nx) nx.click(); await 0; rep.presses += 2; };
+  const playProof = async right => { let g = 0; while (A.view() === 'proof' && g++ < 40) await answerQ(right); };
   const readAll = () => { for (const id of LZ.ORDER) A.M.read[id] = 1; A.M.proofs['good/fix'] = 3; A.save(); };
 
   try {
@@ -116,8 +125,32 @@ window.__walk = async function (opt = {}) {
               $('[data-show]').click(); await 0; rep.presses++; if (!q.checks(run.st.s).every(k => k.ok)) err(`${tag}: Show me does not solve it`); layout(tag + ' shown'); $('[data-hand]').click(); await 0; rep.presses++;
               if (A.view() !== 'proof' || !$('.pf-verdict')) err(`${tag}: handing in a solved repair showed no reason`); }
             const nx = $('[data-nextq]'); if (!nx) { err(`${tag}: no button to go on`); break; } nx.click(); await 0; rep.presses++; }
-          if (A.view() !== 'result') { err(`proof ${key} did not end in its result: ${sig()}`); continue; } layout('result ' + key); if (run.res.some(r => !r) && !$('.rs-miss [data-see]')) err(`result ${key}: a missed question has no link to its picture`);
+          if (A.view() !== 'result') { err(`proof ${key} did not end in its result: ${sig()}`); continue; } layout('result ' + key); if (run.res.some(r => !r) && !$('.rs-miss [data-see]')) err(`result ${key}: a missed question has no link to its picture`); if (!$('.rs-go [data-onward]') || !$('.rs-go [data-proof-again]')) err(`result ${key}: it must offer both the next step and another run`);
           for (let i = 0; i < 2; i++) { const b = $$('.rs-miss [data-see]')[i]; if (b) await press('result ' + key, b); } const back = $('.bb-bar [data-back]'); if (!back) err(`result ${key}: no way back`); else { back.click(); await 0; if (sig() !== `sheet:${pr.ch},,,,,`) err(`result ${key}: Back led to ${sig()}, not to the sheet`); } }
+        /* rule 10: the way on */
+        { const F = window.FLOW, here = () => `[${lang()} ${innerWidth}px] the way on`;
+          /* a proof that was not passed still leads on, straight into the next proof, and Back from there leads to the sheet */
+          fresh(); A.M.lang = lg; A.go('home'); A.jump('sheet', { id: 'kinds' }); $('main [data-proof="kinds/name"]').click(); await 0; if (A.view() === 'lesson') { $('.lz-skip').click(); await 0; } await playProof(false);
+          if (A.view() !== 'result' || A.arg().s !== 0) err(`${here()}: a proof answered wrongly did not end in a failed result: ${sig()}`); else { layout('result, not passed'); const on = $('.rs-go [data-onward]'); if (!on) err(`${here()}: a failed result offers no next step`); else { on.click(); await 0; rep.presses++;
+            if (A.view() !== 'proof' || A.arg().pid !== 'brief') err(`${here()}: the next step after a failed kinds/name led to ${sig()}, not to the proof kinds/brief`); $('.bb-bar [data-back]').click(); await 0; if (sig() !== 'sheet:kinds,,,,,') err(`${here()}: Back from the next proof led to ${sig()}`); } }
+          /* a step of another sheet: Back leads to that sheet, not to the one that was left */
+          fresh(); A.M.lang = lg; readAll(); A.M.proofs['kinds/name'] = 3; if (BK) for (const pg of BK.PAGES.filter(x => x.ch === 'kinds')) A.M.book[pg.id] = 1; A.go('home'); A.jump('sheet', { id: 'kinds' }); $('main [data-proof="kinds/brief"]').click(); await 0; await playProof(true);
+          { const on = $('.rs-go [data-onward]'), want = F.after(A.M, { k: 'proof', ch: 'kinds', id: 'brief' }); if (A.view() !== 'result' || !on) err(`${here()}: no next step after the last proof of a sheet: ${sig()}`); else { on.click(); await 0; rep.presses++; const got = A.view() === 'proof' ? A.arg().ch : (A.arg() || {}).id;
+            if (A.view() === 'sheet' || A.view() === 'home' || got !== want.ch) err(`${here()}: after the last proof of sheet kinds the game went to ${sig()}, not into sheet ${want.ch}`); $('.bb-bar [data-back]').click(); await 0; if (sig() !== `sheet:${want.ch},,,,,`) err(`${here()}: Back from a step of the next sheet led to ${sig()}, not to sheet ${want.ch}`); } }
+          /* the whole game by the one button, from Take the job to My studio */
+          fresh(); A.M.lang = lg; A.go('home'); $('main [data-proof="good/fix"]').click(); await 0; const done = []; let g = 0;
+          while (A.view() !== 'book' && g++ < 300) { const v = A.view(), a = A.arg();
+            if (v === 'lesson') { const n = LZ.T[a.id].plates.length; let h = 0; while (A.arg().i < n - 1 && h++ < 40) { $('[data-step="1"]').click(); await 0; rep.presses++; } const b = $('.lz-nav [data-then], .lz-nav [data-proof], .lz-nav [data-onward]'); if (!A.M.read[a.id]) err(`${here()}: lesson ${a.id} was stepped through and is not marked read`); if (!b) { err(`${here()}: the last picture of lesson ${a.id} has no button that leads on`); break; } done.push('lesson:' + a.id + ':'); b.click(); await 0; }
+            else if (v === 'proof') { const key = a.ch + '/' + a.pid; await playProof(true); const on = $('.rs-go [data-onward]'); if (A.view() !== 'result' || !on) { err(`${here()}: proof ${key} ended in ${sig()} with no next step`); break; } if (!A.arg().s) err(`${here()}: proof ${key} answered rightly was not passed`); done.push('proof:' + a.ch + ':' + a.pid); if (g % 9 === 0) layout('result ' + key + ', passed'); on.click(); await 0; }
+            else if (v === 'page') { GOOD(); A.draw(); $('[data-bsign]').click(); await 0; const on = $('.bp-main [data-onward]'); if (!on) { err(`${here()}: the signed page ${a.id} has no button that leads on`); break; } if (g % 4 === 0) layout('brand book ' + a.id + ', signed'); done.push('page:' + BK.find(a.id).ch + ':' + a.id); on.click(); await 0; }
+            else { err(`${here()}: the game stopped at ${sig()} after ${done[done.length - 1]}`); break; } rep.presses++; }
+          const all = F.all().map(F.key), miss = all.filter(k => !done.includes(k)); if (A.view() !== 'book') err(`${here()}: it did not end in My studio but at ${sig()}`); if (miss.length) err(`${here()}: ${miss.length} steps were never reached: ${miss.slice(0, 5).join(' ')}`); if (new Set(done).size !== done.length) err(`${here()}: a step came twice`);
+          /* rule 11: what a sheet says about itself */
+          fresh(); A.M.lang = lg; A.go('home'); A.jump('sheet', { id: 'form' }); if ($$('.sh-plates .sh-ck.on').length || $$('.sh-tag.done').length || !$('.sh-next [data-onward]')) err(`[${lang()}] sheet form, new: it shows something as done, or offers no next step`);
+          A.jump('lesson', { id: 'form', i: 2 }); $('.bb-bar [data-back]').click(); await 0; if ($$('.sh-plates .sh-ck.on').length !== 1 || !$$('.sh-plates li')[2].classList.contains('on') || !$('.sh-steps li.part')) err(`[${lang()}] sheet form: one opened picture is not shown as one tick and a step part done`); layout('sheet form, part read');
+          const nP = LZ.T.form.plates.length; A.M.read.form = 1; A.M.proofs['form/eye'] = 2; A.draw(); if ($$('.sh-plates .sh-ck.on').length !== nP || $$('.sh-proofs .sh-ck.on').length !== 1 || $$('.sh-tag.done').length !== 1 || !$('.sh-tag.part')) err(`[${lang()}] sheet form: a read lesson and one passed proof are not shown as such`); layout('sheet form, lesson read');
+          for (const pr of TK.P.form) A.M.proofs['form/' + pr.id] = 3; if (BK) for (const pg of BK.PAGES.filter(x => x.ch === 'form')) A.M.book[pg.id] = 1; A.draw(); if ($$('.sh-tag.done').length !== $$('.sh-step').length || !$('.sh-next.done [data-onward]')) err(`[${lang()}] sheet form, finished: not every step says done, or no button leads to the next sheet`); else { layout('sheet form, finished'); $('.sh-next [data-onward]').click(); await 0; if (A.view() !== 'sheet' || A.arg().id === 'form') err(`[${lang()}] sheet form, finished: the next button led to ${sig()}`); }
+          readAll(); }
         /* the library */
         for (const tab of ['rules', 'people', 'words']) { const toTab = () => { tidy(); A.go('lib'); const b = $(`[data-tab="${tab}"]`); if (b) b.click(); }; toTab(); if (!$(`[data-tab="${tab}"][aria-selected="true"]`)) { err('library tab ' + tab + ' does not open'); continue; } layout('library ' + tab); cover('library ' + tab); await sweep('library ' + tab, toTab); }
         if (window.STORIES) for (const s of STORIES.ALL) { const toStory = () => { tidy(); A.go('lib'); $('[data-tab="people"]').click(); A.jump('story', { id: s.id }); }; toStory(); layout('story ' + s.id); if (s === STORIES.ALL[0]) { cover('story'); await sweep('story ' + s.id, toStory); } }
@@ -130,7 +163,7 @@ window.__walk = async function (opt = {}) {
           layout(tag + ' after every control');
           for (const inp of $$('.bp-main input[type=text]')) { const f0 = snap(); inp.value = inp.dataset.bk === 'voice' ? 'Slow tea for fast days' : 'Yarrow'; inp.dispatchEvent(new Event('input', { bubbles: true })); rep.presses++; if (snap() === f0) err(`${tag}: typing in ${inp.dataset.bk} changes nothing`); }
           if ((p.ctl ? p.ctl(BK.get(A.M)) : []).some(x => x.k === 'xy')) { const f = $('.bp-stage'), f0 = hash(f.innerHTML); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); if (hash(f.innerHTML) === f0) err(`${tag}: the point on the map does not move`); }
-          Object.assign(BK.get(A.M), BK.DEF(), { sector: 0, name: 'Yarrow', kind: 4, g: 'moon', w: 12, ring: 0, rib: 0, box: 1, solid: 1, font: 0, wt: 700, hue: 280, sat: 60, lig: 35, cs: 1, ms: 24, x: 150, y: 150, voice: 'Slow tea for fast days', s1: 30, s2: 10, a4: 1, a6: 1 });
+          GOOD();
           toPage(); layout(tag + ' passing'); if (!BK.pass(p, BK.get(A.M), lg)) err(`${tag}: the walk's good brand does not pass: ${p.checks(BK.get(A.M), lg).filter(k => !k.ok).map(k => k.id).join(', ')}`);
           $('[data-bsign]').click(); await 0; if (A.M.book[p.id] == null) err(`${tag}: it could not be signed with every check passing`);
           await sweep(tag, toPage, b => b.closest('.bp-x, .bp-ctl') || 'bsign' in b.dataset); A.M.book.v = BK.DEF(); }

@@ -92,7 +92,7 @@ const NMS = [{ n: 'Best Bread Shop', k: 'desc' }, { n: 'Hearthly', k: 'sugg' }, 
 const NNOTE = [
   ['Descriptive: clear at once, but it only says what is sold. Anyone may use those words, so nobody can own them.', '描述型：一看就懂，可它只说了卖的是什么。这些词谁都能用，所以谁也占不住。'],
   ['Suggestive: it hints at a warm hearth without saying bread. Easy to remember, and possible to own.', '暗示型：它让人想到温暖的炉火，却没有直接说面包。好记，也占得住。'],
-  ['Invented: a new word that nobody else has. It means nothing until the brand teaches people what it stands for.', '自造词：一个别人都没有的新词。在品牌把它的意思教给大家之前，它什么都不代表。'],
+  ['Invented: a new word that nobody else has. It means nothing until the brand teaches people what it stands for.', '自造词是专门为品牌创造的新词。顾客第一次看到它时，往往还不知道它代表什么。'],
   ['A founder’s name carries trust, but this one has 20 letters. People shorten long names on their own, and not always kindly.', '创始人的名字让人信任，可是这一个有 20 个字母。名字太长，大家会自己把它叫短，而且未必叫得好听。'],
   ['Arbitrary: a real word that has nothing to do with bread. Easy to say and easy to own, and it needs a story to connect it.', '借用的词：一个和面包毫无关系的现成的词。好念，也占得住，不过得有个故事把它和面包连起来。'],
   ['Spelt differently from Tamsin, the rival next door, but said the same. People who ask for one will be sent to the other.', '写法和隔壁的对手 Tamsin 不一样，读出来却一样。问路的人说的是这一家，被指去的却是那一家。']];
@@ -202,7 +202,7 @@ LZ.add({ id: 'strategy', plates: [
       + K.cap(180, 234, L ? '仿佐藤可士和，2006' : 'after Kashiwa Sato, 2006', { a: 'middle', c: K.MAG })) },
   { id: 'muji', k: 'real', h: ['A brand built on having no brand', '一个靠“没有牌子”建起来的品牌'],
     p: [['In December 1980 the Japanese supermarket Seiyu launched its own range of plain goods. It was called Mujirushi Ryohin, which means no brand, quality goods. The art director was Ikko Tanaka.', '1980 年 12 月，日本的西友超市推出了自己的一系列朴素商品，取名“无印良品”，意思是没有牌子的好东西。艺术指导是田中一光。'],
-      ['On the map this was the empty corner: no loud logo, plain packs, the product named in a few words. Kenya Hara took over from Tanaka in 2001 to 2002 and kept the same position. His 2003 campaign showed a wide, empty horizon, and emptiness is a central idea of his book White.', '在定位图上，这是没人站的那一角：没有吵闹的标志，包装朴素，商品用几个字说清楚。原研哉在 2001 至 2002 年接替田中，守住了同一个位置。他 2003 年的广告是一条空旷的地平线，“空”也是他《白》这本书的核心想法。'],
+      ['On the map this was the empty corner: no loud logo, plain packs, the product named in a few words. Kenya Hara took over from Tanaka in 2001 to 2002 and kept the same position. His 2003 campaign showed a wide, empty horizon, and emptiness is a central idea of his book White.', '放在定位图上看，无印良品选了当时少有品牌涉足的位置。包装朴素，标志不抢眼，寥寥几个字就把商品说清楚。2001 至 2002 年间，原研哉接替田中一光，延续了这种定位。2003 年，他设计的广告只展现一条空旷的地平线。“空”也是他在《白》一书里反复探讨的主题。'],
       ['The idea to keep: having no brand was itself a strategy, chosen on purpose and held for more than forty years. Even plain is a position.', '值得记住的想法：“没有牌子”本身就是一种策略，是有意选的，而且守了四十多年。朴素也是一种定位。']],
     src: REAL.use('muji', 'muji_latin') ? (m => [m[0] + ' The packs and the poster are studies drawn by the game after Ikko Tanaka and Kenya Hara (the Horizon campaign of 2003), not the originals.', m[1] + '包装和海报是游戏仿田中一光和原研哉（2003 年的“地平线”广告）画的示意图，不是原作。'])(REAL.src('muji'))
       : ['After Ikko Tanaka and Kenya Hara, Muji packaging and the Horizon campaign of 2003. A study of the idea drawn by the game, not the originals.', '仿田中一光和原研哉，无印良品的包装和 2003 年的“地平线”广告。这是游戏为说明这个想法而画的示意图，不是原作。'],
@@ -216,7 +216,7 @@ LZ.add({ id: 'strategy', plates: [
   { id: 'rabbit', k: 'real', h: ['A white rabbit from the Song dynasty', '宋代的一只白兔'],
     p: [['The National Museum of China keeps a small bronze printing plate, 13.2 by 12.4 centimetres, from the Northern Song dynasty (960 to 1127). It printed the advertisement of the Liu family fine needle shop in Jinan. It is described as the earliest known advertisement with a trademark.', '中国国家博物馆收藏着一块小小的青铜印版，13.2 厘米乘 12.4 厘米，是北宋（960 至 1127 年）的东西。它用来印济南刘家功夫针铺的广告，被称作已知最早的带商标的广告。'],
       ['The plate already has what this sheet teaches. A name: the Liu family needle shop. A mark: a white rabbit. And lines of text around them, speaking to the buyer.', '这一课教的东西，这块印版上已经都有了。一个名字：刘家针铺。一个记号：一只白兔。周围还有几行字，是说给买主听的。'],
-      ['Old names that survive work the same way. Tongrentang, the medicine house, was founded by Yue Xianyang in 1669 and still trades under that name. A name, a mark and a promise kept for a long time: that is a brand, with or without the word.', '流传下来的老字号也是这个道理。药铺同仁堂由乐显扬在 1669 年创立，至今还用着这个名字。一个名字，一个记号，一份长年守住的承诺：有没有“品牌”这个词，这都是品牌。']],
+      ['Old names that survive work the same way. Tongrentang, the medicine house, was founded by Yue Xianyang in 1669 and still trades under that name. A name, a mark and a promise kept for a long time: that is a brand, with or without the word.', '北京的老字号同仁堂也是个例子。乐显扬在 1669 年创办这家药铺，店名一直沿用至今。几代人认准同一块招牌，信赖店家长期兑现的承诺。即使当时没人把这叫作品牌，它也已经起到了品牌的作用。']],
     src: REAL.use('rabbit') ? ['Bronze printing plate of the Jinan Liu family fine needle shop, Northern Song dynasty, National Museum of China. Redrawn in code by this game for teaching: the layout and the wording follow the plate, the rabbit is drawn freely.', '济南刘家功夫针铺铜版，北宋，中国国家博物馆藏。本游戏为教学用代码重画：版式和文字依照铜版，兔子是自由画的。']
       : ['After the bronze printing plate of the Jinan Liu family fine needle shop, Northern Song dynasty, National Museum of China. A study drawn by the game, not a copy of the plate.', '仿济南刘家功夫针铺铜版，北宋，中国国家博物馆藏。这是游戏画的示意图，不是铜版的复制品。'],
     fig: L => { const br = '#B08D57', dk = '#6B4F2A', md = '#8C6A3A', ev = [[46, L ? '960 至 1127 年' : '960 to 1127', L ? '北宋：白兔铜版' : 'Northern Song:', L ? '' : 'the rabbit plate'], [118, '1669', L ? '同仁堂创立' : 'Tongrentang', L ? '' : 'is founded'], [190, L ? '今天' : 'today', L ? '名字还在用' : 'the name', L ? '' : 'is still in use']];
@@ -229,7 +229,7 @@ LZ.add({ id: 'strategy', plates: [
   { id: 'fault', k: 'fault', h: ['Three ways to skip the strategy', '跳过策略的三种做法'],
     p: [['For everyone. With no one person in mind, every choice is as good as any other, and the result is grey. A brand for everyone is remembered by no one.', '给所有人。心里没有一个具体的人，每个选择就都无所谓好坏，结果是灰扑扑的一片。给所有人的品牌，没有人记得住。'],
       [`Me too. The new brand stands a few steps from the leader, in the same colour and the same tone. On the map the distance is 6, far under ${T.pos}, and buyers take it for a copy.`, `跟风。新品牌站在领头那一家旁边几步远，颜色一样，口气也一样。在定位图上距离只有 6，远远不到 ${T.pos}，顾客只当它是仿的。`],
-      ['Only a description. Three shops in one street are all called some kind of good tea shop. The name tells you what they sell and nothing about which one you are in.', '只有描述。一条街上三家店，名字都是某某好茶铺。这样的名字只告诉你它卖什么，却不告诉你现在进的是哪一家。']],
+      ['Only a description. Three shops in one street are all called some kind of good tea shop. The name tells you what they sell and nothing about which one you are in.', '一条街上有三家店，都叫“某某好茶铺”。这样的名字说清了店里卖什么，却很难让人记住自己光顾的是哪一家。']],
     fig: L => { const pan = (x, cap, body) => K.rect(x, 8, 108, 190, K.SOFT, { r: 4 }) + body + K.badge(x + 94, 22, false, 9) + K.cap(x + 54, 216, cap, { a: 'middle', c: INK });
       let crowd = ''; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) crowd += H.person(27 + c * 23, 36 + r * 38, 30, '#A9AEB6');
       const names = L ? ['好茶铺', '好茶店', '好茶馆'] : ['BEST TEA', 'GOOD TEA', 'FINE TEA'];
@@ -244,7 +244,7 @@ LZ.add({ id: 'strategy', plates: [
       [(x, y) => K.rect(x, y, 41, 41, '#FFFFFF', { s: INK }) + K.circ(x + 12, y + 28, 3.5, K.MUT) + K.circ(x + 30, y + 30, 3.5, K.MUT) + K.circ(x + 26, y + 12, 5, K.MAG), ['Find the gap', '找到空位'], [`at least ${T.pos} from every rival`, `离每个对手至少 ${T.pos}`], ['and inside the audience’s corner', '并且在顾客所在的那一角里']],
       [(x, y) => K.m(tmark(4, '', 'peak'), x + 2, y + 2, 37), ['Dress the personality', '给个性穿上衣服'], ['shape, weight, typeface, colour:', '外形、粗细、字体、颜色：'], ['all 4 match the trait’s row', '4 样全都符合那一行']],
       [(x, y) => K.rect(x, y + 8, 41, 24, '#FFFFFF', { s: INK, sw: 1.2, r: 2 }) + K.t(x + 20.5, y + 25, 'Abc', { a: 'middle', f: 'disp', sz: 13, c: INK }), ['Pick the name', '挑名字'], [`at most ${T.long} letters, not the rival’s sound,`, `最多 ${T.long} 个字母，读音不和对手相同，`], ['more than a description', '不只是描述']],
-      [(x, y) => K.rect(x, y + 4, 41, 26, '#FFFFFF', { s: INK, sw: 1.2, r: 8 }) + K.path(`M${x + 10} ${y + 30}v8l8-8`, '#FFFFFF', { s: INK, sw: 1.2, fill: '#FFFFFF' }) + K.textRows(x + 8, y + 12, 25, 2, K.MUT, 7, 3), ['Keep the voice', '守住语气'], [`at most ${T.voice} words`, '不超过 20 个字'], ['and the two rules on the voice card', '并且符合语气卡上的两条规则']]]) }
+      [(x, y) => K.rect(x, y + 4, 41, 26, '#FFFFFF', { s: INK, sw: 1.2, r: 8 }) + K.path(`M${x + 10} ${y + 30}v8l8-8`, '#FFFFFF', { s: INK, sw: 1.2, fill: '#FFFFFF' }) + K.textRows(x + 8, y + 12, 25, 2, K.MUT, 7, 3), ['Keep the voice', '保持语气一致'], [`at most ${T.voice} words`, '不超过 20 个字'], ['and the two rules on the voice card', '并且符合语气卡上的两条规则']]]) }
 ] });
 function MAPDEMO(s) { return { ax: { x: [['cheap', '便宜'], ['premium', '高档']], y: [['traditional', '传统'], ['modern', '新潮']] }, rivals: [{ n: 'Tamsin', u: 70, v: 72 }, { n: 'Kilnhouse', u: 24, v: 28 }, { n: 'Halden', u: 80, v: 24 }, { n: 'Lumby', u: 40, v: 88 }], zone: { u0: 8, u1: 48, v0: 52, v1: 92, who: ['Mei, 19', '小梅，19 岁'] }, me: { u: s.x, v: s.y, n: 'Morrowleaf' } }; }
 
@@ -312,8 +312,8 @@ const hexB = (cx, cy, r, c = INK) => K.path(hexP(cx, cy, r), '#FFFFFF', { s: c, 
 LZ.add({ id: 'system', plates: [
   { id: 'more', k: 'idea', h: ['An identity is more than a logo', '识别系统不只是一个标志'],
     p: [['A logo is one drawing. An identity system is the whole kit that goes with it: colours, typefaces, a family of shapes, icons, a way of treating pictures and a way of laying out a page.', '标志只是一张图。识别系统是跟它配套的整套东西：颜色、字体、一族图形、图标、处理图片的办法，还有排版的办法。'],
-      ['Each part borrows something from the mark, so they belong together. Press the buttons to add the kit one layer at a time, and watch three separate things become one brand.', '每一部分都从标志那里借了点东西，所以它们是一家的。点按钮，一层一层把这套东西加上去，看三件互不相干的东西变成同一个品牌。'],
-      ['This is how you know a brand’s poster from across a street before you can read it, and even when the logo is too small to see.', '隔着一条街，字还看不清，你就认得出那是哪个品牌的海报，哪怕标志小得看不见，靠的就是这个。']],
+      ['Each part borrows something from the mark, so they belong together. Press the buttons to add the kit one layer at a time, and watch three separate things become one brand.', '每个设计都沿用了标志里的某些元素。依次点选按钮，看看三件原本毫不相干的物品，怎样一步步呈现出同一个品牌的风格。'],
+      ['This is how you know a brand’s poster from across a street before you can read it, and even when the logo is too small to see.', '这也解释了为什么有时你隔着一条街，连海报上的字和标志都看不清，却已经认出了品牌。']],
     ctl: [{ id: 'n', k: 's', o: [['Logo only', '只有标志'], ['+ colour', '加上颜色'], ['+ typeface', '加上字体'], ['+ shapes', '加上图形']], v: 0, n: ['Layers', '层'] }],
     fig: (L, s) => { const n = s.n, c = PD.c, col = n >= 1, ty = n >= 2, sh = n >= 3, gf = "Georgia, 'Times New Roman', serif", f = ty ? F('round') : gf, wt = ty ? 800 : 400, sym = { k: 'pict', g: 'wheel', w: 10, box: 'none', c };
       const ring = (cx, cy, r, sc) => (sh ? K.circ(cx, cy, r, 'none', { s: sc, sw: 5, op: .5 }) + K.circ(cx, cy, r * .5, 'none', { s: sc, sw: 5, op: .5 }) : '');
@@ -340,8 +340,8 @@ LZ.add({ id: 'system', plates: [
     fig: (L, s) => X.packFig(L, s, [TD.c, '#F3EDE0', '#F5C04A'], TD),
     note: (L, s) => { const v = X.shares(s.a, s.d), ok = X.shareOk(v), n = ok.filter(Boolean).length; return n === 3 ? (L ? `${v[0]}、${v[1]}、${v[2]}：三种颜色都在目标范围里。主色领头，点缀色只出现一次。` : `${v[0]}, ${v[1]}, ${v[2]}: all three colours are inside their targets. The main colour leads and the accent appears once.`)
       : (L ? `${v[0]}、${v[1]}、${v[2]}：有 ${3 - n} 种颜色不在目标范围里。` : `${v[0]}, ${v[1]}, ${v[2]}: ${3 - n} of the three colours ${3 - n === 1 ? 'is' : 'are'} outside the target.`); } },
-  { id: 'type', k: 'how', h: ['Two families, each with a job', '两个字族，各有各的活儿'],
-    p: [['Typefaces have jobs. A display face is for headings: it may be loud, narrow or handwritten, because it is read a few words at a time. A text face is for reading: plain, open and even.', '字体各有各的活儿。标题字体用在标题上：它可以很响、很窄，或者是手写的，因为一次只读几个词。正文字体是用来读的：朴素、开阔、均匀。'],
+  { id: 'type', k: 'how', h: ['Two families, each with a job', '两套字体，分工不同'],
+    p: [['Typefaces have jobs. A display face is for headings: it may be loud, narrow or handwritten, because it is read a few words at a time. A text face is for reading: plain, open and even.', '标题只有几个字，可以选醒目的粗体、窄体，甚至手写体。正文要让人连读几段也不费劲，更适合选字形舒展、笔画均匀的字体。'],
       ['Two rules keep a system together. Use at most two families: one to speak up and one to read. And never set body text in a script or a condensed face, which tire the eye over long lines.', '两条规则让系统不散。最多用两个字族：一个负责出声，一个负责阅读。正文决不用手写体或窄体，它们在长行里会让眼睛很累。'],
       ['Sizes come from one scale: each step is the one below multiplied by the same number, here 1.5 (8, 12, 18, 27). A reader then sees at once which line is the heading. Brand manuals name the two families and list the sizes that are allowed.', '字号出自同一个比例：每一级都是下一级乘以同一个数，这里是 1.5（8、12、18、27）。这样读的人一眼就知道哪一行是标题。品牌手册会写明这两个字族，并列出允许使用的字号。']],
     ctl: [{ id: 'p', k: 's', o: [['Two families', '两个字族'], ['Three families', '三个字族'], ['Script body', '正文用手写体'], ['Condensed body', '正文用窄体']], v: 0, n: ['Pairing', '搭配'] }],
@@ -349,7 +349,7 @@ LZ.add({ id: 'system', plates: [
       return K.svg(360, 240, X.typePage(14, 20, 180, 200, fs, 'Tidewell', 1.4) + lab.map((n, i) => K.cap(208, 34 + i * 36, n[L], { c: K.MAG, sz: 8.5 }) + K.t(208, 49 + i * 36, MK.FONT[fs[i]].n[L], { f: 'sans', sz: 11.5, c: INK, w: 600 })).join('')
         + K.line(208, 134, 346, 134, K.LINE) + K.badge(216, 154, k.famOk, 8) + K.t(230, 158, L ? `${k.fam} 个字族` : `${k.fam} famil${k.fam === 1 ? 'y' : 'ies'}`, { sz: 10.5, c: k.famOk ? INK : K.NO, w: 700 }) + K.t(230, 171, L ? '最多 2 个' : 'at most 2', { sz: 9 })
         + K.badge(216, 194, k.bodyOk, 8) + K.t(230, 198, k.bodyOk ? (L ? '正文好读' : 'body reads well') : (L ? '正文用了标题字体' : 'body hard to read'), { sz: 10.5, c: k.bodyOk ? INK : K.NO, w: 700 }) + K.t(230, 211, L ? '不用手写体和窄体' : 'no script, no condensed', { sz: 9 })); } },
-  { id: 'icons', k: 'how', h: ['Icons are a family too', '图标也是一家人'],
+  { id: 'icons', k: 'how', h: ['Icons are a family too', '怎样让图标看起来像一套？'],
     p: [['A set of icons is drawn on one grid, here 24 units square, with one stroke weight, one corner radius and diagonals at one angle. Those three numbers are what makes twenty small drawings look like one hand made them.', '一套图标画在同一种网格上，这里是 24 格见方，用同一种线粗、同一种圆角，斜线也用同一个角度。二十张小图看起来像出自一人之手，靠的就是这三个数。'],
       ['The mark usually sets the numbers. A logo with a heavy line and round ends asks for icons with a heavy line and round ends.', '这几个数通常由标志来定。标志的线又粗、头又圆，图标也就要线粗、头圆。'],
       ['The first three icons are a set: stroke 2, radius 3, angle 45 degrees. The fourth is yours. Tune it until it joins the family.', '前三个图标是一套：线粗 2，圆角 3，角度 45 度。第四个归你管。把它调到能进这一家。']],
@@ -390,7 +390,7 @@ LZ.add({ id: 'system', plates: [
         + K.cap(180, 232, L ? '仿理查德·泰、姜利龙，以及五角设计公司' : 'after Richard The, E Roon Kang and Pentagram', { a: 'middle', c: K.MAG, sz: 8.5 })); },
     note: (L, s) => (L ? `第 ${s.n} 种。三个黑方块和它们的光束都还在，网格也还在。变的只是排法。` : `Variation ${s.n}. The three black squares and their beams are still there, and so is the grid. Only the arrangement has changed.`) },
   { id: 'aicher', k: 'real', h: ['Munich 1972: a few strict rules, applied to everything', '慕尼黑 1972：几条严格的规则，用在所有东西上'],
-    p: [['In 1966 Otl Aicher was appointed to design everything the 1972 Munich Olympics would show: tickets, uniforms, signs and posters. His team drew the sports pictograms on one grid of upright, level and 45 degree lines, so every figure is plainly a member of one family.', '1966 年，奥托·艾舍被任命为 1972 年慕尼黑奥运会设计所有看得见的东西：门票、制服、指示牌和海报。他的团队把各项运动的图标都画在同一种网格上，网格里只有竖线、横线和 45 度斜线，所以每个小人一看就是一家的。'],
+    p: [['In 1966 Otl Aicher was appointed to design everything the 1972 Munich Olympics would show: tickets, uniforms, signs and posters. His team drew the sports pictograms on one grid of upright, level and 45 degree lines, so every figure is plainly a member of one family.', '1966 年，奥托·艾舍受邀负责 1972 年慕尼黑奥运会的视觉设计，从门票、制服到指示牌和海报都归他和团队设计。绘制各项运动的图标时，他们只用横线、竖线和 45 度斜线搭成的网格。人物动作各不相同，风格却一眼就能认出来。'],
       ['The colours were a rule as well: light blue, green, silver and orange. Red and black were left out on purpose, to keep away from the memory of the 1936 Berlin Games.', '颜色也是一条规则：浅蓝、绿、银和橙。红色和黑色是有意不用的，为的是避开人们对 1936 年柏林奥运会的记忆。'],
       ['Aicher had worked the same way for the airline Lufthansa from 1962, with development group E5 at the Ulm school of design, and the manual followed in 1963. The idea to keep: a system is a few strict rules, applied to everything.', '艾舍从 1962 年起就用同样的办法为汉莎航空工作，合作的是乌尔姆设计学院的 E5 开发小组，手册在 1963 年完成。值得记住的想法：系统就是几条严格的规则，用在所有东西上。']],
     src: REAL.use('munich_run') ? REAL.src('munich_run') : ['After Otl Aicher and his team, pictograms and colours for the Munich Olympics, 1972. A study of the grid drawn by the game, not the original pictograms.', '仿奥托·艾舍和他的团队，1972 年慕尼黑奥运会的图标和用色。这是游戏画的网格示意图，不是原来的图标。'],
@@ -450,12 +450,12 @@ LZ.add({ id: 'system', plates: [
   { id: 'look', k: 'look', h: ['What the proofs will ask', '校样会考什么'],
     p: [[`Shares and pairs: you change a pack until its three colours stand at ${T.share.join(', ')}, each within 5. And you pick the type pairing that uses at most two families and keeps script and condensed faces out of the body text.`, `用量和搭配：你要调整一个包装盒，直到三种颜色的用量是 ${T.share.join('、')}，每一种相差不超过 5。你还要挑出最多用两个字族、正文不用手写体和窄体的那一组字体搭配。`],
       ['Spot the stranger: four icons, with the stroke, the corner radius and the angle of each one written underneath. Three share all three numbers. One breaks one of them.', '找出外来的那个：四个图标，每个下面都写着线粗、圆角和角度。三个图标的三个数都一样，有一个在其中一项上不一样。'],
-      ['Does it belong: a brand sheet gives the colour, the typeface, the corner shape and the corner where the logo sits. A piece belongs when at least 3 of the 4 match.', '它是不是一家的：品牌规范表给出颜色、字体、边角形状，还有标志放在哪个角。一件东西有 4 样里的至少 3 样相符，才算属于这个系统。']],
+      ['Does it belong: a brand sheet gives the colour, the typeface, the corner shape and the corner where the logo sits. A piece belongs when at least 3 of the 4 match.', '这件作品符合品牌规范吗？对照规范表，检查颜色、字体、边角形状和标志所在的位置。4 项中至少有 3 项相符，本题才算符合要求。']],
     fig: L => lookRows(L, [
       [(x, y) => K.rect(x + 4, y, 33, 41, TD.c) + K.rect(x + 4, y + 29, 33, 12, '#F3EDE0') + K.circ(x + 20.5, y + 14, 6.5, '#F5C04A') + K.rect(x + 4, y, 33, 41, 'none', { s: INK }), ['Sixty, thirty, ten', '六十、三十、十'], ['main 55 to 65, second 25 to 35,', '主色 55 到 65，辅色 25 到 35，'], ['accent 5 to 15 percent', '点缀色 5 到 15（百分比）']],
       [(x, y) => tx(x + 20, y + 30, 'Aa', F('slab'), 26, { w: 700, a: 'middle' }), ['Pair the type', '搭配字体'], ['at most 2 families', '最多 2 个字族'], ['no script or condensed body text', '正文不用手写体和窄体']],
       [(x, y) => X.icon('home', x + 2, y + 2, 37, 2, 3, 45), ['Spot the stranger', '找出外来的那个'], ['one stroke, one radius, one angle:', '一种线粗、一种圆角、一个角度：'], ['the odd icon breaks one of them', '外来的图标在其中一项上不一样']],
-      [(x, y) => K.rect(x + 5, y, 31, 41, '#FFFFFF', { s: INK }) + K.rect(x + 9, y + 10, 23, 17, TD.c, { r: 5 }) + K.circ(x + 12, y + 5, 2.5, TD.c) + K.rect(x + 16, y + 32, 16, 4, INK), ['Does it belong?', '它是不是一家的？'], ['colour, typeface, corners, logo corner:', '颜色、字体、边角、标志位置：'], ['at least 3 of 4 match the sheet', '4 样里至少 3 样和规范表相符']]]) }
+      [(x, y) => K.rect(x + 5, y, 31, 41, '#FFFFFF', { s: INK }) + K.rect(x + 9, y + 10, 23, 17, TD.c, { r: 5 }) + K.circ(x + 12, y + 5, 2.5, TD.c) + K.rect(x + 16, y + 32, 16, 4, INK), ['Does it belong?', '符合品牌规范吗？'], ['colour, typeface, corners, logo corner:', '颜色、字体、边角、标志位置：'], ['at least 3 of 4 match the sheet', '4 样里至少 3 样和规范表相符']]]) }
 ] });
 
 TX.rules.push(

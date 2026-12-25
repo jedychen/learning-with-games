@@ -4,13 +4,15 @@
 const C = MYM, K = KIT, LZ = LESSONS, TK = TASKS, TX = TEXT, Q = new URLSearchParams(location.search);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = 'make-your-mark', FOLDER = 'learning-logo-design';
-const DEF = () => ({ lang: /^zh/i.test(navigator.language || '') ? 1 : 0, theme: 'light', sound: 1, xp: 0, read: {}, skip: {}, proofs: {}, book: {}, words: {}, seenStory: {} });
+const DEF = () => ({ lang: /^zh/i.test(navigator.language || '') ? 1 : 0, theme: 'light', sound: 1, xp: 0, read: {}, skip: {}, seen: {}, proofs: {}, book: {}, words: {}, seenStory: {} });
 let M = DEF(); try { Object.assign(M, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* a broken save starts fresh */ }
-for (const k of ['read', 'skip', 'proofs', 'book', 'words', 'seenStory']) if (!M[k] || typeof M[k] !== 'object') M[k] = {};
+for (const k of ['read', 'seen', 'skip', 'proofs', 'book', 'words', 'seenStory']) if (!M[k] || typeof M[k] !== 'object') M[k] = {};
 if (Q.has('lang')) M.lang = Q.get('lang') === 'zh' ? 1 : 0;
 const save = () => { if (save.off) return; try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* private mode */ } share(); };
 /* Tells the Learning with Games home page how far this game is: one small record, kept in this browser only. */
 const hubRec = (id, parts, rank, xp) => { const rec = { v: 1, pct: +(parts.reduce((a, p) => a + Math.min(1, p[1] / p[2]), 0) / parts.length).toFixed(4), parts, rank, xp }, key = 'lwg:' + id, old = JSON.parse(localStorage.getItem(key) || 'null'); if (!old || JSON.stringify({ ...old, at: 0 }) !== JSON.stringify({ ...rec, at: 0 })) localStorage.setItem(key, JSON.stringify({ ...rec, at: xp || parts.some(p => p[1]) ? Date.now() : 0 })); };
+/* which pictures of a lesson were opened: M.seen[sheet][picture]. A lesson counts as read once every picture was opened, and a read lesson has every picture ticked. */
+const isSeen = (id, pid) => !!M.read[id] || !!((M.seen || {})[id] || {})[pid];
 const PROOFS = () => TK.all(), pkey = p => p.ch + '/' + p.id, stars = p => M.proofs[pkey(p)] || 0;
 const BOOKN = () => (window.BOOK ? BOOK.PAGES.length : 0), bookDone = () => (window.BOOK ? BOOK.PAGES.filter(p => M.book[p.id] != null).length : 0);
 const parts = () => { const ps = PROOFS(), a = [[TX.ui.sLessons, LZ.ORDER.filter(id => M.read[id]).length, LZ.ORDER.length], [TX.ui.sProofs, ps.filter(stars).length, ps.length]]; if (BOOKN()) a.push([TX.ui.sBook, bookDone(), BOOKN()]); else a.push([TX.ui.sStars, ps.reduce((n, p) => n + stars(p), 0), ps.length * 3]); return a; };
@@ -21,6 +23,7 @@ let seedN = 0; const seed = () => (Q.has('seed') ? +Q.get('seed') + 31 * seedN++
 FX.on = () => !!M.sound;
 const IC = { back: '<svg class="u-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.500 3L4.500 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', next: '<svg class="u-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.500 3l5 5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   gear: '<svg class="u-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.300" fill="none" stroke="currentColor" stroke-width="1.500"/><path d="M8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2M3.400 3.400l1.400 1.400M11.200 11.200l1.400 1.400M3.400 12.600l1.400-1.400M11.200 4.800l1.400-1.400" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></svg>',
+  tick: '<svg class="u-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.200 8.600l3.100 3.100l6.500-7.400" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   reg: '<svg class="u-ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.500" fill="none" stroke="currentColor" stroke-width="1.300"/><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="1.300"/></svg>',
   book: '<svg class="u-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 3h4a1.500 1.500 0 0 1 1.500 1.500v9a1.500 1.500 0 0 0-1.500-1.500h-4zM13.500 3h-4a1.500 1.500 0 0 0-1.500 1.500v9a1.500 1.500 0 0 1 1.500-1.500h4z" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linejoin="round"/></svg>',
   star: on => `<svg class="u-ic u-star${on ? ' on' : ''}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.200" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.300"/><path d="M8 1.200v13.600M1.200 8h13.600" stroke="currentColor" stroke-width="1.300"/></svg>` };
@@ -61,6 +64,22 @@ function swap(v, a) { view = v; arg = a || null; draw(); window.scrollTo(0, 0); 
 function pop() { const p = trail.pop(); if (!p) { view = 'home'; arg = null; draw(); return; } view = p.view; arg = p.arg; draw(); window.scrollTo(0, p.y); }
 function back() { if (!trail.length) return go('home'); quiet++; pop(); history.back(); }
 addEventListener('popstate', () => { if (quiet) { quiet--; return; } const d = $('dialog'); if (d && d.open) { d.close(); try { history.pushState({ d: trail.length }, ''); } catch (e) { /* ignore */ } return; } if (trail.length) pop(); });
+/* The way on. A screen that ends (a lesson, a result, a signed page) offers the step FLOW names, and onward() goes straight to it with no stop
+   at the sheet. From a deeper screen the step takes the place of that screen, and Back then leads to the sheet the new step belongs to.
+   From home or from a sheet it is an ordinary jump, so Back returns to the place it was pressed. A step of another sheet, pressed on a sheet, opens that sheet. */
+function onward(s) { if (!s || s.k === 'book') return go('book');
+  if (view === 'sheet' && arg.id !== s.ch) return swap('sheet', { id: s.ch });
+  const top = trail[trail.length - 1], mv = TOP.includes(view) || view === 'sheet' || !trail.length ? jump : swap;
+  if (mv === swap && top.view === 'sheet' && top.arg.id !== s.ch) { top.arg = { id: s.ch }; top.y = 0; }
+  if (s.k === 'page') return mv('page', { id: s.id });
+  if (s.k === 'proof' && (M.read[s.ch] || M.skip[s.ch])) return mv('proof', newRun(s.ch, s.id));
+  /* a lesson, or the lesson that stands before a proof: it opens at the first picture not yet seen and runs on into the proof */
+  const a = s.k === 'proof' ? s : FLOW.after(M, s), then = a.k === 'proof' && a.ch === s.ch ? a.ch + '/' + a.id : null, i = M.read[s.ch] ? 0 : Math.max(0, LZ.T[s.ch].plates.findIndex(x => !isSeen(s.ch, x.id)));
+  return mv('lesson', newLesson(s.ch, i, then ? { then } : {})); }
+const stepName = s => s.k === 'lesson' ? t('lesson') : s.k === 'proof' ? L(TK.find(s.ch, s.id).n) : t('bookPage', BOOK.find(s.id).no);
+/* the words on a button that leads on, seen from the sheet `here` */
+const nextLabel = (s, here) => s.k === 'book' ? t('nav_book') : s.ch !== here ? t('nextSheet', LZ.ch(s.ch).no + ' ' + L(LZ.ch(s.ch).n)) : s.k === 'proof' ? t('nextProofN', stepName(s)) : s.k === 'page' ? t('nextPage', BOOK.find(s.id).no) : t('nextLesson');
+const onBtn = (s, label, cls = '') => `<button class="u-btn${cls}" data-onward="${FLOW.key(s)}">${label} ${IC.next}</button>`;
 /* the name of the place Back leads to */
 const backName = () => { const p = trail[trail.length - 1]; if (!p) return t('nav_home'); return p.view === 'sheet' ? LZ.ch(p.arg.id).no + ' ' + L(LZ.ch(p.arg.id).n) : p.view === 'lesson' ? t('lesson') : p.view === 'proof' ? t('theQuestion') : p.view === 'result' ? t('theResult') : p.view === 'lib' ? t('nav_lib') : p.view === 'book' ? t('nav_book') : p.view === 'story' ? t('theStory') : t('nav_home'); };
 const bar = (title, right = '') => `<div class="bb-bar"><button class="bb-back" data-back>${IC.back}<span>${esc(backName())}</span></button><b class="bb-t">${title}</b><span class="bb-r">${right}</span></div>`;
@@ -79,37 +98,47 @@ const sheetPct = id => { const ps = TK.P[id] || [], n = 1 + ps.length; return ((
 
 /* ---------- home: the job on the wall, then the ten sheets ---------- */
 const heroDone = () => (M.proofs['good/fix'] || 0) > 0;
-function nextStep() { for (const c of LZ.CH) { if (!LZ.T[c.id]) continue; if (!M.read[c.id]) return { ch: c, k: 'lesson' }; const p = (TK.P[c.id] || []).find(x => !stars(x)); if (p) return { ch: c, k: 'proof', p }; } return null; }
-function home() { const B = LZ.B, done = heroDone(), sp = done ? B.leaf : B.leafBad, nx = nextStep();
+function home() { const B = LZ.B, done = heroDone(), sp = done ? B.leaf : B.leafBad, nx = FLOW.next(M), more = nx.k !== 'book';
   const wall = K.svg(360, 250, K.shop(sp, 12, 16, 190) + K.tab(sp, 208, 16, 146, 'Morrowleaf') + K.tote(sp, 222, 60, 92, { mono: K.INK }) + K.cup(sp, 300, 78, 66) + K.card(sp, 20, 172, 110) + K.cap(180, 240, done ? (L(['repaired by you', '由你修好'])) : L(['pinned to the test wall', '钉在测试墙上']), { a: 'middle', c: done ? K.OK : K.NO }) + K.stamp(sp, 148, 166, 56)) + `<div class="k-pxs">${TK.pxf(sp, 16, L(['its real 16 px', '真实的 16 像素']), { mag: 5 })}</div>`;
   return `<section class="hm-hero"><div class="hm-copy"><span class="u-cap">${done ? t('heroDoneK') : t('heroK')}</span><h1>${done ? t('heroDoneH') : t('heroH')}</h1><p>${done ? t('heroDoneP') : t('heroP')}</p>
-      <div class="u-row">${done ? (nx ? `<button class="u-btn" data-next>${t('goOn')} ${IC.next}</button>` : `<button class="u-btn" data-go="book">${t('nav_book')} ${IC.next}</button>`) : `<button class="u-btn" data-proof="good/fix">${t('heroGo')} ${IC.next}</button>`}</div>
-      ${nx && done ? `<p class="hm-next">${t('nextIs')} <b>${nx.ch.no} ${L(nx.ch.n)}</b> · ${nx.k === 'lesson' ? t('lesson') : L(nx.p.n)}</p>` : `<p class="hm-next">${t('heroNote')}</p>`}</div>
+      <div class="u-row">${done ? (more ? onBtn(nx, t('goOn')) : `<button class="u-btn" data-go="book">${t('nav_book')} ${IC.next}</button>`) : `<button class="u-btn" data-proof="good/fix">${t('heroGo')} ${IC.next}</button>`}</div>
+      ${more && done ? `<p class="hm-next">${t('nextIs')} <b>${LZ.ch(nx.ch).no} ${L(LZ.ch(nx.ch).n)}</b> · ${stepName(nx)}</p>` : `<p class="hm-next">${t('heroNote')}</p>`}</div>
     <figure class="hm-fig u-sheet">${wall}</figure></section>
     ${window.BOOK && done ? BOOK.strip(M, L) : ''}
     ${[0, 1].map(part => `<section class="hm-part"><h2><span class="u-cap">${t('part', 'AB'[part])}</span>${L(LZ.PARTN[part])}</h2><div class="hm-grid">${LZ.CH.filter(c => c.part === part).map(c => sheetCard(c)).join('')}</div></section>`).join('')}`; }
-function sheetCard(c) { const z = LZ.T[c.id], ps = TK.P[c.id] || [], pct = sheetPct(c.id);
+function sheetCard(c) { const z = LZ.T[c.id], ps = TK.P[c.id] || [], pct = sheetPct(c.id), k = z ? z.plates.filter(p => isSeen(c.id, p.id)).length : 0;
   if (!z) return '';
   return `<button class="hm-card${pct >= 1 ? ' done' : ''}" data-sheet="${c.id}"><span class="hm-no">${c.no}</span><span class="hm-pic">${z.plates[0].fig(M.lang, LZ.state(z.plates[0])).replace(/<div class="k-pxs">[\s\S]*$/, '')}</span><b>${L(c.n)}</b><small>${L(c.sub)}</small>
-    <span class="hm-meta"><span class="hm-read${M.read[c.id] ? ' on' : ''}">${IC.book}${M.read[c.id] ? t('readDone') : t('nPics', z.plates.length)}</span>${ps.map(p => starRow(stars(p))).join('')}</span></button>`; }
+    <span class="hm-meta"><span class="hm-read${M.read[c.id] ? ' on' : ''}">${IC.book}${M.read[c.id] ? t('readDone') : k ? t('tagRead', k, z.plates.length) : t('nPics', z.plates.length)}</span>${ps.map(p => starRow(stars(p))).join('')}</span></button>`; }
 
 /* ---------- a sheet: its lesson, its proofs ---------- */
-function sheet() { const c = LZ.ch(arg.id), z = LZ.T[c.id], ps = TK.P[c.id] || [];
+function sheet() { const c = LZ.ch(arg.id), z = LZ.T[c.id], ps = TK.P[c.id] || [], n = z.plates.length, sn = z.plates.map(p => isSeen(c.id, p.id)), k = sn.filter(Boolean).length, un = sn.indexOf(false), read = !!M.read[c.id], np = ps.filter(stars).length,
+    pg = window.BOOK && BOOK.PAGES.find(p => p.ch === c.id), up = FLOW.sheet(M, c.id), hot = (kk, id) => !!up && up.k === kk && (id == null || up.id === id), nx = up || FLOW.next(M);
+  /* the state of each step: done, part done, not started, or (a page of the book) not open yet */
+  const s1 = read ? 'done' : k ? 'part' : 'new', s2 = np === ps.length ? 'done' : np ? 'part' : 'new', s3 = !pg ? '' : M.book[pg.id] != null ? 'done' : BOOK.open(M, pg) ? 'new' : 'lock';
+  const w1 = s1 === 'done' ? t('tagDone') : s1 === 'part' ? t('tagRead', k, n) : t('tagNew'), w2 = s2 === 'done' ? t('tagDone') : s2 === 'part' ? t('tagPass', np, ps.length) : t('tagNew'), w3 = s3 === 'done' ? t('tagDone') : s3 === 'lock' ? t('tagLock') : t('tagNew');
+  const tag = (st, txt) => `<span class="sh-tag ${st}">${st === 'done' ? IC.tick : ''}${txt}</span>`, ck = (on, yes, no) => `<i class="sh-ck${on ? ' on' : ''}" role="img" aria-label="${on ? yes : no}">${on ? IC.tick : ''}</i>`;
+  const rows = [[t('lesson'), s1, w1], [t('proofs'), s2, w2]].concat(pg ? [[t('bookShort'), s3, w3]] : []);
   return bar(`${c.no} · ${L(c.n)}`) + `<section class="sh-page"><header class="sh-head"><span class="sh-no">${c.no}</span><div><span class="u-cap">${t('part', 'AB'[c.part])} · ${L(LZ.PARTN[c.part])}</span><h1>${L(c.n)}</h1><p>${L(c.sub)}</p></div></header>
-    <article class="sh-step u-sheet"><span class="u-cap">${t('step', 1)} · ${t('lesson')}</span><h2>${M.read[c.id] ? t('lessonRead') : t('lessonFirst')}</h2><p>${t('lessonWhat', z.plates.length)}</p>
-      <ol class="sh-plates">${z.plates.map((p, i) => `<li><button data-plate="${c.id}/${i}"><span class="sh-k">${L(TX.part[p.k])}</span>${L(p.h)}</button></li>`).join('')}</ol>
-      <button class="u-btn" data-lesson="${c.id}">${M.read[c.id] ? t('lessonAgain') : t('lessonOpen')} ${IC.next}</button></article>
-    <article class="sh-step u-sheet"><span class="u-cap">${t('step', 2)} · ${t('proofs')}</span><h2>${t('proofsH')}</h2><p>${t('proofsWhat')}</p>
-      <ul class="sh-proofs">${ps.map(p => `<li><div><b>${L(p.n)}</b><small>${t('nQ', p.q)}</small></div>${starRow(stars(p))}<button class="u-btn sm" data-proof="${pkey(p)}">${stars(p) ? t('again') : t('start')}</button></li>`).join('')}</ul></article>${window.BOOK ? BOOK.step(c.id, M, L, t) : ''}</section>`; }
+    <ol class="sh-steps">${rows.map(([nm, st, tx], i) => `<li class="${st}"><span class="sh-dot">${st === 'done' ? IC.tick : i + 1}</span><b>${nm}</b><small>${tx}</small></li>`).join('')}</ol>
+    <div class="sh-next${up ? '' : ' done'}"><div><span class="u-cap">${up ? t('upNext') : t('sheetDone')}</span><b>${up ? `${t('step', up.k === 'lesson' ? 1 : up.k === 'proof' ? 2 : 3)} · ${stepName(up)}` : nx.k === 'book' ? t('allDone') : nextLabel(nx, c.id)}</b></div>${onBtn(nx, nx.k === 'book' ? t('nav_book') : up && !(k || np) ? t('start') : t('goOn'))}</div>
+    <article class="sh-step u-sheet ${s1}"><div class="sh-top"><span class="u-cap">${t('step', 1)} · ${t('lesson')}</span>${tag(s1, w1)}</div><h2>${read ? t('lessonRead') : k ? t('lessonPart') : t('lessonFirst')}</h2><p>${t('lessonWhat', n)}</p>
+      <ol class="sh-plates">${z.plates.map((p, i) => `<li class="${sn[i] ? 'on' : ''}"><button data-plate="${c.id}/${i}"><span class="sh-k">${L(TX.part[p.k])}</span><span class="sh-h">${L(p.h)}</span>${ck(sn[i], t('readDone'), t('notRead'))}</button></li>`).join('')}</ol>
+      <button class="u-btn${hot('lesson') ? '' : ' ghost'}" ${read || !k ? `data-lesson="${c.id}"` : `data-lesson-at="${c.id}/${un}"`}>${read ? t('lessonAgain') : k ? t('lessonGoOn', un + 1) : t('lessonOpen')} ${IC.next}</button></article>
+    <article class="sh-step u-sheet ${s2}"><div class="sh-top"><span class="u-cap">${t('step', 2)} · ${t('proofs')}</span>${tag(s2, w2)}</div><h2>${t('proofsH')}</h2><p>${t('proofsWhat')}</p>
+      <ul class="sh-proofs">${ps.map(p => `<li class="${stars(p) ? 'on' : ''}"><div><b>${ck(stars(p), t('pPass'), t('pNot'))}${L(p.n)}</b><small>${t('nQ', p.q)} · ${stars(p) ? t('pPass') : t('pNot')}</small></div>${starRow(stars(p))}<button class="u-btn sm${hot('proof', p.id) ? '' : ' ghost'}" data-proof="${pkey(p)}">${stars(p) ? t('again') : t('start')}</button></li>`).join('')}</ul></article>${window.BOOK ? BOOK.step(c.id, M, L, t, { tag: tag(s3, w3), state: s3, hot: hot('page') }) : ''}</section>`; }
 
 /* ---------- a lesson: one picture, a few sentences, something to move ---------- */
 const newLesson = (id, i = 0, o = {}) => ({ id, i, ...o });
 function lesson() { const z = LZ.T[arg.id], c = LZ.ch(arg.id), n = z.plates.length, i = arg.i = C.clamp(arg.i, 0, n - 1), p = z.plates[i], last = i === n - 1, then = arg.then;
-  if (last && !M.read[z.id]) { M.read[z.id] = 1; M.xp += 20; save(); header(); }
-  const fin = then ? `<button class="u-btn" data-then>${t('startProof')} ${IC.next}</button>` : arg.peek ? `<button class="u-btn" data-back>${IC.back} ${esc(backName())}</button>` : (TK.P[z.id] || []).length ? `<button class="u-btn" data-proof="${pkey(TK.P[z.id][0])}">${t('testYourself')} ${IC.next}</button>` : `<button class="u-btn" data-back>${t('done')}</button>`;
+  /* this picture is now seen; the lesson is read once every picture was */
+  M.seen = M.seen || {}; const sn = M.seen[z.id] = M.seen[z.id] || {}, wasSeen = sn[p.id]; sn[p.id] = 1;
+  if (!M.read[z.id] && z.plates.every(x => sn[x.id])) { M.read[z.id] = 1; M.xp += 20; save(); header(); } else if (!wasSeen) save();
+  const nx = then || arg.peek ? null : FLOW.after(M, { k: 'lesson', ch: z.id });
+  const fin = then ? `<button class="u-btn" data-then>${t('startProof')} ${IC.next}</button>` : arg.peek ? `<button class="u-btn" data-back>${IC.back} ${esc(backName())}</button>` : nx.k === 'proof' && nx.ch === z.id ? `<button class="u-btn" data-proof="${nx.ch}/${nx.id}">${t('testYourself')} ${IC.next}</button>` : onBtn(nx, nextLabel(nx, z.id));
   return bar(`${c.no} · ${L(c.n)}`, `${i + 1} / ${n}`) + `<section class="lz-page" data-plate="${z.id}/${p.id}"><div class="lz-pic"><div class="lz-stage u-sheet ty-fig"></div><div class="lz-ctl ty-ctl"></div><p class="lz-note ty-note" hidden></p></div>
     <div class="lz-side"><span class="lz-k u-cap">${L(TX.part[p.k])}</span><h2>${L(p.h)}</h2>${p.p.map(x => `<p>${L(x)}</p>`).join('')}${p.src ? `<p class="lz-src">${L(p.src)}</p>` : ''}
-      <nav class="lz-nav"><button class="u-btn ghost" data-step="-1"${i ? '' : ' disabled'}>${IC.back} ${t('prev')}</button><span class="lz-dots">${z.plates.map((x, j) => `<button data-to="${j}" aria-label="${j + 1}" aria-current="${j === i}"></button>`).join('')}</span>${last ? fin : `<button class="u-btn" data-step="1">${t('next')} ${IC.next}</button>`}</nav>
+      <nav class="lz-nav"><button class="u-btn ghost" data-step="-1"${i ? '' : ' disabled'}>${IC.back} ${t('prev')}</button><span class="lz-dots">${z.plates.map((x, j) => `<button data-to="${j}"${isSeen(z.id, x.id) ? ' class="seen"' : ''} aria-label="${j + 1}" aria-current="${j === i}"></button>`).join('')}</span>${last ? fin : `<button class="u-btn" data-step="1">${t('next')} ${IC.next}</button>`}</nav>
       ${then && !last ? `<button class="lz-skip" data-then>${t('skip')} ${IC.next}</button>` : ''}</div></section>`; }
 function lessonWire() { const z = LZ.T[arg.id], p = z.plates[arg.i]; mount($('.lz-pic'), p, LZ.state(p)); }
 
@@ -135,9 +164,9 @@ function proofWire() { const run = arg, q = run.qs[run.i], st = run.st; if (q.t 
 function answer(ok) { const run = arg, st = run.st; if (run.res[run.i] == null) { run.res[run.i] = !!ok; if (ok) { M.xp += 10; save(); } } st.done = true; st.ok = !!ok; FX.play(ok ? 'ok' : 'no'); const y = window.scrollY; draw(); window.scrollTo(0, y); const fb = $('.pf-fb'); if (fb && fb.getBoundingClientRect().top > innerHeight - 120) fb.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function finish() { const run = arg, n = run.qs.length, got = run.res.filter(Boolean).length, pct = got / n, s = pct >= 1 ? 3 : pct >= .8 ? 2 : pct >= .6 ? 1 : 0, key = run.ch + '/' + run.pid, was = M.proofs[key] || 0;
   if (s > was) { M.proofs[key] = s; M.xp += (s - was) * 15; } save(); swap('result', { run, got, n, s, was }); }
-function result() { const { run, got, n, s } = arg, p = TK.find(run.ch, run.pid), ps = TK.P[run.ch], nx = ps[ps.indexOf(p) + 1], miss = run.qs.map((q, i) => [q, i]).filter(([, i]) => !run.res[i]);
+function result() { const { run, got, n, s } = arg, p = TK.find(run.ch, run.pid), nx = FLOW.after(M, { k: 'proof', ch: run.ch, id: run.pid }), go2 = cls => onBtn(nx, nextLabel(nx, run.ch), cls), again = cls => `<button class="u-btn${cls}" data-proof-again="${run.ch}/${run.pid}">${t('again')}</button>`, miss = run.qs.map((q, i) => [q, i]).filter(([, i]) => !run.res[i]);
   return bar(L(p.n)) + `<section class="rs-page"><div class="rs-card u-sheet"><span class="u-cap">${LZ.ch(run.ch).no} · ${L(p.n)}</span><div class="rs-score"><b id="rs-n">${got}</b><span>/ ${n}</span></div>${starRow(s)}<p>${s === 3 ? t('res3') : s ? t('res12') : t('res0')}</p>
-      <div class="u-row"><button class="u-btn ghost" data-proof-again="${run.ch}/${run.pid}">${t('again')}</button>${nx && s ? `<button class="u-btn" data-proof-next="${pkey(nx)}">${t('nextProof')} ${IC.next}</button>` : `<button class="u-btn" data-back>${IC.back} ${esc(backName())}</button>`}</div></div>
+      <div class="u-row rs-go">${s ? go2('') + again(' ghost') : again('') + go2(' ghost')}</div></div>
     ${miss.length ? `<div class="rs-miss"><h2>${t('missH')}</h2><ul>${miss.map(([q, i]) => { const f = LZ.find(q.plate); return `<li><span class="rs-q">${t('qN', i + 1)} · ${L(q.ask)}</span><button class="u-btn sm ghost" data-see="${q.plate}">${IC.book} ${t('seePic', L(f.p.h))}</button></li>`; }).join('')}</ul></div>` : ''}</section>`; }
 
 /* ---------- library and my studio ---------- */
@@ -154,7 +183,7 @@ function book() { const r = C.rank(M.xp), ps = PROOFS(), wall = ps.filter(stars)
     <h2 class="bk-h">${t('doneH')}</h2>${wall.length ? `<ul class="bk-wall">${wall.map(p => `<li><button data-sheet="${p.ch}"><span>${LZ.ch(p.ch).no}</span><b>${L(p.n)}</b>${starRow(stars(p))}</button></li>`).join('')}</ul>` : `<p class="bk-none">${t('doneNone')}</p>`}</section>`; }
 
 /* ---------- drawing a screen ---------- */
-const VIEWS = { home, sheet, lesson, proof, result, lib, book, story: () => STORIES.story(arg, M, L, t, bar), page: () => BOOK.page(arg, M, L, t, bar) };
+const VIEWS = { home, sheet, lesson, proof, result, lib, book, story: () => STORIES.story(arg, M, L, t, bar), page: () => BOOK.page(arg, M, L, t, bar, st => { const nx = FLOW.after(M, st); return onBtn(nx, nextLabel(nx, st.ch)); }) };
 const WIRE = { lesson: lessonWire, proof: proofWire, page: () => BOOK.wire(arg, API), result: () => { const { s, was, got } = arg; FX.count($('#rs-n'), got); if (!arg.shown) { arg.shown = 1; FX.stamp($('.rs-card'), s === 3 ? t('stamp3') : s ? t('stamp12') : t('stamp0'), s ? 'ok' : 'no'); if (s > was) setTimeout(() => FX.play('star'), 260); } } };
 function draw() { document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme === 'dark' ? 'dark' : 'light'; document.title = t('title'); document.body.dataset.view = view;
   header(); $('main').innerHTML = `<div class="u-wrap v-${view}">${VIEWS[view]()}</div>`; px($('main')); if (WIRE[view]) WIRE[view]();
@@ -167,7 +196,8 @@ document.addEventListener('click', e => { const b = e.target.closest('button, a'
   if (d.lesson) return jump('lesson', newLesson(d.lesson));
   if (d.plate && b.closest('.sh-plates')) { const [id, i] = d.plate.split('/'); return jump('lesson', newLesson(id, +i)); }
   if (d.proof) { if (view === 'lesson' && !arg.then && !arg.peek) { M.skip[arg.id] = 1; const [ch, pid] = d.proof.split('/'); return swap('proof', newRun(ch, pid)); } return startProof(d.proof); }
-  if ('next' in d) { const nx = nextStep(); if (!nx) return go('book'); return jump('sheet', { id: nx.ch.id }); }
+  if (d.onward) return onward(FLOW.parse(d.onward));
+  if (d.lessonAt) { const [id, i] = d.lessonAt.split('/'); return jump('lesson', newLesson(id, +i)); }
   if (d.step) { arg.i += +d.step; FX.play('page'); const y = window.scrollY; draw(); window.scrollTo(0, Math.min(y, $('.lz-page').offsetTop)); return; }
   if (d.to != null && b.closest('.lz-dots')) { arg.i = +d.to; draw(); return; }
   if ('then' in d) { const key = arg.then, [ch, pid] = key.split('/'); if (!M.read[ch]) { M.skip[ch] = 1; save(); } return swap('proof', newRun(ch, pid)); }
@@ -180,7 +210,6 @@ document.addEventListener('click', e => { const b = e.target.closest('button, a'
   if ('show' in d) { const run = arg, q = run.qs[run.i], st = run.st; st.hint = true; if (run.res[run.i] == null) run.res[run.i] = false; st.checked = true; proofWire.toy.set(q.sol); $('.pf-msg').textContent = t('shownMsg'); return; }
   if ('nextq' in d) { const run = arg; if (run.i === run.qs.length - 1) return finish(); run.i++; run.st = null; draw(); window.scrollTo(0, 0); return; }
   if (d.proofAgain) { const [ch, pid] = d.proofAgain.split('/'); return swap('proof', newRun(ch, pid)); }
-  if (d.proofNext) { const [ch, pid] = d.proofNext.split('/'); return swap('proof', newRun(ch, pid)); }
   if (d.tab) { arg.tab = d.tab; const y = window.scrollY; draw(); window.scrollTo(0, y); return; }
   if (d.story) { M.seenStory[d.story] = 1; save(); return jump('story', { id: d.story }); }
   if (d.storyNext) { M.seenStory[d.storyNext] = 1; save(); return swap('story', { id: d.storyNext }); }
@@ -200,7 +229,7 @@ function settings() { const d = $('dialog'), seg = (k, opts) => `<div class="st-
     $$('[data-s]', d).forEach(b => b.onclick = () => { const [k, v] = b.dataset.s.split(':'); M[k] = k === 'theme' ? v : +v; save(); if (k === 'sound') FX.play('ok'); const y = window.scrollY; draw(); window.scrollTo(0, y); paint(); }); };
   paint(); if (!d.open) d.showModal(); d.onclick = e => { if (e.target === d) d.close(); }; }
 
-const API = { get M() { return M; }, set M(v) { M = v; }, save, go, jump, back, swap, draw, startProof, settings, mount, px, t, L, esc, IC, bar, starRow, view: () => view, arg: () => arg, trail, LZ, TK, C, K, KEY, FOLDER, parts, newRun, newLesson, header };
+const API = { get M() { return M; }, set M(v) { M = v; }, save, go, jump, back, swap, draw, onward, isSeen, startProof, settings, mount, px, t, L, esc, IC, bar, starRow, view: () => view, arg: () => arg, trail, LZ, TK, C, K, KEY, FOLDER, parts, newRun, newLesson, header };
 window.__MYM__ = API;
 if (Q.get('theme') === 'dark' || Q.get('theme') === 'light') M.theme = Q.get('theme');
 draw(); share();

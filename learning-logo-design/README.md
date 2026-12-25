@@ -133,6 +133,24 @@ To add a file: save a flat SVG (plain shapes with their own fill, no script, sty
 
 Invented marks are kept away from famous ones too, because a game that teaches "too close to another mark" must not be close itself. The wheel has six spokes and none points straight up. The moon is a full disc with the edge of its shadow cut through it, since a crescent alone in red is a protected emblem. The symbol set has no pair of chevrons, no two rings side by side, no square of four equal panes and no eye inside a plain almond. Construction marks never have three arms at equal thirds and never form an upright cross. A random lettermark never gets initials on the list `MK.TAKEN` in `src/marks.js`. The takeaway cup has a dark lid, the mark printed on its white wall and a tea bag tag for the tea house. Short invented names can still match a real company somewhere; the check was made against marks, not against every trade register.
 
+## How one screen leads to the next
+
+A sheet is a run of steps: its lesson, its proofs in order, its page of the brand book. One rule in `src/flow.js` names the step that comes next, and every screen that ends uses it.
+
+| Where you are | The button that leads on |
+|---|---|
+| The last picture of a lesson | The first proof of the sheet still to pass |
+| The result of a proof, passed or not | The next step of the same sheet still to do. A proof that was not passed can be left behind: Run it again and the next step are both offered, and the proof stays the next thing to do on its sheet |
+| A signed page of the brand book | The first step still to do in the whole game, counted from sheet 01 |
+| The last step of a sheet | The same: usually the lesson of the next sheet |
+| A sheet | Its next step, or the next sheet once it is finished |
+| Jobs, after the first job | Carry on opens the next step itself, not its sheet |
+| Nothing left anywhere | My studio |
+
+The button goes straight to the step with no stop at the sheet. Back from a step reached that way leads to the sheet the step belongs to. A lesson skipped on purpose is offered last of all, and the pages of the brand book are offered in order.
+
+A sheet says what is done. Each of its three steps carries a state (Done, a count such as 7 / 12 read or 1 / 3 passed, Not started), every picture of the lesson gets a tick once it was opened, every passed proof gets one too, and only the next thing to do has a filled button. A lesson counts as read once every one of its pictures was opened.
+
 ## Progress
 
 Progress is kept in this browser under the key `make-your-mark`. The game also writes the shared record `lwg:learning-logo-design` for the home page: lessons read, proofs passed, brand book pages, rank and points. Settings has language, theme, sound, "Move progress to another device" (the shared progress code) and Reset.
@@ -159,7 +177,7 @@ node scripts/check.js
 | `scripts/art.js` | Packs the artwork files of `art/` into `src/real-art.js`, and refuses a file that is not flat or has no source and licence |
 | `scripts/check.js` | The content check: every text is a pair in both languages with no dashes, every picture draws at both ends of every control, every task makes 240 sound questions from 40 seeds, every repair starts failing and its given solution passes, stories are credited and quote nobody, the brand book fails at the start and passes for a sound brand. `node scripts/check.js form,letter` checks only those sheets |
 | `scripts/contact.js` | Contact sheets for checking pictures by eye: `node scripts/contact.js lesson good zh` or `node scripts/contact.js tasks kern` |
-| `scripts/walk.browser.js` | Paste into the browser console on the game's page and run `await __walk()`. It presses every control on every screen in both languages and fails on dead controls, jumps with no way back or back to the wrong height, sideways scrolling, squeezed text, icons with no room to draw in, cards with an empty band over 72 px high, captions that leave their picture or lie over each other, and controls hidden under a sticky bar. Run it at desktop width, 375 px and 320 px |
+| `scripts/walk.browser.js` | Paste into the browser console on the game's page and run `await __walk()`. It presses every control on every screen in both languages, plays the whole game from the first job to My studio by the one button that leads on, and fails on a screen that ends with no next step, a sheet that does not say what is done, dead controls, jumps with no way back or back to the wrong height, sideways scrolling, squeezed text, icons with no room to draw in, cards with an empty band over 72 px high, captions that leave their picture or lie over each other, and controls hidden under a sticky bar. Run it at desktop width, 375 px and 320 px |
 
 | File | What it holds |
 |---|---|
@@ -174,6 +192,7 @@ node scripts/check.js
 | `src/lessons.js`, `src/lesson-*.js` | The ten lessons |
 | `src/tasks.js`, `src/tasks-*.js` | The tasks and proofs |
 | `src/book.js` | The brand book |
+| `src/flow.js` | What comes next: the one rule every Next button uses. No screen in it, so the tests can play it |
 | `src/stories.js`, `src/terms.js` | The library: designers and marks, words |
 | `src/text.js`, `src/fx.js`, `src/app.js`, `src/style.css` | Interface text, sounds and the stamp, the screens and the router, the look |
 

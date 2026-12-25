@@ -100,7 +100,7 @@ const overSays = r => (r < T.over[0] ? 0 : r > T.over[1] ? 2 : 1), cenSays = d =
 /* ================= 03 · form and construction ================= */
 LZ.add({ id: 'form', plates: [
   { id: 'ground', k: 'idea', h: ['Every mark is two shapes', '每个标志都是两个形状'],
-    p: [['When you draw a mark you draw two things at once. The figure is what the ink makes. The ground is what the paper keeps: the holes inside the letters and the gaps between the parts.', '画一个标志的时候，你其实同时画了两样东西。“图”是油墨画出来的部分。“底”是纸留下来的部分：字母里面的洞，还有各个部分之间的空隙。'],
+    p: [['When you draw a mark you draw two things at once. The figure is what the ink makes. The ground is what the paper keeps: the holes inside the letters and the gaps between the parts.', '画标志时，你也在决定留白的形状。印在纸上的图案是“图”，衬托它的空白是“底”。字母内部和图形之间的空隙也属于留白。'],
       ['Beginners look only at the figure. Designers look at the ground just as hard, because a cramped or lumpy ground makes the whole mark look wrong even when every stroke is right.', '新手只看图。设计师看底看得一样认真，因为底如果挤成一团或者凹凸不平，就算每一笔都对，整个标志看起来也不对。'],
       ['Press the switch to colour the ground. These two letters leave three shapes of paper: one inside the A, one inside the O, and one between them.', '按下开关，给底涂上颜色。这两个字母留下了三块纸的形状：A 里面一块，O 里面一块，两个字母中间一块。']],
     ctl: [{ id: 'g', k: 't', n: ['Colour the ground', '给底涂上颜色'], v: 0 }],
@@ -141,7 +141,7 @@ LZ.add({ id: 'form', plates: [
   { id: 'grid', k: 'how', h: ['The grid keeps the gaps equal', '网格让间隔保持相等'],
     p: [['Designers draw marks on a grid of equal units. Every edge sits on a line, so widths and gaps come out as whole units and repeat by themselves.', '设计师在一张等距的网格上画标志。每条边都落在线上，这样宽度和间隔都是整数个单位，自然而然就重复起来。'],
       ['Move the middle bar. On the grid both gaps are 2 units and the three bars read as one rising rhythm. Half a unit off, and the bars look like an accident.', '移动中间那根柱子。落在网格上时，两个间隔都是 2 个单位，三根柱子读起来是一段上升的节奏。偏出半个单位，三根柱子看上去就像放错了。'],
-      ['The grid is a tool for drawing, not a thing to show. It is removed before the mark is delivered, and comes back only in the guidelines to explain how the mark is built.', '网格是画图的工具，不是给人看的东西。交付标志之前会把它拿掉，只在规范手册里解释标志结构的时候才再画出来。']],
+      ['The grid is a tool for drawing, not a thing to show. It is removed before the mark is delivered, and comes back only in the guidelines to explain how the mark is built.', '网格用来辅助绘图。交付标志前，记得隐藏这些辅助线。需要在规范手册里说明标志的结构时，再把网格展示出来。']],
     ctl: [{ id: 'd', k: 'r', min: -3, max: 3, step: 1, v: 3, n: ['Move the middle bar', '移动中间的柱子'], show: v => (v > 0 ? '+' : '') + v / 2 + ' u' }],
     fig: (L, s) => { const u = 15, x0 = 20, y0 = 30, d = s.d / 2, bar = (x, hgt, c) => K.rect(x0 + x * u, y0 + (11 - hgt) * u, 2 * u, hgt * u, c), g1 = 2 + d, g2 = 2 - d, ok = d === 0;
       return K.svg(360, 240, K.grid(x0, y0, 12 * u, 12 * u, u) + bar(1, 4, K.INK) + bar(5 + d, 7, ok ? K.INK : K.MAG) + bar(9, 10, K.INK)
@@ -152,7 +152,7 @@ LZ.add({ id: 'form', plates: [
   { id: 'aicher', k: 'real', h: ['One grid for every sport', '所有运动项目，同一张网格'],
     p: [['Otl Aicher was appointed lead designer of the 1972 Munich Olympic Games in 1966. Visitors would come from all over the world, so the signs for each sport had to work without words.', '1966 年，奥托·艾舍被任命为 1972 年慕尼黑奥运会的首席设计师。观众来自世界各地，所以每个运动项目的标识都必须不靠文字就能看懂。'],
       ['His team built every pictogram on one grid of upright, level and 45 degree lines. Each figure is made of the same few parts: a round head and straight limbs that follow the grid.', '他的团队把每一个图标都画在同一张网格上，网格里只有竖线、横线和 45 度斜线。每个人形都由同样几样零件组成：一个圆头，加上沿着网格走的直线四肢。'],
-      ['Because the parts and the angles repeat, every sport looks like a member of one family. That is the practical use of construction: it lets many drawings, or many designers, speak with one voice.', '因为零件和角度不断重复，所有运动项目看起来都像一家人。这就是结构的实际用处：它让许多张图、许多位设计师，用同一种声音说话。']],
+      ['Because the parts and the angles repeat, every sport looks like a member of one family. That is the practical use of construction: it lets many drawings, or many designers, speak with one voice.', '反复使用相同的基本形状和角度，各个项目的图标就有了共同的特征。只要遵循同一套结构规则，即使由不同设计师分头绘制，整套图标也能保持统一。']],
     src: rsrc(['munich_run'], ['After Otl Aicher and his team, pictograms for the Munich Olympic Games, 1972. A study of the method drawn by the game, not one of the original pictograms.', '仿奥托·艾舍及其团队为 1972 年慕尼黑奥运会设计的图标。这是游戏为说明方法而画的示意图，不是原图标中的任何一个。'], ['The runner is built from memory on Aicher’s rule and may differ from the original in its details.', '这个跑步的人是凭记忆按艾舍的规则搭出来的，细节可能和原图标不同。']),
     ctl: [{ id: 'g', k: 't', n: ['Show the grid', '显示网格'], v: 1 }],
     fig: (L, s) => { const u = 16, x0 = 40, y0 = 24, P = (x, y) => `${x0 + x * u} ${y0 + y * u}`, st = d => K.path(d, '', { s: K.INK, sw: 13 }); let diag = '';
@@ -213,7 +213,7 @@ LZ.add({ id: 'form', plates: [
   { id: 'fault', k: 'fault', h: ['Three faults of form', '形的三种常见毛病'],
     p: [['Trusting the ruler. The software says the triangle is centred and the circle is as tall as the square. Both look wrong, because software aligns boxes and people see weight.', '只相信尺子。软件说三角形居中了，圆和方一样高了。可两样看起来都不对，因为软件对齐的是外框，人看到的是分量。'],
       ['Almost the same. A stroke of 9 next to strokes of 10, or an arm at 127° among arms at 120°, reads as a slip. Make things exactly equal, or clearly different.', '差一点点。10 的笔画旁边放一笔 9，或者 120° 的几条臂里夹一条 127°，读起来就是手滑。要么让它们完全相同，要么让它们明显不同。'],
-      ['A hidden picture too small to survive. Negative space is made of gaps, and a gap closes up at small sizes just as a thin stroke does. Give the cut out picture room.', '藏着的那幅画太小，活不下来。负空间是由空隙组成的，空隙和细笔画一样，一缩小就会糊死。要给挖出来的那幅画留够地方。']],
+      ['A hidden picture too small to survive. Negative space is made of gaps, and a gap closes up at small sizes just as a thin stroke does. Give the cut out picture room.', '藏在留白里的图案太小，标志一缩小就看不清了。狭窄的空隙和纤细的笔画一样容易消失。想让人看出隐藏的图案，就得给它留够空间。']],
     fig: L => K.svg(360, 240, [['by the ruler', '只信尺子'], ['almost equal', '差一点点'], ['too small', '藏得太小']].map((c, i) => K.rect(8 + i * 116, 30, 108, 180, K.SOFT, { r: 4 }) + K.cap(62 + i * 116, 20, c[L], { a: 'middle', c: K.INK })).join('')
       + K.circ(62, 104, 40, K.INK) + tri(62, 104, 36, '#FFFFFF') + K.gd('M62 58V150', { solid: 1, w: .6 }) + K.cap(62, 190, L ? '看起来偏左' : 'looks pushed left', { a: 'middle', sz: 8.5 })
       + g100(134, 60, 88, F.con({ t: 'spokes', a: [0, 127, 225], w: [10, 8, 10], c: K.INK }, { hi: 1 })) + K.cap(178, 176, '10 · 8 · 10', { a: 'middle', sz: 8.5 }) + K.cap(178, 190, '0° · 127° · 225°', { a: 'middle', sz: 8.5 })
@@ -290,16 +290,16 @@ LZ.add({ id: 'letter', plates: [
         return K.rect(6, y, 348, 24, on ? '#FDE7F2' : i % 2 ? K.PAPER : K.SOFT, { r: 3 }) + MK.word(face('Rag', k), 14, y + 18, 17, K.INK) + K.rect(112, y + 4, 9, 16, K.INK) + K.rect(126, y + 4, Math.max(1.2, 9 / c), 16, K.INK) + K.t(146, y + 16, c + ' : 1', { sz: 10.5, c: on ? K.MAG : K.INK, w: 700 })
           + K.rect(222, y + 7, cw * 110, 10, on ? K.MAG : K.MUT) + K.t(222 + cw * 110 + 6, y + 16, cw.toFixed(2), { sz: 10.5, c: on ? K.MAG : K.INK, w: 700 }); }).join('')),
     note: (L, s) => { const k = F.FACES[s.f], t = F.TRAIT[k]; return (L ? `${MK.FONT[k].n[1]}：${t.by[1]}它说的是：${t.says[1]}。` : `${MK.FONT[k].n[0][0].toUpperCase() + MK.FONT[k].n[0].slice(1)}: ${t.by[0]} It says: ${t.says[0]}.`); } },
-  { id: 'kern', k: 'how', h: ['Space letters by equal white, not equal distance', '调字距看的是白一样多，不是距离一样大'],
-    p: [['Type a word and the computer puts the same distance between every pair of letters. The word still looks uneven, because letters have different sides. A flat side fills its edge, while a slanted or round side leaves white of its own.', '打出一个词，电脑会在每两个字母之间放上同样的距离。这个词看上去还是不匀，因为字母的侧边各不相同。直边把自己那一侧填满了，斜边和圆边却自己留出了一些白。'],
+  { id: 'kern', k: 'how', h: ['Space letters by equal white, not equal distance', '调字距，要让留白看起来均匀'],
+    p: [['Type a word and the computer puts the same distance between every pair of letters. The word still looks uneven, because letters have different sides. A flat side fills its edge, while a slanted or round side leaves white of its own.', '试着把相邻字母之间的距离设成一样大。为什么有的地方看着挤，有的地方却很空？因为字母的轮廓不同。直边能填满一侧的空间，斜边和圆弧旁边却会多留下一块空白。'],
       [`So designers adjust each gap by eye until the white between every pair looks equal. This is called kerning. The rule here: measure the area of white in each space, and every space must be within ${pct(T.kern)}% of their mean.`, `所以设计师凭眼睛一个个地调间距，直到每两个字母之间的白看起来一样多。这叫作调字距。这里的规则：量出每个空当里白的面积，每个空当都要在平均值的 ${pct(T.kern)}% 以内。`],
-      ['The tinted patches are the white that is counted. White deeper than a third of a letter’s height inside a letter is left out, because the eye does not read it as part of the gap.', '涂了淡色的地方就是计入的白。深入字母内部超过字高三分之一的白不算在内，因为眼睛不把它看成间距的一部分。']],
-    ctl: [{ id: 'w', k: 's', o: [['WAVE', 'WAVE'], ['HOME', 'HOME'], ['VOLT', 'VOLT']], v: 0, n: ['Word', '词'] }, { id: 'eq', k: 't', n: ['Equal white', '让白一样多'], v: 0 }],
+      ['The tinted patches are the white that is counted. White deeper than a third of a letter’s height inside a letter is left out, because the eye does not read it as part of the gap.', '图中用浅色标出了计算间距时计入的留白。如果空白往字母内部延伸，超过字高三分之一的部分就不再计入，因为人眼通常不会把那里看成字母之间的间隔。']],
+    ctl: [{ id: 'w', k: 's', o: [['WAVE', 'WAVE'], ['HOME', 'HOME'], ['VOLT', 'VOLT']], v: 0, n: ['Word', '词'] }, { id: 'eq', k: 't', n: ['Equal white', '让留白均匀'], v: 0 }],
     fig: (L, s) => { const word = ['WAVE', 'HOME', 'VOLT'][s.w], gaps = s.eq ? F.kern(word) : [14, 14, 14], off = C.kernOff(word, gaps), ok = off <= T.kern;
-      return K.svg(360, 240, K.cap(180, 24, (s.eq ? (L ? '白一样多 · 间距 ' : 'equal white · gaps ') : (L ? '距离一样大 · 间距 ' : 'equal distance · gaps ')) + gaps.map(sg).join(' · '), { a: 'middle', c: K.MAG }) + F.kernFig(L, word, gaps, { y: 50, h: 64 })
-        + K.cap(180, 172, L ? '每个空当里白的面积，以及它离平均值多远' : 'white in each space, and how far from the mean', { a: 'middle', sz: 8.5 })
+      return K.svg(360, 240, K.cap(180, 24, (s.eq ? (L ? '留白均匀 · 间距 ' : 'equal white · gaps ') : (L ? '间距相等 · 间距 ' : 'equal distance · gaps ')) + gaps.map(sg).join(' · '), { a: 'middle', c: K.MAG }) + F.kernFig(L, word, gaps, { y: 50, h: 64 })
+        + K.cap(180, 172, L ? '每处留白的面积及其与平均值的差距' : 'white in each space, and how far from the mean', { a: 'middle', sz: 8.5 })
         + K.rect(60, 190, 240, 26, ok ? '#E3F3EA' : '#FBE9E7', { r: 13 }) + K.t(180, 207, (L ? `最差的空当偏离 ${pct(off)}%（上限 ${pct(T.kern)}%）` : `worst space is ${pct(off)}% off (limit ${pct(T.kern)}%)`), { a: 'middle', f: 'sans', sz: 12, c: ok ? K.OK : K.NO, w: 700 })); },
-    note: (L, s) => (s.eq ? (L ? '间距各不相同，有的还小于零，白却一样多了。这个词现在读起来是匀的。' : 'The gaps are all different, some below zero, and the white is equal. Now the word reads evenly.') : (L ? '三个间距一模一样，白却差得很远。' : 'The three gaps are identical, and the white is far from equal.')) },
+    note: (L, s) => (s.eq ? (L ? '各处间距并不相同，有的甚至是负值。这样调过以后，留白反而均匀了，整个词看起来也更协调。' : 'The gaps are all different, some below zero, and the white is equal. Now the word reads evenly.') : (L ? '三处间距完全相等，留白面积却相差很大。' : 'The three gaps are identical, and the white is far from equal.')) },
   { id: 'pairs', k: 'how', h: ['Every pair of letters is its own problem', '每一对字母都是一道单独的题'],
     p: [['The gap a pair needs depends on the two sides that meet. Choose a pair and move the slider until the white reaches 3000, the amount two flat letters have when they stand 30 apart.', '一对字母需要多大的间距，取决于相遇的是哪两条边。选一对字母，拖动滑块，让白达到 3000，也就是两个直边字母相距 30 时的白。'],
       ['Flat against flat needs the widest gap. Round against round needs much less. Slanted pairs such as A and V, and overhanging pairs such as T and A, need a gap below zero: one letter moves into the box of the other.', '直边对直边需要最宽的间距。圆边对圆边要小得多。像 A 和 V 这样的斜边组合，像 T 和 A 这样有悬空部分的组合，需要小于零的间距：一个字母要挪进另一个字母的外框里。'],
@@ -357,7 +357,7 @@ LZ.add({ id: 'letter', plates: [
   { id: 'aa', k: 'real', h: ['Two words, no space', '两个词，中间没有空格'],
     p: [['In 1967 Massimo Vignelli designed the identity of American Airlines. He set the two words of the name in Helvetica, a plain sans, one word in red and one in blue, with no space between them. The identity stayed in use until 2013.', '1967 年，马西莫·维涅里设计了美国航空公司的形象。他用朴素的无衬线体 Helvetica 排出名字里的两个词，一个红色，一个蓝色，两个词之间不留空格。这套形象一直用到 2013 年。'],
       ['The colour does the work of the space. The name becomes one compact unit, shorter on the side of an aircraft and easier to take in at a glance.', '颜色替空格干了活。名字成了一个紧凑的整体，印在机身上更短，一眼看过去也更容易读完。'],
-      ['A wordmark needs very little: a plain typeface, careful spacing and one decision. Here the decision was a missing space, and it lasted forty six years.', '字标需要的东西很少：一种朴素的字体，仔细调过的字距，再加一个决定。在这里，那个决定是拿掉一个空格，它用了四十六年。']],
+      ['A wordmark needs very little: a plain typeface, careful spacing and one decision. Here the decision was a missing space, and it lasted forty six years.', '做字标有时只需要一款简洁的字体，仔细调好字距，再改一个细节。这个例子里，设计师去掉了两个词之间的空格。改完的字标沿用了四十六年。']],
     src: rsrc(['aa1967'], ['After Massimo Vignelli, the American Airlines wordmark, 1967. A study of the idea with an invented name, not the trademark.', '仿马西莫·维涅里 1967 年的美国航空字标。这是用一个编出来的名字画的示意图，只说明想法，不是商标本身。'], isArt('aa1967') ? null : ['The letters are the Helvetica of the machine you read this on, or the nearest face it has.', '字母用的是你这台机器上的 Helvetica，没有的话就用最接近的字体。']),
     ctl: [{ id: 'sp', k: 't', n: ['Put the space back', '把空格放回去'], v: 0 }],
     fig: (L, s) => { const col = s.sp ? [K.INK, K.INK] : [RED, BLUE];
@@ -397,7 +397,7 @@ LZ.add({ id: 'letter', plates: [
 ] });
 
 root.TEXT && root.TEXT.rules.push(
-  { v: [`within ${pct(T.kern)}%`, `相差 ${pct(T.kern)}% 以内`], n: ['Equal white between letters', '字母之间的白一样多'], p: ['The white in every space of a word is within this share of the mean.', '一个词里每个空当的白，都在平均值的这个范围以内。'], plate: 'letter/kern' },
+  { v: [`within ${pct(T.kern)}%`, `相差 ${pct(T.kern)}% 以内`], n: ['Equal white between letters', '字母之间的留白均匀'], p: ['The white in every space of a word is within this share of the mean.', '一个词里每个空当的白，都在平均值的这个范围以内。'], plate: 'letter/kern' },
   { v: ['8 families', '8 类字体'], n: ['The brief picks the typeface', '由需求来选字体'], p: ['Each family has measured features and a tone. The tone the brief asks for decides the family.', '每一类字体都有量得出的特征和一种语气。需求要什么语气，就用哪一类。'], plate: 'letter/traits' },
   { v: ['1 feature', '1 处定制'], n: ['One custom feature', '只做一处定制'], p: ['A wordmark changes one thing, once: a letter, a joined pair or a cut.', '字标只改一处、只用一次：一个字母、一对连字，或者切一刀。'], plate: 'letter/own' },
   { v: ['100 ÷ n px', '100 ÷ n 像素'], n: ['Minimum height of a wordmark', '字标的最小高度'], p: [`A wordmark whose thinnest stroke is n hundredths of its height keeps ${T.minPx} px strokes down to this height.`, `最细一笔是高度百分之 n 的字标，缩到这个高度时笔画还有 ${T.minPx} 像素。`], plate: 'letter/small' },

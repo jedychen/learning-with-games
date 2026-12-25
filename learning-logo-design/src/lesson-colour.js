@@ -87,7 +87,7 @@ LZ.add({ id: 'colour', plates: [
   { id: 'own', k: 'idea', h: ['Colour arrives first', '最先到的是颜色'],
     p: [['Walk toward a shop from the far end of a street. First you see a patch of colour. Closer, a shape. Only at the door can you read the name.', '从街的另一头朝一家店走过去。你最先看到的是一块颜色，走近一些是一个形状，到了门口才读得出名字。'],
       ['So the colour is the part of an identity that works from the greatest distance, and the part people remember when they have forgotten everything else.', '所以颜色是识别系统里从最远处就起作用的那一部分，也是人们把别的都忘了以后还记得的那一部分。'],
-      ['A brand comes to own a colour in one way only: it uses exactly the same one, everywhere, for years.', '品牌要占住一种颜色，只有一个办法：在所有地方、连续许多年，用完全相同的那一种。']],
+      ['A brand comes to own a colour in one way only: it uses exactly the same one, everywhere, for years.', '想让顾客一看到某种颜色就想到你的品牌，需要多年如一日，在不同场合坚持使用同一种颜色。']],
     fig: L => K.svg(360, 240, K.line(8, 186, 352, 186, K.LINE) + K.shop(B.leaf, 26, 186 - 31, 43) + K.shop(B.leaf, 96, 186 - 68, 94) + K.shop(B.leaf, 204, 186 - 106, 147)
       + [[48, ['far: colour', '远处：颜色']], [143, ['nearer: shape', '近一些：形状']], [277, ['at the door: name', '到门口：名字']]].map(([x, c]) => K.cap(x, 206, c[L], { a: 'middle', sz: 9 })).join('')
       + K.path('M30 226H330M322 220l8 6l-8 6', '', { s: K.MAG, sw: 1.5 }) + K.cap(180, 30, L ? '同一家店，走得越来越近' : 'the same shop, walking closer', { a: 'middle', c: K.MAG })) },
@@ -102,7 +102,7 @@ LZ.add({ id: 'colour', plates: [
         + K.cap(20, 208, L ? '明度' : 'lightness') + Array.from({ length: 15 }, (_, k) => K.rect(20 + k * 8.53, 212, 8.7, 12, C.hsl(s.h, s.s / 100, (15 + k * 5) / 100))).join('') + K.path(`M${f1(lx)} 225l-4 6h8Z`, INK)
         + K.chip(186, 12, 162, 84, col, col, { sz: 10 }) + fit(sp, 267, 126, 150, 40) + K.cup({ ...LEAFS, c: col }, 196, 158, 70) + K.card(sp, 256, 168, 92)); },
     note: (L, s) => { const col = C.hsl(s.h, s.s / 100, s.l / 100), rt = one(C.ratio(col, '#FFFFFF')), n = COL.hueName(s.h)[L];
-      return L ? `色相 ${s.h}°（${n}），饱和度 ${s.s}%，明度 ${s.l}%。它在白底上的对比度是 ${rt} : 1，${rt >= T.con ? '达到了 3 : 1，白纸上站得住。' : '不到 3 : 1，印在白纸上太淡。'}`
+      return L ? `色相 ${s.h}°（${n}），饱和度 ${s.s}%，明度 ${s.l}%。它在白底上的对比度是 ${rt} : 1，${rt >= T.con ? '对比度达到 3 : 1，在白纸上也看得清。' : '不到 3 : 1，印在白纸上太淡。'}`
         : `Hue ${s.h}° (${n}), saturation ${s.s}%, lightness ${s.l}%. Against white it has a contrast of ${rt} : 1, ${rt >= T.con ? 'which reaches 3 : 1, so it holds on white paper.' : 'which is under 3 : 1: too pale for white paper.'}`; } },
   { id: 'apart', k: 'how', h: ['Stand 30° from every rival', '离每个对手至少 30°'],
     p: [['Tea is sold in green. Three rivals already sit on the shelf at hues of 100°, 132° and 163°. Each grey band on the wheel is the 30° on both sides of a rival that are already taken.', '茶叶都用绿色来卖。货架上已经有三个对手，色相分别是 100°、132° 和 163°。色轮上每一段灰带，就是一个对手两边各 30° 已经被占掉的地方。'],
@@ -146,12 +146,12 @@ LZ.add({ id: 'colour', plates: [
   { id: 'flat', k: 'why', h: ['A gradient needs a flat twin', '渐变的标志要有一个平涂的版本'],
     p: [['On a screen a gradient costs nothing and looks rich. Many of the places a mark must go cannot make a gradient at all.', '在屏幕上，渐变不花一分钱，看起来又丰富。可是标志要去的许多地方，根本做不出渐变。'],
       ['A rubber stamp has one ink. A laser burns or does not burn. Embroidery thread, a cut vinyl sticker and the small white icons at the top of a phone screen are all one flat colour.', '橡皮章只有一种油墨。激光要么烧，要么不烧。刺绣的线、刻出来的贴纸、手机屏幕顶上那排白色小图标，都只是一种平涂的颜色。'],
-      ['Switch to the flat twin. Its leaf is cut out of the disc, so a gap does the work the second colour did. Design this version first, then add the gradient if you still want it.', '切换到平涂的版本。它的叶子是从圆里挖出来的，原来靠第二种颜色做的事，现在由一道空隙来做。先设计这个版本，如果还想要渐变，再往上加。']],
+      ['Switch to the flat twin. Its leaf is cut out of the disc, so a gap does the work the second colour did. Design this version first, then add the gradient if you still want it.', '切换到纯色版本看看。这里把圆形中的叶子挖空，用留白把叶子和圆形区分开，不需要第二种颜色。先把这个版本做好，再考虑要不要加渐变。']],
     ctl: [{ id: 'flat', k: 't', n: ['Use the flat twin', '用平涂的版本'], v: 0 }],
     fig: (L, s) => { const sp = s.flat ? FLAT : GRAD, col = (x, label, ok, body) => H.panel(x, 16, 108, 168, label) + body + K.badge(x + 54, 206, ok, 11);
       return K.svg(360, 240, col(10, L ? '屏幕' : 'on a screen', true, K.m(sp, 28, 58, 72)) + col(126, L ? '橡皮章' : 'rubber stamp', !!s.flat, K.rect(140, 50, 80, 88, '#FBFAF7', { s: K.LINE }) + K.stamp(sp, 146, 60, 68))
         + col(242, L ? '激光雕刻' : 'laser engraved', !!s.flat, K.rect(256, 50, 80, 88, '#D9B98C', { r: 3 }) + [66, 84, 104, 122].map(y => K.line(256, y, 336, y + 3, '#C9A676', 1)).join('') + K.m(sp, 262, 60, 68, { mono: '#6B4423', bg: '#D9B98C' }))); },
-    note: (L, s) => (s.flat ? (L ? '平涂的版本：三个地方都认得出来。圆和叶子之间隔着一道空隙。' : 'The flat twin: recognisable in all three places. A gap separates the leaf from the disc.') : (L ? '只有渐变的版本：屏幕上没问题，到了单色的地方，叶子和圆融成了一整块。' : 'The gradient alone: fine on a screen. In one colour the leaf and the disc melt into a single blob.')) },
+    note: (L, s) => (s.flat ? (L ? '纯色版本在三种场景下都能看清。留意圆形和叶子之间的空隙。' : 'The flat twin: recognisable in all three places. A gap separates the leaf from the disc.') : (L ? '只有渐变的版本：屏幕上没问题，到了单色的地方，叶子和圆融成了一整块。' : 'The gradient alone: fine on a screen. In one colour the leaf and the disc melt into a single blob.')) },
   { id: 'spec', k: 'how', h: ['Writing a colour down', '把颜色写下来'],
     p: [['“Green” is not an instruction. A designer hands over the colour as numbers, and a different kind of number for each way of making colour.', '“绿色”算不上一条指令。设计师把颜色写成数字交出去，而且每一种做出颜色的方式，用的是不同的一组数。'],
       ['Press the four jobs to see which specification each one needs.', '把四种工作逐个点一下，看每一种需要哪一种写法。'],
@@ -216,13 +216,13 @@ const SPOTS = [
 const ZONES = g => (g < .25 ? 0 : g <= .75 ? 1 : g < 1 ? 2 : 3);
 
 LZ.add({ id: 'family', plates: [
-  { id: 'one', k: 'idea', h: ['One logo is really a family', '一个标志，其实是一家子'],
+  { id: 'one', k: 'idea', h: ['One logo is really a family', '一个标志，为什么要做几个版本？'],
     p: [['Pedalo is an invented bike courier. Its sign is wide, its app tile is square, its browser tab is 16 pixels, its card is small. One drawing cannot fit them all.', 'Pedalo 是一家虚构的自行车快递。它的招牌是宽的，应用图标是方的，浏览器标签页只有 16 像素，名片又很小。一张图不可能全都放得进去。'],
-      ['So a logo is delivered as a family: a few fixed arrangements of the same symbol and the same name, each made for one kind of space.', '所以标志交出去的是一家子：同一个图形、同一个名字的几种固定排法，每一种对付一类空间。'],
-      ['The family is small on purpose. Every member is drawn by the designer, so nobody else has to squeeze, crop or rearrange the logo to make it fit.', '这一家子特意只有几个成员。每个成员都由设计师画好，这样别人就不必为了放得下而去挤压、裁切或者重排标志。']],
+      ['So a logo is delivered as a family: a few fixed arrangements of the same symbol and the same name, each made for one kind of space.', '设计师交付标志时，通常会提供几种固定的图文组合。同一个图形和品牌名换个排列方式，就能适应不同形状的空间。'],
+      ['The family is small on purpose. Every member is drawn by the designer, so nobody else has to squeeze, crop or rearrange the logo to make it fit.', '设计师会事先选好几种常用的组合，逐一画好。使用的人只需挑选合适的版本，不用为了塞进有限的空间而把标志压扁、裁掉一角或重新排版。']],
     fig: L => K.svg(360, 240, K.shop(PED, 10, 14, 150) + K.phone(PED, 178, 12, 116) + K.tab(PED, 250, 20, 100, '') + K.card(PED, 254, 76, 92)
       + K.cap(85, 138, L ? '招牌' : 'sign', { a: 'middle', sz: 9 }) + K.cap(207, 142, L ? '应用' : 'app', { a: 'middle', sz: 9 }) + K.cap(300, 62, L ? '标签页，16 像素' : 'tab, 16 px', { a: 'middle', sz: 9 }) + K.cap(300, 146, L ? '名片' : 'card', { a: 'middle', sz: 9 })
-      + K.line(10, 152, 350, 152, K.LINE) + K.cap(10, 170, L ? '这一家子' : 'the family', { c: K.MAG }) + fit(PED, 66, 204, 112, 36, { lay: 'full' }) + fit(PED, 186, 204, 96, 30, { lay: 'h' }) + fit(PED, 276, 204, 50, 52, { lay: 'v' }) + fit(PED, 330, 204, 30, 30, { lay: 'icon' })) },
+      + K.line(10, 152, 350, 152, K.LINE) + K.cap(10, 170, L ? '全套标志' : 'the family', { c: K.MAG }) + fit(PED, 66, 204, 112, 36, { lay: 'full' }) + fit(PED, 186, 204, 96, 30, { lay: 'h' }) + fit(PED, 276, 204, 50, 52, { lay: 'v' }) + fit(PED, 330, 204, 30, 30, { lay: 'icon' })) },
   { id: 'lockups', k: 'how', h: ['Five fixed arrangements', '五种固定的排法'],
     p: [['A fixed arrangement of symbol and name is called a lockup: the two are locked together, with their sizes and the gap between them decided once.', '图形和名字的一种固定排法，叫作一个组合：两者锁在一起，各自的大小和中间的距离一次定好。'],
       ['Press each of the five to see what it is for. Most brands need three or four of them. Few need all five.', '把五种逐个点一下，看它是用在哪里的。大多数品牌需要其中三四种，五种全要的很少。'],
@@ -288,7 +288,7 @@ LZ.add({ id: 'family', plates: [
       ['Over 0.75 x the lockup begins to feel loose. It still holds, but only just.', '超过 0.75 x，组合开始显得松。它还连着，不过很勉强。'], ['At 1 x and beyond the name stands outside the symbol’s clear space. The eye sees a symbol, and next to it some words.', '到了 1 x 以上，名字已经站在图形的安全空间之外。眼睛看到的是一个图形，旁边另有几个字。']][ZONES(s.g)][L] },
   { id: 'sheet', k: 'why', h: ['Why it all goes on one sheet', '为什么都要放在一张图纸上'],
     p: [['The designer will not be there when the logo is used. A printer, a sign maker, a web developer and the owner’s cousin will each place it, years later, without asking.', '标志被使用的时候，设计师并不在场。印刷工、做招牌的师傅、网页开发者、老板的表弟，都会在几年以后各自摆放它，谁也不会来问。'],
-      ['So the family is handed over on a logo sheet: every lockup in every colour version, the clear space, the minimum size, and the files.', '所以这一家子要用一张标志图纸交出去：每个组合的每个颜色版本，安全空间，最小尺寸，还有文件。'],
+      ['So the family is handed over on a logo sheet: every lockup in every colour version, the clear space, the minimum size, and the files.', '交付时，把整套标志汇总到一张图纸上。列出每种组合的配色版本，标清安全空间、最小尺寸和对应的文件。'],
       ['The files are vector drawings (SVG or PDF), which stay sharp at any size, with PNG copies for screens that need them. A logo delivered as one picture file is the usual cause of stretched and blurred logos.', '文件是矢量图（SVG 或 PDF），放到多大都清楚，另外给需要的屏幕配上 PNG。只交一张图片文件的标志，通常就是标志被拉伸、发虚的根源。']],
     fig: L => { const lays = ['h', 'v', 'icon'], cols = [[null, '#FFFFFF', ['colour', '彩色']], [INK, '#FFFFFF', ['black', '黑色']], ['#FFFFFF', PC, ['reversed', '反白']]];
       return K.svg(360, 240, K.rect(8, 6, 344, 228, '#FFFFFF', { s: K.LINE }) + K.crop(8, 6, 344, 228, 6, 2) + cols.map(([mono, bg, n], j) => K.cap(54 + j * 78, 24, n[L], { a: 'middle', sz: 9 }) + lays.map((l, i) => K.rect(18 + j * 78, 30 + i * 66, 72, 60, bg, { s: K.LINE }) + fit(B.pedalo, 54 + j * 78, 60 + i * 66, 60, 44, { lay: l, mono, bg })).join('')).join('')
@@ -314,7 +314,7 @@ LZ.add({ id: 'family', plates: [
         + ws.map(([x, w, lay, px]) => K.rect(x, 46, w, 124, '#FFFFFF', { s: INK, r: 4 }) + K.rect(x, 46, w, 12, '#DDE1E6', { r: 4 }) + K.circ(x + 7, 52, 2.2, '#8A8F98') + fit(PED, x + w / 2, 84, w - 12, 30, { lay }) + K.rect(x + 6, 108, w - 12, 26, '#DCEAF2') + K.textRows(x + 6, 142, w - 12, 3, K.LINE, 8, 3)
           + K.t(x + w / 2, 188, px, { a: 'middle', sz: 10, c: INK, w: 700 }) + K.t(x + w / 2, 200, 'px', { a: 'middle', sz: 9 })).join('')
         + K.cap(78, 222, L ? '完整版' : 'full', { a: 'middle', sz: 9 }) + K.cap(203, 222, L ? '组合' : 'lockup', { a: 'middle', sz: 9 }) + K.cap(313, 222, L ? '图形' : 'symbol', { a: 'middle', sz: 9 })); } },
-  { id: 'fault', k: 'fault', h: ['Four ways a family is misused', '一家子被用坏的四种情形'],
+  { id: 'fault', k: 'fault', h: ['Four ways a family is misused', '标志的四种常见误用'],
     p: [['Stretched. The space was wider than the logo, so someone pulled it sideways. A logo scales by the same amount in both directions, always.', '被拉伸。地方比标志宽，于是有人把它横着拉长。标志缩放时，两个方向永远是同一个比例。'],
       ['Crowded, or too small. A headline pushed inside the clear space, or a lockup shrunk until the name is four pixels high. The right answer was a smaller member of the family.', '被挤住，或者太小。标题挤进了安全空间，或者组合缩到名字只有四个像素高。正确的做法是换家族里更小的那个成员。'],
       ['Rearranged. The name moved to the other side, the symbol recoloured. Each change looks harmless. After ten of them nobody knows which logo is the real one.', '被重排。名字挪到了另一边，图形换了颜色。每一处改动看起来都无伤大雅。改过十处以后，就没人知道哪一个才是真的标志了。']],

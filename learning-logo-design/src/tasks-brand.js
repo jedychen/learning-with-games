@@ -102,7 +102,7 @@ const VB = [
 TK.VB = VB;
 const failN = (k, n, L) => (k === 'len' ? (L ? `${n} 个字：超过 ${X.VLIM[1]} 个` : `${n} words: more than ${X.VLIM[0]}`) : k === 'short' ? (L ? `${n} 个字：超过 ${X.VSHORT[1]} 个` : `${n} words: more than ${X.VSHORT[0]}`) : X.VR[k].no[L]);
 const voicePer = (line, card, L) => { const n = X.count(line, L); let f = X.voiceFails(line, card, L); if (f.includes('len')) f = f.filter(k => k !== 'short'); return f.length ? f.map(k => failN(k, n, L)).join(L ? '；' : '; ') : (L ? `${n} 个字，三条规则都符合` : `${n} words, and all three rules kept`); };
-TK.add('voice', { plate: 'strategy/voice', n: ['Keep the voice', '守住语气'],
+TK.add('voice', { plate: 'strategy/voice', n: ['Keep the voice', '保持语气一致'],
   make(r, i, seed) { const b = C.shuffle(C.rng(seed + 9), VB)[i % VB.length], t = TR.find(x => x.id === b.t), card = X.VCARD[b.t], ix = C.shuffle(r, [0, 1, 2, 3]);
     return { t: 'pick', brand: b, ask: ['Which line is in this brand’s voice?', '哪一句是这个品牌的语气？'],
       text: [`${b.name} is a ${b.s[0]}. Its voice card says: ${t.n[0]}. 1. At most ${X.VLIM[0]} words. 2. ${X.VR[card[0]].n[0]} 3. ${X.VR[card[1]].n[0]}`, `${b.name} 是一家${b.s[1]}。它的语气卡上写着：${t.n[1]}。1. 不超过 ${X.VLIM[1]} 个字（数字算一个字，标点不算）。2. ${X.VR[card[0]].n[1]}3. ${X.VR[card[1]].n[1]}`],
@@ -149,7 +149,7 @@ TK.add('icons', { plate: 'system/icons', n: ['Spot the stranger', '找出外来�
 const SKEY = ['c', 'font', 'round', 'pos'], SYSB = [['Tidewell', 'wave'], ['Halden', 'peak'], ['Fennel', 'leaf'], ['Orbita', 'orbit'], ['Kilnhouse', 'flame'], ['Pippin', 'heart'], ['Wrenfield', 'bird'], ['Voltana', 'bolt']];
 const SVAL = { c: X.SYSC.map(c => c[0]), font: X.SYSF, round: [0, 1], pos: Object.keys(X.POSN) };
 const mixS = (r, tgt, k) => { const keep = C.sample(r, SKEY, k), f = {}; for (const key of SKEY) f[key] = keep.includes(key) ? tgt[key] : C.pick(r, SVAL[key].filter(v => v !== tgt[key])); return f; };
-TK.add('system', { plate: 'system/count', n: ['Does it belong?', '它是不是一家的？'],
+TK.add('system', { plate: 'system/count', n: ['Does it belong?', '符合品牌规范吗？'],
   make(r) { const [name, g] = C.pick(r, SYSB), tgt = { c: C.pick(r, SVAL.c), font: C.pick(r, SVAL.font), round: C.int(r, 0, 1), pos: C.pick(r, SVAL.pos) }, ks = [C.pick(r, [4, 3]), ...C.pick(r, [[2, 1, 0], [2, 2, 1], [2, 1, 1], [1, 1, 0]])]; let fs;
     for (let n = 0; n < 80; n++) { fs = ks.map(k => mixS(r, tgt, k)); if (new Set(fs.map(f => JSON.stringify(f))).size === 4) break; }
     const ord = C.shuffle(r, [0, 1, 2, 3]), hits = f => X.sysMatch(f, tgt), sn = X.sysN(tgt, 0), sz = X.sysN(tgt, 1), sym = { k: MK.G[g].k, g, w: 11, box: 'none', c: tgt.c };
@@ -166,7 +166,7 @@ TK.add('system', { plate: 'system/count', n: ['Does it belong?', '它是不是�
 
 TK.proof('system', { id: 'shares', n: ['Shares and pairs', '用量和搭配'], tasks: ['palette', 'type'], q: 4 });
 TK.proof('system', { id: 'icons', n: ['Spot the stranger', '找出外来的那个'], tasks: ['icons'], q: 5 });
-TK.proof('system', { id: 'belong', n: ['Does it belong?', '它是不是一家的？'], tasks: ['system'], q: 5 });
+TK.proof('system', { id: 'belong', n: ['Does it belong?', '符合品牌规范吗？'], tasks: ['system'], q: 5 });
 
 if (typeof module !== 'undefined') module.exports = TK;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -15,16 +15,16 @@ LZ.state = p => Object.fromEntries((p.ctl || []).map(c => [c.id, c.v]));
 
 /* the ten sheets, in the order a real job runs. part 0 is the mark, part 1 is the brand. */
 LZ.CH = [
-  { id: 'kinds', part: 0, n: ['Seven kinds of mark', '标志的七种类型'], sub: ['Wordmark, lettermark, pictorial, abstract, mascot, emblem, combination, and which brief asks for which.', '字标、字母标、图形标、抽象标、吉祥物、徽章、组合标，以及什么样的需求用哪一种。'] },
-  { id: 'good', part: 0, n: ['What makes a mark good', '好标志过四关'], sub: ['Four tests with numbers: small, simple, few colours, one colour.', '四道有数字的关：缩小、简单、少色、单色。'] },
-  { id: 'form', part: 0, n: ['Form and construction', '形与结构'], sub: ['Figure and ground, negative space, grids, and corrections for the eye.', '图与底、负空间、网格，以及为眼睛做的修正。'] },
-  { id: 'letter', part: 0, n: ['Lettering and wordmarks', '字体与字标'], sub: ['What letters say before they are read, spacing by eye, and making letters your own.', '字还没读就已经说出的话，凭眼睛调字距，把字变成自己的。'] },
-  { id: 'colour', part: 0, n: ['Colour and one colour', '颜色与单色'], sub: ['Owning a colour, standing apart on the shelf, and the versions every mark needs.', '占住一种颜色，在货架上与别人拉开，每个标志都要有的几个版本。'] },
-  { id: 'family', part: 0, n: ['The logo family', '标志家族'], sub: ['Lockups, responsive versions, clear space and minimum size.', '组合方式、响应式版本、安全空间和最小尺寸。'] },
-  { id: 'strategy', part: 1, n: ['Strategy before visuals', '先策略，后视觉'], sub: ['Purpose, audience, position, personality, name and voice.', '目的、受众、定位、个性、名字和语气。'] },
-  { id: 'system', part: 1, n: ['The identity system', '识别系统'], sub: ['Palette, type, icons, imagery and layout that belong together.', '彼此相配的色板、字体、图标、图片和版式。'] },
-  { id: 'apply', part: 1, n: ['Applications and guidelines', '应用与规范手册'], sub: ['Signs, packs, screens, and the manual that keeps them the same.', '招牌、包装、屏幕，以及让它们保持一致的手册。'] },
-  { id: 'protect', part: 1, n: ['Architecture, rebrands and trademarks', '品牌架构、换标与商标'], sub: ['One house or many brands, when to change a mark, and how not to copy one.', '一个品牌还是许多品牌，什么时候该换标，怎样避免撞标。'] }
+  { id: 'kinds', part: 0, n: ['Seven kinds of mark', '标志的七种类型'], sub: ['Wordmark, lettermark, pictorial, abstract, mascot, emblem, combination, and which brief asks for which.', '认识字标、字母标、图形标、抽象标、吉祥物、徽章和组合标，学会根据客户需求选择合适的类型。'] },
+  { id: 'good', part: 0, n: ['What makes a mark good', '好标志过四关'], sub: ['Four tests with numbers: small, simple, few colours, one colour.', '从四个方面检验标志：缩小后是否清晰、造型是否简洁、用色是否精简、单色印刷时能否辨认。'] },
+  { id: 'form', part: 0, n: ['Form and construction', '形与结构'], sub: ['Figure and ground, negative space, grids, and corrections for the eye.', '认识图与底、负空间和结构网格，看看为什么有时要为视觉效果微调尺寸。'] },
+  { id: 'letter', part: 0, n: ['Lettering and wordmarks', '字体与字标'], sub: ['What letters say before they are read, spacing by eye, and making letters your own.', '不同字体给人什么感觉？怎样调整字母间距，让品牌名有自己的特色？'] },
+  { id: 'colour', part: 0, n: ['Colour and one colour', '颜色与单色'], sub: ['Owning a colour, standing apart on the shelf, and the versions every mark needs.', '用颜色让人记住品牌，在货架上与同类商品区分开来，再为不同用途准备几种配色版本。'] },
+  { id: 'family', part: 0, n: ['The logo family', '标志家族'], sub: ['Lockups, responsive versions, clear space and minimum size.', '学习标志的组合方式，了解响应式标志、周围留白和最小使用尺寸。'] },
+  { id: 'strategy', part: 1, n: ['Strategy before visuals', '先策略，后视觉'], sub: ['Purpose, audience, position, personality, name and voice.', '明确品牌为什么存在、服务谁，再确定定位、个性、名称和说话的语气。'] },
+  { id: 'system', part: 1, n: ['The identity system', '识别系统'], sub: ['Palette, type, icons, imagery and layout that belong together.', '让配色、字体、图标、图片和版式形成统一的视觉风格。'] },
+  { id: 'apply', part: 1, n: ['Applications and guidelines', '应用与规范手册'], sub: ['Signs, packs, screens, and the manual that keeps them the same.', '把设计用在招牌、包装和屏幕上，再写成规范，让大家都知道怎么用。'] },
+  { id: 'protect', part: 1, n: ['Architecture, rebrands and trademarks', '品牌架构、换标与商标'], sub: ['One house or many brands, when to change a mark, and how not to copy one.', '旗下产品该不该共用一个品牌？什么时候需要更新标志？怎样降低与其他品牌雷同的风险？'] }
 ];
 LZ.ch = id => LZ.CH.find(c => c.id === id);
 LZ.PARTN = [['The mark', '标志'], ['The brand', '品牌']];
@@ -46,13 +46,13 @@ LZ.B = B;
 
 /* the names of the seven kinds and the one thing that decides each */
 LZ.KIND = {
-  word: { n: ['wordmark', '字标'], by: ['The whole name, set in letters. Nothing else.', '完整的名字，只用字写出来，别的什么都没有。'] },
-  letter: { n: ['lettermark', '字母标'], by: ['One to three initials, not the whole name. Interlocked initials are called a monogram.', '一到三个首字母，不是完整的名字。几个首字母交织在一起，叫作交织字母。'] },
-  pict: { n: ['pictorial mark', '图形标'], by: ['A picture of a real thing you could name: a leaf, a bird, a wheel.', '一个叫得出名字的东西的图画：叶子、鸟、车轮。'] },
-  abs: { n: ['abstract mark', '抽象标'], by: ['A shape that pictures nothing. It means only what the brand teaches people it means.', '一个不画任何东西的形状。它的意思全靠品牌一点点教给大家。'] },
-  masc: { n: ['mascot', '吉祥物'], by: ['A character with a face. It can wave, point and change its mood.', '一个有脸的角色。它可以招手、指路，还能换表情。'] },
-  emb: { n: ['emblem', '徽章'], by: ['The name sits inside the shape, together with the picture. You cannot pull them apart.', '名字和图画一起放在一个外形里面，分不开。'] },
-  combo: { n: ['combination mark', '组合标'], by: ['A symbol and the name side by side. Each can also be used alone.', '图形和名字并排放着，各自也能单独使用。'] }
+  word: { n: ['wordmark', '字标'], by: ['The whole name, set in letters. Nothing else.', '直接用完整的品牌名称构成标志，不另加图形。'] },
+  letter: { n: ['lettermark', '字母标'], by: ['One to three initials, not the whole name. Interlocked initials are called a monogram.', '用一到三个首字母代表品牌。几个字母相互穿插时，就形成了交织字母标。'] },
+  pict: { n: ['pictorial mark', '图形标'], by: ['A picture of a real thing you could name: a leaf, a bird, a wheel.', '用能认出具体事物的图形代表品牌，比如一片叶子、一只鸟或一个车轮。'] },
+  abs: { n: ['abstract mark', '抽象标'], by: ['A shape that pictures nothing. It means only what the brand teaches people it means.', '用不直接描绘具体事物的形状代表品牌。人们反复看到它，才会逐渐把它和品牌联系起来。'] },
+  masc: { n: ['mascot', '吉祥物'], by: ['A character with a face. It can wave, point and change its mood.', '代表品牌的角色，有自己的面孔和表情，还能招手、指路。'] },
+  emb: { n: ['emblem', '徽章'], by: ['The name sits inside the shape, together with the picture. You cannot pull them apart.', '品牌名和图形融入同一个轮廓，构成不可分割的整体。'] },
+  combo: { n: ['combination mark', '组合标'], by: ['A symbol and the name side by side. Each can also be used alone.', '图形和品牌名组合使用，拆开后也能各自使用。'] }
 };
 
 /* ---------- small helpers for pictures ---------- */

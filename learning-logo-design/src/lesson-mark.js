@@ -18,36 +18,36 @@ const fit = (s, cx, cy, maxW, maxH, o = {}) => { const [W, Hh] = MK.size(s, o.la
 
 /* ================= 01 · the kinds of mark ================= */
 LZ.add({ id: 'kinds', plates: [
-  { id: 'sign', k: 'idea', h: ['A mark says whose it is', '标志说的是：这是谁的'],
-    p: [['Long before anyone said logo, potters pressed a small sign into wet clay, masons cut one into stone, and shops hung one over the door. The sign said one thing: this is ours.', '早在“logo”这个词出现以前，陶工就在湿泥上按下一个小记号，石匠把记号刻进石头，店铺把招牌挂在门上。这个记号只说一件事：这是我们的。'],
-      ['A logo still has that one job. It identifies. It does not have to explain what the company sells, and the strongest ones do not try.', '今天的标志仍然只做这一件事：让人认出来。它不必解释公司卖什么，最有力的标志也从不去解释。'],
-      ['Designers call the drawing itself a mark. A brand is larger: it is everything people come to expect when they see that mark.', '设计师把这个图形本身叫作标志。品牌比它大得多：人们看到这个标志时心里期待的一切，才是品牌。']],
+  { id: 'sign', k: 'idea', h: ['A mark says whose it is', '看见这个标志，你想到了谁？'],
+    p: [['Long before anyone said logo, potters pressed a small sign into wet clay, masons cut one into stone, and shops hung one over the door. The sign said one thing: this is ours.', '早在“logo”这个词出现以前，陶工就会在湿泥上压出印记，石匠会在石头上刻下符号，店主也会在门口挂起招牌。人们一看就知道，这是谁做的，或是到了哪家店。'],
+      ['A logo still has that one job. It identifies. It does not have to explain what the company sells, and the strongest ones do not try.', '今天，标志最重要的作用仍是让人认出品牌。它不一定要画出公司卖的东西，也能让人一眼认出是哪一家。'],
+      ['Designers call the drawing itself a mark. A brand is larger: it is everything people come to expect when they see that mark.', '标志可以是图形、文字，也可以是两者的组合。品牌的含义更广，还包括人们看到标志时想起的经历，以及对这家公司的期待。']],
     fig: L => { const s = B.leafKinds.pict, cap = [['potter’s mark', '陶工的记号'], ['shop sign', '店铺招牌'], ['label', '标签'], ['app icon', '应用图标']];
       return K.svg(360, 240, K.line(20, 196, 340, 196, K.LINE)
         + K.path('M38 196C22 170 24 132 44 116V104H76V116C96 132 98 170 82 196Z', '#C98B5E') + K.rect(40, 98, 40, 8, '#B5764A', { r: 2 }) + K.m(s, 48, 140, 24, { mono: '#7A4A2A', bg: '#C98B5E' })
         + K.line(118, 60, 118, 196, K.INK, 2) + K.line(118, 70, 168, 70, K.INK, 2) + K.line(134, 70, 134, 84, K.INK, 1) + K.line(160, 70, 160, 84, K.INK, 1) + K.rect(124, 84, 46, 46, '#FFFFFF', { s: K.INK, sw: 1.5, r: 3 }) + K.m(s, 133, 93, 28)
         + K.rect(206, 126, 50, 70, '#DDE1E6', { s: K.INK, sw: 1.2, r: 4 }) + K.rect(204, 118, 54, 10, '#B8BEC6', { s: K.INK, sw: 1.2, r: 3 }) + K.rect(206, 144, 50, 36, '#FFFFFF') + K.m(s, 219, 150, 24)
         + K.phone(s, 284, 86, 110)
-        + cap.map((c, i) => K.cap([60, 144, 231, 311][i], 216, c[L], { a: 'middle' })).join('') + K.cap(180, 28, L ? '同一个记号，同一件事' : 'the same sign, the same job', { a: 'middle', c: K.MAG })); } },
+        + cap.map((c, i) => K.cap([60, 144, 231, 311][i], 216, c[L], { a: 'middle' })).join('') + K.cap(180, 28, L ? '载体变了，识别的作用没变' : 'the same sign, the same job', { a: 'middle', c: K.MAG })); } },
   { id: 'seven', k: 'how', h: ['One tea house, seven kinds of mark', '同一家茶馆，七种标志'],
-    p: [['Morrowleaf is a tea house that does not exist. Press each kind to see the same brand drawn seven ways.', 'Morrowleaf 是一家并不存在的茶馆。逐个点一下，看同一个品牌用七种方式画出来。'],
-      ['Under the picture is the one thing that decides the kind. Every other feature (colour, typeface, shape) is free to change.', '图片下面写着决定类型的那一条。其他特征（颜色、字体、外形）都可以随便变。']],
+    p: [['Morrowleaf is a tea house that does not exist. Press each kind to see the same brand drawn seven ways.', '假设有一家叫 Morrowleaf 的茶馆。依次点开下面的图，看看同一家茶馆的标志可以有哪七种设计。'],
+      ['Under the picture is the one thing that decides the kind. Every other feature (colour, typeface, shape) is free to change.', '每张图下方都标出了判断类型的关键特征。试着想一想，如果换种颜色、字体或轮廓，它还属于这一类吗？']],
     ctl: [{ id: 'k', k: 's', o: kindOpts, v: 6, n: ['Kind', '类型'] }],
     fig: (L, s) => { const k = KS[s.k], sp = B.leafKinds[k];
       return K.svg(360, 240, K.crop(40, 22, 280, 132) + fit(sp, 180, 88, 240, 96)
         + K.cap(180, 176, KIND[k].n[L], { a: 'middle', c: K.MAG, sz: 12 })
         + KS.map((x, i) => { const cx = 36 + i * 48, w = x === 'word' || x === 'combo' ? 38 : 24; return fit(B.leafKinds[x], cx, 208, w, 24, { mono: x === k ? null : '#A9AEB6' }) + (x === k ? K.line(cx - 16, 228, cx + 16, 228, K.MAG, 2) : ''); }).join('')); },
     note: (L, s) => KIND[KS[s.k]].by[L] },
-  { id: 'tell', k: 'how', h: ['Four questions tell them apart', '四个问题就能分清'],
-    p: [['Ask the questions in this order and stop at the first yes. A face makes it a mascot, whatever else is there.', '按这个顺序问，遇到第一个“是”就停下。只要有一张脸，不管还有什么，它就是吉祥物。'],
-      ['Letters together with a picture come in two forms: inside one shape (an emblem), or side by side (a combination mark).', '字和图画放在一起有两种情形：装在同一个外形里（徽章），或者并排放着（组合标）。'],
-      ['Letters alone: the whole name is a wordmark, initials are a lettermark. A picture alone: of a real thing it is pictorial, of nothing it is abstract.', '只有字：写出完整名字是字标，只有首字母是字母标。只有图：画的是真实的东西是图形标，什么都不画是抽象标。']],
+  { id: 'tell', k: 'how', h: ['Four questions tell them apart', '用四个问题判断标志类型'],
+    p: [['Ask the questions in this order and stop at the first yes. A face makes it a mascot, whatever else is there.', '这道练习可以按顺序来判断。遇到第一个答案为“是”的问题，就沿着对应的分支往下看。比如，只要标志里有一张角色的脸，这里就把它归为吉祥物。'],
+      ['Letters together with a picture come in two forms: inside one shape (an emblem), or side by side (a combination mark).', '如果既有文字又有图形，就看两者怎么组合。文字和图形融在同一个轮廓里的是徽章，能拆开独立使用的是组合标。'],
+      ['Letters alone: the whole name is a wordmark, initials are a lettermark. A picture alone: of a real thing it is pictorial, of nothing it is abstract.', '只有文字时，完整写出品牌名的是字标，取首字母的是字母标。只有图形时，能认出具体事物的是图形标，用抽象形状表达的是抽象标。']],
     fig: L => { const q = [[['A face?', '有一张脸吗？'], ['masc']], [['Letters with a picture?', '字和图在一起吗？'], ['emb', 'combo']], [['Only letters?', '只有字吗？'], ['word', 'letter']], [['Only a picture?', '只有图吗？'], ['pict', 'abs']]];
-      const sub = { emb: ['in one shape', '在同一外形里'], combo: ['side by side', '并排'], word: ['whole name', '完整名字'], letter: ['initials', '首字母'], pict: ['of a thing', '画的是东西'], abs: ['of nothing', '什么都不画'], masc: ['yes', '是'] };
+      const sub = { emb: ['in one shape', '在同一外形里'], combo: ['side by side', '并排'], word: ['whole name', '完整名字'], letter: ['initials', '首字母'], pict: ['of a thing', '画的是东西'], abs: ['of nothing', '不描绘具体事物'], masc: ['yes', '是'] };
       return K.svg(360, 240, q.map(([ask, ks], i) => { const y = 8 + i * 58; return K.rect(8, y, 344, 50, i % 2 ? K.PAPER : K.SOFT, { r: 4 }) + K.circ(24, y + 25, 10, K.INK) + K.t(24, y + 29, i + 1, { a: 'middle', c: '#FFF', w: 700 }) + K.t(42, y + 29, ask[L], { f: 'sans', sz: 12.5, c: K.INK, w: 600 })
           + ks.map((k, j) => { const x = (ks.length === 1 ? 262 : 216) + j * 92; return fit(B.leafKinds[k], x, y + 13, k === 'word' || k === 'combo' ? 60 : 22, 22) + K.t(x, y + 35, sub[k][L], { a: 'middle', sz: 8.5 }) + K.t(x, y + 46, KIND[k].n[L], { a: 'middle', sz: 9, c: K.MAG, w: 700 }); }).join(''); }).join('')); } },
   { id: 'use', k: 'why', h: ['Each kind is good at something', '每种类型各有所长'],
-    p: [['A mark has to say the name, fit a square (an app tile, a profile picture) and survive at 16 pixels. No single kind does all three.', '一个标志要能说出名字，要放得进一个方格（应用图标、头像），还要在 16 像素下活下来。没有哪一种类型三样全占。'],
+    p: [['A mark has to say the name, fit a square (an app tile, a profile picture) and survive at 16 pixels. No single kind does all three.', '有时标志得让人读出品牌名，有时要放进头像或应用图标的小方格，有时缩到 16 像素还得看得清。不同类型各有所长，选之前先想想哪项最重要。'],
       ['That is why most brands own more than one piece: a name for where there is room, a symbol or one letter for where there is none.', '所以大多数品牌手里不止一件东西：地方宽就用名字，地方小就用图形或一个字母。'],
       ['The little picture on the right is the mark drawn at its real 16 pixels and enlarged, so you see each pixel.', '右边的小图是标志按真实的 16 像素画出来再放大的样子，每个像素都看得见。']],
     ctl: [{ id: 'k', k: 's', o: kindOpts, v: 0, n: ['Kind', '类型'] }],
@@ -81,7 +81,7 @@ LZ.add({ id: 'kinds', plates: [
         return o + K.circ(x, 62, 15, '#FFFFFF', { s: c, sw: 2.2 }) + K.circ(x - 5, 60, 2, c) + K.circ(x + 5, 60, 2, c) + K.path(`M${x - 26} 98Q${x - 46} 90 ${x - 50} 70M${x + 26} 98Q${x + 46} 106 ${x + 50} 124`, '', { s: c, sw: 7 }) + K.path(`M${x - 10} 176V198M${x + 10} 176V198`, '', { s: c, sw: 9 }); };
       return K.svg(360, 240, man(100, 9, K.INK) + man(260, 5, K.INK) + K.path('M150 120H206M198 112l8 8l-8 8', '', { s: K.MAG, sw: 1.5 }) + K.cap(100, 222, L ? '早期：圈很多' : 'early: many rings', { a: 'middle' }) + K.cap(260, 222, L ? '后来：圈更少' : 'later: fewer rings', { a: 'middle' }) + K.cap(180, 24, L ? '仿奥加洛普，1898' : 'after O’Galop, 1898', { a: 'middle', c: K.MAG })); } },
   { id: 'fault', k: 'fault', h: ['Three common wrong choices', '三种常见的选错'],
-    p: [['A symbol alone for a brand nobody knows. The sign looks elegant and people walk past asking what the place is called. Famous brands dropped their names only after decades of showing them.', '没人认识的品牌只用一个图形。招牌看起来很雅致，路过的人却在问这家店叫什么。那些名牌是把名字亮了几十年以后，才敢把它拿掉的。'],
+    p: [['A symbol alone for a brand nobody knows. The sign looks elegant and people walk past asking what the place is called. Famous brands dropped their names only after decades of showing them.', '新品牌只用图形，招牌虽然雅致，路过的人却不知道怎么称呼这家店。许多知名品牌也是把名字和图形一起用了几十年，才逐渐省去名字。'],
       ['An emblem as the only version. On a van it is handsome. In a browser tab the ring of letters becomes a grey smudge.', '只有徽章这一个版本。印在货车上很神气，放进浏览器标签页，那一圈字就成了一团灰。'],
       ['A wordmark squeezed into a square. The letters shrink until nobody can read them. Use the first letter or a symbol instead.', '把字标硬塞进方格。字缩得谁也读不出来。应该换成首字母或一个图形。']],
     fig: L => { const cols = [[B.leafKinds.pict, B.leaf, ['symbol alone', '只有图形']], [B.halden, { k: 'pict', g: 'peak', box: 'none', c: '#1F3A93' }, ['only an emblem', '只有徽章']], [B.leafKinds.word, B.leafKinds.letter, ['squeezed wordmark', '硬塞的字标']]];
@@ -120,7 +120,7 @@ LZ.add({ id: 'good', plates: [
     note: (L, s) => { const n = SIZES[s.n], a = C.round(MK.facts(BAD).thin * n / 100), b = C.round(MK.facts(GOOD).thin * n / 100); return L ? `在 ${n} 像素下最细的部分：自己做的 ${a} 像素，修好的 ${b} 像素。` : `Thinnest part at ${n} px: home-made ${a} px, repaired ${b} px.`; } },
   { id: 'stroke', k: 'how', h: ['Thick enough, and not too thick', '够粗，又不能太粗'],
     p: [['This mark is three arcs. Change the weight of the stroke and watch the 16 px picture.', '这个标志是三道弧。改一改笔画的粗细，看 16 像素的那张图。'],
-      ['Too thin, and the arcs fade. Too thick, and the gaps between them close and the three arcs become one lump. A gap is a shape too.', '太细，弧线就淡得看不见。太粗，弧与弧之间的空隙合上了，三道弧变成一坨。空隙也是形状。'],
+      ['Too thin, and the arcs fade. Too thick, and the gaps between them close and the three arcs become one lump. A gap is a shape too.', '笔画太细，弧线就看不清。笔画太粗，弧线之间的空隙又会消失，三道弧线连成一片。设计时别忘了，留白也有形状。'],
       ['Only the weights where the stroke and the gap are both at least 1 px pass. That window is narrower than most people expect.', '只有笔画和空隙都不小于 1 像素的那几档粗细才算过关。这个范围比大多数人以为的要窄。']],
     ctl: [{ id: 'w', k: 'r', min: 2, max: 14, step: 1, v: 3, n: ['Stroke weight', '笔画粗细'] }],
     fig: (L, s) => { const sp = fanAt(s.w), st = s.w * .16, gp = (16 - s.w) * .16, ok = st >= 1 && gp >= 1;
@@ -194,7 +194,7 @@ LZ.add({ id: 'good', plates: [
 /* the numbers of these two sheets, for the library */
 (root.TEXT || require('./text.js')).rules.push(
   { v: ['16 letters', '16 个字母'], n: ['A long name becomes initials', '名字太长就缩成首字母'], p: ['A name of more than 16 letters, or of three words and more, is shortened to a lettermark.', '名字超过 16 个字母，或者有三个词以上，就缩成字母标。'], plate: 'kinds/brief' },
-  { v: ['1 px at 16 px', '16 像素下 1 像素'], n: ['Small', '缩小'], p: ['At 16 px, the size of a browser tab icon, no stroke and no gap is thinner than 1 px. So no part is under 6.25 hundredths of the mark’s height.', '在 16 像素，也就是浏览器标签页图标的大小下，任何笔画和空隙都不细于 1 像素。所以没有哪个部分小于标志高度的百分之 6.25。'], plate: 'good/small' },
+  { v: ['1 px at 16 px', '16 像素下 1 像素'], n: ['Small', '缩小'], p: ['At 16 px, the size of a browser tab icon, no stroke and no gap is thinner than 1 px. So no part is under 6.25 hundredths of the mark’s height.', '把标志缩到浏览器标签页图标常用的 16 像素高，笔画和空隙都要至少有 1 像素宽。换算一下，最细的地方也要达到标志高度的 6.25%。'], plate: 'good/small' },
   { v: ['7 shapes', '7 个形状'], n: ['Simple', '简单'], p: ['A mark has at most 7 separate shapes. A plain repeat, such as a row of equal stripes, is read as one idea.', '一个标志最多有 7 个独立的形状。简单的重复，比如一排相同的条纹，算一个想法。'], plate: 'good/simple' },
   { v: ['3 colours', '3 种颜色'], n: ['Colours', '颜色'], p: ['A mark uses at most 3 colours. Most strong marks use one or two.', '一个标志最多用 3 种颜色。大多数有力的标志只用一两种。'], plate: 'good/cols' },
   { v: ['1 ink', '1 种油墨'], n: ['One colour', '单色'], p: ['Printed in one flat ink, every part is still separated from its neighbour by a gap or a cut, never by colour alone.', '用一种平涂油墨印刷时，每个部分仍然靠空隙或镂空与相邻部分分开，绝不只靠颜色。'], plate: 'good/mono' });

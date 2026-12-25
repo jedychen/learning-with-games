@@ -33,21 +33,21 @@ TK.add('kind', { plate: 'kinds/tell', n: ['Name the kind', '说出类型'],
       opts: opts.map(x => ({ cap: KIND[x].n, k: x })), ans: opts.indexOf(k), why: KIND[k].by }; } });
 const BRIEFS = [
   { name: 'Northwick Building Society', g: 'house', ans: 'letter', opts: ['letter', 'word', 'emb', 'masc'], t: ['Northwick Building Society has been lending to home buyers for ninety years. Its name has 24 letters. The mark goes on branch signs, letters and a banking app.', 'Northwick Building Society（诺斯维克建房互助会）九十年来一直为买房的人提供贷款。它的名字有 24 个字母。标志要用在营业厅招牌、信件和手机银行应用上。'],
-    why: ['The name has 24 letters, far more than 16. A long name becomes initials: a lettermark.', '名字有 24 个字母，远远超过 16 个。名字太长就缩成首字母：字母标。'] },
+    why: ['The name has 24 letters, far more than 16. A long name becomes initials: a lettermark.', '这个名字有 24 个字母，超过了本题采用的 16 个字母的上限。取各个词的首字母做成字母标，能让长名称在小尺寸下也容易辨认。'] },
   { name: 'Fennel', g: 'leaf', ans: 'combo', opts: ['combo', 'pict', 'abs', 'letter'], t: ['Fennel is a greengrocer that opens next month. Nobody has heard of it yet. The mark goes on the shop sign, paper bags and a delivery bike.', 'Fennel 是一家下个月开张的蔬果店，现在还没有人听说过它。标志要用在店招、纸袋和送货自行车上。'],
-    why: ['A new brand nobody knows must show its name. Of these four, only the combination mark carries the whole name.', '没人认识的新品牌必须把名字亮出来。这四个里面，只有组合标带着完整的名字。'] },
+    why: ['A new brand nobody knows must show its name. Of these four, only the combination mark carries the whole name.', '新店刚开张，先得让顾客记住店名。四个选项中，只有组合标能把完整店名展示出来。'] },
   { name: 'Quillo', g: 'book', ans: 'pict', opts: ['pict', 'word', 'emb'], t: ['Quillo is a note-taking app. People meet its mark as a small square tile on a phone, and as a 16 px icon in a browser tab.', 'Quillo 是一款记笔记的应用。人们见到它的标志，多半是手机上的一个小方块，或者浏览器标签页里 16 像素的图标。'],
-    why: ['It lives in a square at small sizes. A wordmark is too wide for a square and the letters inside an emblem vanish at 16 px. A plain symbol fits.', '它待在小小的方格里。字标太宽放不进方格，徽章里的字在 16 像素下会消失。一个简单的图形正合适。'] },
+    why: ['It lives in a square at small sizes. A wordmark is too wide for a square and the letters inside an emblem vanish at 16 px. A plain symbol fits.', '图标的位置小，外框又接近正方形。横向字标太宽，徽章里的文字缩到 16 像素又看不清。这里用简洁的图形更合适。'] },
   { name: 'Ostrel', g: 'wave', ans: 'abs', opts: ['abs', 'word', 'emb', 'letter'], t: ['Ostrel runs ferries between eight countries that write in four different scripts. The mark must mean the same to passengers who cannot read Latin letters.', 'Ostrel 的渡轮往来于八个国家，这些国家用四种不同的文字。对不认识拉丁字母的乘客，这个标志也得是同一个意思。'],
-    why: ['Across many scripts, letters are not read. Only a symbol with no words works everywhere.', '跨越多种文字时，字母是读不懂的。只有不带字的图形在哪里都管用。'] },
-  { name: 'Lumby', g: 'bear', ans: 'masc', opts: ['masc', 'word', 'abs', 'emb'], t: ['Lumby is a children’s museum. It wants someone who can wave from posters, sit on badges and speak in the audio guide.', 'Lumby 是一家儿童博物馆。它想要一个能在海报上招手、能别在徽章上、还能在语音导览里说话的“人”。'],
-    why: ['The brief asks for a character that waves and speaks. Only a mascot has a face.', '需求要的是一个会招手、会说话的角色。只有吉祥物有脸。'] },
+    why: ['Across many scripts, letters are not read. Only a symbol with no words works everywhere.', '乘客使用不同的文字，未必都能读懂品牌名。选用不依赖文字的图形，更方便各地乘客识别。'] },
+  { name: 'Lumby', g: 'bear', ans: 'masc', opts: ['masc', 'word', 'abs', 'emb'], t: ['Lumby is a children’s museum. It wants someone who can wave from posters, sit on badges and speak in the audio guide.', 'Lumby 是一家儿童博物馆。馆方想设计一个角色，能在海报上招手，印在胸章上，还能在语音导览里和小朋友说话。'],
+    why: ['The brief asks for a character that waves and speaks. Only a mascot has a face.', '馆方需要一个能招手、能说话的角色，最合适的选择是吉祥物。'] },
   { name: 'Halden', g: 'peak', ans: 'emb', opts: ['emb', 'abs', 'masc', 'letter'], t: ['Halden is a brewery founded in 1887. It wants to look established and official on bottle caps and wooden crates, like a seal pressed into wax.', 'Halden 是一家创立于 1887 年的啤酒厂。它想在瓶盖和木箱上显得老牌、正式，像一枚按在蜡上的印章。'],
-    why: ['Old, official, like a seal: that is an emblem, the name and the picture inside one shape. It will still need a simple version for small sizes.', '老牌、正式、像印章：这就是徽章，名字和图画装在同一个外形里。它仍然需要一个小尺寸用的简单版本。'] },
+    why: ['Old, official, like a seal: that is an emblem, the name and the picture inside one shape. It will still need a simple version for small sizes.', '要表现老牌酒厂的历史感，可以把名称和图形融入同一个轮廓，做成印章般的徽章。用在瓶盖等小地方时，还得准备一个简化版。'] },
   { name: 'Zephra', g: 'spark', ans: 'word', opts: ['word', 'letter', 'abs', 'emb'], t: ['Zephra is a new clothing label. The name is short (6 letters) and unusual. It is used only on wide places: shop fronts, neck labels and bags. The owner wants nothing but the name.', 'Zephra 是一个新的服装品牌。名字短（6 个字母）而且少见。它只用在宽的地方：店面、领标和袋子。老板只想要名字，别的都不要。'],
-    why: ['A short, unusual name on wide places needs nothing added: a wordmark. Initials would hide a name that is not yet known.', '短而少见的名字，又只用在宽的地方，什么都不用加：字标。用首字母反而会把一个还没人认识的名字藏起来。'] },
+    why: ['A short, unusual name on wide places needs nothing added: a wordmark. Initials would hide a name that is not yet known.', '品牌名简短又特别，使用位置也够宽，直接做成字标就很合适。如果只取首字母，顾客反而看不到这个新品牌的全名。'] },
   { name: 'Juniper Lane Community Credit Union', g: 'tree', ans: 'letter', opts: ['letter', 'word', 'emb', 'combo'], t: ['Juniper Lane Community Credit Union has five words in its name. Members see the mark on cards, cash machines and statements.', 'Juniper Lane Community Credit Union 的名字有五个词。会员在银行卡、取款机和对账单上看到这个标志。'],
-    why: ['Five words is a long name (three words or more). It becomes initials. Every other kind here would have to carry all five words.', '五个词算长名字（三个词以上）。它要缩成首字母。这里其他几种类型都得带上全部五个词。'] },
+    why: ['Five words is a long name (three words or more). It becomes initials. Every other kind here would have to carry all five words.', '这个名称有五个词，按本题的标准属于长名称。用首字母做成字母标最简洁，其他几个选项都得把五个词写全。'] },
   { name: 'Voltana', g: 'sun', ans: 'combo', opts: ['combo', 'abs', 'pict', 'masc'], t: ['Voltana started installing solar panels this year. Nobody knows the name. The mark goes on vans and uniforms and has to be spotted and then remembered.', 'Voltana 今年才开始安装太阳能板，还没有人知道这个名字。标志要用在货车和工作服上，要让人一眼看到，然后记住。'],
     why: ['An unknown name must be shown. Only the combination mark here carries the name next to its symbol.', '没人知道的名字必须亮出来。这里只有组合标在图形旁边带着名字。'] },
   { name: 'Nimbu', g: 'drop', ans: 'pict', opts: ['pict', 'word', 'letter', 'emb'], t: ['Nimbu sells bottled juice across Asia. Its labels are printed in six scripts, and the mark must stay the same on every one.', 'Nimbu 的瓶装果汁卖遍亚洲。标签用六种文字印刷，而标志在每一种上都得一模一样。'],
@@ -82,7 +82,7 @@ TK.add('mono', { plate: 'good/mono', n: ['Which one reads in one colour?', '哪�
   make(r) { const gs = C.sample(r, MK.GLYPHS.filter(g => MK.G[g].k !== 'masc' && MK.G[g].thin(12) * .6 >= 6.25), 3), pal = C.sample(r, MK.PAL, 3), good = C.int(r, 0, 2), boxes = C.sample(r, ['circle', 'round', 'square', 'hex'], 3);
     const specs = gs.map((g, i) => (i === good ? { k: MK.G[g].k, g, box: boxes[i], w: 12, c: pal[i][0] } : r() < .5 ? { k: MK.G[g].k, g, box: boxes[i], w: 12, knock: 0, c: pal[i][0], c2: pal[i][1] } : { k: MK.G[g].k, g, box: boxes[i], w: 12, knock: 0, grad: 1, c: pal[i][0], c2: pal[i][1] }));
     return { t: 'pick', specs, ask: ['Which mark still reads when it is printed in one flat colour?', '只用一种平涂的颜色印刷时，哪个标志还看得清？'], opts: specs.map(s => ({ fig: () => TK.card(s) })), ans: good,
-      why: ['Parts told apart only by colour melt together in one ink. The mark that survives has its symbol cut out of the shape, so a gap separates them.', '只靠颜色区分的部分，在单色下会融在一起。活下来的那个标志，图形是从外形里挖出来的，所以两者之间隔着空隙。'],
+      why: ['Parts told apart only by colour melt together in one ink. The mark that survives has its symbol cut out of the shape, so a gap separates them.', '如果两部分只靠颜色区分，改成单色就会连成一片。另一个方案用镂空的方式表现图形，改成单色仍然看得清。'],
       per: specs.map(s => { const n = MK.check(s).mono.v; return n ? [`${n} part${n > 1 ? 's' : ''} told apart by colour alone`, `${n} 处只靠颜色区分`] : ['cut out: separated by a gap', '镂空：靠空隙分开']; }),
       after: () => `<div class="k-row3">${specs.map(s => TK.card(s, { mono: K.INK })).join('')}</div>` }; } });
 const FL = Object.keys(MK.FLAWS);
@@ -99,7 +99,7 @@ TK.meters = spec => { const k = MK.check(spec); return [
   { id: 'small', ok: k.small.ok, n: CHK.small.n, v: [`${k.small.v} px at 16 px (needs ${T.minPx})`, `16 像素下 ${k.small.v} 像素（需要 ${T.minPx}）`], m: Math.min(1, k.small.v / T.minPx) },
   { id: 'simple', ok: k.simple.ok, n: CHK.simple.n, v: [`${k.simple.v} shape${k.simple.v === 1 ? '' : 's'} (limit ${T.shapes})`, `${k.simple.v} 个形状（上限 ${T.shapes}）`], m: Math.min(1, T.shapes / k.simple.v) },
   { id: 'cols', ok: k.cols.ok, n: CHK.cols.n, v: [`${k.cols.v} colour${k.cols.v === 1 ? '' : 's'} (limit ${T.cols})`, `${k.cols.v} 种颜色（上限 ${T.cols}）`], m: Math.min(1, T.cols / k.cols.v) },
-  { id: 'mono', ok: k.mono.ok, n: CHK.mono.n, v: k.mono.v ? [`${k.mono.v} part${k.mono.v > 1 ? 's' : ''} told apart by colour alone`, `${k.mono.v} 处只靠颜色区分`] : ['every part has its own gap', '每个部分都有自己的空隙'], m: 1 / (1 + k.mono.v) }]; };
+  { id: 'mono', ok: k.mono.ok, n: CHK.mono.n, v: k.mono.v ? [`${k.mono.v} part${k.mono.v > 1 ? 's' : ''} told apart by colour alone`, `${k.mono.v} 处只靠颜色区分`] : ['every part has its own gap', '各部分之间留有空隙'], m: 1 / (1 + k.mono.v) }]; };
 /* the repair job for a flawed mark: base is the mark, ex the extras it starts with */
 TK.repair = (base, ex, o = {}) => { const spec = s => ({ ...base, w: s.w, knock: s.cut ? 1 : 0, grad: s.grad ? 1 : 0, ex: ex.filter((k, i) => s['e' + i]) });
   const ctl = [{ id: 'w', k: 'r', min: 2, max: 14, step: 1, v: base.w, n: ['Stroke weight', '笔画粗细'] }, { id: 'cut', k: 't', n: ['Cut the symbol out', '把图形镂空'], v: 0 }, ...(base.grad ? [{ id: 'grad', k: 't', n: ['Gradient', '渐变'], v: 1 }] : []), ...ex.map((k, i) => ({ id: 'e' + i, k: 't', n: EXN[k], v: 1 }))];

@@ -66,6 +66,26 @@ test('stories: real, dated, credited as studies, and nobody is quoted', () => {
   for (const who of ['rand', 'bass', 'vignelli', 'aicher', 'kamekura', 'sato', 'hara', 'chenshaohua']) assert.ok(ST.find(who), who);
   assert.ok(TM.N >= 40);
 });
+test('the way on: one rule names the next step, nothing stops it, and it ends in My studio', () => {
+  const F = globalThis.FLOW, fresh = () => ({ read: {}, seen: {}, skip: {}, proofs: {}, book: {} }), mark = (M, s) => { if (s.k === 'lesson') M.read[s.ch] = 1; else if (s.k === 'proof') M.proofs[s.ch + '/' + s.id] = 3; else M.book[s.id] = 1; };
+  const all = F.all(); assert.strictEqual(all.length, LZ.ORDER.length + TK.all().length + BK.PAGES.length, 'every lesson, proof and page is a step');
+  /* from the first job, doing each step as it is offered reaches every step once, sheet by sheet */
+  const M = fresh(); M.read.good = 1; let s = { k: 'proof', ch: 'good', id: 'fix' }; const seen = [];
+  while (s.k !== 'book') { assert.ok(seen.length < 200, 'the way on does not end'); seen.push(F.key(s)); mark(M, s); s = F.after(M, s); }
+  assert.strictEqual(new Set(seen).size, seen.length, 'no step comes twice'); assert.strictEqual(seen.length, all.length - 1, 'every step but the lesson already read');
+  assert.deepStrictEqual(seen.slice(0, 5), ['proof:good:fix', 'lesson:kinds:', 'proof:kinds:name', 'proof:kinds:brief', 'page:kinds:' + BK.PAGES[0].id], 'after the first job the game starts at sheet 01');
+  const sheets = seen.slice(1).map(k => k.split(':')[1]).filter((c, i, a) => c !== a[i - 1]); assert.deepStrictEqual(sheets, LZ.ORDER.filter(id => LZ.T[id]), 'then one sheet after another, each finished before the next');
+  assert.deepStrictEqual(F.next(M), { k: 'book' }, 'with everything done, My studio is next');
+  /* nothing is locked: with a proof not passed, the next step is still another step, and the proof is offered again in the end */
+  for (const st of all) { const N = fresh(), nx = F.after(N, st); assert.ok(nx && nx.k && !F.same(nx, st), F.key(st) + ' leads on'); if (nx.k === 'page') assert.ok(BK.open(N, BK.find(nx.id)), 'a page is offered only when it is open'); }
+  const N = fresh(); N.read.kinds = 1; assert.deepStrictEqual(F.after(N, { k: 'proof', ch: 'kinds', id: 'name' }), { k: 'proof', ch: 'kinds', id: 'brief' }, 'a failed proof leads to the next proof');
+  N.proofs['kinds/brief'] = 2; assert.deepStrictEqual(F.sheet(N, 'kinds'), { k: 'proof', ch: 'kinds', id: 'name' }, 'and stays the next thing to do on its sheet');
+  /* a lesson skipped on purpose is offered last; the pages of the book come in order */
+  const K = fresh(); K.skip.kinds = 1; assert.deepStrictEqual(F.sheet(K, 'kinds'), { k: 'proof', ch: 'kinds', id: 'name' }); for (const p of TK.P.kinds) K.proofs['kinds/' + p.id] = 3;
+  assert.strictEqual(F.sheet(K, 'kinds').k, 'page'); K.book[BK.PAGES[0].id] = 1; assert.deepStrictEqual(F.sheet(K, 'kinds'), { k: 'lesson', ch: 'kinds' }, 'the skipped lesson is still owed');
+  const P = fresh(); P.read.good = 1; assert.ok(!F.ok(P, { k: 'page', ch: 'good', id: BK.PAGES[1].id }), 'page 02 waits for page 01'); P.book[BK.PAGES[0].id] = 1; assert.ok(F.ok(P, { k: 'page', ch: 'good', id: BK.PAGES[1].id }));
+  for (const st of all) assert.deepStrictEqual(F.parse(F.key(st)), st, 'a step survives being written on a button');
+});
 test('no text holds a dash, a web address or anything private', () => {
   for (const f of fs.readdirSync(R('src')).concat(['../README.md', '../scripts/walk.browser.js'])) { const s = fs.readFileSync(R('src', f), 'utf8'); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(s), f + ': a web address'); assert.ok(!/@[a-z0-9-]+\.(com|org|net)|\/Users\/|deploy\.local/.test(s), f + ': something private'); assert.ok(!/[\u2014\u2013]/.test(s), f + ': a dash'); }
 });

@@ -47,7 +47,7 @@ const OUTS = Object.keys(F.OUT), nm = k => (F.OUT[k] ? F.OUT[k].n : MK.G[k].n);
 const cutPair = r => { for (;;) { const out = C.pick(r, OUTS), inn = C.pick(r, F.IN); if (nm(out)[0] !== nm(inn)[0]) return [out, inn]; } };
 TK.add('ground', { plate: 'form/neg', n: ['Read the negative space', '读懂负空间'],
   make(r, i) { if (i % 2) { const [out, inn] = cutPair(r), c = C.pick(r, MK.PAL)[0], cloth = '#EFE6D5', others = C.sample(r, [...new Set([...OUTS, ...F.IN])].filter(k => nm(k)[0] !== nm(out)[0] && nm(k)[0] !== nm(inn)[0]), 2), opts = C.shuffle(r, [inn, out, ...others]);
-      return { t: 'pick', ask: ['This mark is printed in one ink on a cloth bag. Which picture is drawn by the cloth, not by the ink?', '这个标志用一种油墨印在布袋上。哪一幅画是布画出来的，不是油墨画出来的？'],
+      return { t: 'pick', ask: ['This mark is printed in one ink on a cloth bag. Which picture is drawn by the cloth, not by the ink?', '布袋上的标志只用了一种油墨。仔细看，哪个图案是留出布料本色形成的？'],
         fig: () => K.svg(320, 150, g100(105, 20, 110, F.cut({ out, in: inn, c, mode: 'cut' }, { bg: cloth })), { bg: cloth }), opts: opts.map(k => ({ cap: nm(k), k })), ans: opts.indexOf(inn),
         why: [`The ink draws the ${nm(out)[0]}. The ${nm(inn)[0]} has the colour of the cloth: it was cut out of the ${nm(out)[0]}, not printed.`, `油墨画的是${nm(out)[1]}。${nm(inn)[1]}是布的颜色：它是从${nm(out)[1]}里挖出来的，不是印上去的。`] }; }
     const modes = C.shuffle(r, ['cut', 'over', 'side', 'none']), pals = C.sample(r, MK.PAL, 4), ps = [], used = new Set();
@@ -56,7 +56,7 @@ TK.add('ground', { plate: 'form/neg', n: ['Read the negative space', '读懂负�
       return K.svg(160, 110, mode === 'side' ? g100(18, 26, 58, F.OUT[out].d(c)) + g100(86, 28, 54, MK.G[inn].d(12, () => c, '#FFFFFF')) : g100(35, 10, 90, F.cut({ out, in: inn, c, c2: pals[j][1], mode }))); };
     const per = modes.map((mode, j) => { const [out, inn] = ps[j]; return mode === 'cut' ? [`one ink: the ${nm(inn)[0]} is paper`, `一种油墨：${nm(inn)[1]}是纸`] : mode === 'over' ? [`two inks: the ${nm(inn)[0]} is printed on top`, `两种油墨：${nm(inn)[1]}是印上去的`] : mode === 'side' ? ['two pictures side by side, both ink', '两幅画并排，都是油墨'] : ['one picture only', '只有一幅画']; });
     const k = modes.indexOf('cut'), [out, inn] = ps[k];
-    return { t: 'pick', ask: ['Which mark hides a second picture in its negative space?', '哪个标志在负空间里藏了第二幅画？'], text: ['Negative space is made of paper. The second picture has the colour of the ground, and the whole mark needs only one ink.', '负空间是用纸做的。第二幅画是底的颜色，整个标志只需要一种油墨。'],
+    return { t: 'pick', ask: ['Which mark hides a second picture in its negative space?', '哪个标志在负空间里藏了第二幅画？'], text: ['Negative space is made of paper. The second picture has the colour of the ground, and the whole mark needs only one ink.', '留白处没有印墨，露出的是纸张本色。利用这块负空间表现第二个图案，印刷时就只需要一种油墨。'],
       opts: modes.map((m, j) => ({ fig: () => card(j) })), ans: k, per,
       why: [`Only one mark has a second picture made of paper. Its ${nm(out)[0]} is ink, and its ${nm(inn)[0]} is the ground showing through.`, `只有一个标志的第二幅画是用纸做的。它的${nm(out)[1]}是油墨，${nm(inn)[1]}是露出来的底。`] }; } });
 TK.proof('form', { id: 'eye', n: ['Correct by eye', '凭眼睛修正'], tasks: ['over', 'centre'], q: 4 });
@@ -66,7 +66,7 @@ TK.proof('form', { id: 'space', n: ['Read the negative space', '读懂负空间'
 /* ================= sheet 04 · lettering ================= */
 TK.add('kern', { plate: 'letter/kern', n: ['Space the word', '调好这个词的字距'],
   make(r, i, seed) { const word = C.shuffle(C.rng(seed + 3), F.WORDS)[i % F.WORDS.length], sol = F.kern(word), c = C.pick(r, MK.PAL)[0], gs = s => sol.map((_, j) => s['g' + j]);
-    return { t: 'tune', word, ask: ['Adjust the spaces until the white between the letters is equal.', '调整各个空当，直到字母之间的白一样多。'], text: [`The word starts with the same distance in every space. Every space must come within ${pct(T.kern)}% of the mean, and no letters may touch.`, `这个词一开始每个空当的距离都相同。每个空当都要调到平均值的 ${pct(T.kern)}% 以内，而且字母不能相碰。`],
+    return { t: 'tune', word, ask: ['Adjust the spaces until the white between the letters is equal.', '分别调整相邻字母的间距，直到各处留白看起来均匀。'], text: [`The word starts with the same distance in every space. Every space must come within ${pct(T.kern)}% of the mean, and no letters may touch.`, `这个词一开始每个空当的距离都相同。每个空当都要调到平均值的 ${pct(T.kern)}% 以内，而且字母不能相碰。`],
       ctl: sol.map((g, j) => ({ id: 'g' + j, k: 'r', min: -30, max: 40, step: 1, v: 14, n: [`Space ${j + 1}: ${word[j]} ${word[j + 1]}`, `空当 ${j + 1}：${word[j]} ${word[j + 1]}`], show: sg })), sol: Object.fromEntries(sol.map((g, j) => ['g' + j, g])),
       fig: (L, s) => K.svg(360, 150, F.kernFig(L, word, gs(s), { y: 28, h: 64, c })),
       checks: s => { const gaps = gs(s), a = C.spaces(word, gaps), m = a.reduce((p, q) => p + q, 0) / a.length, near = F.nearest(word, gaps);
@@ -78,17 +78,17 @@ const con = F.contrast, FB = [
   { name: 'Ashcombe', ans: 'serif', opts: ['serif', 'round', 'mono', 'cond'], t: ['Ashcombe is a firm of solicitors founded in 1890. On its brass plate and its letters it wants to look established and to carry authority.', 'Ashcombe 是一家创立于 1890 年的律师事务所。在铜门牌和信笺上，它想显得老牌、有权威。'],
     why: [`Tradition and authority point to the high contrast serif: thick strokes about ${con('serif')} times the thin ones, with fine serifs.`, `传统和权威指向高反差衬线体：粗笔画大约是细笔画的 ${con('serif')} 倍，带着细衬线。`] },
   { name: 'Pippin', ans: 'round', opts: ['round', 'serif', 'mono', 'cond'], t: ['Pippin is a nursery for children under five. Parents should feel at once that it is gentle, soft and friendly.', 'Pippin 是一家五岁以下儿童的托儿所。要让家长一眼就觉得它温和、柔软、友好。'],
-    why: ['Friendly and soft point to the rounded sans: every stroke ends in a half circle, so nothing in the word is sharp.', '友好和柔和指向圆体：每一笔的末端都是半圆，整个词里没有一处是尖的。'] },
+    why: ['Friendly and soft point to the rounded sans: every stroke ends in a half circle, so nothing in the word is sharp.', '圆体的笔画末端呈半圆形，没有尖角，看起来更柔和、亲切。'] },
   { name: 'Tessel', ans: 'mono', opts: ['mono', 'script', 'serif', 'round'], t: ['Tessel makes a tool that programmers use to check their code. The name should look exact and technical, as if a machine had set it.', 'Tessel 做的是程序员用来检查代码的工具。名字要显得精确、有技术感，像是机器排出来的。'],
-    why: ['Technical and exact point to the monospace: every letter takes the same width, like code on a screen.', '技术感和精确指向等宽体：每个字母占的宽度都一样，像屏幕上的代码。'] },
+    why: ['Technical and exact point to the monospace: every letter takes the same width, like code on a screen.', '等宽字体里，每个字母占用的宽度相同，像编辑器里的代码，很适合表现精确的技术风格。'] },
   { name: 'Larkspur', ans: 'script', opts: ['script', 'mono', 'cond', 'slab'], t: ['Larkspur writes wedding invitations by hand. The name should feel personal and festive, as if written with a pen.', 'Larkspur 专门手写婚礼请柬。名字要显得亲切、喜庆，像是用笔写出来的。'],
     why: ['Personal and hand written point to the script: slanted, joined letters with the rhythm of a pen.', '亲切和手写指向手写体：倾斜、连笔的字，带着笔的节奏。'] },
   { name: 'Oakmere', ans: 'slab', opts: ['slab', 'script', 'serif', 'mono'], t: ['Oakmere makes work boots and canvas jackets. It wants to look sturdy and honest, like something built by hand.', 'Oakmere 做工装靴和帆布夹克。它想显得结实、实在，像是手工打造的东西。'],
-    why: ['Sturdy and honest point to the slab serif: serifs as thick as the stems, like blocks. The fine strokes of the other serif would look delicate.', '结实和实在指向粗衬线体：衬线和竖笔一样粗，像一块块方砖。另一种衬线体的细笔画会显得纤弱。'] },
+    why: ['Sturdy and honest point to the slab serif: serifs as thick as the stems, like blocks. The fine strokes of the other serif would look delicate.', '粗衬线体的衬线和竖笔一样厚实，像一块块方砖，符合工装品牌希望传达的结实耐用感。相比之下，另一款衬线体的细笔画就显得单薄了。'] },
   { name: 'Orbita', ans: 'geo', opts: ['geo', 'script', 'slab', 'serif'], t: ['Orbita is a studio of architects. Its buildings are modern, precise and clean, and the name should look the same.', 'Orbita 是一家建筑设计事务所。它的建筑现代、精确、干净，名字也应该是这个样子。'],
     why: ['Modern and precise point to the geometric sans: circles and straight lines, with every stroke the same weight.', '现代和精确指向几何无衬线体：圆和直线，所有笔画一样粗。'] },
   { name: 'Brackwater', ans: 'grot', opts: ['grot', 'script', 'serif', 'round'], t: ['Brackwater is a city transport authority. Its name stands on every sign and timetable. It should be clear and neutral and add no mood of its own.', 'Brackwater 是一座城市的交通管理局。它的名字出现在每一块标牌和每一张时刻表上。名字要清楚、中性，自己不带任何情绪。'],
-    why: ['Neutral and clear point to the plain sans: no serifs, almost no contrast, no decoration. It adds nothing of its own.', '中性和清楚指向朴素无衬线体：没有衬线，几乎没有粗细变化，也没有装饰。它自己什么都不添加。'] },
+    why: ['Neutral and clear point to the plain sans: no serifs, almost no contrast, no decoration. It adds nothing of its own.', '简洁的无衬线体没有多余装饰，笔画粗细变化也小，适合让乘客快速读清站牌上的信息。'] },
   { name: 'Sablewood Stills', ans: 'cond', opts: ['cond', 'geo', 'slab', 'mono'], t: ['Sablewood Stills has 15 letters in its name. The whole name must fit in one line across a narrow bottle label, and the letters should still be as tall as possible.', 'Sablewood Stills 的名字有 15 个字母。整个名字要在窄窄的瓶标上排成一行，同时字还要尽量高。'],
     why: [`A long name in a narrow space points to the condensed sans. Its letters are about ${MK.FONT.cond.cw} of their height wide, where the other three are ${MK.FONT.geo.cw} to ${MK.FONT.mono.cw}, so it stands tallest in the same width.`, `窄地方里的长名字指向窄体无衬线。它的字母宽度大约是高度的 ${MK.FONT.cond.cw}，另外三种是 ${MK.FONT.geo.cw} 到 ${MK.FONT.mono.cw}，所以同样的宽度里它的字最高。`] }
 ];
