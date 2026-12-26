@@ -51,7 +51,7 @@ const BRIEFS = [
   { name: 'Voltana', g: 'sun', ans: 'combo', opts: ['combo', 'abs', 'pict', 'masc'], t: ['Voltana started installing solar panels this year. Nobody knows the name. The mark goes on vans and uniforms and has to be spotted and then remembered.', 'Voltana 今年才开始安装太阳能板，还没有人知道这个名字。标志要用在货车和工作服上，要让人一眼看到，然后记住。'],
     why: ['An unknown name must be shown. Only the combination mark here carries the name next to its symbol.', '没人知道的名字必须亮出来。这里只有组合标在图形旁边带着名字。'] },
   { name: 'Nimbu', g: 'drop', ans: 'pict', opts: ['pict', 'word', 'letter', 'emb'], t: ['Nimbu sells bottled juice across Asia. Its labels are printed in six scripts, and the mark must stay the same on every one.', 'Nimbu 的瓶装果汁卖遍亚洲。标签用六种文字印刷，而标志在每一种上都得一模一样。'],
-    why: ['Six scripts: any letters would have to change from label to label. A picture with no words stays the same.', '六种文字：只要有字，就得一张标签换一个样。不带字的图画才能保持不变。'] }
+    why: ['Six scripts: any letters would have to change from label to label. A picture with no words stays the same.', '标签要用六种文字印刷。如果标志里也有文字，就得另外做六个版本。用一个不带文字的图形，就能让所有标签上的标志保持一致。'] }
 ];
 TK.BRIEFS = BRIEFS;
 /* the same invented brand drawn as each kind */
@@ -66,19 +66,19 @@ TK.proof('kinds', { id: 'name', n: ['Name the kind', '说出类型'], tasks: ['k
 TK.proof('kinds', { id: 'brief', n: ['Read the brief', '读懂需求'], tasks: ['brief'], q: 5 });
 
 /* ================= sheet 02 · the four tests ================= */
-const CHK = { small: { n: ['Small', '缩小'], rule: [`At ${T.px} px nothing is thinner than ${T.minPx} px.`, `${T.px} 像素下没有比 ${T.minPx} 像素更细的地方。`] }, simple: { n: ['Simple', '简单'], rule: [`At most ${T.shapes} separate shapes.`, `最多 ${T.shapes} 个独立的形状。`] },
+const CHK = { small: { n: ['Small', '缩小'], rule: [`At ${T.px} px nothing is thinner than ${T.minPx} px.`, `标志缩到 ${T.px} 像素时，最细的部分仍有至少 ${T.minPx} 像素宽。`] }, simple: { n: ['Simple', '简单'], rule: [`At most ${T.shapes} separate shapes.`, `最多 ${T.shapes} 个独立的形状。`] },
   cols: { n: ['Colours', '颜色'], rule: [`At most ${T.cols} colours.`, `最多 ${T.cols} 种颜色。`] }, mono: { n: ['One colour', '单色'], rule: ['No two parts are told apart by colour alone.', '没有只靠颜色区分的两个部分。'] } };
 TK.CHK = CHK;
 /* the numbers of a mark, as one line */
 TK.factLine = (s, L) => { const f = MK.facts(s); return L ? `最细处 ${f.thin} / 100 · ${f.shapes} 个形状 · ${f.cols} 种颜色` : `thinnest part ${f.thin} / 100 · ${f.shapes} shape${f.shapes === 1 ? '' : 's'} · ${f.cols} colour${f.cols === 1 ? '' : 's'}`; };
 const LINES = MK.GLYPHS.filter(g => MK.G[g].line && MK.G[g].k !== 'masc' && !['fan', 'cup', 'sun', 'steps'].includes(g));
-TK.add('shrink', { plate: 'good/small', n: ['Which one survives at 16 px?', '哪一个在 16 像素下活着？'],
+TK.add('shrink', { plate: 'good/small', n: ['Which one survives at 16 px?', '哪个标志缩到 16 像素后仍然清晰？'],
   make(r) { const gs = C.sample(r, LINES, 3), pal = C.sample(r, MK.PAL, 3), good = C.int(r, 0, 2), specs = gs.map((g, i) => ({ k: MK.G[g].k, g, box: 'none', w: i === good ? C.pick(r, [8, 9, 10, 11]) : C.pick(r, [2, 3, 4]), c: pal[i][0] }));
     const th = s => MK.facts(s).thin;
-    return { t: 'pick', specs, ask: [`Which mark still has every stroke at ${T.px} px?`, `哪个标志在 ${T.px} 像素下每一笔都还在？`], opts: specs.map(s => ({ fig: L => TK.card(s, { cap: (L ? '最细处 ' : 'thinnest part ') + th(s) + ' / 100' }) })), ans: good,
+    return { t: 'pick', specs, ask: [`Which mark still has every stroke at ${T.px} px?`, `哪个标志缩到 ${T.px} 像素后，每一笔都还能看清？`], opts: specs.map(s => ({ fig: L => TK.card(s, { cap: (L ? '最细处 ' : 'thinnest part ') + th(s) + ' / 100' }) })), ans: good,
       why: [`A part that is n hundredths of the mark’s height is n × ${T.px} ÷ 100 px thick at ${T.px} px. It needs to reach ${T.minPx} px, so n must be at least 6.25.`, `一个部分的粗细如果是标志高度的百分之 n，在 ${T.px} 像素下就是 n × ${T.px} ÷ 100 像素。它得达到 ${T.minPx} 像素，所以 n 至少是 6.25。`],
       per: specs.map(s => [`${th(s)} × 16 ÷ 100 = ${two(th(s) * .16)} px`, `${th(s)} × 16 ÷ 100 = ${two(th(s) * .16)} 像素`]), after: L => `<div class="k-pxs">${specs.map(s => TK.pxf(s, 16, two(th(s) * .16) + ' px', { mag: 5 })).join('')}</div>` }; } });
-TK.add('mono', { plate: 'good/mono', n: ['Which one reads in one colour?', '哪一个单色也看得清？'],
+TK.add('mono', { plate: 'good/mono', n: ['Which one reads in one colour?', '哪个标志只用一种颜色印刷也看得清？'],
   make(r) { const gs = C.sample(r, MK.GLYPHS.filter(g => MK.G[g].k !== 'masc' && MK.G[g].thin(12) * .6 >= 6.25), 3), pal = C.sample(r, MK.PAL, 3), good = C.int(r, 0, 2), boxes = C.sample(r, ['circle', 'round', 'square', 'hex'], 3);
     const specs = gs.map((g, i) => (i === good ? { k: MK.G[g].k, g, box: boxes[i], w: 12, c: pal[i][0] } : r() < .5 ? { k: MK.G[g].k, g, box: boxes[i], w: 12, knock: 0, c: pal[i][0], c2: pal[i][1] } : { k: MK.G[g].k, g, box: boxes[i], w: 12, knock: 0, grad: 1, c: pal[i][0], c2: pal[i][1] }));
     return { t: 'pick', specs, ask: ['Which mark still reads when it is printed in one flat colour?', '只用一种平涂的颜色印刷时，哪个标志还看得清？'], opts: specs.map(s => ({ fig: () => TK.card(s) })), ans: good,
@@ -88,7 +88,7 @@ TK.add('mono', { plate: 'good/mono', n: ['Which one reads in one colour?', '哪�
 const FL = Object.keys(MK.FLAWS);
 TK.add('fault', { plate: 'good/look', n: ['Find the failed test', '找出没过的那一关'],
   make(r, i) { const flaw = FL[(i + C.int(r, 0, 3)) % 4], spec = MK.flawed(r, flaw), bad = MK.FLAWS[flaw], opts = MK.CHECKS, f = MK.facts(spec);
-    return { t: 'pick', spec, flaw, ask: ['This mark fails exactly one of the four tests. Which one?', '这个标志恰好有一关没过。是哪一关？'], fig: L => TK.card(spec, { W: 320, H: 150, max: 100 }) + `<p class="pf-facts">${TK.factLine(spec, L)}</p>`,
+    return { t: 'pick', spec, flaw, ask: ['This mark fails exactly one of the four tests. Which one?', '这个标志有一项测试没通过。你能看出是哪一项吗？'], fig: L => TK.card(spec, { W: 320, H: 150, max: 100 }) + `<p class="pf-facts">${TK.factLine(spec, L)}</p>`,
       opts: opts.map(k => ({ cap: [CHK[k].n[0] + ': ' + CHK[k].rule[0], CHK[k].n[1] + '：' + CHK[k].rule[1]], k })), ans: opts.indexOf(bad),
       why: bad === 'small' ? [`Its thinnest part is ${f.thin} hundredths of its height: ${f.px} px at 16 px, under 1 px.`, `它最细的地方是高度的百分之 ${f.thin}：16 像素下只有 ${f.px} 像素，不到 1 像素。`] : bad === 'simple' ? [`It has ${f.shapes} separate shapes. The limit is ${T.shapes}.`, `它有 ${f.shapes} 个独立的形状，上限是 ${T.shapes} 个。`]
         : bad === 'cols' ? [`It uses ${f.cols} colours. The limit is ${T.cols}.`, `它用了 ${f.cols} 种颜色，上限是 ${T.cols} 种。`] : ['The symbol sits on the shape in a second colour with no gap between them. In one ink they become a single blob.', '图形用第二种颜色直接盖在外形上，两者之间没有空隙。单色时它们会变成一整块。'],

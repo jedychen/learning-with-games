@@ -110,16 +110,16 @@ P.push({ id: 'shape', ch: 'form', n: ['Shape and ground', '外形与底'], lead:
       { id: 'simple', ok: k.simple.ok, n: ['Simple', '简单'], v: [`${k.simple.v} shape${k.simple.v === 1 ? '' : 's'} (limit ${T.shapes})`, `${k.simple.v} 个形状（上限 ${T.shapes}）`] },
       { id: 'mono', ok: k.mono.ok, n: ['One colour', '单色'], v: k.mono.v ? [`${k.mono.v} parts told apart by colour alone`, `${k.mono.v} 处只靠颜色区分`] : ['figure and ground are separated by a gap', '图形和背景之间留有空隙'] }]; } });
 /* 04 · lettering */
-P.push({ id: 'type', ch: 'letter', n: ['The lettering', '字体'], lead: ['Set the name. The letters speak before they are read, and their thinnest stroke decides how small the name may go.', '为品牌名称选择字体。顾客还没读出名字，就已经对字形有了第一印象。留意最细的笔画，它决定了字标缩到多小时还能看清。'],
+P.push({ id: 'type', ch: 'letter', n: ['The lettering', '字体'], lead: ['Set the name. The letters speak before they are read, and their thinnest stroke decides how small the name may go.', '试着给同一个品牌名换几种字体。哪一种给人的第一印象最符合品牌个性？再把字标缩小，看看最细的笔画还能不能看清。'],
   x: (B, L) => [{ k: 'pick', id: 'font', n: ['Typeface', '字体'], pics: 1, wide: 1, o: BK.FONTS.map((f, i) => [i, f[1], MK.svg({ k: 'word', name: BK.nameOf(B, L).slice(0, 9), font: f[0], wt: 600, c: INK }, { h: 22 })]) }],
   ctl: () => [{ id: 'wt', k: 'r', min: 400, max: 800, step: 100, n: ['Weight', '字重'] }, { id: 'caps', k: 't', n: ['All capitals', '全部大写'] }],
   fig: (L, B) => { const s = BK.wordSpec(B, L), min = MK.minSize(s), ok = min <= BK.STD.word, [W, H] = MK.size(s, 'word'), row = (h, y) => { const w = Math.min(300, h * W / H), hh = w * H / W; return K.lock(s, 24, y - hh, hh, { lay: 'word' }) + K.t(336, y - 2, Math.round(hh) + ' px', { a: 'end', sz: 9 }); };
     return K.svg(360, 240, row(56, 74) + row(24, 112) + row(12, 136) + K.line(24, 150, 336, 150, K.LINE)
-      + K.t(24, 172, L ? '最细的一笔：字高的百分之 ' + MK.facts(s).thin : 'thinnest stroke: ' + MK.facts(s).thin + ' hundredths of the height', { sz: 10, c: INK })
-      + K.t(24, 190, L ? `到 1 像素时的高度：100 ÷ ${MK.facts(s).thin} = ${min} 像素` : `it reaches 1 px at 100 ÷ ${MK.facts(s).thin} = ${min} px high`, { sz: 10, c: INK })
+      + K.t(24, 172, L ? '最细笔画占字高的 ' + MK.facts(s).thin + '%' : 'thinnest stroke: ' + MK.facts(s).thin + ' hundredths of the height', { sz: 10, c: INK })
+      + K.t(24, 190, L ? `最小字高：100 ÷ ${MK.facts(s).thin}，向上取整得 ${min} 像素` : `it reaches 1 px at 100 ÷ ${MK.facts(s).thin} = ${min} px high`, { sz: 10, c: INK })
       + K.badge(32, 214, ok, 8) + K.t(46, 218, L ? `最小高度 ${min} 像素（上限 ${BK.STD.word}）` : `minimum height ${min} px (limit ${BK.STD.word})`, { sz: 10.5, c: ok ? K.OK : K.NO, w: 700 })); },
   checks: (B, L) => { const s = BK.wordSpec(B, L), min = MK.minSize(s);
-    return [{ id: 'min', ok: min <= BK.STD.word, n: ['Reads small', '小也读得清'], v: [`thinnest stroke is 1 px at ${min} px high (limit ${BK.STD.word})`, `字高 ${min} 像素时最细的一笔才到 1 像素（上限 ${BK.STD.word}）`] }]; } });
+    return [{ id: 'min', ok: min <= BK.STD.word, n: ['Reads small', '小也读得清'], v: [`thinnest stroke is 1 px at ${min} px high (limit ${BK.STD.word})`, `要让最细的笔画达到 1 像素宽，字标至少要有 ${min} 像素高（本题要求最小字高不超过 ${BK.STD.word} 像素）`] }]; } });
 /* 05 · colour */
 P.push({ id: 'colour', ch: 'colour', n: ['The colour', '颜色'], lead: ['Choose the one colour people will remember you by. It must stand apart from the three rivals on the shelf, and it must show on white paper.', '选一种让人记得住的品牌色。它既要能和货架上的三个竞争品牌区分开，印在白纸上也要清晰。'],
   ctl: () => [{ id: 'hue', k: 'r', min: 0, max: 359, step: 1, n: ['Hue', '色相'], u: '°' }, { id: 'sat', k: 'r', min: 35, max: 100, step: 1, n: ['Saturation', '饱和度'], u: '%' }, { id: 'lig', k: 'r', min: 15, max: 75, step: 1, n: ['Lightness', '明度'], u: '%' }],
@@ -154,7 +154,7 @@ P.push({ id: 'family', ch: 'family', n: ['The logo family', '标志家族'], lea
     return [{ id: 'clear', ok: B.cs >= T.clear, n: ['Clear space', '安全空间'], v: [`${B.cs} x on every side (at least ${T.clear} x)`, `四周各 ${B.cs} x（至少 ${T.clear} x）`] },
       { id: 'min', ok: B.ms >= need, n: ['Minimum size', '最小尺寸'], v: [`${B.ms} px in the manual (the symbol needs ${need} px)`, `手册写 ${B.ms} 像素（图形需要 ${need} 像素）`] }]; } });
 /* 07 · strategy */
-P.push({ id: 'strategy', ch: 'strategy', n: ['The strategy', '策略'], lead: ['In a real job this page comes first. Stand somewhere no rival stands, choose the character people should meet, and say one line in that voice.', '实际做项目时，通常先做这一页。找出区别于竞争对手的定位，选定品牌个性，再试着用符合这种个性的语气写一句话。'],
+P.push({ id: 'strategy', ch: 'strategy', n: ['The strategy', '策略'], lead: ['In a real job this page comes first. Stand somewhere no rival stands, choose the character people should meet, and say one line in that voice.', '实际设计时，通常先做这一页。想一想，你的品牌和竞争对手有什么不同？你希望它给人留下什么印象？选好品牌个性，再用符合这种个性的语气写一句话。'],
   x: () => [{ k: 'pick', id: 'pers', n: ['Personality', '个性'], o: BK.PERS.map((p, i) => [i, p]) }, { k: 'text', id: 'voice', n: ['One line in the brand’s voice', '用品牌的语气说一句话'], max: 120, say: 1 }],
   ctl: () => [{ id: 'pt', k: 'xy', x: [26, 214], y: [26, 214] }],
   fig: (L, B) => { const sec = BK.sect(B), near = BK.near(B), ok = near.d >= T.pos, at = r => [20 + r.at[0] * 2, 20 + r.at[1] * 2], lines = wrap(BK.say(B.voice) || (L ? '（还没写）' : '(not written yet)'), L ? 9 : 16).slice(0, 5), vo = BK.voice(B.voice);
@@ -170,7 +170,7 @@ P.push({ id: 'strategy', ch: 'strategy', n: ['The strategy', '策略'], lead: ['
     return [{ id: 'pos', ok: near.d >= T.pos, n: ['Own ground', '自己的位置'], v: [`${near.d} from ${near.r.name} on a map 100 wide (at least ${T.pos})`, `在 100 宽的图上离 ${near.r.name} ${near.d}（至少 ${T.pos}）`] },
       { id: 'voice', ok: vo.ok, n: ['Voice', '语气'], v: vo.n ? vo.v : ['write one line', '请写一句话'] }]; } });
 /* 08 · the system */
-P.push({ id: 'system', ch: 'system', n: ['The system', '识别系统'], lead: ['A logo alone is not an identity. Add a second colour and decide how much of a page each colour takes: about 60, 30 and 10.', '有了标志，还要让配色有章可循。加一种辅助色，再分配每种颜色在页面上的占比，可以参考 60%、30%、10% 的比例。'],
+P.push({ id: 'system', ch: 'system', n: ['The system', '识别系统'], lead: ['A logo alone is not an identity. Add a second colour and decide how much of a page each colour takes: about 60, 30 and 10.', '给标志选好颜色后，再加一种辅助色。试着让主色占页面的 60%，辅色占 30%，剩下的 10% 用点缀色，看看哪些内容最先吸引你的目光。'],
   ctl: () => [{ id: 's1', k: 'r', min: 10, max: 70, step: 1, n: ['Brand colour', '品牌色'], u: '%' }, { id: 's2', k: 'r', min: 0, max: 30, step: 1, n: ['Accent', '点缀色'], u: '%' }, { id: 'acc', k: 'r', min: 0, max: 359, step: 1, n: ['Accent hue', '点缀色的色相'], u: '°' }],
   fig: (L, B) => { const c = BK.col(B), a = BK.acc(B), ic = { ...BK.icon(B), ex: [] }, [g, b1, a1] = BK.shares(B), ph = 204, hb = ph * b1 / 100, ha = ph * a1 / 100, hg = ph - hb - ha, on = C.on(c), s = BK.spec(B, L), ok = (v, t) => Math.abs(v - t) <= 5;
     let pat = ''; for (let r = 0; r * 26 + 22 < hg - 4; r++) for (let q = 0; q < 5; q++) pat += K.m(ic, 26 + q * 27 + (r % 2) * 6, 22 + hb + r * 26, 16, { mono: C.mix(c, '#FFFFFF', .78) });
@@ -180,7 +180,7 @@ P.push({ id: 'system', ch: 'system', n: ['The system', '识别系统'], lead: ['
   checks: B => { const [g, b1, a1] = BK.shares(B), row = (id, n, v, t) => ({ id, ok: Math.abs(v - t) <= 5, n, v: [`${v}% of the page (aim ${t}, within 5)`, `占一页的 ${v}%（目标 ${t}，上下 5 以内）`] });
     return [row('g', ['Ground', '底色'], g, T.share[0]), row('b', ['Brand colour', '品牌色'], b1, T.share[1]), row('a', ['Accent', '点缀色'], a1, T.share[2])]; } });
 /* 09 · applications */
-P.push({ id: 'apply', ch: 'apply', n: ['The applications', '应用'], lead: ['Choose the places your brand goes first. A sound set tests the mark at both ends of its range: something large, something tiny, and something printed in one ink.', '选择品牌最先亮相的场景。最好既有大招牌，也有很小的图标，再选一种只能用单色印刷的物品，看看标志在这些地方是否都清晰。'],
+P.push({ id: 'apply', ch: 'apply', n: ['The applications', '应用'], lead: ['Choose the places your brand goes first. A sound set tests the mark at both ends of its range: something large, something tiny, and something printed in one ink.', '选几个顾客最可能看到标志的地方。试试店面招牌和手机图标，再挑一件只能用单色印刷的物品，看看标志放大、缩小或去掉颜色后是否还清晰。'],
   ctl: () => BK.APPS.map((a, i) => ({ id: 'a' + i, k: 't', n: a[1] })),
   fig: (L, B) => { const s = BK.spec(B, L), ic = BK.icon(B), lay = BK.wide(B), sc = s.k === 'combo' || s.k === 'emb' ? s : ic;
     const draw = { shop: (x, y) => K.shop(sc, x + 4, y + 8, 78, { lay }), van: (x, y) => K.van(sc, x + 4, y + 22, 78, { lay }), cup: (x, y) => K.cup(ic, x + 20, y + 4, 70), card: (x, y) => K.card(sc, x + 6, y + 20, 74, { lay }), tote: (x, y) => K.tote(ic, x + 12, y + 2, 76, { mono: INK }), stamp: (x, y) => K.stamp(ic, x + 18, y + 14, 50, '#1F3A93'), phone: (x, y) => K.phone(ic, x + 22, y + 2, 78), tab: (x, y) => K.tab(ic, x + 3, y + 26, 80, '') };
@@ -190,15 +190,15 @@ P.push({ id: 'apply', ch: 'apply', n: ['The applications', '应用'], lead: ['Ch
     return [{ id: 'n', ok: on.length >= BK.STD.apps, n: ['Enough places', '地方够多'], v: [`${on.length} chosen (at least ${BK.STD.apps})`, `选了 ${on.length} 处（至少 ${BK.STD.apps} 处）`] },
       row('big', 'big', ['Something large', '有大的'], ['add the shop sign or the van', '加上店招或货车']), row('small', 'small', ['Something tiny', '有极小的'], ['add the app icon or the browser tab', '加上应用图标或浏览器标签页']), row('ink', 'ink', ['One ink', '单色印刷'], ['add the bag or the rubber stamp', '加上布袋或橡皮章'])]; } });
 /* 10 · the search */
-P.push({ id: 'guard', ch: 'protect', n: ['The search', '查重'], lead: ['Before a mark goes out, search the trade. Against each rival count three things: the same picture, the same outer shape, a name that sounds the same. Two of three is a clash. This is good sense, not legal advice.', '发布前，先把你的设计和同行的标志逐一对照。画的是同一种事物吗？外轮廓相同吗？名字读音相同吗？本题中，三项有两项相同就算撞标。这个练习不能代替专业法律意见。'],
+P.push({ id: 'guard', ch: 'protect', n: ['The search', '查重'], lead: ['Before a mark goes out, search the trade. Against each rival count three things: the same picture, the same outer shape, a name that sounds the same. Two of three is a clash. This is good sense, not legal advice.', '把你的设计和同行的标志逐一对照。画的是同一种东西吗？外轮廓相同吗？名字读起来一样吗？三项中有两项相同，游戏就判定有冲突。这个练习不能代替专业法律意见。'],
   x: B => [{ k: 'text', id: 'name', n: ['Name', '名字'], max: 24, sug: 1 }, { k: 'pick', id: 'box', n: ['Frame', '外形'], o: BK.BOXES.map((b, i) => [i, b[1]]) }, { k: 'pick', id: 'g', n: ['Symbol', '图形'], pics: 1, o: [...BK.sect(B).gl, ...MK.GLYPHS.filter(g => !BK.sect(B).gl.includes(g))].map(g => [g, MK.G[g].n, MK.svg({ k: MK.G[g].k, g, w: 9, box: 'none', c: INK }, { h: 30 })]) }],
   fig: (L, B) => { const sec = BK.sect(B), ic = BK.icon(B), head = [['picture', '图'], ['shape', '外形'], ['sound', '读音']];
     return K.svg(360, 240, K.m(ic, 16, 10, 44) + K.t(70, 30, BK.nameOf(B, L), { f: 'disp', sz: 16, c: INK }) + K.cap(70, 46, L ? '你的标志' : 'your mark', { sz: 8.5 }) + head.map((h, i) => K.cap(196 + i * 46, 46, h[L], { a: 'middle', sz: 8.5 })).join('')
       + sec.riv.map((r, i) => { const y = 58 + i * 58, k = BK.clash(B, r), bad = k.n >= T.sim; return K.rect(10, y, 340, 50, bad ? '#FBE9E7' : K.SOFT, { r: 4 }) + K.m(BK.rivalSpec(r), 18, y + 7, 36) + K.t(64, y + 22, r.name, { f: 'sans', sz: 11, c: INK, w: 600 }) + K.t(64, y + 38, (L ? '同样的有 ' : 'shared: ') + k.n + ' / 3', { sz: 9.5, c: bad ? K.NO : K.OK, w: 700 })
           + [k.pic, k.shape, k.sound].map((m, j) => (m ? K.circ(196 + j * 46, y + 25, 9, K.NO) + K.t(196 + j * 46, y + 29, '=', { a: 'middle', sz: 12, c: '#FFFFFF', w: 700 }) : K.circ(196 + j * 46, y + 25, 9, 'none', { s: K.LINE, sw: 1.5 }))).join('') + K.badge(326, y + 25, !bad, 9); }).join('')
-      + K.t(180, 234, L ? `同一行当里，三样中 ${T.sim} 样相同就算撞标` : `in one trade, ${T.sim} of 3 shared is a clash`, { a: 'middle', sz: 9.5 })); },
+      + K.t(180, 234, L ? `同类商品的标志有 ${T.sim} 项相同就算有冲突` : `in one trade, ${T.sim} of 3 shared is a clash`, { a: 'middle', sz: 9.5 })); },
   checks: B => { const sec = BK.sect(B), gen = BK.generic(B), n = BK.letters(B);
-    return [...sec.riv.map((r, i) => { const k = BK.clash(B, r); return { id: 'r' + i, ok: k.n < T.sim, n: [r.name.split(' ')[0], r.name.split(' ')[0]], v: [`${k.n} of 3 shared (a clash at ${T.sim})`, `3 样里有 ${k.n} 样相同（${T.sim} 样就算撞标）`] }; }),
+    return [...sec.riv.map((r, i) => { const k = BK.clash(B, r); return { id: 'r' + i, ok: k.n < T.sim, n: [r.name.split(' ')[0], r.name.split(' ')[0]], v: [`${k.n} of 3 shared (a clash at ${T.sim})`, `三项中有 ${k.n} 项相同（${T.sim} 项即判定有冲突）`] }; }),
       { id: 'gen', ok: n >= 2 && !gen, n: ['Ownable name', '有辨识度的品牌名'], v: n < 2 ? ['type a name', '请输入名字'] : gen ? ['only the trade’s own words: nobody can own it', '只用了行业通用词，难以区分品牌'] : ['more than the trade’s own words', '品牌名中含有行业通用词以外的内容'] }]; } });
 BK.PAGES = P; P.forEach((p, i) => { p.no = String(i + 1).padStart(2, '0'); });
 BK.find = id => P.find(p => p.id === id);

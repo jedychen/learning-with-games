@@ -48,7 +48,7 @@ TK.add('fit', { plate: 'strategy/person', n: ['Dress the personality', '给个�
     return { t: 'pick', trait: t, brand: b, ask: ['Which logo fits this personality?', '哪个标志符合这种个性？'],
       text: [`${b.name} is a ${b.s[0]}. Its strategy page says: ${t.n[0]} (${t.adj[0]}). By the trait table that means: ${X.row(t, 0)}. A logo fits when all four match.`, `${b.name} 是一家${b.s[1]}。它的策略页上写着：${t.n[1]}（${t.adj[1]}）。按特质表，这意味着：${X.row(t, 1)}。四样全都相符，标志才算合适。`],
       opts: fs.map(f => ({ fig: () => TK.card(X.mark(f, b.name, b.g), { W: 170, H: 96, max: 46 }), cap: [X.featN(f, 0).join(' · '), X.featN(f, 1).join(' · ')], f })), ans: fs.indexOf(tgt),
-      per: fs.map(f => { const h = hit(f); return h.length === 4 ? ['4 of 4 match', '4 样全都相符'] : h.length ? [`${h.length} of 4 match${h.length === 1 ? 'es' : ''}: ${h.map(j => X.FEATN[j][0]).join(', ')}`, `4 样里只有 ${h.length} 样相符：${h.map(j => X.FEATN[j][1]).join('、')}`] : ['0 of 4 match', '4 样里没有一样相符']; }),
+      per: fs.map(f => { const h = hit(f); return h.length === 4 ? ['4 of 4 match', '4 样全都相符'] : h.length ? [`${h.length} of 4 match${h.length === 1 ? 'es' : ''}: ${h.map(j => X.FEATN[j][0]).join(', ')}`, `4 样里只有 ${h.length} 样相符：${h.map(j => X.FEATN[j][1]).join('、')}`] : ['0 of 4 match', '四项都不符合']; }),
       why: [`${t.n[0]} asks for: ${X.row(t, 0)}. Only one logo has all four.`, `${t.n[1]}要的是：${X.row(t, 1)}。只有一个标志四样都占。`] }; } });
 
 const NB = [
@@ -66,11 +66,11 @@ TK.add('name', { plate: 'strategy/name', n: ['Pick the name', '挑名字'],
   make(r, i, seed) { const b = C.shuffle(C.rng(seed + 7), NB)[i % NB.length], c = C.pick(r, MK.PAL)[0], len = X.letters;
     const opts = C.shuffle(r, [{ n: b.good[0], k: 'good' }, { n: b.long, k: 'long' }, { n: b.sound, k: 'sound' }, { n: b.desc, k: 'desc' }]);
     return { t: 'pick', brief: b, ask: ['Which name passes all three tests?', '哪个名字三道测试都过？'],
-      text: [`A new ${b.s[0]} needs a name. The rival next door is called ${b.rival}. A name passes when it has at most ${T.long} letters, does not sound like the rival when said aloud, and is more than a description of the goods.`, `一家新开的${b.s[1]}要起名字。隔壁的对手叫 ${b.rival}。一个名字要过关，得做到三点：最多 ${T.long} 个字母；读出来不和对手一个音；不只是在描述商品。`],
+      text: [`A new ${b.s[0]} needs a name. The rival next door is called ${b.rival}. A name passes when it has at most ${T.long} letters, does not sound like the rival when said aloud, and is more than a description of the goods.`, `一家新开的${b.s[1]}正在起店名，隔壁的店叫 ${b.rival}。请选一个不超过 ${T.long} 个字母的名字。它读起来要和隔壁店名有区别，也不能只是描述商品。`],
       opts: opts.map(o => ({ fig: () => K.svg(170, 64, X.sign(o.n, 6, 8, 158, 48, c)), cap: [`${o.n} · ${len(o.n)} letters`, `${o.n} · ${len(o.n)} 个字母`], k: o.k })), ans: opts.findIndex(o => o.k === 'good'),
       per: opts.map(o => (o.k === 'good' ? [`${len(o.n)} letters, a different sound, ${X.KN[b.good[1]][0]}: passes all three`, `${len(o.n)} 个字母，读音不同，${X.KN[b.good[1]][1]}：三道都过`] : o.k === 'long' ? [`${len(o.n)} letters: more than ${T.long}`, `${len(o.n)} 个字母：超过 ${T.long} 个`]
         : o.k === 'sound' ? [`said aloud it is the same as ${b.rival}`, `读出来和 ${b.rival} 一个音`] : ['only describes the goods: anyone may use these words', '只是在描述商品：这些词谁都能用'])),
-      why: [`${b.good[0]} has ${len(b.good[0])} letters, sounds nothing like ${b.rival}, and is ${{ sugg: 'a suggestive name', inv: 'an invented name', found: 'a founder’s name', arb: 'an arbitrary name' }[b.good[1]]}, which can be owned. Each of the others breaks one test.`, `${b.good[0]} 有 ${len(b.good[0])} 个字母，读音和 ${b.rival} 完全不同，属于占得住的那一类名字（${X.KN[b.good[1]][1]}）。其他三个各有一道测试没过。`] }; } });
+      why: [`${b.good[0]} has ${len(b.good[0])} letters, sounds nothing like ${b.rival}, and is ${{ sugg: 'a suggestive name', inv: 'an invented name', found: 'a founder’s name', arb: 'an arbitrary name' }[b.good[1]]}, which can be owned. Each of the others breaks one test.`, `${b.good[0]} 有 ${len(b.good[0])} 个字母，读音和 ${b.rival} 不同，也有自己的特色，属于${X.KN[b.good[1]][1]}。另外三个名字各有一项不符合要求。`] }; } });
 
 /* lines: the one in voice, one too long, one that breaks the card's first rule, one that breaks its second */
 const VB = [
@@ -104,7 +104,7 @@ const failN = (k, n, L) => (k === 'len' ? (L ? `${n} 个字：超过 ${X.VLIM[1]
 const voicePer = (line, card, L) => { const n = X.count(line, L); let f = X.voiceFails(line, card, L); if (f.includes('len')) f = f.filter(k => k !== 'short'); return f.length ? f.map(k => failN(k, n, L)).join(L ? '；' : '; ') : (L ? `${n} 个字，三条规则都符合` : `${n} words, and all three rules kept`); };
 TK.add('voice', { plate: 'strategy/voice', n: ['Keep the voice', '保持语气一致'],
   make(r, i, seed) { const b = C.shuffle(C.rng(seed + 9), VB)[i % VB.length], t = TR.find(x => x.id === b.t), card = X.VCARD[b.t], ix = C.shuffle(r, [0, 1, 2, 3]);
-    return { t: 'pick', brand: b, ask: ['Which line is in this brand’s voice?', '哪一句是这个品牌的语气？'],
+    return { t: 'pick', brand: b, ask: ['Which line is in this brand’s voice?', '哪句话最符合这个品牌的语气？'],
       text: [`${b.name} is a ${b.s[0]}. Its voice card says: ${t.n[0]}. 1. At most ${X.VLIM[0]} words. 2. ${X.VR[card[0]].n[0]} 3. ${X.VR[card[1]].n[0]}`, `${b.name} 是一家${b.s[1]}。它的语气卡上写着：${t.n[1]}。1. 不超过 ${X.VLIM[1]} 个字（数字算一个字，标点不算）。2. ${X.VR[card[0]].n[1]}3. ${X.VR[card[1]].n[1]}`],
       opts: ix.map(j => ({ cap: b.l[j], j })), ans: ix.indexOf(0), per: ix.map(j => [voicePer(b.l[j][0], card, 0), voicePer(b.l[j][1], card, 1)]),
       why: ['Only one line keeps all three rules on the card. A voice is a short list of things a brand always does and never does, so anyone who writes for it can check their own line.', '只有一句同时符合卡上的三条规则。语气就是一张短短的清单，写着品牌总是怎么做、从不怎么做，这样替它写字的人都能自己检查。'] }; } });
@@ -129,8 +129,8 @@ const TYN = ['Tidewell', 'Pedalo', 'Halden', 'Quillo', 'Orbita', 'Fennel', 'Yarr
 TK.add('type', { plate: 'system/type', n: ['Pair the type', '搭配字体'],
   make(r) { const name = C.pick(r, TYN), Hf = C.pick(r, ['slab', 'serif']), bd = C.pick(r, ['grot', 'geo', 'round']), third = C.pick(r, ['serif', 'slab', 'mono', 'round', 'geo', 'grot'].filter(f => f !== Hf && f !== bd));
     const opts = C.shuffle(r, [{ fs: r() < .5 ? [Hf, Hf, bd] : [Hf, bd, bd], k: 'good' }, { fs: [Hf, third, bd], k: 'three' }, { fs: [Hf, Hf, 'script'], k: 'script' }, { fs: [Hf, Hf, 'cond'], k: 'cond' }]);
-    return { t: 'pick', ask: ['Which pairing follows both type rules?', '哪一组字体搭配两条规则都符合？'],
-      text: ['A pairing passes when it uses at most two type families, and the body text is not set in a script or a condensed face.', '一组搭配要过关，得做到两点：最多用两个字族；正文不用手写体，也不用窄体。'],
+    return { t: 'pick', ask: ['Which pairing follows both type rules?', '哪组字体搭配同时符合这两条要求？'],
+      text: ['A pairing passes when it uses at most two type families, and the body text is not set in a script or a condensed face.', '整组最多用两个字族，正文不能用手写体或窄体。'],
       opts: opts.map(o => ({ fig: () => K.svg(150, 124, X.typePage(4, 4, 142, 116, o.fs, name, 1)), cap: [X.faces(o.fs, 0), X.faces(o.fs, 1)], k: o.k })), ans: opts.findIndex(o => o.k === 'good'),
       per: opts.map(o => { const k = X.typeCheck(o.fs), bn = MK.FONT[o.fs[2]].n; return !k.famOk ? [`${k.fam} families: more than 2`, `${k.fam} 个字族：超过 2 个`] : !k.bodyOk ? [`body text in a ${bn[0]} face, which is for headings only`, `正文用了${bn[1]}，它只能用在标题上`] : [`${k.fam} families, body in a ${bn[0]}: passes`, `${k.fam} 个字族，正文用${bn[1]}：过关`]; }),
       why: ['One family speaks up and one reads. A third family adds noise, and a script or condensed face tires the eye when it has to carry whole paragraphs.', '一个字族负责出声，一个负责阅读。第三个字族只会添乱，手写体和窄体要是扛起整段文字，眼睛会很累。'] }; } });
@@ -144,7 +144,7 @@ TK.add('icons', { plate: 'system/icons', n: ['Spot the stranger', '找出外来�
       text: ['Three of these icons share one stroke weight, one corner radius and one angle. One breaks one of the three numbers.', '这些图标里有三个用的是同一种线粗、同一种圆角、同一个角度。有一个在这三个数里有一项不一样。'],
       opts: kinds.map((k, j) => ({ fig: () => K.svg(120, 96, K.grid(30, 12, 60, 60, 10, { op: .35 }) + X.icon(k, 30, 12, 60, of(j).sw, of(j).rx, of(j).ang)), cap: [X.iconLine(of(j).sw, of(j).rx, of(j).ang, 0), X.iconLine(of(j).sw, of(j).rx, of(j).ang, 1)] })), ans: at,
       per: kinds.map((k, j) => (j === at ? [`${IKN[w][0]} ${odd[w]}${u}: the set uses ${set[w]}${u}`, `${IKN[w][1]} ${odd[w]}${u}：这一套用的是 ${set[w]}${u}`] : ['matches the set', '和这一套一致'])),
-      why: [`The set is drawn with stroke ${set.sw}, corner radius ${set.rx} and angle ${set.ang}°. The stranger has a different ${IKN[w][0]}: ${odd[w]}${u}.`, `这一套图标的线粗是 ${set.sw}，圆角是 ${set.rx}，角度是 ${set.ang}°。外来的那个${IKN[w][1]}不一样：${odd[w]}${u}。`] }; } });
+      why: [`The set is drawn with stroke ${set.sw}, corner radius ${set.rx} and angle ${set.ang}°. The stranger has a different ${IKN[w][0]}: ${odd[w]}${u}.`, `这套图标的线宽是 ${set.sw}，圆角半径是 ${set.rx}，斜线角度是 ${set.ang}°。其中一个图标的${IKN[w][1]}与其他图标不同，实际为${odd[w]}${u}。`] }; } });
 
 const SKEY = ['c', 'font', 'round', 'pos'], SYSB = [['Tidewell', 'wave'], ['Halden', 'peak'], ['Fennel', 'leaf'], ['Orbita', 'orbit'], ['Kilnhouse', 'flame'], ['Pippin', 'heart'], ['Wrenfield', 'bird'], ['Voltana', 'bolt']];
 const SVAL = { c: X.SYSC.map(c => c[0]), font: X.SYSF, round: [0, 1], pos: Object.keys(X.POSN) };
@@ -158,10 +158,10 @@ TK.add('system', { plate: 'system/count', n: ['Does it belong?', '符合品牌�
         + K.rect(162, 10, 20, 20, tgt.c, { r: 2 }) + `<text x="160" y="54" font-family="${MK.FONT[tgt.font].f}" font-size="17" font-weight="700" fill="${INK}">Aa</text>` + K.rect(162, 62, 20, 20, tgt.c, { r: tgt.round ? 7 : 0 })
         + K.rect(162, 88, 20, 22, '#FFFFFF', { s: INK }) + K.rect(px, py, 6, 6, tgt.c)
         + v.map((x, j) => K.t(194, [24, 50, 76, 103][j], x, { sz: 10, c: INK, w: 600 })).join('')); };
-    return { t: 'pick', tgt, ask: ['Which piece belongs to this brand’s system?', '哪一件属于这个品牌的系统？'],
+    return { t: 'pick', tgt, ask: ['Which piece belongs to this brand’s system?', '哪件作品符合这个品牌的视觉规范？'],
       text: ['A piece belongs when at least 3 of these 4 match the brand sheet: colour, typeface, corner shape and logo corner.', '一件东西在颜色、字体、边角形状、标志位置这 4 样里，至少有 3 样和规范表相符，才算属于这个系统。'], fig: sheet,
       opts: ord.map(j => ({ fig: () => X.piece(fs[j], name, g), cap: [X.sysN(fs[j], 0).join(' · '), X.sysN(fs[j], 1).join(' · ')] })), ans: ord.indexOf(0),
-      per: ord.map(j => { const h = hits(fs[j]), n = h.filter(Boolean).length, en = X.SYSK.filter((x, q) => h[q]).map(x => x[0]).join(', '), zh = X.SYSK.filter((x, q) => h[q]).map(x => x[1]).join('、'); return n ? [`${n} of 4 match: ${en}`, `4 样里 ${n} 样相符：${zh}`] : ['0 of 4 match', '4 样里没有一样相符']; }),
+      per: ord.map(j => { const h = hits(fs[j]), n = h.filter(Boolean).length, en = X.SYSK.filter((x, q) => h[q]).map(x => x[0]).join(', '), zh = X.SYSK.filter((x, q) => h[q]).map(x => x[1]).join('、'); return n ? [`${n} of 4 match: ${en}`, `4 样里 ${n} 样相符：${zh}`] : ['0 of 4 match', '四项都不符合']; }),
       why: [`The piece that belongs matches ${ks[0]} of 4. The others match 2 or fewer, so they read as another brand.`, `属于这个系统的那一件，4 样里有 ${ks[0]} 样相符。其他几件最多只有 2 样相符，看上去就是别的品牌。`] }; } });
 
 TK.proof('system', { id: 'shares', n: ['Shares and pairs', '用量和搭配'], tasks: ['palette', 'type'], q: 4 });
