@@ -5,6 +5,7 @@
    whether it is only a piece of a mark (part), and for a wordmark of two words where the second one starts, as a share of the width (split).
    A vector file must be flat: plain shapes that carry their own fill, with no script, style sheet, link, id or text
    (one exception: a colour blend of the file itself, named ra-...).
+   photo: true marks a photograph of a real object; its credit line names the photographer.
    A photograph or a scan is a JPEG or a PNG, with its size in pixels in the list (size). Nothing is loaded when the game runs. */
 const fs = require('fs'), path = require('path'), R = (...p) => path.join(__dirname, '..', ...p);
 const list = JSON.parse(fs.readFileSync(R('art', 'sources.json'), 'utf8')), out = [], bad = [];
@@ -15,11 +16,12 @@ const SHAPE = /^<(path|rect|circle|ellipse|polygon|polyline|line) [^<>]*\/>$/;
 const BLEND = /^<linearGradient id="ra-[a-z0-9-]+" gradientUnits="userSpaceOnUse" x1="[-\d.]+" y1="[-\d.]+" x2="[-\d.]+" y2="[-\d.]+">(<stop offset="[\d.]+" stop-color="#[0-9A-F]{6}"\/>)+<\/linearGradient>$/;
 for (const a of list) {
   const w = `art/${a.file}`; for (const k of ['id', 'file', 'from', 'page', 'licence', 'at']) if (!a[k]) bad.push(`${w}: no ${k}`);
-  if (!/^https:\/\/(commons\.wikimedia|en\.wikipedia)\.org\/wiki\/File:/.test(a.page || '')) bad.push(`${w}: the page is not a file page of Wikimedia Commons or Wikipedia`);
+  if (!/^https:\/\/((commons\.wikimedia|en\.wikipedia)\.org\/wiki\/File:|github\.com\/(simple-icons\/simple-icons|gilbarbara\/logos)\/blob\/)/.test(a.page || '')) bad.push(`${w}: the page is not a file page of Wikimedia Commons, Wikipedia, Simple Icons or SVG Logos`);
   if (a.free !== FREE(a.licence)) bad.push(`${w}: free must say whether the licence is public domain or a free licence`);
   if (/^CC BY/.test(a.licence || '') && !a.author) bad.push(`${w}: a file under ${a.licence} must name its author`);
   if (!fs.existsSync(R('art', a.file))) { bad.push(`${w}: missing`); continue; }
-  const o = { at: a.at, free: !!a.free }; if (a.part) o.part = true; if (a.split) o.split = a.split; if (a.author) o.by = `${a.author}, ${a.licence}`;
+  if (a.photo && !a.author) bad.push(`${w}: a photograph must name its author`);
+  const o = { at: a.at, free: !!a.free }; if (a.part) o.part = true; if (a.photo) o.photo = true; if (a.split) o.split = a.split; if (a.author) o.by = `${a.author}, ${a.licence}`;
   if (/\.svg$/.test(a.file)) { const s = fs.readFileSync(R('art', a.file), 'utf8').trim(), m = /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="([-\d. ]+)">\n([\s\S]*)\n<\/svg>$/.exec(s);
     if (!m) { bad.push(`${w}: not a flat SVG file`); continue; } const rows = m[2].split('\n'); for (const r of rows) if (!BLEND.test(r) && (!SHAPE.test(r) || /\s(on\w+|href|xlink:href|style|id|class|filter|mask|clip-path)=|url\(|javascript:/i.test(r.replace(/ fill="url\(#ra-[a-z0-9-]+\)"/, '')))) bad.push(`${w}: only plain shapes are allowed: ${r.slice(0, 60)}`);
     o.vb = m[1].trim().split(/\s+/).map(Number); o.s = rows.join(''); if (o.vb.length !== 4 || o.vb.some(v => !isFinite(v)) || !(o.vb[2] > 0 && o.vb[3] > 0)) bad.push(`${w}: view box`); }

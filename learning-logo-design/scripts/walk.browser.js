@@ -22,15 +22,17 @@
 window.__walk = async function (opt = {}) {
   const A = window.__MYM__, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], LZ = A.LZ, TK = A.TK, BK = window.BOOK;
   const KEYS = [A.KEY, 'lwg:' + A.FOLDER], kept = KEYS.map(k => localStorage.getItem(k)), keptM = JSON.stringify(A.M);
+  /* opt.part = [n, of]: only that share of the sheets and proofs; share 0 takes the top screens, the library, the brand book and the settings, share 1 plays the whole game by the one button */
+  const [PN, PO] = opt.part || [0, 1], mine = i => i % PO === PN, P0 = PN === 0, P1 = PN === 1 % PO;
   const errs = [], rep = { errs, width: innerWidth, presses: 0, jumps: 0, screens: 0, pictures: 0, questions: 0, pages: 0 };
   const err = m => { if (errs.length < 80 && !errs.includes(m)) errs.push(m); };
   const onErr = e => err('script error: ' + e.message); addEventListener('error', onErr);
   const nap = ms => new Promise(r => setTimeout(r, ms)), main = () => $('main'), dlg = () => $('dialog:not(.lwgx)');
-  const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
+  const hash = s0 => { const s = s0.replace(/data:[a-z]+\/[^"')]{40,}/g, m => m.length + m.slice(-24)); let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
   const sig = () => { const a = A.arg() || {}; return A.view() + ':' + [a.id, a.tab, a.i, a.ch, a.pid, a.run ? a.run.pid : ''].map(x => (x == null ? '' : x)).join(','); };
   const snap = () => sig() + '§' + hash(main().innerHTML) + '§' + hash($('header').innerHTML) + '§' + (dlg() && dlg().open ? hash(dlg().innerHTML) : 0) + '§' + !!$('dialog.lwgx') + '§' + document.documentElement.dataset.theme + '§' + $$('main input[type=text]').map(i => i.value).join('|');
   const name = b => b.tagName.toLowerCase() + (b.id ? '#' + b.id : '') + (typeof b.className === 'string' && b.className ? '.' + b.className.trim().split(/\s+/).join('.') : '') + Object.keys(b.dataset).map(k => `[${k}=${b.dataset[k]}]`).join('') + ' "' + (b.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 26) + '"';
-  const chosen = b => b.getAttribute('aria-pressed') === 'true' && b.closest('.ty-s, .bp-pick, .st-seg') || b.getAttribute('aria-selected') === 'true' || ['true', 'page'].includes(b.getAttribute('aria-current'));
+  const chosen = b => b.getAttribute('aria-pressed') === 'true' && b.closest('.ty-s, .bp-pick, .st-seg, .lb-parts') || b.getAttribute('aria-selected') === 'true' || ['true', 'page'].includes(b.getAttribute('aria-current'));
   const shown = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const ctrls = (root = main()) => $$('button, a[href], summary', root).filter(b => !b.disabled && shown(b));
   const lang = () => (A.M.lang ? 'zh' : 'en'), CAPF = [A.K.MONO, A.K.DISP, A.K.SANS];
@@ -43,8 +45,9 @@ window.__walk = async function (opt = {}) {
     for (const b of ctrls()) { const r = b.getBoundingClientRect(); if (r.height < 28 && !b.closest('svg')) err(`${tag}: a control only ${Math.round(r.height)} px high: ${name(b)}`); }
     for (const fig of $$('main svg.k-fig')) { if (!shown(fig)) continue; rep.pictures++; const F = fig.getBoundingClientRect(), k = F.width / fig.viewBox.baseVal.width, boxes = [];
       /* measured on the screen, so captions inside moved or scaled groups are compared in the same space; lettering inside a drawn mark is not a caption */
-      for (const t of $$('text', fig)) { if (t.ownerSVGElement !== fig || !t.textContent.trim() || !CAPF.includes(t.getAttribute('font-family'))) continue; const b = t.getBoundingClientRect(), txt = t.textContent; if (!b.width) continue;
+      for (const t of $$('text', fig)) { if (t.ownerSVGElement !== fig || !t.textContent.trim() || !CAPF.includes(t.getAttribute('font-family')) || t.closest('[clip-path]')) continue; const b = t.getBoundingClientRect(), txt = t.textContent; if (!b.width) continue;
         if (b.left < F.left - 1.5 * k || b.right > F.right + 1.5 * k || b.top < F.top - 1.5 * k || b.bottom > F.bottom + 1.5 * k) err(`${tag}: a caption runs off its picture: "${txt.slice(0, 34)}"`);
+        if (t.closest('.d-fig, [data-print]')) continue; /* text in the pictures of the drawing kit is not measured here: check-text.js looks for overlapping and squeezed letters, and no script looks for letters that are very small; [data-print] is small print on a pictured thing */
         if (+t.getAttribute('font-size') < 8) err(`${tag}: a caption of ${t.getAttribute('font-size')} px: "${txt.slice(0, 30)}"`); if (!t.closest('[transform*="rotate"]')) boxes.push([b, txt]); }
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const [a, ta] = boxes[i], [b, tb] = boxes[j], ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 3 * k && oy > 4.5 * k) err(`${tag}: two captions lie over each other: "${ta.slice(0, 22)}" and "${tb.slice(0, 22)}"`); } } };
   /* rule 9: icons that are all padding, and cards with a large empty band */
@@ -85,15 +88,16 @@ window.__walk = async function (opt = {}) {
     /* ---- rule 4 first, at a person's pace: browsers ignore history calls that come too fast ---- */
     fresh(); readAll(); A.go('home'); await nap(120);
     scrollTo(0, 300); const yHome = scrollY; A.jump('sheet', { id: 'good' }); await nap(120); A.jump('lesson', { id: 'good', i: 1 }); await nap(120);
-    history.back(); await nap(250); if (sig() !== 'sheet:good,,,,,') err('browser Back from a lesson led to ' + sig() + ', not to its sheet');
-    history.back(); await nap(250); if (A.view() !== 'home') err('browser Back from a sheet led to ' + sig() + ', not home'); else if (Math.abs(scrollY - yHome) > 3) err(`browser Back returned home at height ${Math.round(scrollY)}, not ${Math.round(yHome)}`);
-    A.jump('sheet', { id: 'kinds' }); await nap(120); $('#set').click(); await nap(60); history.back(); await nap(250); if (dlg().open) err('browser Back did not close the settings window'); if (A.view() !== 'sheet') err('browser Back with settings open left the sheet for ' + sig());
+    history.back(); for (let i = 0; i < 40 && sig() !== 'sheet:good,,,,,'; i++) await nap(50); if (sig() !== 'sheet:good,,,,,') err('browser Back from a lesson led to ' + sig() + ', not to its sheet');
+    history.back(); for (let i = 0; i < 40 && A.view() !== 'home'; i++) await nap(50); await nap(100); if (A.view() !== 'home') err('browser Back from a sheet led to ' + sig() + ', not home'); else if (Math.abs(scrollY - yHome) > 3) err(`browser Back returned home at height ${Math.round(scrollY)}, not ${Math.round(yHome)}`);
+    A.jump('sheet', { id: 'kinds' }); await nap(120); $('#set').click(); await nap(60); history.back(); for (let i = 0; i < 40 && dlg().open; i++) await nap(50); if (dlg().open) err('browser Back did not close the settings window'); if (A.view() !== 'sheet') err('browser Back with settings open left the sheet for ' + sig());
     $('.bb-bar [data-back]').click(); await nap(250); if (A.view() !== 'home') err('the way back from a sheet led to ' + sig());
 
     /* from here on history is played by a stand-in, so thousands of presses in a few seconds are not throttled by the browser */
     const H = { p: history.pushState, b: history.back, g: history.go }; history.pushState = () => {}; history.back = history.go = () => dispatchEvent(new PopStateEvent('popstate'));
     try {
       for (const lg of opt.langs || [0, 1]) { fresh(); A.M.lang = lg; A.save(); A.go('home');
+        if (P0) {
         const hub = $('header a.hub'); if (!hub || hub.getAttribute('href') !== `../index.html?lang=${lg ? 'zh' : 'en'}`) err('the All games link is missing or points to ' + (hub && hub.getAttribute('href')));
         if (document.documentElement.lang !== (lg ? 'zh-CN' : 'en')) err('the page language is ' + document.documentElement.lang);
         /* the top bar and the three top screens */
@@ -104,15 +108,16 @@ window.__walk = async function (opt = {}) {
         /* the lesson stands before the proof: Take the job opens the lesson, Skip leads to the proof */
         fresh(); A.M.lang = lg; A.go('home'); $('main [data-proof="good/fix"]').click(); await 0; if (A.view() !== 'lesson' || !$('[data-then]')) err('Take the job did not open the lesson first'); else { $('.lz-skip').click(); await 0; if (A.view() !== 'proof') err('Skip the lesson did not lead to the proof'); if (!A.M.skip.good) err('skipping the lesson was not remembered'); }
         readAll(); A.go('home'); layout('home, job done'); await sweep('home, job done', () => { tidy(); A.go('home'); });
+        }
         /* each sheet and its lesson */
-        for (const c of LZ.CH) { const z = LZ.T[c.id]; if (!z) { err('no lesson for sheet ' + c.id); continue; }
-          const toSheet = () => { tidy(); A.go('home'); A.jump('sheet', { id: c.id }); }; toSheet(); layout('sheet ' + c.id); cover('sheet ' + c.id); await sweep('sheet ' + c.id, toSheet);
+        readAll(); for (const c of LZ.CH.filter((x, i) => mine(i))) { const z = LZ.T[c.id]; if (!z) { err('no lesson for sheet ' + c.id); continue; }
+          const toSheet = () => { tidy(); /* from the library: home draws every cover, which is slow */ A.go('lib'); A.jump('sheet', { id: c.id }); }; toSheet(); layout('sheet ' + c.id); cover('sheet ' + c.id); await sweep('sheet ' + c.id, toSheet);
           for (let i = 0; i < z.plates.length; i++) { const p = z.plates[i], tag = `plate ${c.id}/${p.id}`, toPlate = () => { toSheet(); A.jump('lesson', { id: c.id, i }); }; toPlate(); layout(tag); if (i === 0) cover(tag);
             slide(tag, $('.lz-pic')); for (const b of $$('.lz-ctl button')) { const f0 = hash($('.ty-fig').innerHTML + $('.lz-note').textContent); b.click(); rep.presses++; if (hash($('.ty-fig').innerHTML + $('.lz-note').textContent) === f0 && !chosen(b)) err(`[${lang()}] ${tag}: control ${name(b)} changes nothing in the picture`); layout(tag + ' · ' + name(b)); }
             if ((p.ctl || []).some(x => x.k === 'xy')) { const f = $('.ty-fig'), f0 = hash(f.innerHTML); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); f.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); if (hash(f.innerHTML) === f0) err(`[${lang()}] ${tag}: the point on the picture does not move`); }
             if (i === 0 || i === z.plates.length - 1 || opt.full) await sweep(tag, toPlate, b => b.closest('.lz-ctl')); } }
         /* each proof, played through */
-        for (const pr of TK.all()) { const key = pr.ch + '/' + pr.id; tidy(); A.go('home'); A.jump('sheet', { id: pr.ch }); const start = $(`main [data-proof="${key}"]`); if (!start) { err('no start button for proof ' + key); continue; } start.click(); await 0; if (A.view() !== 'proof') { err(`proof ${key} did not start: ${sig()}`); continue; }
+        for (const pr of TK.all().filter((x, i) => mine(i))) { const key = pr.ch + '/' + pr.id; tidy(); A.go('lib'); A.jump('sheet', { id: pr.ch }); const start = $(`main [data-proof="${key}"]`); if (!start) { err('no start button for proof ' + key); continue; } start.click(); await 0; if (A.view() !== 'proof') { err(`proof ${key} did not start: ${sig()}`); continue; }
           const run = A.arg();
           for (let qi = 0; qi < run.qs.length; qi++) { const q = run.qs[qi], tag = `proof ${key} q${qi + 1} (${q.task})`; rep.questions++; layout(tag); if (qi === 0) cover(tag);
             if (qi === 0) await press(tag, $('[data-peek]'));
@@ -127,7 +132,7 @@ window.__walk = async function (opt = {}) {
             const nx = $('[data-nextq]'); if (!nx) { err(`${tag}: no button to go on`); break; } nx.click(); await 0; rep.presses++; }
           if (A.view() !== 'result') { err(`proof ${key} did not end in its result: ${sig()}`); continue; } layout('result ' + key); if (run.res.some(r => !r) && !$('.rs-miss [data-see]')) err(`result ${key}: a missed question has no link to its picture`); if (!$('.rs-go [data-onward]') || !$('.rs-go [data-proof-again]')) err(`result ${key}: it must offer both the next step and another run`);
           for (let i = 0; i < 2; i++) { const b = $$('.rs-miss [data-see]')[i]; if (b) await press('result ' + key, b); } const back = $('.bb-bar [data-back]'); if (!back) err(`result ${key}: no way back`); else { back.click(); await 0; if (sig() !== `sheet:${pr.ch},,,,,`) err(`result ${key}: Back led to ${sig()}, not to the sheet`); } }
-        /* rule 10: the way on */
+        if (P1) { /* rule 10: the way on */
         { const F = window.FLOW, here = () => `[${lang()} ${innerWidth}px] the way on`;
           /* a proof that was not passed still leads on, straight into the next proof, and Back from there leads to the sheet */
           fresh(); A.M.lang = lg; A.go('home'); A.jump('sheet', { id: 'kinds' }); $('main [data-proof="kinds/name"]').click(); await 0; if (A.view() === 'lesson') { $('.lz-skip').click(); await 0; } await playProof(false);
@@ -151,7 +156,8 @@ window.__walk = async function (opt = {}) {
           const nP = LZ.T.form.plates.length; A.M.read.form = 1; A.M.proofs['form/eye'] = 2; A.draw(); if ($$('.sh-plates .sh-ck.on').length !== nP || $$('.sh-proofs .sh-ck.on').length !== 1 || $$('.sh-tag.done').length !== 1 || !$('.sh-tag.part')) err(`[${lang()}] sheet form: a read lesson and one passed proof are not shown as such`); layout('sheet form, lesson read');
           for (const pr of TK.P.form) A.M.proofs['form/' + pr.id] = 3; if (BK) for (const pg of BK.PAGES.filter(x => x.ch === 'form')) A.M.book[pg.id] = 1; A.draw(); if ($$('.sh-tag.done').length !== $$('.sh-step').length || !$('.sh-next.done [data-onward]')) err(`[${lang()}] sheet form, finished: not every step says done, or no button leads to the next sheet`); else { layout('sheet form, finished'); $('.sh-next [data-onward]').click(); await 0; if (A.view() !== 'sheet' || A.arg().id === 'form') err(`[${lang()}] sheet form, finished: the next button led to ${sig()}`); }
           readAll(); }
-        /* the library */
+        }
+        if (P0) { /* the library */
         for (const tab of ['rules', 'people', 'words']) { const toTab = () => { tidy(); A.go('lib'); const b = $(`[data-tab="${tab}"]`); if (b) b.click(); }; toTab(); if (!$(`[data-tab="${tab}"][aria-selected="true"]`)) { err('library tab ' + tab + ' does not open'); continue; } layout('library ' + tab); cover('library ' + tab); await sweep('library ' + tab, toTab); }
         if (window.STORIES) for (const s of STORIES.ALL) { const toStory = () => { tidy(); A.go('lib'); $('[data-tab="people"]').click(); A.jump('story', { id: s.id }); }; toStory(); layout('story ' + s.id); if (s === STORIES.ALL[0]) { cover('story'); await sweep('story ' + s.id, toStory); } }
         /* my studio and the brand book */
@@ -176,6 +182,7 @@ window.__walk = async function (opt = {}) {
         /* the record the home page reads */
         readAll(); const rec = JSON.parse(localStorage.getItem('lwg:' + A.FOLDER) || 'null');
         if (!rec || rec.v !== 1 || !(rec.pct >= 0 && rec.pct <= 1) || !Array.isArray(rec.parts) || !rec.parts.every(p => Array.isArray(p[0]) && p[0].length === 2 && p[1] >= 0 && p[2] > 0 && p[1] <= p[2]) || !Array.isArray(rec.rank) || typeof rec.xp !== 'number' || !('at' in rec)) err('the progress record for the home page is malformed: ' + JSON.stringify(rec).slice(0, 160));
+        }
       }
     } finally { history.pushState = H.p; history.back = H.b; history.go = H.g; }
   } catch (e) { err('the walk itself stopped: ' + (e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)); }

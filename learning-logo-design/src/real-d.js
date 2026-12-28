@@ -79,7 +79,7 @@ const siren = (wh, g, o = {}) => { const star = Array.from({ length: 10 }, (_, i
 REAL.add('starbucks2011', { w: 1, n: ['Starbucks siren', '星巴克海妖'], by: ['Starbucks and Lippincott, 2011', '星巴克与 Lippincott，2011 年'],
   d: (o = {}) => { const g = o.mono || SB_GREEN; return `<circle cx="50" cy="50" r="50" fill="${g}"/>` + siren('#FFFFFF', g); } });
 const ring = (txt, R, a0, a1, top, c, sz) => [...txt].map((ch, i) => { const a = a0 + (a1 - a0) * i / (txt.length - 1); return ch === ' ' ? '' : `<text transform="rotate(${f(a)} 50 50) translate(50 ${f(top ? 50 - R : 50 + R)})" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="700" font-size="${sz}" fill="${c}">${ch === '.' ? '•' : ch}</text>`; }).join('');
-REAL.add('starbucks1971', { w: 1, n: ['Starbucks siren', '星巴克海妖'], by: ['Terry Heckler, 1971', '特里·赫克勒，1971 年'],
+REAL.add('starbucks1971', { w: 1, n: ['Starbucks siren', '星巴克海妖'], by: ['Terry Heckler, 1971, in the window of the shop at Pike Place, Seattle', '特里·赫克勒，1971 年；图为西雅图派克市场店的橱窗'],
   d: (o = {}) => { const b = o.mono || SB_BROWN, wh = '#FFFFFF';
     return `<circle cx="50" cy="50" r="50" fill="${b}"/><circle cx="50" cy="50" r="47.6" fill="none" stroke="${wh}" stroke-width="1"/><circle cx="50" cy="50" r="31.4" fill="none" stroke="${wh}" stroke-width="1"/>`
       + ring('STARBUCKS', 36.2, -56, 56, true, wh, 9.6) + ring('COFFEE . TEA . SPICES', 43.4, 78, -78, false, wh, 7.4)

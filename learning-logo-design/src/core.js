@@ -67,7 +67,9 @@ C.GLY = {
   M: { w: 108, p: [[[0, 100], [0, 0], [24, 0], [54, 62], [84, 0], [108, 0], [108, 100], [88, 100], [88, 36], [62, 88], [46, 88], [20, 36], [20, 100]]] }
 };
 const pts = p => p.map(([x, y], i) => (i ? 'L' : 'M') + (+x.toFixed(1)) + ' ' + (+y.toFixed(1))).join('') + 'Z';
-C.glyphPath = ch => { const g = C.GLY[ch]; return g.p.map(pts).join('') + (g.h || []).map(pts).join(''); };
+/* the round letter is measured as a polygon but drawn as true ellipses */
+const oval = (rx, ry) => `M${50 - rx} 50A${rx} ${ry} 0 1 1 ${50 + rx} 50A${rx} ${ry} 0 1 1 ${50 - rx} 50Z`;
+C.glyphPath = ch => { const g = C.GLY[ch]; if (ch === 'O') return oval(50, 52) + oval(30, 33); return g.p.map(pts).join('') + (g.h || []).map(pts).join(''); };
 /* where a letter's outline starts and ends on each row: [left, right] for rows y = 1, 3, ... 99 */
 const ROWS = Array.from({ length: 50 }, (_, i) => i * 2 + 1);
 const edges = ch => { if (edges[ch]) return edges[ch]; const g = C.GLY[ch]; return (edges[ch] = ROWS.map(y => { let lo = Infinity, hi = -Infinity;

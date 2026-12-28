@@ -1,12 +1,13 @@
 /* Make Your Mark: the marks themselves. A mark is a small description (a symbol, a container, lettering, colours, extras)
    that can be drawn at any size, in any colour, and measured. Everything is drawn here in code; no real company's mark is in this file.
+   Every symbol is built from circles, straight lines and one width, so it can be measured.
    No DOM: every function returns numbers or SVG text, so it runs in node. */
 (function (root) {
 'use strict';
-const C = root.MYM || require('./core.js'), MK = {}, INK = '#16181D';
+const C = root.MYM || require('./core.js'), D = root.DRAW || require('./draw.js'), MK = {}, INK = '#16181D';
 const f1 = v => +(+v).toFixed(2);
 const P = (d, c, x = '') => `<path d="${d}" fill="${c}"${x}/>`;
-const S = (d, c, w, cap = 'round') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+const S = (d, c, w, cap = 'round') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linecap="${cap}" stroke-linejoin="${cap === 'round' ? 'round' : 'miter'}"/>`;
 const O = (cx, cy, r, c) => `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${c}"/>`;
 const R = (cx, cy, r, c, w) => `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="none" stroke="${c}" stroke-width="${f1(w)}"/>`;
 const pol = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
@@ -15,66 +16,82 @@ const pol = (cx, cy, r, a) => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Ma
    k: pict (a picture of a thing), abs (a shape that pictures nothing), masc (a character with a face)
    sh: separate shapes · thin(w): its thinnest stroke or gap, in units of the box · line: the weight w changes it
    d(w, c, bg): c(i) is the colour of part i, bg is the colour of anything cut out */
+/* the tea house's mark: two leaves and a bud, three arcs of one circle; g is the gap between them */
+const tea = g => { const R = 42, y = 47, hw = 17, r = (R * R + hw * hw) / (2 * hw), bx = 50 + hw - r, k = r + g, d = 50 - bx, a = (d * d + k * k - R * R) / (2 * d), h = Math.sqrt(Math.max(0, k * k - a * a)), qx = f1(100 - bx - a), qy = f1(y + h), xr = f1(100 - bx - k);
+  return [`M50 ${y - R}A${f1(r)} ${f1(r)} 0 0 1 50 ${y + R}A${f1(r)} ${f1(r)} 0 0 1 50 ${y - R}Z`, `M${50 - R} ${y}L${xr} ${y}A${f1(k)} ${f1(k)} 0 0 0 ${qx} ${qy}A${R} ${R} 0 0 1 ${50 - R} ${y}Z`, `M${50 + R} ${y}L${f1(100 - xr)} ${y}A${f1(k)} ${f1(k)} 0 0 1 ${f1(100 - qx)} ${qy}A${R} ${R} 0 0 0 ${50 + R} ${y}Z`]; };
 MK.G = {
-  leaf: { n: ['leaf', '叶子'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c, bg) => P('M50 92C14 74 12 34 50 6C88 34 86 74 50 92Z', c(0)) + S('M50 92V40', bg, w, 'butt') },
-  drop: { n: ['drop', '水滴'], k: 'pict', sh: 1, thin: () => 30, d: (w, c) => P('M50 6C50 6 18 46 18 62A32 32 0 0 0 82 62C82 46 50 6 50 6Z', c(0)) },
-  bolt: { n: ['lightning bolt', '闪电'], k: 'pict', sh: 1, thin: () => 16, d: (w, c) => P('M60 4L18 56H45L38 96L82 40H55Z', c(0)) },
-  wave: { n: ['waves', '波浪'], k: 'pict', sh: 3, line: 1, thin: w => Math.min(w, 24 - w), d: (w, c) => [26, 50, 74].map((y, i) => S(`M10 ${y + 4}q10-16 20 0t20 0t20 0t20 0`, c(i), w)).join('') },
-  sun: { n: ['sun', '太阳'], k: 'pict', sh: 7, line: 1, thin: w => w, d: (w, c) => O(50, 50, 17, c(0)) + [0, 60, 120, 180, 240, 300].map((a, i) => { const [x1, y1] = pol(50, 50, 28, a - 90), [x2, y2] = pol(50, 50, 42, a - 90); return S(`M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`, c(i + 1), w); }).join('') },
-  peak: { n: ['mountain', '山峰'], k: 'pict', sh: 2, thin: () => 16, d: (w, c) => P('M4 86L36 28L52 54L64 38L96 86Z', c(0)) + O(78, 22, 9, c(1)) },
-  bird: { n: ['bird', '飞鸟'], k: 'pict', sh: 1, line: 1, thin: w => w, d: (w, c) => S('M10 58Q28 26 50 56Q72 26 90 58', c(0), w) },
-  fish: { n: ['fish', '鱼'], k: 'pict', sh: 3, thin: () => 10, d: (w, c, bg) => P('M8 50C26 22 58 22 74 50C58 78 26 78 8 50Z', c(0)) + P('M68 50L94 28V72Z', c(1)) + O(28, 45, 5, bg) },
-  flame: { n: ['flame', '火焰'], k: 'pict', sh: 2, thin: () => 12, d: (w, c, bg) => P('M52 4C60 26 82 38 82 62A32 32 0 0 1 18 62C18 46 28 38 32 26C36 38 42 42 46 42C42 28 46 14 52 4Z', c(0)) + P('M50 58C56 66 62 70 62 78A12 12 0 0 1 38 78C38 70 46 66 50 58Z', bg) },
-  spark: { n: ['two sparks', '星芒'], k: 'pict', sh: 2, thin: () => 10, d: (w, c) => { const st = (x, y, r) => `M${x} ${y - r}Q${f1(x + .14 * r)} ${f1(y - .14 * r)} ${x + r} ${y}Q${f1(x + .14 * r)} ${f1(y + .14 * r)} ${x} ${y + r}Q${f1(x - .14 * r)} ${f1(y + .14 * r)} ${x - r} ${y}Q${f1(x - .14 * r)} ${f1(y - .14 * r)} ${x} ${y - r}Z`; return P(st(42, 58, 38), c(0)) + P(st(80, 20, 16), c(1)); } },
-  arrow: { n: ['arrow', '箭头'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c) => S('M24 76L74 26', c(0), w) + S('M36 26H74V64', c(1), w) },
-  house: { n: ['house', '房子'], k: 'pict', sh: 2, thin: () => 16, d: (w, c, bg) => P('M50 8L94 46H80V90H20V46H6Z', c(0)) + P('M42 60H58V90H42Z', bg) },
-  cup: { n: ['cup', '杯子'], k: 'pict', sh: 4, line: 1, thin: w => .7 * w, d: (w, c) => P('M18 38H68V60A25 25 0 0 1 18 60Z', c(0)) + S('M68 44h7a9 9 0 0 1 0 18h-7', c(1), w) + S('M34 28q-6-8 0-16', c(2), .7 * w) + S('M52 28q-6-8 0-16', c(3), .7 * w) },
-  book: { n: ['book', '书'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c) => P(`M${f1(50 - w / 2)} 26C38 18 22 18 8 22V78C22 74 38 74 ${f1(50 - w / 2)} 84Z`, c(0)) + P(`M${f1(50 + w / 2)} 26C62 18 78 18 92 22V78C78 74 62 74 ${f1(50 + w / 2)} 84Z`, c(1)) },
+  tea: { n: ['tea leaves', '茶叶'], k: 'pict', sh: 3, line: 1, thin: w => w, d: (w, c) => tea(w).map(p => P(p, c(0))).join('') },
+  /* a square with two opposite corners rounded; the vein is cut on its diagonal */
+  leaf: { n: ['leaf', '叶子'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c, bg) => P('M10 90V48A38 38 0 0 1 48 10H90V52A38 38 0 0 1 52 90Z', c(0)) + S('M6 94L62 38', bg, w, 'butt') },
+  /* a circle and its two tangents from one point */
+  drop: { n: ['drop', '水滴'], k: 'pict', sh: 1, thin: () => 30, d: (w, c) => { const R0 = 31, y = 63, h = y - 5, a = Math.asin(R0 / h), tx = R0 * Math.cos(a), ty = y - R0 * Math.sin(a); return P(`M50 5L${f1(50 + tx)} ${f1(ty)}A${R0} ${R0} 0 1 1 ${f1(50 - tx)} ${f1(ty)}Z`, c(0)); } },
+  /* the same drawing when turned half round */
+  bolt: { n: ['lightning bolt', '闪电'], k: 'pict', sh: 1, thin: () => 16, d: (w, c) => P('M62 4L14 56H45L38 96L86 44H55Z', c(0)) },
+  wave: { n: ['waves', '波浪'], k: 'pict', sh: 3, line: 1, thin: w => Math.min(w, 22 - w), d: (w, c) => [26, 50, 74].map((y, i) => S(`M10 ${y}C24 ${y - 17} 36 ${y - 17} 50 ${y}S76 ${y + 17} 90 ${y}`, c(i), w, 'butt')).join('') },
+  /* a low sun and its light on the water */
+  sun: { n: ['sun', '太阳'], k: 'pict', sh: 3, line: 1, thin: w => Math.min(w, 20 - w), d: (w, c) => P('M12 50A38 38 0 0 1 88 50Z', c(0)) + [0, 1].map(i => P(`M${20 + 14 * i} ${f1(70 - w + 20 * i)}H${80 - 14 * i}V${70 + 20 * i}H${20 + 14 * i}Z`, c(i + 1))).join('') },
+  /* two peaks with one slope; the gap runs parallel to the front one */
+  peak: { n: ['mountain', '山峰'], k: 'pict', sh: 2, thin: () => 9.8, d: (w, c) => P('M33.500 34L61.500 90H5.500Z', c(0)) + P('M55.500 12L94.500 90H72.500L44.500 34Z', c(1)) },
+  /* a swift from below: a crescent for the wings, a body with a forked tail */
+  bird: { n: ['bird', '飞鸟'], k: 'pict', sh: 1, thin: () => 12, d: (w, c) => P('M2 64A50.500 50.500 0 0 1 98 64A82 82 0 0 0 2 64Z', c(0)) + P('M50 10C60 26 61 46 56 64L65 92L50 80L35 92L44 64C39 46 40 26 50 10Z', c(0)) },
+  fish: { n: ['fish', '鱼'], k: 'pict', sh: 2, thin: () => 10, d: (w, c, bg) => P('M4 50A46 46 0 0 1 72 43L94 24V76L72 57A46 46 0 0 1 4 50Z', c(0)) + O(26, 45, 5.5, bg) },
+  flame: { n: ['flame', '火焰'], k: 'pict', sh: 2, thin: () => 9, d: (w, c, bg) => P('M54 4C58 26 84 38 84 63A33 33 0 0 1 18 63C18 48 27 41 31 28C38 33 42 38 44 44C54 34 54 18 54 4Z', c(0)) + P('M51 54C56 62 63 67 63 75A12 12 0 0 1 39 75C39 67 46 62 51 54Z', bg) },
+  /* four circles on the sides of a square */
+  spark: { n: ['flower', '花朵'], k: 'pict', sh: 2, thin: () => 12, d: (w, c, bg) => P('M50 50V28A22.500 22.500 0 1 1 72 50A22.500 22.500 0 1 1 50 72A22.500 22.500 0 1 1 28 50A22.500 22.500 0 1 1 50 28Z', c(0)) + O(50, 50, 10, bg) },
+  arrow: { n: ['arrow', '箭头'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c) => S('M18 82L78 22', c(0), w, 'butt') + S(`M30 ${f1(16 + w / 2)}H${f1(84 - w / 2)}V70`, c(1), w, 'butt') },
+  house: { n: ['house', '房子'], k: 'pict', sh: 2, thin: () => 16, d: (w, c, bg) => P('M50 6L92 42V92H8V42Z', c(0)) + P('M39 92V67A11 11 0 0 1 61 67V92Z', bg) },
+  cup: { n: ['cup', '杯子'], k: 'pict', sh: 3, line: 1, thin: w => w, d: (w, c) => P('M12 18H70V46A29 29 0 0 1 12 46Z', c(0)) + S('M66 26h10a13 13 0 0 1 0 26h-12', c(1), w, 'butt') + P(`M8 ${f1(90 - w)}H74V90H8Z`, c(2)) },
+  book: { n: ['book', '书'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c) => P(`M${f1(50 - w / 2)} 30L6 14V72L${f1(50 - w / 2)} 88Z`, c(0)) + P(`M${f1(50 + w / 2)} 30L94 14V72L${f1(50 + w / 2)} 88Z`, c(1)) },
   /* a cycle wheel: rim, hub and three full diameters, so six spokes and none of them pointing straight up */
-  wheel: { n: ['wheel', '车轮'], k: 'pict', sh: 5, line: 1, thin: w => w, d: (w, c) => R(50, 50, 36, c(0), w) + O(50, 50, 9, c(1)) + [0, 60, 120].map((a, i) => { const [x1, y1] = pol(50, 50, 36, a), [x2, y2] = pol(50, 50, 36, a + 180); return S(`M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`, c(i + 2), w, 'butt'); }).join('') },
-  eye: { n: ['eye', '眼睛'], k: 'pict', sh: 5, line: 1, thin: w => w, d: (w, c) => S('M8 58Q50 22 92 58Q50 94 8 58Z', c(0), w) + O(50, 58, 12, c(1)) + S('M50 27V12', c(2), w) + S('M27 36L20 23', c(3), w) + S('M73 36L80 23', c(4), w) },
-  heart: { n: ['heart', '心'], k: 'pict', sh: 1, thin: () => 30, d: (w, c) => P('M50 90C6 60 10 18 34 18C44 18 50 26 50 32C50 26 56 18 66 18C90 18 94 60 50 90Z', c(0)) },
-  tree: { n: ['tree', '树'], k: 'pict', sh: 2, thin: () => 12, d: (w, c) => O(50, 38, 31, c(0)) + P('M44 64H56V94H44Z', c(1)) },
+  wheel: { n: ['wheel', '车轮'], k: 'pict', sh: 5, line: 1, thin: w => w, d: (w, c) => R(50, 50, 38, c(0), w) + O(50, 50, 10, c(1)) + [0, 60, 120].map((a, i) => { const [x1, y1] = pol(50, 50, 38, a), [x2, y2] = pol(50, 50, 38, a + 180); return S(`M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}`, c(i + 2), w, 'butt'); }).join('') },
+  /* two arcs of one circle, a ring of white, a pupil */
+  eye: { n: ['eye', '眼睛'], k: 'pict', sh: 3, thin: () => 9, d: (w, c, bg) => P('M3 50A56 56 0 0 1 97 50A56 56 0 0 1 3 50Z', c(0)) + O(50, 50, 20, bg) + O(50, 50, 11, c(1)) },
+  /* a square standing on its corner with half a circle on two of its sides */
+  heart: { n: ['heart', '心'], k: 'pict', sh: 1, thin: () => 30, d: (w, c) => P('M50 91L15.350 56.350A24.500 24.500 0 0 1 50 21.700A24.500 24.500 0 0 1 84.650 56.350Z', c(0)) },
+  tree: { n: ['tree', '树'], k: 'pict', sh: 1, thin: () => 14, d: (w, c) => P('M50 4L75 38H63L86 70H57V94H43V70H14L37 38H25Z', c(0)) },
   /* a moon in its phase: a full disc with the edge of the shadow cut through it. (A crescent alone, printed in red, is a protected emblem, so the game does not draw one.) */
-  moon: { n: ['moon', '月亮'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c, bg) => O(50, 50, 40, c(0)) + S('M62 10A47 47 0 0 0 62 90', bg, w, 'butt') },
-  crown: { n: ['crown', '王冠'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c, bg) => P('M8 80V30L30 52L50 18L70 52L92 30V80Z', c(0)) + S('M8 66H92', bg, w, 'butt') },
-  anchor: { n: ['anchor', '船锚'], k: 'pict', sh: 4, line: 1, thin: w => w, d: (w, c) => R(50, 18, 9, c(0), w) + S('M50 28V88', c(1), w) + S('M32 44H68', c(2), w) + S('M16 60Q20 88 50 88Q80 88 84 60', c(3), w) },
-  pin: { n: ['quartered disc', '四分圆'], k: 'abs', sh: 4, line: 1, thin: w => w, d: (w, c) => [0, 1, 2, 3].map(i => `<path transform="rotate(${45 + i * 90} 50 50)" d="M${f1(50 + w / 2)} ${f1(50 - w / 2)}V12A${f1(38 - w / 2)} ${f1(38 - w / 2)} 0 0 1 88 ${f1(50 - w / 2)}Z" fill="${c(i)}"/>`).join('') },
-  steps: { n: ['three rising bars', '三级台阶'], k: 'abs', sh: 3, line: 1, thin: w => Math.min(w, 26 - w), d: (w, c) => [0, 1, 2].map(i => P(`M${f1(11 + i * 26 + w / 2)} 88V${64 - i * 24}h${f1(26 - w)}V88Z`, c(i))).join('') },
-  link: { n: ['two chain links', '链环'], k: 'abs', sh: 2, line: 1, thin: w => w, d: (w, c) => [[36, 36], [64, 64]].map(([x, y], i) => `<rect x="-27" y="-14" width="54" height="28" rx="14" transform="translate(${x} ${y}) rotate(45)" fill="none" stroke="${c(i)}" stroke-width="${f1(w)}"/>`).join('') },
-  orbit: { n: ['orbit', '轨道形'], k: 'abs', sh: 2, line: 1, thin: w => w, d: (w, c) => O(50, 50, 15, c(0)) + `<ellipse cx="50" cy="50" rx="42" ry="17" transform="rotate(-28 50 50)" fill="none" stroke="${c(1)}" stroke-width="${f1(w)}"/>` },
-  split: { n: ['split disc', '对开圆'], k: 'abs', sh: 2, line: 1, thin: w => w, d: (w, c, bg) => O(50, 50, 40, c(0)) + S('M14 86L86 14', bg, w, 'butt') },
-  tiles: { n: ['four blocks', '四块'], k: 'abs', sh: 4, line: 1, thin: w => w, d: (w, c) => { const b = (76 - 2 * w) / 3, h1 = 76 - w - b, y2 = 12 + h1 + w; return P(`M12 12h76v${f1(h1)}h-76Z`, c(0)) + P(`M12 ${f1(y2)}h${f1(b)}v${f1(b)}h${f1(-b)}Z`, c(1)) + O(12 + b + w + b / 2, y2 + b / 2, b / 2, c(2)) + P(`M${f1(88 - b)} ${f1(y2)}h${f1(b)}v${f1(b)}h${f1(-b)}Z`, c(3)); } },
+  moon: { n: ['moon', '月亮'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c, bg) => O(50, 50, 43, c(0)) + S('M66 2A54 54 0 0 0 66 98', bg, w, 'butt') },
+  crown: { n: ['crown', '王冠'], k: 'pict', sh: 2, line: 1, thin: w => w, d: (w, c, bg) => P('M7 24L30 44L50 12L70 44L93 24V86H7Z', c(0)) + S('M7 66H93', bg, w, 'butt') },
+  anchor: { n: ['anchor', '船锚'], k: 'pict', sh: 4, line: 1, thin: w => w, d: (w, c) => R(50, 17, 10, c(0), w) + S('M50 27V92', c(1), w, 'butt') + S('M30 43H70', c(2), w, 'butt') + S('M14 54A36 36 0 0 0 86 54', c(3), w, 'butt') },
+  pin: { n: ['quartered disc', '四分圆'], k: 'abs', sh: 4, line: 1, thin: w => w, d: (w, c) => [0, 1, 2, 3].map(i => `<path transform="rotate(${45 + i * 90} 50 50)" d="M${f1(50 + w / 2)} ${f1(50 - w / 2)}V7A${f1(43 - w / 2)} ${f1(43 - w / 2)} 0 0 1 93 ${f1(50 - w / 2)}Z" fill="${c(i)}"/>`).join('') },
+  steps: { n: ['three rising bars', '三级台阶'], k: 'abs', sh: 3, line: 1, thin: w => Math.min(w, 30 - w), d: (w, c) => [0, 1, 2].map(i => { const x = 5 + i * 30 + w / 2, b = 30 - w, y = 62 - i * 27 + b; return P(`M${f1(x)} 92V${f1(y)}A${f1(b)} ${f1(b)} 0 0 1 ${f1(x + b)} ${f1(y - b)}V92Z`, c(i)); }).join('') },
+  link: { n: ['two chain links', '链环'], k: 'abs', sh: 2, line: 1, thin: w => w, d: (w, c) => [[36, 36], [64, 64]].map(([x, y], i) => `<rect x="-30" y="-15" width="60" height="30" rx="15" transform="translate(${x} ${y}) rotate(45)" fill="none" stroke="${c(i)}" stroke-width="${f1(w)}"/>`).join('') },
+  /* a ring, and a small body that sits on it in a bite of its own */
+  orbit: { n: ['orbit', '轨道形'], k: 'abs', sh: 2, line: 1, thin: w => Math.min(w, 7), d: (w, c, bg) => R(48, 52, 36, c(0), w) + O(73.5, 26.500, 21, bg) + O(73.5, 26.500, 14, c(1)) },
+  /* a disc cut on its diagonal, the halves slid along the cut */
+  split: { n: ['split disc', '对开圆'], k: 'abs', sh: 2, line: 1, thin: w => w, d: (w, c) => `<g transform="rotate(-45 50 50)">${P(`M${50 - 38 - 7} ${f1(50 - w / 2)}A38 38 0 0 1 ${50 + 38 - 7} ${f1(50 - w / 2)}Z`, c(0))}${P(`M${50 - 38 + 7} ${f1(50 + w / 2)}A38 38 0 0 0 ${50 + 38 + 7} ${f1(50 + w / 2)}Z`, c(1))}</g>` },
+  tiles: { n: ['four blocks', '四块'], k: 'abs', sh: 4, line: 1, thin: w => w, d: (w, c) => { const b = (84 - 2 * w) / 3, h1 = 84 - w - b, y2 = 8 + h1 + w; return P(`M8 8h84v${f1(h1)}h-84Z`, c(0)) + P(`M8 ${f1(y2)}h${f1(b)}v${f1(b)}h${f1(-b)}Z`, c(1)) + O(8 + b + w + b / 2, y2 + b / 2, b / 2, c(2)) + P(`M${f1(92 - b)} ${f1(y2)}h${f1(b)}v${f1(b)}h${f1(-b)}Z`, c(3)); } },
   fan: { n: ['three arcs', '三道弧'], k: 'abs', sh: 3, line: 1, thin: w => Math.min(w, 16 - w), d: (w, c) => [12, 28, 44].map((r, i) => S(`M${50 - r} 76A${r} ${r} 0 0 1 ${50 + r} 76`, c(i), w, 'butt')).join('') },
-  chev: { n: ['three chevrons', '三折线'], k: 'abs', sh: 3, line: 1, thin: w => Math.min(w, 19.7 - w), d: (w, c) => [0, 1, 2].map(i => S(`M${12 + 26 * i} 22L${36 + 26 * i} 50L${12 + 26 * i} 78`, c(i), w)).join('') },
-  bear: { n: ['bear', '小熊'], k: 'masc', sh: 7, thin: () => 7, d: (w, c, bg) => O(24, 26, 13, c(0)) + O(76, 26, 13, c(0)) + O(50, 54, 34, c(0)) + O(37, 48, 4.5, bg) + O(63, 48, 4.5, bg) + `<ellipse cx="50" cy="66" rx="13" ry="10" fill="${bg}"/>` + O(50, 62.5, 3.6, c(0)) },
-  owl: { n: ['owl', '猫头鹰'], k: 'masc', sh: 6, thin: () => 9, d: (w, c, bg) => `<ellipse cx="50" cy="56" rx="32" ry="38" fill="${c(0)}"/>` + P('M20 40L22 6L46 24Z', c(0)) + P('M80 40L78 6L54 24Z', c(0)) + O(37, 44, 12, bg) + O(63, 44, 12, bg) + O(37, 44, 4.5, c(0)) + O(63, 44, 4.5, c(0)) + P('M44 58H56L50 69Z', bg) },
-  fox: { n: ['fox', '狐狸'], k: 'masc', sh: 4, thin: () => 8, d: (w, c, bg) => P('M8 12L34 34H66L92 12L86 56L50 94L14 56Z', c(0)) + P('M28 50L42 54L32 60Z', bg) + P('M72 50L58 54L68 60Z', bg) + O(50, 82, 4, bg) }
+  chev: { n: ['three chevrons', '三折线'], k: 'abs', sh: 3, line: 1, thin: w => Math.min(w, 19.7 - w), d: (w, c) => { const k = w * 1.32; return [0, 1, 2].map(i => { const x = 8 + 26 * i; return P(`M${f1(x)} 16H${f1(x + k)}L${f1(x + k + 30)} 50L${f1(x + k)} 84H${f1(x)}L${f1(x + 30)} 50Z`, c(i)); }).map(g => `<g transform="translate(${f1((26 - k) / 2 - 7)} 0)">${g}</g>`).join(''); } },
+  bear: { n: ['bear', '小熊'], k: 'masc', sh: 7, thin: () => 7, d: (w, c, bg) => O(23, 27, 14, c(0)) + O(77, 27, 14, c(0)) + `<ellipse cx="50" cy="55" rx="40" ry="37" fill="${c(0)}"/>` + O(34, 48, 4.6, bg) + O(66, 48, 4.6, bg) + `<ellipse cx="50" cy="69" rx="17" ry="13" fill="${bg}"/>` + P('M42 62.500A8 6 0 0 1 58 62.500C58 67 53.500 70.500 50 72C46.500 70.500 42 67 42 62.500Z', c(0)) },
+  owl: { n: ['owl', '猫头鹰'], k: 'masc', sh: 6, thin: () => 8, d: (w, c, bg) => P('M14 5C24 15 37 17 50 17C63 17 76 15 86 5V59A36 36 0 0 1 14 59Z', c(0)) + O(33, 43, 14.5, bg) + O(67, 43, 14.5, bg) + O(35, 43, 6, c(0)) + O(65, 43, 6, c(0)) + P('M50 54L58 66L50 78L42 66Z', bg) },
+  fox: { n: ['fox', '狐狸'], k: 'masc', sh: 5, thin: () => 8, d: (w, c, bg) => P('M6 8L36 28H64L94 8L89 48L61 62L50 94L39 62L11 48Z', c(0)) + O(33, 43, 5, bg) + O(67, 43, 5, bg) + P('M10 57L32.500 68.500L42 95Z', c(0)) + P('M90 57L67.500 68.500L58 95Z', c(0)) }
 };
 MK.GLYPHS = Object.keys(MK.G);
 
 /* ---------- containers ---------- */
 MK.BOXD = { circle: 'M50 2A48 48 0 1 0 50 98A48 48 0 1 0 50 2Z', square: 'M4 4H96V96H4Z', round: 'M26 4H74A22 22 0 0 1 96 26V74A22 22 0 0 1 74 96H26A22 22 0 0 1 4 74V26A22 22 0 0 1 26 4Z',
-  shield: 'M50 3L92 14V52C92 76 72 90 50 97C28 90 8 76 8 52V14Z', hex: 'M50 2L92 26V74L50 98L8 74V26Z' };
+  shield: 'M8 6H92V50C92 74 74 89 50 97C26 89 8 74 8 50Z', hex: 'M50 2L92 26V74L50 98L8 74V26Z' };
 MK.BOXN = { none: ['no container', '无外框'], circle: ['circle', '圆形'], square: ['square', '方形'], round: ['rounded square', '圆角方形'], shield: ['shield', '盾形'], hex: ['hexagon', '六边形'] };
 
-/* ---------- lettering: system typefaces by family, so nothing is downloaded ---------- */
+/* ---------- lettering: the typefaces packed with the game (see draw.js), so every width is measured, never guessed ----------
+   thin: the thinnest stroke as a share of the main one */
+const ff = k => D.T.face(k).replace(/"/g, "'");
 MK.FONT = {
-  geo: { f: "Futura, 'Century Gothic', 'Avenir Next', 'Trebuchet MS', sans-serif", cw: .58, thin: 1, n: ['geometric sans', '几何无衬线'] },
-  grot: { f: "'Helvetica Neue', Helvetica, Arial, 'PingFang SC', sans-serif", cw: .56, thin: .85, n: ['plain sans', '朴素无衬线'] },
-  serif: { f: "Didot, 'Bodoni 72', 'Bodoni MT', Georgia, 'Times New Roman', 'Songti SC', serif", cw: .52, thin: .22, n: ['high contrast serif', '高反差衬线'] },
-  slab: { f: "Rockwell, 'Rockwell Nova', 'Roboto Slab', 'American Typewriter', Georgia, serif", cw: .6, thin: .7, n: ['slab serif', '粗衬线'] },
-  script: { f: "'Snell Roundhand', 'Savoye LET', 'Brush Script MT', 'Segoe Script', 'Kaiti SC', cursive", cw: .44, thin: .2, n: ['script', '手写体'] },
-  round: { f: "ui-rounded, 'SF Pro Rounded', 'Arial Rounded MT Bold', 'Varela Round', Nunito, 'Yuanti SC', sans-serif", cw: .6, thin: 1, n: ['rounded sans', '圆体'] },
-  mono: { f: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", cw: .61, thin: .9, n: ['monospace', '等宽体'] },
-  cond: { f: "'Avenir Next Condensed', 'DIN Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif", cw: .42, thin: .85, n: ['condensed sans', '窄体无衬线'] }
+  geo: { k: 'geo', thin: .95, n: ['geometric sans', '几何无衬线'] }, grot: { k: 'grot', thin: .85, n: ['plain sans', '朴素无衬线'] },
+  serif: { k: 'didone', thin: .22, n: ['high contrast serif', '高反差衬线'] }, slab: { k: 'slab', thin: .7, n: ['slab serif', '粗衬线'] },
+  script: { k: 'script', thin: .2, n: ['script', '手写体'] }, round: { k: 'round', thin: 1, n: ['rounded sans', '圆体'] },
+  mono: { k: 'mono', thin: .9, n: ['monospace', '等宽体'] }, cond: { k: 'cond', thin: .85, n: ['condensed sans', '窄体无衬线'] }
 };
+for (const F of Object.values(MK.FONT)) F.f = ff(F.k);
+/* how wide its capitals are, on average, as a part of their height: measured */
+for (const F of Object.values(MK.FONT)) F.cw = Math.round([...'HOENRSAT'].reduce((a, c) => a + D.tw(c, { size: 100, face: F.k, w: 700, track: 0 }), 0) / 8 / D.M(F.k).cap) / 100;
 /* the main stroke of a letter as a share of its cap height, by weight */
 MK.stroke = wt => (wt <= 300 ? 6 : wt <= 400 ? 9 : wt <= 500 ? 11 : wt <= 600 ? 13 : wt <= 700 ? 15 : 18);
-const shown = s => (s.caps ? String(s.name).toUpperCase() : String(s.name));
-MK.wordW = (s, size) => { const F = MK.FONT[s.font || 'geo'], t = shown(s), n = t.length; return size * n * (F.cw * (s.caps ? 1.2 : 1) * ((s.wt || 600) >= 700 ? 1.06 : 1) + (s.tr || 0)); };
-MK.word = (s, x, y, size, c, anchor = 'start') => { const F = MK.FONT[s.font || 'geo'], w = MK.wordW(s, size);
-  return `<text x="${f1(x)}" y="${f1(y)}" font-family="${F.f}" font-weight="${s.wt || 600}" font-size="${f1(size)}" textLength="${f1(w)}" lengthAdjust="spacing" text-anchor="${anchor}" fill="${c}"${s.font === 'script' || s.ital ? ' font-style="italic"' : ''}>${esc(shown(s))}</text>`; };
+const shown = s => (s.caps ? String(s.name).toUpperCase() : String(s.name)), trk = s => (s.tr != null ? s.tr : s.caps ? .06 : -.015), wtOf = s => (['script', 'cond'].includes(s.font) ? 400 : s.wt || 600);
+const tw = (t, k, w, size, tr) => D.tw(t, { face: k, w, size, track: tr });
+MK.wordW = (s, size) => tw(shown(s), MK.FONT[s.font || 'geo'].k, wtOf(s), size, trk(s));
+MK.word = (s, x, y, size, c, anchor = 'start') => D.t(x, y, shown(s), { size: f1(size), face: MK.FONT[s.font || 'geo'].k, w: wtOf(s), fill: c, a: anchor, track: trk(s) });
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
 /* ---------- extras: the things people add to a mark, and what each one costs ----------
@@ -94,7 +111,8 @@ const has = (s, k) => (s.ex || []).includes(k);
 const outer = s => (s.ex || []).some(k => MK.EX[k].out);
 const isSym = s => s.k !== 'word';
 const glyph = s => MK.G[s.g];
-const letterSize = n => (n <= 1 ? 80 : n === 2 ? 56 : 40);
+/* initials fill the box: at most 74 high, at most 92 wide (52 and 62 inside a container) */
+const letterSize2 = (t, F, wt, boxed) => Math.min((boxed ? 52 : 74) / .71, (boxed ? 62 : 92) * 100 / tw(t, F.k, wt, 100, -.02));
 MK.tint = c => C.mix(c, '#FFFFFF', .45);
 let uid = 0;
 
@@ -109,16 +127,17 @@ MK.sym = (s, o = {}) => { const bg = o.bg || '#FFFFFF', M = o.mono, ink = c => M
     if (has(s, 'shade') && solid) core += `<path d="M50 6A44 44 0 0 0 8 40Q30 22 60 20Q54 10 50 6Z" fill="${ink(MK.tint(c))}"/>`; }
   const gc = solid ? (s.knock === 0 ? ink(s.c2 || '#F2B632') : bg) : ink(c), gbg = solid ? ink(c) : bg, pc = i => (!solid && s.pc && s.pc[i] && !M ? s.pc[i] : gc);
   let inner = '';
-  if (s.k === 'emb') { const G = glyph(s), tc = solid ? bg : ink(c), nm = esc(shown(s)), F = MK.FONT[s.font || 'geo'];
-    inner = `<g transform="translate(31 ${s.box === 'circle' ? 22 : 16}) scale(.38)">${G.d(s.w || 10, () => tc, gbg)}</g>`;
-    if (s.box === 'circle') { const id = 'mka' + (++uid); inner += `<path id="${id}" d="M19 54A31 31 0 0 0 81 54" fill="none"/><text font-family="${F.f}" font-weight="700" font-size="11" fill="${tc}" letter-spacing="1.2"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${nm}</textPath></text>`; }
-    else inner += `<text x="50" y="72" font-family="${F.f}" font-weight="700" font-size="11" fill="${tc}" text-anchor="middle" letter-spacing="1" textLength="${f1(Math.min(62, nm.length * 8.4))}" lengthAdjust="spacingAndGlyphs">${nm}</text>`;
-  } else if (s.k === 'letter') { const n = String(s.ini).length, size = letterSize(n) * (boxed ? INBOX * 1.25 : 1), F = MK.FONT[s.font || 'geo'], tw = size * n * (F.cw * 1.24);
-    inner = `<text x="50" y="${f1(50 + size * .355)}" font-family="${F.f}" font-weight="${s.wt || 700}" font-size="${f1(size)}" text-anchor="middle" fill="${gc}" textLength="${f1(tw)}" lengthAdjust="spacingAndGlyphs"${s.font === 'script' ? ' font-style="italic"' : ''}>${esc(String(s.ini).toUpperCase())}</text>`;
+  if (s.k === 'emb') { const G = glyph(s), tc = solid ? bg : ink(c), nm = esc(shown(s));
+    inner = `<g transform="translate(${s.box === 'circle' ? 30 : 29} ${s.box === 'circle' ? 20 : 15}) scale(${s.box === 'circle' ? .4 : .42})">${G.d(s.w || 10, () => tc, gbg)}</g>`;
+    const fz = 11.5, W0 = tw(nm, 'grot', 700, fz, .1);
+    if (s.box === 'circle') { const id = 'mka' + (++uid), rr = 33.5, k = Math.min(1, 92 / W0); inner += `<path id="${id}" d="M${50 - rr} 50A${rr} ${rr} 0 0 0 ${50 + rr} 50" fill="none"/><text font-family="${ff('grot')}" font-weight="700" font-size="${f1(fz * k)}" fill="${tc}" letter-spacing=".1em"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${nm}</textPath></text>`; }
+    else inner += D.t(50, 72, shown(s), { size: f1(fz * Math.min(1, 68 / W0)), face: 'grot', w: 700, fill: tc, a: 'middle', track: .1 });
+  } else if (s.k === 'letter') { const t = String(s.ini).toUpperCase(), F = MK.FONT[s.font || 'geo'], wt = wtOf({ ...s, wt: s.wt || 700 }), size = letterSize2(t, F, wt, boxed);
+    inner = D.t(50, f1(50 + size * .355), t, { size: f1(size), face: F.k, w: wt, fill: gc, a: 'middle', track: -.02 });
   } else if (glyph(s)) { const G = glyph(s), g = G.d(s.w || 8, pc, gbg); inner = boxed ? `<g transform="translate(${50 - 50 * INBOX} ${50 - 50 * INBOX + (s.box === 'shield' ? -3 : 0)}) scale(${INBOX})">${g}</g>` : g; }
   core += inner;
-  if (has(s, 'banner')) core += `<path d="M2 66H98L92 75L98 84H2L8 75Z" fill="${ink(s.c3 || '#C2261E')}"/><text x="50" y="78.500" font-family="${MK.FONT.grot.f}" font-size="7" font-weight="700" text-anchor="middle" fill="${M ? ink(c) : '#FFFFFF'}" letter-spacing=".6">${esc(s.tagS || 'SINCE 1998')}</text>`;
-  if (has(s, 'est')) post += `<text x="50" y="98" font-family="${MK.FONT.grot.f}" font-size="6.500" font-weight="600" text-anchor="middle" fill="${ink(c)}" letter-spacing=".8">${esc(s.tagS || 'EST. 2019')}</text>`;
+  if (has(s, 'banner')) core += `<path d="M2 66H98L92 75L98 84H2L8 75Z" fill="${ink(s.c3 || '#C2261E')}"/><text data-print="1" x="50" y="78.500" font-family="${ff('grot')}" font-size="7" font-weight="700" text-anchor="middle" fill="${M ? ink(c) : '#FFFFFF'}" letter-spacing=".6">${esc(s.tagS || 'SINCE 1998')}</text>`;
+  if (has(s, 'est')) post += `<text x="50" y="98" font-family="${ff('grot')}" font-size="6.500" font-weight="600" text-anchor="middle" fill="${ink(c)}" letter-spacing=".8">${esc(s.tagS || 'EST. 2019')}</text>`;
   if (has(s, 'ring')) pre += R(50, 50, 48.5, ink(s.c3 || c), 1.5);
   if (has(s, 'halo')) pre += R(50, 50, 45.5, ink(s.c3 || c), 6.5);
   if (has(s, 'rays')) pre += Array.from({ length: 12 }, (_, i) => { const [x1, y1] = pol(50, 50, 41, i * 30), [x2, y2] = pol(50, 50, 48.5, i * 30); return `<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}" stroke="${ink(s.c3 || c)}" stroke-width="1.2"/>`; }).join('');
@@ -139,7 +158,7 @@ MK.body = (s, o = {}) => { const lay = MK.lay(s, o.lay), [W, H] = MK.size(s, lay
   if (lay === 'icon') b = MK.sym(s, o);
   else if (lay === 'word') b = MK.word(s, W / 2, 76, 72, M || s.c || INK, 'middle');
   else if (lay === 'v') b = `<g transform="translate(${f1((W - 100) / 2)} 0)">${MK.sym(s, o)}</g>` + MK.word(s, W / 2, 138, 30, cw, 'middle');
-  else if (lay === 'full') b = MK.sym(s, o) + MK.word(s, 122, 56, 40, cw) + (s.tag ? `<text x="122" y="80" font-family="${MK.FONT.grot.f}" font-size="13" fill="${cw}" letter-spacing=".4">${esc(s.tag)}</text>` : '');
+  else if (lay === 'full') b = MK.sym(s, o) + MK.word(s, 122, 56, 40, cw) + (s.tag ? `<text x="122" y="80" font-family="${ff('grot')}" font-size="13" fill="${cw}" letter-spacing=".4">${esc(s.tag)}</text>` : '');
   else b = MK.sym(s, o) + MK.word(s, 122, 66, 46, cw);
   return { b, W, H, lay }; };
 /* o.h or o.w: size in px · o.cls · o.x, o.y: place it inside another drawing (then no xmlns) */
@@ -153,8 +172,8 @@ MK.facts = s => { const boxed = s.box && s.box !== 'none', solid = boxed && s.so
   if (s.k === 'word') { const F = MK.FONT[s.font || 'geo']; shapes = 1; see(MK.stroke(s.wt || 600) * F.thin, 'letter'); cols.add(s.c || INK); return { shapes, thin: f1(thin), px: f1(thin * C.STD.px / 100), cols: cols.size, merge, what, colList: [...cols] }; }
   if (boxed) { shapes++; cols.add(s.c || INK); if (!solid) see((s.bw || 7) * sc, 'box'); }
   const gsc = sc * (boxed ? INBOX : 1);
-  if (s.k === 'emb') { const G = glyph(s); shapes += G.sh + 1; see(G.thin(s.w || 10) * .38 * sc, 'glyph'); see(MK.stroke(700) * 11 * .72 / 100 * sc, 'text'); if (!solid) cols.add(s.c || INK); }
-  else if (s.k === 'letter') { const n = String(s.ini).length, F = MK.FONT[s.font || 'geo'], cap = letterSize(n) * (boxed ? INBOX * 1.25 : 1) * .72; shapes += n; see(MK.stroke(s.wt || 700) * F.thin * cap / 100 * sc, 'letter'); if (!solid) cols.add(s.c || INK); else if (s.knock === 0) cols.add(s.c2 || '#F2B632'); }
+  if (s.k === 'emb') { const G = glyph(s); shapes += G.sh + 1; see(G.thin(s.w || 10) * .38 * sc, 'glyph'); see(MK.stroke(700) * 11.5 * .72 / 100 * sc, 'text'); if (!solid) cols.add(s.c || INK); }
+  else if (s.k === 'letter') { const n = String(s.ini).length, F = MK.FONT[s.font || 'geo'], cap = letterSize2(String(s.ini).toUpperCase(), F, wtOf({ ...s, wt: s.wt || 700 }), boxed) * .71; shapes += n; see(MK.stroke(s.wt || 700) * F.thin * cap / 100 * sc, 'letter'); if (!solid) cols.add(s.c || INK); else if (s.knock === 0) cols.add(s.c2 || '#F2B632'); }
   else if (glyph(s)) { const G = glyph(s); shapes += G.sh; see(G.thin(s.w || 8) * gsc, 'glyph');
     if (solid) { if (s.knock === 0) cols.add(s.c2 || '#F2B632'); } else { cols.add(s.c || INK); if (s.pc) s.pc.slice(0, G.sh).forEach(x => x && cols.add(x)); } }
   if (solid && s.knock === 0 && s.k !== 'emb') merge++;
@@ -175,7 +194,7 @@ MK.KINDS = ['word', 'letter', 'pict', 'abs', 'masc', 'emb', 'combo'];
 MK.kindOf = s => s.k;
 
 /* ---------- invented brands ---------- */
-MK.NAMES = ['Kilnhouse', 'Pedalo', 'Morrowleaf', 'Tidewell', 'Halden', 'Lumby', 'Quillo', 'Orbita', 'Fennel', 'Sablewood', 'Brackwater', 'Tamsin', 'Juniper Lane', 'Voltana', 'Nimbu', 'Ostrel', 'Wrenfield', 'Calloway', 'Mossa', 'Pippin', 'Arlow', 'Zephra', 'Oakmere', 'Larkspur', 'Dovetail', 'Hearthly', 'Northwick', 'Marlo', 'Sundry', 'Tessel', 'Yarrow', 'Bellweather'];
+MK.NAMES = ['Quillo', 'Fennel', 'Sablewood', 'Brackwater', 'Tamsin', 'Juniper Lane', 'Voltana', 'Nimbu', 'Ostrel', 'Calloway', 'Mossa', 'Pippin', 'Arlow', 'Zephra', 'Oakmere', 'Larkspur', 'Hearthly', 'Marlo', 'Sundry', 'Tessel', 'Yarrow', 'Bellweather'];
 MK.SECTORS = [['bakery', '面包店'], ['bike courier', '自行车快递'], ['tea house', '茶馆'], ['swim school', '游泳学校'], ['savings bank', '储蓄银行'], ['children’s museum', '儿童博物馆'], ['stationery shop', '文具店'], ['space camp', '太空营'], ['greengrocer', '蔬果店'], ['furniture maker', '家具作坊'], ['ferry line', '渡轮公司'], ['flower shop', '花店'], ['bookshop', '书店'], ['solar installer', '太阳能安装商'], ['juice bar', '果汁店'], ['coffee roaster', '咖啡烘焙店']];
 /* colour pairs that read well: main colour, second colour */
 MK.PAL = [['#0B6E4F', '#F2B632'], ['#1F3A93', '#F26B38'], ['#B3261E', '#F4D35E'], ['#5B2A86', '#F2A3B3'], ['#0F6E8C', '#F5C04A'], ['#C2410C', '#1F2A44'], ['#14532D', '#EFE6D5'], ['#9D174D', '#FDE68A'], ['#1E293B', '#38BDF8'], ['#7C2D12', '#FBBF24'], ['#0E7490', '#FCA5A5'], ['#3F6212', '#FDE047'], ['#16181D', '#E6007E'], ['#1D4ED8', '#FDE68A']];
@@ -199,7 +218,7 @@ MK.FLAWS = { thin: 'small', busy: 'simple', rainbow: 'cols', blob: 'mono' };
 MK.flawed = (r, flaw, opt = {}) => { for (let n = 0; n < 200; n++) { const pal = opt.pal || C.pick(r, MK.PAL); let s;
     if (flaw === 'thin') { const g = C.pick(r, LINES.filter(x => MK.G[x].k !== 'masc')), box = C.pick(r, ['none', 'circle', 'round']); s = { k: MK.G[g].k, g, box, w: box === 'none' ? C.pick(r, [2, 3]) : C.pick(r, [3, 4, 5]), c: pal[0] }; }
     else if (flaw === 'busy') { const g = C.pick(r, MK.GLYPHS.filter(x => MK.G[x].k === 'pict' && MK.G[x].thin(12) >= 10)); s = { k: 'pict', g, box: 'none', w: 12, c: pal[0], ex: ['beads'] }; }
-    else if (flaw === 'rainbow') { const g = C.pick(r, ['wave', 'cup', 'anchor', 'pin', 'tiles', 'wheel']); s = { k: MK.G[g].k, g, box: 'none', w: 10, c: pal[0], pc: C.sample(r, ['#B3261E', '#F2B632', '#1F3A93', '#0B6E4F', '#E6007E', '#F26B38'], 5) }; }
+    else if (flaw === 'rainbow') { const g = C.pick(r, ['wheel', 'anchor', 'pin']); s = { k: MK.G[g].k, g, box: 'none', w: 10, c: pal[0], pc: C.sample(r, ['#B3261E', '#F2B632', '#1F3A93', '#0B6E4F', '#E6007E', '#F26B38'], 5) }; }
     else { const g = C.pick(r, MK.GLYPHS.filter(x => MK.G[x].k !== 'masc')), box = C.pick(r, ['circle', 'round', 'square', 'hex']); s = { k: MK.G[g].k, g, box, w: 12, knock: 0, c: pal[0], c2: pal[1] }; }
     const f = MK.fails(s); if (f.length === 1 && f[0] === MK.FLAWS[flaw]) return s; }
   throw new Error('no flawed mark for ' + flaw); };

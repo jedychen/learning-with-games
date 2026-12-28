@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const C = root.MYM || require('./core.js'), MK = root.MK || require('./marks.js'), K = root.KIT || require('./kit.js'), LZ = root.LESSONS || require('./lessons.js'), TK = root.TASKS || require('./tasks.js');
-if (!LZ.F) require('./lesson-form.js');
+if (!LZ.F) require('./parts.js');
 const F = LZ.F, T = C.STD, f1 = v => +(+v).toFixed(2), two = v => C.round(v, 2), pct = v => Math.round(v * 100), sg = v => (v < 0 ? '\u2212' + -v : '' + v);
 const g100 = (x, y, size, body) => `<svg x="${f1(x)}" y="${f1(y)}" width="${f1(size)}" height="${f1(size)}" viewBox="0 0 100 100" overflow="visible">${body}</svg>`;
 const inks = (r, n) => C.sample(r, MK.PAL, n).map(p => p[0]);
@@ -90,7 +90,7 @@ const con = F.contrast, FB = [
   { name: 'Brackwater', ans: 'grot', opts: ['grot', 'script', 'serif', 'round'], t: ['Brackwater is a city transport authority. Its name stands on every sign and timetable. It should be clear and neutral and add no mood of its own.', 'Brackwater 是一座城市的交通管理局。它的名字出现在每一块标牌和每一张时刻表上。名字要清楚、中性，自己不带任何情绪。'],
     why: ['Neutral and clear point to the plain sans: no serifs, almost no contrast, no decoration. It adds nothing of its own.', '简洁的无衬线体没有多余装饰，笔画粗细变化也小，适合让乘客快速读清站牌上的信息。'] },
   { name: 'Sablewood Stills', ans: 'cond', opts: ['cond', 'geo', 'slab', 'mono'], t: ['Sablewood Stills has 15 letters in its name. The whole name must fit in one line across a narrow bottle label, and the letters should still be as tall as possible.', 'Sablewood Stills 的名字有 15 个字母。整个名字要在窄窄的瓶标上排成一行，同时字还要尽量高。'],
-    why: [`A long name in a narrow space points to the condensed sans. Its letters are about ${MK.FONT.cond.cw} of their height wide, where the other three are ${MK.FONT.geo.cw} to ${MK.FONT.mono.cw}, so it stands tallest in the same width.`, `窄地方里的长名字指向窄体无衬线。它的字母宽度大约是高度的 ${MK.FONT.cond.cw}，另外三种是 ${MK.FONT.geo.cw} 到 ${MK.FONT.mono.cw}，所以同样的宽度里它的字最高。`] }
+    why: [`A long name in a narrow space points to the condensed sans. Its letters are about ${MK.FONT.cond.cw} of their height wide, where the other three are ${MK.FONT.mono.cw} to ${MK.FONT.slab.cw}, so it stands tallest in the same width.`, `窄地方里的长名字指向窄体无衬线。它的字母宽度大约是高度的 ${MK.FONT.cond.cw}，另外三种是 ${MK.FONT.mono.cw} 到 ${MK.FONT.slab.cw}，所以同样的宽度里它的字最高。`] }
 ];
 TK.FACE_BRIEFS = FB;
 TK.add('trait', { plate: 'letter/traits', n: ['Choose the typeface', '选对字体'],

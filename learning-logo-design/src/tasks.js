@@ -27,8 +27,10 @@ TK.pxf = (spec, n, label, o) => `<figure class="k-pxf">${K.px(spec, n, o)}<figca
 const two = v => C.round(v, 2);
 
 /* ================= sheet 01 · kinds ================= */
+/* chain links, an orbit and steps are half a picture: not fair where a picture is among the answers */
+TK.plainAbs = make => { let s = make(); for (let i = 0; i < 30 && ['link', 'orbit', 'steps'].includes(s.g); i++) s = make(); return s; };
 TK.add('kind', { plate: 'kinds/tell', n: ['Name the kind', '说出类型'],
-  make(r, i) { const k = KS[(i + C.int(r, 0, 6)) % 7], spec = MK.make(r, k), opts = C.shuffle(r, [k, ...C.sample(r, KS.filter(x => x !== k), 3)]);
+  make(r, i) { const k = KS[(i + C.int(r, 0, 6)) % 7], spec = TK.plainAbs(() => MK.make(r, k)), opts = C.shuffle(r, [k, ...C.sample(r, KS.filter(x => x !== k), 3)]);
     return { t: 'pick', kind: k, spec, ask: ['Which kind of mark is this?', '这是哪一种标志？'], fig: () => TK.card(spec, { W: 320, H: 150, max: 96 }),
       opts: opts.map(x => ({ cap: KIND[x].n, k: x })), ans: opts.indexOf(k), why: KIND[k].by }; } });
 const BRIEFS = [
@@ -104,12 +106,16 @@ TK.meters = spec => { const k = MK.check(spec); return [
 TK.repair = (base, ex, o = {}) => { const spec = s => ({ ...base, w: s.w, knock: s.cut ? 1 : 0, grad: s.grad ? 1 : 0, ex: ex.filter((k, i) => s['e' + i]) });
   const ctl = [{ id: 'w', k: 'r', min: 2, max: 14, step: 1, v: base.w, n: ['Stroke weight', '笔画粗细'] }, { id: 'cut', k: 't', n: ['Cut the symbol out', '把图形镂空'], v: 0 }, ...(base.grad ? [{ id: 'grad', k: 't', n: ['Gradient', '渐变'], v: 1 }] : []), ...ex.map((k, i) => ({ id: 'e' + i, k: 't', n: EXN[k], v: 1 }))];
   const sol = { w: 12, cut: 1, grad: 0 }; ex.forEach((k, i) => { sol['e' + i] = 0; });
+  /* some symbols close up when their strokes are too heavy: take the first weight that passes */
+  sol.w = [12, 11, 10, 9, 8, 13, 14, 7, 6].find(w => TK.meters(spec({ ...sol, w })).every(k => k.ok)) || 12;
   return { t: 'tune', ask: o.ask || ['Repair this mark until all four tests pass.', '把这个标志修到四关全过。'], text: o.text, ctl, sol, spec,
-    fig: (L, s) => { const sp = spec(s); return K.svg(320, 170, K.crop(18, 14, 142, 142) + K.m(sp, 24, 20, 130) + K.rect(184, 14, 60, 60, '#FFFFFF', { s: K.LINE, r: 3 }) + K.m(sp, 190, 20, 48, { mono: K.INK }) + K.cap(214, 88, L ? '单色' : 'one colour', { a: 'middle' }) + K.tab(sp, 176, 110, 132, '') + K.cap(242, 156, L ? '16 像素' : '16 px', { a: 'middle' })) + `<div class="k-pxs">${TK.pxf(sp, 16, L ? '16 像素，放大 6 倍' : '16 px, shown 6×')}</div>`; },
+    fig: (L, s) => K.bench(spec(s), L),
     checks: s => TK.meters(spec(s)), why: ['A repair removes things. Nothing was added: the strokes got heavier, the extras left, and the symbol was cut out of its shape.', '修理就是往外拿东西。什么都没加：笔画变粗了，附加的东西拿走了，图形从外形里挖了出来。'] }; };
+/* a symbol whose own gap is too small inside a badge can never pass, so it is never set as a repair */
+const FIXABLE = g => ['circle', 'round', 'hex'].every(box => TK.meters({ k: MK.G[g].k, g, w: 12, box, knock: 1, grad: 0, ex: [], c: '#1F3A93', c2: '#F2B632', c3: '#C2261E', c4: '#9AA0A6' }).every(k => k.ok));
 TK.add('fix', { plate: 'good/look', n: ['Repair the mark', '修好这个标志'],
   make(r, i) { if (i === 0) return TK.repair({ ...LZ.B.leafBad, k: 'pict', name: null }, ['rays', 'ring', 'banner', 'shadow'], { text: ['Morrowleaf’s owner made this at home. It fails all four tests.', 'Morrowleaf 的老板在家里做了这个标志。四关它一关都没过。'] });
-    const g = C.pick(r, LINES.filter(x => x !== 'wave' && x !== 'steps' && x !== 'chev')), pal = C.pick(r, MK.PAL), ex = C.sample(r, ['rays', 'ring', 'banner', 'beads', 'shadow'], C.int(r, 2, 3));
+    const g = C.pick(r, LINES.filter(x => x !== 'wave' && x !== 'steps' && x !== 'chev' && FIXABLE(x))), pal = C.pick(r, MK.PAL), ex = C.sample(r, ['rays', 'ring', 'banner', 'beads', 'shadow'], C.int(r, 2, 3));
     return TK.repair({ k: MK.G[g].k, g, w: C.pick(r, [2, 3, 4]), box: C.pick(r, ['circle', 'round', 'hex']), c: pal[0], c2: pal[1], c3: '#C2261E', c4: '#9AA0A6', grad: +(r() < .5) }, ex); } });
 TK.proof('good', { id: 'shrink', n: ['Shrink it, print it', '缩小它，单色印它'], tasks: ['shrink', 'mono'], q: 6 });
 TK.proof('good', { id: 'fault', n: ['Find the failed test', '找出没过的那一关'], tasks: ['fault'], q: 6 });

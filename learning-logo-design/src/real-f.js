@@ -1,5 +1,5 @@
 /* Make Your Mark: real marks, part f. See real.js.
-   Gap 1986 and 2010, the Tropicana carton before and after 2009, the two Tokyo 2020 emblems, the Bass red triangle.
+   Gap 1988 and 2010, the Tropicana carton before and after 2009, the two Tokyo 2020 emblems, the Bass red triangle.
    Everything here is built from the marks' known geometry and colours. Nothing is downloaded or traced. */
 (function (root) {
 'use strict';
@@ -15,7 +15,7 @@ const txt = (x, y, s, o = {}) => `<text x="${f2(x)}" y="${f2(y)}" font-family="$
 /* a bar with flat top and bottom from (x1, y1) down to (x2, y2), t thick across the stroke */
 const bar = (x1, y1, x2, y2, t) => { const k = t * Math.hypot(1, (x2 - x1) / (y2 - y1)) / 2; return [[x1 - k, y1], [x1 + k, y1], [x2 + k, y2], [x2 - k, y2]]; };
 
-/* ------------------------------------------------------------------ Gap, 1986
+/* ------------------------------------------------------------------ Gap, 1988
    A navy square (Pantone 655), the three capitals in white: tall, narrow, high contrast serif letters set wide apart.
    The letters are drawn as shapes: thick stems, hairline serifs and joins. */
 const GAP_BLUE = '#002554';
@@ -26,7 +26,7 @@ function gapLetters(c) {
   const P = `<path d="M2.1.5h4.2v33H2.1zM0 0h7v.85H0zM-.2 33.15h8.8V34h-8.8zM6 0h1.8c3.6 0 5 4 5 9.5s-1.4 9.5-5 9.5H6v-.85h1.2c1.1 0 1.4-4.2 1.4-8.65S8.3.85 7.2.85H6z"/>`;
   return `<g fill="${c}" transform="translate(50 50) scale(1.1) translate(-50 -50)"><g transform="translate(21 33)">${G}</g><g transform="translate(42.2 33)">${A}</g><g transform="translate(66.2 33)">${P}</g></g>`;
 }
-REAL.add('gap1986', { w: 1, n: ['Gap blue box logo', 'Gap 蓝盒标志'], by: ['Gap Inc., 1986', 'Gap 公司，1986 年'],
+REAL.add('gap1986', { w: 1, n: ['Gap blue box logo', 'Gap 蓝盒标志'], by: ['Gap Inc., 1988', 'Gap 公司，1988 年'],
   d: o => rect(0, 0, 100, 100, o.mono || GAP_BLUE) + gapLetters('#FFFFFF') });
 
 /* ------------------------------------------------------------------ Gap, October 2010 (withdrawn after a week)
@@ -50,6 +50,12 @@ REAL.add('gap2010', { w: 1.92, n: ['Gap logo of October 2010', 'Gap 2010 年 10 
 /* ------------------------------------------------------------------ the carton both Tropicana designs sit on
    A gable top carton seen from the front, 50 wide and 100 high: fin, roof panel, body. */
 const carton = (roof, body) => `<rect x="1" y="15" width="48" height="84.4" fill="#FFFFFF" stroke="#C5CAD1" stroke-width=".6"/>${body}<path d="M1 15 3 4.6H47L49 15Z" fill="#F1F2F4" stroke="#C5CAD1" stroke-width=".6" stroke-linejoin="round"/><rect x="3" y=".6" width="44" height="4" fill="#FAFAFB" stroke="#C5CAD1" stroke-width=".6"/>${roof}`;
+/* The carton as an object: the front is printed on the rendered carton of mock.js, which stands in the same light as every other mockup.
+   side: bands [y, height, colour] that run on round the corner. Without the renders (a check that loads this file alone) the flat drawing is used. */
+const stand = (name, front, side) => { const M = root.MOCK; if (!M || !M.A[name]) return front(); const k = 100 / 700, G = '#8A9097';
+  return M.on(name, -205 * k, -140 * k, 820 * k, { side: (W, H) => { const s = H / 84.4; return `<rect width="${W}" height="${f2(H)}" fill="#FFFFFF"/>` + side.map(([y, h, c]) => `<rect y="${f2((y - 15) * s)}" width="${W}" height="${f2(h * s)}" fill="${c}"/>`).join('')
+      + `<rect x="46" y="${f2(H * .16)}" width="148" height="${f2(H * .42)}" fill="none" stroke="${G}" stroke-width="2"/>` + Array.from({ length: 9 }, (_, i) => `<rect x="56" y="${f2(H * .2 + i * H * .04)}" width="${[128, 90, 118, 104, 128, 84, 112, 98, 128][i]}" height="${i ? 3.2 : 9}" fill="${G}"/>`).join(''); },
+    front: (W, H) => `<rect width="${W}" height="${f2(H)}" fill="#FFFFFF"/><g transform="scale(${f2(W / 48)}) translate(-1 -15)">${front(1)}</g>` }, { gloss: .25 }); };
 /* one word bent over an arch: every glyph keeps its own advance, dy lifts it along the arch and rotate turns it */
 function arch(x, y, s, o) { const n = s.length, rot = [], dy = []; let prev = 0;
   for (let i = 0; i < n; i++) { const u = (i + .5) / n * 2 - 1, yy = o.rise * u * u; rot.push(f2(o.turn * u)); dy.push(f2(yy - prev)); prev = yy; }
@@ -57,7 +63,7 @@ function arch(x, y, s, o) { const n = s.length, rot = [], dy = []; let prev = 0;
 
 /* ------------------------------------------------------------------ Tropicana Pure Premium, the carton before 2009
    The orange with a red and white straw pushed into it, the name arched above in dark green with a leaf over the i. An illustration: close in kind, not traced. */
-function tropOld() {
+function tropOld(part) {
   const G = '#00693C', O1 = '#F08A1C', O2 = '#F7A01E', O3 = '#FBB73C';
   /* the straw, drawn upright then turned: white tube, red stripes that slant like a twist */
   let straw = `<rect x="-1.5" y="-16" width="3" height="16" fill="#FFFFFF" stroke="#B9131B" stroke-width=".35"/>`;
@@ -76,13 +82,14 @@ function tropOld() {
     /* the flavour band and the claim */
     `<path d="M1.3 76.2C13 73.4 37 73.4 48.7 76.2V83C37 80.2 13 80.2 1.3 83Z" fill="${G}"/>` + txt(25, 80.3, 'ORIGINAL', { sz: 4.3, w: 700, c: '#FFFFFF', len: 21 }) +
     txt(25, 87.6, 'NO PULP', { sz: 3.3, w: 700, c: G, len: 13 }) + txt(25, 92.2, '100% PURE FLORIDA ORANGE JUICE', { sz: 2.2, w: 700, c: G, len: 37 }) + txt(25, 95.6, 'NOT FROM CONCENTRATE', { sz: 2, w: 400, c: G, len: 25 });
+  if (part) return body;
   return carton(`<ellipse cx="25" cy="10.4" rx="6.4" ry="3.3" fill="#1F7A3A"/><ellipse cx="25" cy="9.5" rx="6.4" ry="3.3" fill="#2E9B4C"/>`, body);
 }
-REAL.add('tropicana_old', { w: .5, n: ['Tropicana Pure Premium carton', '纯果乐 Pure Premium 纸盒'], by: ['in use until 2009', '沿用至 2009 年'], d: () => tropOld() });
+REAL.add('tropicana_old', { w: .557, n: ['Tropicana Pure Premium carton', '纯果乐 Pure Premium 纸盒'], by: ['in use until 2009', '沿用至 2009 年'], d: () => stand('carton', tropOld, [[76.2, 6.8, '#00693C'], [83, 3, '#FCD489'], [86, 14, '#F9B347']]) });
 
 /* ------------------------------------------------------------------ Tropicana Pure Premium, the carton of January 2009
    A tall glass of juice running off the edge, the name stood on its side in a thin green sans, the cap made as half an orange. */
-function tropNew() {
+function tropNew(part) {
   const G = '#0B8043', J = '#F9A11B', E = 48.7; /* E: the edge of the carton, where the glass is cut off */
   /* the glass: rim ellipse centred at 38, 57 (rx 17, ry 3.4), foot at y 96; everything right of the edge is cut by building the shapes up to E only */
   const cx = 38, ry = 3.4, rx = 17, yr = 57, xe = E - cx, ye = ry * Math.sqrt(1 - (xe / rx) * (xe / rx)), ys = yr + 6.5, se = 3.1 * Math.sqrt(1 - (xe / (rx - .9)) * (xe / (rx - .9))); /* where the rim and the juice meet the edge */
@@ -99,12 +106,13 @@ function tropNew() {
     txt(4.6, 29.4, '100%', { sz: 11, w: 300, c: G, a: 'start', len: 26 }) + txt(4.6, 39.2, 'orange', { sz: 11, w: 300, c: G, a: 'start', len: 28.5 }) +
     txt(4.8, 44.4, 'pure & natural', { sz: 3, w: 400, c: G, a: 'start', len: 17.5 }) +
     txt(4.8, 76, 'no pulp', { sz: 3.4, w: 500, c: '#E8780F', a: 'start', len: 11 }) + txt(4.8, 80, 'original', { sz: 2.6, w: 400, c: G, a: 'start', len: 8.6 });
+  if (part) return body;
   /* the cap: half an orange, with the pores of the peel */
   let cap = `<ellipse cx="25" cy="12" rx="7.6" ry="2.2" fill="#D9DCE0"/><path d="M17.8 11.6A7.2 7.2 0 0 1 32.2 11.6Z" fill="#F7941D"/><path d="M19.6 11.6A5.6 5.4 0 0 1 28.4 6.6A7.2 7.2 0 0 0 19.6 11.6Z" fill="#FBB040"/>`;
   for (const [x, y] of [[21.2, 9.6], [23.4, 7.6], [25.6, 9.2], [27.8, 7.9], [29.8, 10], [23.2, 10.4], [27.4, 10.6], [25.4, 6.4]]) cap += `<circle cx="${x}" cy="${y}" r=".32" fill="#D9770F"/>`;
   return carton(cap, body);
 }
-REAL.add('tropicana_new', { w: .5, n: ['Tropicana Pure Premium carton', '纯果乐 Pure Premium 纸盒'], by: ['Arnell Group, 2009', 'Arnell Group 公司，2009 年'], d: () => tropNew() });
+REAL.add('tropicana_new', { w: .557, n: ['Tropicana Pure Premium carton', '纯果乐 Pure Premium 纸盒'], by: ['Arnell Group, 2009', 'Arnell Group 公司，2009 年'], d: () => stand('carton2', tropNew, []) });
 
 /* ------------------------------------------------------------------ Tokyo 2020, the emblem of July 2015 (withdrawn that September)
    A square of nine equal cells with the circle that fits the whole square. The middle column is the black bar; the gold and the silver

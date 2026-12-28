@@ -1,0 +1,13 @@
+/* The lesson "Type over pictures" states contrast measured in its own mountain scene. This reads the lightest and darkest tone of
+   every field of that scene in headless Chrome and writes both maps into src/lesson-image-overimg.js, between the MAP marks.
+   Run it again whenever the drawing of the scene changes:   node scripts/measure-scene.js */
+const cp=require('child_process'),fs=require('fs'),path=require('path');const R=path.join(__dirname,'..')+'/',S=fs.mkdtempSync(path.join(require('os').tmpdir(),'good-eye-scene-'));
+globalThis.GD=require(R+'src/core.js');require(R+'src/kit.js');require(R+'src/lessons.js');require(R+'src/lesson-image-overimg.js');const G=globalThis.GD;
+const p=G.OVERIMG_SCENE();const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1850" viewBox="0 0 1600 1850">${p.body}</svg>`;
+const html=`<!doctype html><meta charset=utf-8><body><script>const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=1600;c.height=1850;const x=c.getContext('2d');x.drawImage(i,0,0,1600,1850);const d=x.getImageData(0,0,1600,1850).data;const L=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};const lo=[],hi=[];
+for(let r=0;r<74;r++)for(let q=0;q<64;q++){let a=9,b=0;for(let u=0;u<5;u++)for(let v=0;v<5;v++){let s=0;for(let y=0;y<5;y++)for(let z=0;z<5;z++){const k=((r*25+u*5+y)*1600+q*25+v*5+z)*4;s+=.2126*L(d[k])+.7152*L(d[k+1])+.0722*L(d[k+2]);}s/=25;a=Math.min(a,s);b=Math.max(b,s);}lo.push(a.toFixed(4));hi.push(b.toFixed(4));}
+document.body.textContent='@@'+JSON.stringify([lo,hi])+'@@';};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(${JSON.stringify(svg)});</script>`;
+fs.writeFileSync(S+'/oimap.html',html);const out=cp.execFileSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--user-data-dir='+S+'/prof-oimap','--headless=new','--disable-gpu','--virtual-time-budget=8000','--dump-dom','file://'+S+'/oimap.html'],{maxBuffer:1e8,stdio:['ignore','pipe','ignore'],timeout:60000}).toString();
+const [lo,hi]=JSON.parse(out.split('@@')[1]);const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';const enc=(v,up)=>{v=+v;const s=v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;return A[Math.max(0,Math.min(63,(up?Math.ceil:Math.floor)(s*63-(up?.3:-.3))))]};
+const rows=(m,up)=>Array.from({length:74},(_,r)=>m.slice(r*64,r*64+64).map(v=>enc(v,up)).join('')).join('');
+const f=R+'src/lesson-image-overimg.js';let s=fs.readFileSync(f,'utf8');const i=s.indexOf('/*MAP*/'),j=s.indexOf('/*END MAP*/');if(i<0||j<0)throw 'marks';s=s.slice(0,i)+"/*MAP*/\nconst HI = '"+rows(hi,1)+"';\nconst LO = '"+rows(lo,0)+"';\n"+s.slice(j);fs.writeFileSync(f,s);console.log('maps written',Math.min(...lo),Math.max(...hi));

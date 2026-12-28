@@ -3,7 +3,7 @@
 'use strict';
 root.STUDIO = c => {
 const { $, $$, L, t, go, SCREENS, lang, ic, save } = c, G = root.GD, V = root.VIEW, TX = root.TEXT, FX = root.FX;
-const SIZES = [9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 56, 64, 72, 80, 96], clone = o => JSON.parse(JSON.stringify(o)), r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const SIZES = [9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 27, 32, 36, 40, 44, 48, 54, 60, 72, 80, 90, 108], clone = o => JSON.parse(JSON.stringify(o)), r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 let S = null;
 /* ---------- the free studio: no client, no brief ---------- */
 const INK = '#141414', PAPER = '#F4F1EA', RED = '#D8271C', BLUE = '#1F4E9C', YEL = '#F2C12E';
@@ -36,7 +36,7 @@ function undo() { if (!S.hist.length) return; S.doc = JSON.parse(S.hist.pop()); 
 /* point at the first thing that still fails, and say how to fix it */
 function hint() { const k = rules().find(r => !S.R[r].ok); if (!k) { S.msg = t('hintNone'); return side(); } S.hinted = true; S.hide = false; S.byEye = false; S.hl = k; S.msg = `<b>${t('hintIs', L(TX.rule[k].n))}</b> ${L(TX.rule[k].fix)}`; FX.play('tick'); draw(); }
 
-function draw(light) { const st = $('#stage'); if (!st) return; const doc = S.cmp ? S.job.doc(lang(), 'bad') : S.doc; st.innerHTML = '<div class="one"></div>'; const pg = V.page(doc, lang(), V.fit({ clientWidth: st.clientWidth, clientHeight: st.clientHeight - 64 }, doc, 1, 20)); pg.classList.add('edit'); pg.classList.toggle('squint', S.vw.squint); pg.classList.toggle('grey', S.vw.grey); V.grid(pg, doc);
+function draw(light) { const st = $('#stage'); if (!st) return; const doc = S.cmp ? S.job.doc(lang(), 'bad') : S.doc; st.innerHTML = '<div class="one"></div>'; const pg = V.page(doc, lang(), V.fit({ clientWidth: st.clientWidth, clientHeight: st.clientHeight - ($('#vt') ? $('#vt').offsetHeight + 16 : 64) }, doc, 1, 20)); pg.classList.add('edit'); pg.classList.toggle('squint', S.vw.squint); pg.classList.toggle('grey', S.vw.grey); V.grid(pg, doc);
   if (S.vw.safe) { const need = Math.round(G.STD.margin * Math.min(doc.w, doc.h)), m = document.createElement('div'); m.className = 'safe'; m.style.cssText = `left:${need}px;top:${need}px;width:${doc.w - need * 2}px;height:${doc.h - need * 2}px`; pg.querySelector('.pgi').append(m); }
   $('.one').append(pg); if (S.cmp) { pg.insertAdjacentHTML('beforeend', `<span class="cmpt">${t('before')}</span>`); return; }
   S.pg = pg; S.B = V.measure(pg, S.doc, lang()); S.R = G.critic(S.doc, S.B, lang());

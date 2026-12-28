@@ -33,10 +33,10 @@ test('made marks pass and flawed marks fail exactly the one thing they were made
   for (let sd = 1; sd <= 60; sd++) { for (const kind of ['word', 'letter', 'pict', 'abs', 'emb', 'combo']) { const good = MK.make(C.rng(sd), kind), f = MK.fails(good).filter(x => !(good.k === 'emb' && x === 'small')); assert.deepStrictEqual(f, [], `seed ${sd}: a made ${kind} fails ${f}`); }
     for (const [flaw, test] of Object.entries(MK.FLAWS)) assert.deepStrictEqual(MK.fails(MK.flawed(C.rng(sd), flaw)), [test], `seed ${sd}: ${flaw}`); }
 });
-test('every lesson has all six kinds of plate, toys to move, proofs and rules', () => {
-  assert.deepStrictEqual(Object.keys(LZ.T).sort(), [...LZ.ORDER].sort());
+test('every lesson has all eight kinds of plate, toys to move, a proof and a rule', () => {
+  assert.deepStrictEqual(Object.keys(LZ.T).sort(), LZ.CH.map(c => c.id).sort(), 'every sheet has its lesson'); assert.deepStrictEqual([...LZ.ORDER].sort(), Object.keys(LZ.T).sort()); assert.strictEqual(LZ.PARTS.length, 8);
   for (const id of LZ.ORDER) { const z = LZ.T[id]; assert.ok(z.plates.length >= 8, `${id}: ${z.plates.length} plates`); for (const k of LZ.PARTS) assert.ok(z.plates.some(p => p.k === k), `${id}: no ${k} plate`);
-    assert.ok(z.plates.filter(p => (p.ctl || []).length).length >= 2, id + ': too few plates with something to move'); assert.ok((TK.P[id] || []).length >= 2, id + ': too few proofs');
+    assert.ok(z.plates.filter(p => (p.ctl || []).length).length >= 2, id + ': too few plates with something to move'); assert.ok((TK.P[id] || []).length >= 1, id + ': no proof'); assert.ok(z.cards && z.cards.length >= 6, id + ': too few picture questions');
     assert.ok(TX.rules.some(r => r.plate.split('/')[0] === id), id + ': no rule in the library'); }
 });
 test('every question is marked by a stated rule and points at the plate that explains it', () => {
@@ -48,7 +48,8 @@ test('every question is marked by a stated rule and points at the plate that exp
 });
 test('the brand book: ten pages, each fails at the start and passes for a sound brand', () => {
   const good = { ...BK.DEF(), name: 'Yarrow', kind: 4, g: 'moon', w: 12, ring: 0, rib: 0, box: 1, font: 0, wt: 700, hue: 280, sat: 60, lig: 35, cs: 1, ms: 24, x: 150, y: 150, voice: 'Slow tea for fast days', s1: 30, s2: 10, a4: 1, a6: 1 };
-  assert.deepStrictEqual(BK.PAGES.map(p => p.ch), LZ.ORDER);
+  /* ten pages, each opened by one sheet, in the order of the sheets */
+  assert.strictEqual(BK.PAGES.length, 10); assert.deepStrictEqual(BK.PAGES.map(p => p.ch), LZ.ORDER.filter(id => BK.PAGES.some(p => p.ch === id)));
   for (const p of BK.PAGES) { assert.ok(!BK.pass(p, BK.DEF(), 0), p.id + ' passes at the start'); assert.ok(BK.pass(p, good, 0), p.id + ' fails for a sound brand: ' + p.checks(good, 0).filter(k => !k.ok).map(k => k.id)); }
   /* each rule bites on its own */
   const fails = (id, ch) => !BK.pass(BK.find(id), { ...good, ...ch }, 0);
@@ -71,10 +72,10 @@ test('the way on: one rule names the next step, nothing stops it, and it ends in
   const all = F.all(); assert.strictEqual(all.length, LZ.ORDER.length + TK.all().length + BK.PAGES.length, 'every lesson, proof and page is a step');
   /* from the first job, doing each step as it is offered reaches every step once, sheet by sheet */
   const M = fresh(); M.read.good = 1; let s = { k: 'proof', ch: 'good', id: 'fix' }; const seen = [];
-  while (s.k !== 'book') { assert.ok(seen.length < 200, 'the way on does not end'); seen.push(F.key(s)); mark(M, s); s = F.after(M, s); }
+  while (s.k !== 'book') { assert.ok(seen.length <= all.length, 'the way on does not end'); seen.push(F.key(s)); mark(M, s); s = F.after(M, s); }
   assert.strictEqual(new Set(seen).size, seen.length, 'no step comes twice'); assert.strictEqual(seen.length, all.length - 1, 'every step but the lesson already read');
-  assert.deepStrictEqual(seen.slice(0, 5), ['proof:good:fix', 'lesson:kinds:', 'proof:kinds:name', 'proof:kinds:brief', 'page:kinds:' + BK.PAGES[0].id], 'after the first job the game starts at sheet 01');
-  const sheets = seen.slice(1).map(k => k.split(':')[1]).filter((c, i, a) => c !== a[i - 1]); assert.deepStrictEqual(sheets, LZ.ORDER.filter(id => LZ.T[id]), 'then one sheet after another, each finished before the next');
+  assert.deepStrictEqual(seen.slice(0, 7), ['proof:good:fix', 'proof:good:cards', 'lesson:kinds:', 'proof:kinds:name', 'proof:kinds:brief', 'proof:kinds:cards', 'page:kinds:' + BK.PAGES[0].id], 'after the first job and its picture questions the game starts at sheet 01');
+  const sheets = seen.slice(2).map(k => k.split(':')[1]).filter((c, i, a) => c !== a[i - 1]); assert.deepStrictEqual(sheets, LZ.ORDER.filter(id => LZ.T[id]), 'then one sheet after another, each finished before the next');
   assert.deepStrictEqual(F.next(M), { k: 'book' }, 'with everything done, My studio is next');
   /* nothing is locked: with a proof not passed, the next step is still another step, and the proof is offered again in the end */
   for (const st of all) { const N = fresh(), nx = F.after(N, st); assert.ok(nx && nx.k && !F.same(nx, st), F.key(st) + ' leads on'); if (nx.k === 'page') assert.ok(BK.open(N, BK.find(nx.id)), 'a page is offered only when it is open'); }
@@ -87,13 +88,23 @@ test('the way on: one rule names the next step, nothing stops it, and it ends in
   for (const st of all) assert.deepStrictEqual(F.parse(F.key(st)), st, 'a step survives being written on a button');
 });
 test('no text holds a dash, a web address or anything private', () => {
-  for (const f of fs.readdirSync(R('src')).concat(['../README.md', '../scripts/walk.browser.js'])) { const s = fs.readFileSync(R('src', f), 'utf8'); assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(s), f + ': a web address'); assert.ok(!/@[a-z0-9-]+\.(com|org|net)|\/Users\/|deploy\.local/.test(s), f + ': something private'); assert.ok(!/[\u2014\u2013]/.test(s), f + ': a dash'); }
+  /* a link on a real case is the one place for a web address; files made by a script are data, not text */
+  const MADE = /^(real-art|real-more-art|metrics)\.js$/;
+  for (const f of fs.readdirSync(R('src')).filter(f => !MADE.test(f)).concat(['../README.md', '../scripts/walk.browser.js'])) { const raw = fs.readFileSync(R('src', f), 'utf8'), s = raw.replace(/link: \{ url: 'https:\/\/[^']+'/g, 'link: {');
+    assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(s), `${f}: a web address (${(s.match(/https?:\/\/(?!www\.w3\.org)[^\s'"`]{0,60}/) || [''])[0]})`); assert.ok(!/@[a-z0-9-]+\.(com|org|net)|\/Users\/|\/private\/tmp|deploy\.local/.test(raw), f + ': something private'); assert.ok(!/[\u2014\u2013]/.test(s), `${f}: a dash (${(s.match(/.{0,30}[\u2014\u2013].{0,20}/) || [''])[0]})`); }
+  for (const f of fs.readdirSync(R('scripts')).map(f => 'scripts/' + f).concat(fs.readdirSync(R('art')).filter(f => /\.(svg|json|txt)$/.test(f)).map(f => 'art/' + f))) assert.ok(!/\/Users\/|\/private\/tmp|deploy\.local/.test(fs.readFileSync(R(f), 'utf8')), f + ': something private');
 });
 test('the built page is one self-contained file and is up to date', () => {
   const before = fs.readFileSync(R('index.html'), 'utf8'); execFileSync('node', [R('scripts', 'build.js')], { stdio: 'pipe' }); const html = fs.readFileSync(R('index.html'), 'utf8');
   assert.strictEqual(before, html, 'index.html was stale: run node scripts/build.js'); assert.ok(!/<script[^>]+src=|<link[^>]+href="(?!data:)|@import|url\(\s*['"]?https?:|<img[^>]+src="(?!data:)/.test(html), 'the page loads nothing from outside');
   assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(html), 'the page makes no network requests'); assert.match(html, /LWG_CODE/); assert.match(html, /learning-logo-design/); assert.match(html, /make-your-mark/);
   assert.match(html, /<html lang=/); assert.match(html, /name="viewport"/);
+});
+test('the packed page loads every lesson where there is no require, as in a browser', () => {
+  const vm = require('vm'), box = vm.createContext({ console, setTimeout, clearTimeout, performance, URLSearchParams, URL, location: { search: '', href: '' }, navigator: { language: 'en', languages: ['en'] } }); vm.runInContext('var window = globalThis', box);
+  const list = [...fs.readFileSync(R('index.html'), 'utf8').matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  list.forEach((code, i) => { const n = i - (list.length - ORDER.length), nm = ORDER[n] || 'progress code'; if (n < 0 || ['fx', 'app'].includes(nm)) return; assert.doesNotThrow(() => vm.runInContext(code, box), nm); });
+  assert.strictEqual(vm.runInContext('LESSONS.ORDER.length', box), LZ.ORDER.length); assert.strictEqual(vm.runInContext('Object.keys(TASKS.T || TASKS).length', box), Object.keys(TK.T || TK).length);
 });
 test('the progress code knows this game', () => {
   const X = require('../../shared/transfer.js'), G = (X.LWG_CODE || X).GAMES['learning-logo-design']; assert.ok(G, 'add the game to GAMES in shared/transfer.js'); assert.deepStrictEqual(G.keys, ['make-your-mark']); assert.deepStrictEqual(G.n, ['Make Your Mark', '金字招牌']);

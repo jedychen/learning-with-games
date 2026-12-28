@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const C = root.MYM || require('./core.js'), MK = root.MK || require('./marks.js'), K = root.KIT || require('./kit.js'), LZ = root.LESSONS || require('./lessons.js'), TK = root.TASKS || require('./tasks.js');
-const X = LZ.BRAND || require('./lesson-brand.js').BRAND, T = C.STD, INK = K.INK, TR = X.TR;
+const X = LZ.BRAND || require('./parts.js').BRAND, T = C.STD, INK = K.INK, TR = X.TR;
 const fit = (s, cx, cy, maxW, maxH, o = {}) => { const [W, Hh] = MK.size(s, o.lay), h = Math.min(maxH, maxW * Hh / W); return K.lock(s, cx, cy - h / 2, h, { ...o, cx: 1 }); };
 const sep = L => (L ? '、' : ', ');
 
@@ -37,8 +37,8 @@ TK.add('pos', { plate: 'strategy/map', n: ['Find the gap', '找到空位'],
         { id: 'zone', ok: k.inz, n: ['Audience', '受众'], v: k.inz ? ['inside the audience’s corner', '在顾客所在的那一角里'] : ['outside the audience’s corner', '不在顾客所在的那一角里'], m: k.inz ? 1 : C.clamp(.9 - k.dz / 60, 0, .9) }]; },
       why: [`A position needs room and customers. The brand now stands at least ${T.pos} from every rival, in the corner where its audience is.`, `定位既要有空间，也要有顾客。现在这个品牌离每个对手都至少 ${T.pos}，而且站在顾客所在的那一角里。`] }; } });
 
-const FITB = [{ name: 'Kilnhouse', g: 'flame', s: ['bakery', '面包店'] }, { name: 'Brackwater', g: 'anchor', s: ['ferry line', '渡轮公司'] }, { name: 'Wrenfield', g: 'bird', s: ['bookshop', '书店'] }, { name: 'Oakmere', g: 'tree', s: ['furniture maker', '家具作坊'] },
-  { name: 'Voltana', g: 'bolt', s: ['solar installer', '太阳能安装商'] }, { name: 'Larkspur', g: 'leaf', s: ['flower shop', '花店'] }, { name: 'Nimbu', g: 'drop', s: ['juice bar', '果汁店'] }, { name: 'Halden', g: 'peak', s: ['savings bank', '储蓄银行'] }];
+const FITB = [{ name: 'Hearthly', g: 'flame', s: ['bakery', '面包店'] }, { name: 'Brackwater', g: 'anchor', s: ['ferry line', '渡轮公司'] }, { name: 'Quillo', g: 'bird', s: ['bookshop', '书店'] }, { name: 'Oakmere', g: 'tree', s: ['furniture maker', '家具作坊'] },
+  { name: 'Voltana', g: 'bolt', s: ['solar installer', '太阳能安装商'] }, { name: 'Larkspur', g: 'leaf', s: ['flower shop', '花店'] }, { name: 'Nimbu', g: 'drop', s: ['juice bar', '果汁店'] }, { name: 'Marlo', g: 'peak', s: ['savings bank', '储蓄银行'] }];
 const KEYS = ['box', 'wt', 'font', 'c'], VAL = { box: TR.map(t => t.box), wt: [300, 600, 800], font: TR.map(t => t.font), c: TR.map(t => t.c) };
 const mixF = (r, tgt, k) => { const keep = C.sample(r, KEYS, k), f = {}; for (const key of KEYS) f[key] = keep.includes(key) ? tgt[key] : C.pick(r, VAL[key].filter(v => v !== tgt[key])); return f; };
 TK.add('fit', { plate: 'strategy/person', n: ['Dress the personality', '给个性穿上衣服'],
@@ -80,7 +80,7 @@ const VB = [
   { name: 'Pedalo', s: ['bike courier', '自行车快递'], t: 'exci', l: [['Your parcel is already halfway there!', '你的包裹已经在半路上了！'],
     ['Your parcel is picked up, packed, strapped to a bike and raced across the whole city before lunch!', '你的包裹会被取走、装好、绑上自行车，然后赶在午饭之前飞快地穿过整座城市！'],
     ['Parcels fly across town in minutes!', '包裹几分钟就飞过全城！'], ['Your parcel leaves in five minutes.', '你的包裹五分钟后出发。']] },
-  { name: 'Halden', s: ['savings bank', '储蓄银行'], t: 'comp', l: [['Open an account in 4 minutes. No paper needed.', '4 分钟开好账户，不用任何纸质材料。'],
+  { name: 'Marlo', s: ['savings bank', '储蓄银行'], t: 'comp', l: [['Open an account in 4 minutes. No paper needed.', '4 分钟开好账户，不用任何纸质材料。'],
     ['With 90 years behind us we have learned that an account should open quickly, simply and without a single sheet of paper.', '有了 90 年的经验，我们明白开一个账户应该又快又简单，而且连一张纸都不需要。'],
     ['Open an account in minutes. No paper needed.', '几分钟开好账户，不用任何纸质材料。'], ['Open an account in 4 minutes!', '4 分钟就能开好账户！']] },
   { name: 'Larkspur', s: ['flower shop', '花店'], t: 'soph', l: [['Flowers, cut this morning.', '今晨剪下的花。'],
@@ -115,7 +115,7 @@ TK.proof('strategy', { id: 'say', n: ['Name and voice', '名字和语气'], task
 
 /* ================= sheet 08 · the identity system ================= */
 const PALS = [['#0F6E8C', '#F3EDE0', '#F5C04A'], ['#1F3A93', '#EEF0F2', '#F26B38'], ['#14532D', '#EFE6D5', '#F2B632'], ['#5B2A86', '#F4EEF7', '#F2A3B3'], ['#7C2D12', '#F6EBDD', '#FBBF24'], ['#16181D', '#F1F1EE', '#E6007E']];
-const PACKB = [['Tidewell', 'wave'], ['Halden', 'peak'], ['Fennel', 'leaf'], ['Orbita', 'orbit'], ['Kilnhouse', 'flame'], ['Pippin', 'heart']];
+const PACKB = [['Brackwater', 'wave'], ['Marlo', 'peak'], ['Fennel', 'leaf'], ['Zephra', 'orbit'], ['Hearthly', 'flame'], ['Pippin', 'heart']];
 TK.add('palette', { plate: 'system/palette', n: ['Sixty, thirty, ten', '六十、三十、十'],
   make(r) { const cols = C.pick(r, PALS), [name, g] = C.pick(r, PACKB), spec = { k: 'combo', g, w: 11, box: 'none', c: cols[0], name, font: C.pick(r, ['geo', 'round', 'slab']) }, a0 = C.pick(r, [11, 13, 15, 45, 47, 49]), d0 = C.pick(r, [12, 14, 16, 54, 57, 60]), tg = T.share;
     return { t: 'tune', cols, spec, ask: [`Bring the palette to ${tg.join(', ')}.`, `把色板调到 ${tg.join('、')}。`],
@@ -146,7 +146,7 @@ TK.add('icons', { plate: 'system/icons', n: ['Spot the stranger', '找出外来�
       per: kinds.map((k, j) => (j === at ? [`${IKN[w][0]} ${odd[w]}${u}: the set uses ${set[w]}${u}`, `${IKN[w][1]} ${odd[w]}${u}：这一套用的是 ${set[w]}${u}`] : ['matches the set', '和这一套一致'])),
       why: [`The set is drawn with stroke ${set.sw}, corner radius ${set.rx} and angle ${set.ang}°. The stranger has a different ${IKN[w][0]}: ${odd[w]}${u}.`, `这套图标的线宽是 ${set.sw}，圆角半径是 ${set.rx}，斜线角度是 ${set.ang}°。其中一个图标的${IKN[w][1]}与其他图标不同，实际为${odd[w]}${u}。`] }; } });
 
-const SKEY = ['c', 'font', 'round', 'pos'], SYSB = [['Tidewell', 'wave'], ['Halden', 'peak'], ['Fennel', 'leaf'], ['Orbita', 'orbit'], ['Kilnhouse', 'flame'], ['Pippin', 'heart'], ['Wrenfield', 'bird'], ['Voltana', 'bolt']];
+const SKEY = ['c', 'font', 'round', 'pos'], SYSB = [['Brackwater', 'wave'], ['Marlo', 'peak'], ['Fennel', 'leaf'], ['Zephra', 'orbit'], ['Hearthly', 'flame'], ['Pippin', 'heart'], ['Quillo', 'bird'], ['Voltana', 'bolt']];
 const SVAL = { c: X.SYSC.map(c => c[0]), font: X.SYSF, round: [0, 1], pos: Object.keys(X.POSN) };
 const mixS = (r, tgt, k) => { const keep = C.sample(r, SKEY, k), f = {}; for (const key of SKEY) f[key] = keep.includes(key) ? tgt[key] : C.pick(r, SVAL[key].filter(v => v !== tgt[key])); return f; };
 TK.add('system', { plate: 'system/count', n: ['Does it belong?', '符合品牌规范吗？'],
@@ -154,8 +154,8 @@ TK.add('system', { plate: 'system/count', n: ['Does it belong?', '符合品牌�
     for (let n = 0; n < 80; n++) { fs = ks.map(k => mixS(r, tgt, k)); if (new Set(fs.map(f => JSON.stringify(f))).size === 4) break; }
     const ord = C.shuffle(r, [0, 1, 2, 3]), hits = f => X.sysMatch(f, tgt), sn = X.sysN(tgt, 0), sz = X.sysN(tgt, 1), sym = { k: MK.G[g].k, g, w: 11, box: 'none', c: tgt.c };
     const sheet = L => { const v = L ? sz : sn, px = tgt.pos[1] === 'l' ? 164 : 174, py = tgt.pos[0] === 't' ? 90 : 102;
-      return K.svg(320, 116, K.cap(16, 20, L ? '品牌规范表' : 'brand sheet', { c: K.MAG }) + fit({ k: 'combo', g, w: 11, box: 'none', c: tgt.c, name, font: tgt.font, wt: 700, lay: 'h', cw: INK }, 78, 64, 124, 34) + K.line(150, 10, 150, 106, K.LINE)
-        + K.rect(162, 10, 20, 20, tgt.c, { r: 2 }) + `<text x="160" y="54" font-family="${MK.FONT[tgt.font].f}" font-size="17" font-weight="700" fill="${INK}">Aa</text>` + K.rect(162, 62, 20, 20, tgt.c, { r: tgt.round ? 7 : 0 })
+      return K.svg(320, 116, K.cap(16, 20, L ? '品牌规范表' : 'brand sheet') + fit({ k: 'combo', g, w: 11, box: 'none', c: tgt.c, name, font: tgt.font, wt: 700, lay: 'h', cw: INK }, 78, 64, 124, 34) + K.line(150, 10, 150, 106, K.LINE)
+        + K.rect(162, 10, 20, 20, tgt.c, { r: 2 }) + DRAW.t(160, 54, 'Aa', { size: 17, face: MK.FONT[tgt.font].k, w: 700, fill: INK }) + K.rect(162, 62, 20, 20, tgt.c, { r: tgt.round ? 7 : 0 })
         + K.rect(162, 88, 20, 22, '#FFFFFF', { s: INK }) + K.rect(px, py, 6, 6, tgt.c)
         + v.map((x, j) => K.t(194, [24, 50, 76, 103][j], x, { sz: 10, c: INK, w: 600 })).join('')); };
     return { t: 'pick', tgt, ask: ['Which piece belongs to this brand’s system?', '哪件作品符合这个品牌的视觉规范？'],

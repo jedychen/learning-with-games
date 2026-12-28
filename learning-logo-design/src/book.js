@@ -77,7 +77,7 @@ const P = [];
 P.push({ id: 'brief', ch: 'kinds', n: ['The brief', '设计需求'], lead: ['Give your brand a trade and a name, and choose the kind of mark it starts with. Nobody has heard of it yet.', '先选行业，给品牌起个名字，再挑一种适合新品牌的标志。别忘了，顾客还没听说过它。'],
   x: B => [{ k: 'text', id: 'name', n: ['Name (Latin letters)', '名字（请用拉丁字母，可以用拼音）'], max: 24, sug: 1 }, { k: 'pick', id: 'sector', n: ['Trade', '行业'], o: BK.SECT.map((s, i) => [i, s.n]) }, { k: 'pick', id: 'kind', n: ['Kind of mark', '标志类型'], o: BK.KINDS.map((k, i) => [i, k[1]]) }],
   fig: (L, B) => { const s = BK.spec(B, L), sec = BK.sect(B), shows = ['word', 'emb', 'combo'].includes(BK.kind(B));
-    return K.svg(360, 240, K.crop(30, 18, 300, 112) + fit(s, 180, 74, 250, 84) + K.cap(180, 150, sec.n[L], { a: 'middle', c: K.MAG, sz: 11 })
+    return K.svg(360, 240, fit(s, 180, 74, 250, 84) + K.cap(180, 150, sec.n[L], { a: 'middle', c: K.MAG, sz: 11 })
       + K.line(20, 162, 340, 162, K.LINE) + K.cap(20, 178, L ? '同行业的三个现有品牌' : 'three already in this trade', { sz: 8.5 })
       + sec.riv.map((r, i) => { const x = 20 + i * 108; return K.m(BK.rivalSpec(r), x, 188, 34) + K.t(x + 40, 202, r.name.split(' ')[0], { sz: 9.5, f: 'sans', c: INK, w: 600 }) + K.t(x + 40, 215, r.name.split(' ').slice(1).join(' '), { sz: 9.5, f: 'sans', c: INK, w: 600 }); }).join('')
       + K.badge(330, 30, shows, 9)); },
@@ -89,8 +89,7 @@ P.push({ id: 'symbol', ch: 'good', n: ['The symbol', '图形'], lead: ['Draw the
   x: B => [{ k: 'pick', id: 'g', n: ['Symbol', '图形'], pics: 1, o: [...BK.sect(B).gl, ...MK.GLYPHS.filter(g => !BK.sect(B).gl.includes(g))].map(g => [g, MK.G[g].n, MK.svg({ k: MK.G[g].k, g, w: 9, box: 'none', c: INK }, { h: 30 })]) }],
   ctl: () => [{ id: 'w', k: 'r', min: 2, max: 14, step: 1, n: ['Stroke weight', '笔画粗细'] }, { id: 'ring', k: 't', n: ['Hairline ring', '细线圈'] }, { id: 'rib', k: 't', n: ['Ribbon', '飘带'] }],
   fig: (L, B) => { const sp = { ...BK.icon(B), box: 'none' };
-    return K.svg(320, 170, K.crop(18, 14, 142, 142) + K.m(sp, 24, 20, 130) + K.rect(184, 14, 60, 60, '#FFFFFF', { s: K.LINE, r: 3 }) + K.m(sp, 190, 20, 48, { mono: INK }) + K.cap(214, 88, L ? '单色' : 'one colour', { a: 'middle' }) + K.tab(sp, 176, 110, 132, '') + K.cap(242, 156, L ? '16 像素' : '16 px', { a: 'middle' }))
-      + `<div class="k-pxs"><figure class="k-pxf">${K.px(sp, 16)}<figcaption>${L ? '16 像素，放大 6 倍' : '16 px, shown 6×'}</figcaption></figure></div>`; },
+    return K.bench(sp, L); },
   checks: B => BK.four({ ...BK.icon(B), box: 'none' }) });
 BK.four = sp => { const k = MK.check(sp); return [
   { id: 'small', ok: k.small.ok, n: ['Small', '缩小'], v: [`${k.small.v} px at ${T.px} px (needs ${T.minPx})`, `${T.px} 像素下 ${k.small.v} 像素（需要 ${T.minPx}）`] },
@@ -127,7 +126,7 @@ P.push({ id: 'colour', ch: 'colour', n: ['The colour', '颜色'], lead: ['Choose
     const ring = Array.from({ length: 36 }, (_, i) => { const [x1, y1] = pol(70, i * 10 - 5), [x2, y2] = pol(70, i * 10 + 5), [x3, y3] = pol(48, i * 10 + 5), [x4, y4] = pol(48, i * 10 - 5); return K.path(`M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}L${x4} ${y4}Z`, C.hsl(i * 10, .7, .5)); }).join('');
     const arc = r => { const [x1, y1] = pol(78, r.hue - T.hue), [x2, y2] = pol(78, r.hue + T.hue); return K.path(`M${x1} ${y1}A78 78 0 0 1 ${x2} ${y2}`, '', { s: r.c, sw: 4 }); };
     const dots = sec.riv.map((r, i) => { const [x, y] = pol(92, r.hue); return arc(r) + K.circ(x, y, 8, r.c) + K.t(x, y + 3.5, i + 1, { a: 'middle', sz: 9.5, c: '#FFFFFF', w: 700 }); }).join(''), [mx, my] = pol(59, B.hue), [m1, n1] = pol(42, B.hue), [m2, n2] = pol(76, B.hue);
-    const pack = (x, col, sp, label) => K.rect(x, 26, 36, 58, col, { r: 3 }) + K.rect(x + 9, 20, 18, 8, col, { r: 2 }) + K.m({ ...sp, ex: [] }, x + 7, 40, 22, { mono: C.on(col), bg: col }) + K.t(x + 18, 98, label, { a: 'middle', sz: 9.5, c: INK, w: 700 });
+    const pack = (x, col, sp, label) => LZ.COL.pack(x, 20, 36, 64, col, { ...sp, ex: [] }) + K.t(x + 18, 98, label, { a: 'middle', sz: 10, c: INK, w: 600 });
     return K.svg(360, 240, ring + dots + K.line(m1, n1, m2, n2, INK, 3) + K.circ(mx, my, 6, c, { s: '#FFFFFF', sw: 2 }) + K.m({ ...ic, ex: [] }, cx - 20, cy - 20, 40)
       + K.t(cx, 226, L ? `离最近的对手 ${near.d}°（至少 ${T.hue}°）` : `${near.d}° apart (at least ${T.hue}°)`, { a: 'middle', sz: 10, c: ok ? K.OK : K.NO, w: 700 })
       + sec.riv.map((r, i) => pack(204 + i * 38, r.c, BK.rivalSpec(r), i + 1)).join('') + pack(318, c, ic, L ? '你' : 'you')
@@ -159,7 +158,7 @@ P.push({ id: 'strategy', ch: 'strategy', n: ['The strategy', '策略'], lead: ['
   ctl: () => [{ id: 'pt', k: 'xy', x: [26, 214], y: [26, 214] }],
   fig: (L, B) => { const sec = BK.sect(B), near = BK.near(B), ok = near.d >= T.pos, at = r => [20 + r.at[0] * 2, 20 + r.at[1] * 2], lines = wrap(BK.say(B.voice) || (L ? '（还没写）' : '(not written yet)'), L ? 9 : 16).slice(0, 5), vo = BK.voice(B.voice);
     return K.svg(360, 240, K.rect(20, 20, 200, 200, K.SOFT, { r: 3 }) + K.line(120, 20, 120, 220, K.LINE) + K.line(20, 120, 220, 120, K.LINE)
-      + K.cap(120, 14, L ? '新潮' : 'modern', { a: 'middle', sz: 8.5 }) + K.cap(120, 232, L ? '传统' : 'classic', { a: 'middle', sz: 8.5 }) + K.t(12, 120, L ? '日常' : 'EVERYDAY', { a: 'middle', sz: 8.5, rot: -90, w: 600, ls: '.08em' }) + K.t(230, 120, L ? '讲究' : 'SPECIAL', { a: 'middle', sz: 8.5, rot: 90, w: 600, ls: '.08em' })
+      + K.cap(120, 14, L ? '新潮' : 'modern', { a: 'middle', sz: 8.5 }) + K.cap(120, 232, L ? '传统' : 'classic', { a: 'middle', sz: 8.5 }) + K.t(12, 120, L ? '日常' : 'everyday', { a: 'middle', sz: 9, rot: -90 }) + K.t(230, 120, L ? '讲究' : 'special', { a: 'middle', sz: 9, rot: 90 })
       + '<clipPath id="bpmap"><rect x="20" y="20" width="200" height="200"/></clipPath><g clip-path="url(#bpmap)">' + sec.riv.map(r => { const [x, y] = at(r); return K.circ(x, y, T.pos * 2, r.c, { op: .13 }); }).join('') + '</g>' + sec.riv.map(r => { const [x, y] = at(r); return K.m(BK.rivalSpec(r), x - 11, y - 11, 22) + K.t(x, y + 22, r.name.split(' ')[0], { a: 'middle', sz: 8.5, c: INK }); }).join('')
       + K.line(B.x, B.y, at(near.r)[0], at(near.r)[1], ok ? K.OK : K.NO, 1.2, '3 3') + K.circ(B.x, B.y, 13, '#FFFFFF', { s: ok ? K.OK : K.NO, sw: 2 }) + K.m({ ...BK.icon(B), ex: [] }, B.x - 9, B.y - 9, 18)
       + K.cap(242, 34, L ? '个性' : 'personality', { sz: 8.5 }) + K.t(242, 52, BK.PERS[B.pers][L], { f: 'disp', sz: 16, c: BK.col(B) })
@@ -183,8 +182,8 @@ P.push({ id: 'system', ch: 'system', n: ['The system', '识别系统'], lead: ['
 P.push({ id: 'apply', ch: 'apply', n: ['The applications', '应用'], lead: ['Choose the places your brand goes first. A sound set tests the mark at both ends of its range: something large, something tiny, and something printed in one ink.', '选几个顾客最可能看到标志的地方。试试店面招牌和手机图标，再挑一件只能用单色印刷的物品，看看标志放大、缩小或去掉颜色后是否还清晰。'],
   ctl: () => BK.APPS.map((a, i) => ({ id: 'a' + i, k: 't', n: a[1] })),
   fig: (L, B) => { const s = BK.spec(B, L), ic = BK.icon(B), lay = BK.wide(B), sc = s.k === 'combo' || s.k === 'emb' ? s : ic;
-    const draw = { shop: (x, y) => K.shop(sc, x + 4, y + 8, 78, { lay }), van: (x, y) => K.van(sc, x + 4, y + 22, 78, { lay }), cup: (x, y) => K.cup(ic, x + 20, y + 4, 70), card: (x, y) => K.card(sc, x + 6, y + 20, 74, { lay }), tote: (x, y) => K.tote(ic, x + 12, y + 2, 76, { mono: INK }), stamp: (x, y) => K.stamp(ic, x + 18, y + 14, 50, '#1F3A93'), phone: (x, y) => K.phone(ic, x + 22, y + 2, 78), tab: (x, y) => K.tab(ic, x + 3, y + 26, 80, '') };
-    return K.svg(360, 240, BK.APPS.map((a, i) => { const x = 6 + (i % 4) * 88, y = 6 + Math.floor(i / 4) * 116, on = B['a' + i]; return (on ? K.rect(x, y, 84, 108, K.SOFT, { r: 4 }) + draw[a[0]](x, y) : K.rect(x + .5, y + .5, 83, 107, 'none', { s: K.LINE, dash: '4 3', r: 4 })) + K.cap(x + 42, y + 102, a[1][L], { a: 'middle', sz: 8, c: on ? INK : K.MUT }); }).join('')); },
+    const draw = { shop: (x, y) => K.shop(sc, x + 3, y + 18, 78, { lay, rx: 2 }), van: (x, y) => K.van(sc, x + 4, y + 28, 77, { lay }), cup: (x, y) => K.cup(ic, x + 15, y + 8, 78), card: (x, y) => K.card(sc, x + 7, y + 25, 70, { lay }), tote: (x, y) => K.tote(ic, x + 9, y + 6, 82, { mono: INK, rx: 2 }), stamp: (x, y) => K.sheet(x + 10, y + 12, 64, 74) + K.stamp(ic, x + 20, y + 26, 44, '#1F3A93'), phone: (x, y) => K.phone(ic, x + 1, y + 6, 84), tab: (x, y) => K.tab(ic, x + 3, y + 26, 80, '') };
+    return K.svg(360, 240, BK.APPS.map((a, i) => { const x = 6 + (i % 4) * 88, y = 6 + Math.floor(i / 4) * 116, on = B['a' + i]; return (on ? K.rect(x, y, 84, 108, K.SOFT, { r: 4 }) + draw[a[0]](x, y) : K.rect(x + .5, y + .5, 83, 107, 'none', { s: K.LINE, dash: '4 3', r: 4 })) + K.cap(x + 42, y + 102, a[1][L], { a: 'middle', sz: 8.5, c: on ? INK : K.MUT }); }).join('')); },
   checks: B => { const on = BK.APPS.filter((a, i) => B['a' + i]), has = k => on.some(a => a[2] === k), nm = k => on.filter(a => a[2] === k).map(a => a[1]);
     const row = (id, k, n, miss) => ({ id, ok: has(k), n, v: has(k) ? [nm(k).map(x => x[0]).join(', ').toLowerCase(), nm(k).map(x => x[1]).join('、')] : miss });
     return [{ id: 'n', ok: on.length >= BK.STD.apps, n: ['Enough places', '地方够多'], v: [`${on.length} chosen (at least ${BK.STD.apps})`, `选了 ${on.length} 处（至少 ${BK.STD.apps} 处）`] },
@@ -210,10 +209,10 @@ BK.done = M => P.filter(p => M.book && M.book[p.id] != null).length;
 BK.suggest = (B, n) => { const ok = MK.NAMES.filter(x => !/\s/.test(x) && !BK.sect(B).riv.some(r => C.soundsLike(x, r.name))); return ok[n % ok.length]; };
 
 /* ---------- the screens ---------- */
-const thumb = (p, L, B) => p.fig(L, B).replace(/<div class="k-pxs">[\s\S]*$/, '');
+const thumb = (p, L, B) => (g => (typeof g === 'string' ? g : (root.DRAW || require('./draw.js')).svg(g, 'k-fig d-fig')))(p.fig(L, B)).replace(/<div class="k-pxs">[\s\S]*$/, '');
 /* on My studio: the cover and the ten pages */
 BK.view = (M, L, t) => { const B = BK.get(M), l = M.lang, n = BK.done(M), all = n === P.length, s = BK.spec(B, l), stale = P.filter(p => M.book[p.id] != null && !BK.pass(p, B, l));
-  const cover = K.svg(360, 150, K.crop(14, 12, 332, 126) + fit(s, 120, 66, 190, 70) + K.line(232, 24, 232, 126, K.LINE) + K.cap(244, 36, BK.sect(B).n[l], { c: K.MAG, sz: 9 }) + K.chip(244, 46, 46, 34, BK.col(B), null) + K.chip(294, 46, 46, 34, BK.acc(B), null)
+  const cover = K.svg(360, 150, fit(s, 120, 66, 190, 70) + K.line(232, 24, 232, 126, K.LINE) + K.cap(244, 36, BK.sect(B).n[l].replace(/^./, c => c.toUpperCase()), { sz: 9 }) + K.chip(244, 46, 46, 34, BK.col(B), null) + K.chip(294, 46, 46, 34, BK.acc(B), null)
     + K.t(244, 100, l ? `${n} / ${P.length} 页已签` : `${n} / ${P.length} pages signed`, { sz: 10, c: INK, w: 700 }) + (all ? K.t(244, 118, l ? '全部通过' : 'all approved', { sz: 10, c: K.OK, w: 700 }) : ''));
   return `<h2 class="bk-h" id="bp-top">${L(['Your brand book', '你的品牌手册'])}</h2><p class="bp-lead">${L(all ? ['Ten pages, every one resting on a number. This is what a designer hands over at the end of a job.', '这份品牌手册共十页，每页都有明确的检查标准。完成后，你就有了一套可以交给客户使用的品牌规范。'] : ['After each sheet you make one page for a brand of your own. Every page has checks with numbers, the same ones the lessons teach.', '每学完一张图纸，就给自己的品牌做一页手册。每一页都沿用课上学过的数值标准，方便你逐项检查。'])}</p>
     <div class="bp-cover u-sheet">${cover}</div>${stale.length ? `<p class="bp-stale">${L(['A later change broke a signed page:', '修改后，以下已确认的页面不再符合要求：'])} ${stale.map(p => `<button class="u-btn sm ghost" data-page="${p.id}">${p.no} ${L(p.n)}</button>`).join(' ')}</p>` : ''}

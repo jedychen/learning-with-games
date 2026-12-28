@@ -11,7 +11,7 @@ const dots = () => Array.from({ length: Z.of }, (_, i) => `<i class="${Z.pts[i] 
 const bar = () => `${Z.combo >= 2 ? `<b class="combo">${t('combo', Z.combo)}</b>` : ''}<div class="dots" aria-label="${t('progress', Z.i + 1, Z.of)}">${dots()}</div>`;
 const leave = () => Z.o.back ? Z.o.back() : Z.o.job ? c.openJob(Z.o.job.id) : Z.step.topic ? c.openLib('lessons') : go(Z.step.daily ? 'home' : 'gym');
 /* what one item asked, in the words the lessons are filed under: see LESSONS.ref */
-const refOf = (it, cur) => it.k === 'ab' || it.k === 'find' ? { k: it.k, rule: cur.q.rule } : it.k === 'tune' ? { k: 'tune', rule: cur.rule } : it.k === 'quiz' ? { k: 'quiz', kind: cur.q.kind, a: cur.q.a } : it.k === 'eye' ? { k: 'eye', task: cur.task.kind } : { k: it.k };
+const refOf = (it, cur) => it.k === 'ab' || it.k === 'find' ? { k: it.k, rule: cur.q.rule } : it.k === 'tune' ? { k: 'tune', rule: cur.rule } : it.k === 'quiz' ? { k: 'quiz', kind: cur.q.kind, a: cur.q.a } : it.k === 'eye' ? { k: 'eye', task: cur.task.kind } : it.k === 'card' ? { k: 'card', topic: cur.topic, at: cur.card.at } : { k: it.k };
 /* the lessons behind the question on screen. Where the answer is itself a topic, the whole list opens, so the button gives nothing away. */
 const lessonsNow = () => LS.of(Z.step.topic ? Z.step : IT(), Z.o.job && Z.o.job.id);
 SCREENS.run = () => { if (!Z) return go('home'); if (Z.i >= Z.of) return end(); const it = IT(), eng = ENG[it.k];
@@ -77,6 +77,23 @@ ENG.quiz = { make: it => ({ q: G.quiz(Z.R, it.kind), pick: null }),
     $('#side').innerHTML = `<h2>${t('q_' + k)}</h2>${opts(q.opts, o => qLabel(k, o), cur.pick, q.a)}<div id="fb"></div>`;
     wire(o => { cur.pick = o; const ok = o === q.a; score(ok ? 3 : 0); Z.fb = { p: ok ? 3 : 0, html: `<p>${TX.fact(q, lang())}</p><div class="rls"><h3>${t('whyAns')}</h3><p><b>${qLabel(k, q.a)}</b> ${qStd(k, q.a)}</p>${ok ? '' : `<h3>${t('whyNot')}</h3><p><b>${qLabel(k, o)}</b> ${qStd(k, o)}</p>`}</div>${k === 'era' ? `<button class="btn sm" data-lib="history">${t('toHistory')}</button>` : k === 'scheme' || k === 'same' ? `<button class="btn sm" data-lib="colour">${t('toColour')}</button>` : k === 'aa' ? `<button class="btn sm" data-toy="contrast">${t('playRule')}</button>` : ''}` }; c.refresh(); }); } };
 
+/* ---------- a picture question written by a lesson (see lessons.js) ---------- */
+const picHtml = (s, W, H) => { const k = Math.min(W / s.w, H / s.h, 2.2); return `<svg class="lzsvg" viewBox="0 0 ${s.w} ${s.h}" width="${Math.floor(s.w * k)}" height="${Math.floor(s.h * k)}" role="img">${s.body}</svg>`; };
+const cardMake = (topic, i, R) => { const c0 = LS.T[topic].cards[i], card = c0.make ? { ...c0, ...c0.make(R) } : c0, n = (card.pics || card.opts).length; return { topic, ci: i, card, order: G.shuffle(R, Array.from({ length: n }, (_, k) => k)), pick: null }; };
+function cardShow(cur, st, side, onPick) { const cd = cur.card, done = cur.pick != null, l = lang(), W = st.clientWidth, H = st.clientHeight;
+  if (cd.pics) { const n = cd.pics.length, p0 = cd.pics[cur.order[0]](l), room = c => { const r = Math.ceil(n / c), w = (W - 18 * (c + 1)) / c, h = (H - 28 * (r + 1)) / r; return { c, w, h, k: Math.min(w / p0.w, h / p0.h) }; };   /* the arrangement in which the pictures are largest */
+    const { c: cols, w, h } = Array.from({ length: n }, (_, i) => room(i + 1)).filter(x => n !== 4 || x.c !== 3).reduce((a, b) => b.k > a.k * 1.02 ? b : a), btns = 
+    cur.order.map((k, i) => `<button class="cqb ${done ? (k === cd.a ? 'yes' : k === cur.pick ? 'no' : '') : ''}" data-o="${k}" ${done ? 'disabled' : ''} aria-label="${'ABCD'[i]}"><span class="tag">${'ABCD'[i]}${done ? (k === cd.a ? ' ✓' : k === cur.pick ? ' ✕' : '') : ''}</span>${picHtml(cd.pics[k](l), w, h)}</button>`);
+    st.innerHTML = `<div class="cqp">${Array.from({ length: Math.ceil(n / cols) }, (_, r) => `<div>${btns.slice(r * cols, r * cols + cols).join('')}</div>`).join('')}</div>`; }
+  else st.innerHTML = `<div class="one">${picHtml((done && cd.after ? cd.after : cd.fig)(l), W - 28, H - 28)}</div>`;
+  side.innerHTML = `<h2 class="noterm">${L(cd.q)}</h2>${cd.opts ? opts(cur.order, k => L(cd.opts[k]), cur.pick, cd.a) : `<p class="mut">${t('cqPick')}</p>`}<div id="fb"></div>`;
+  if (!done) $$('[data-o]').forEach(b => b.onclick = () => onPick(+b.dataset.o)); c.LE().lens(); }
+const cardWhy = cur => { const cd = cur.card, w = cur.pick !== cd.a && cd.wrong && cd.wrong[cur.pick]; return `<p>${L(cd.why)}</p>${w ? `<div class="rls"><h3>${t('whyNot')}</h3><p>${L(w)}</p></div>` : ''}`; };
+ENG.card = { make(it) { Z.used = Z.used || {}; const all = LS.T[it.topic].cards.map((_, i) => i), u = Z.used[it.topic] = Z.used[it.topic] || [], free = all.filter(i => !u.includes(i)), i = (free.length ? free : all)[Math.floor(Z.R() * (free.length || all.length))]; u.push(i); return cardMake(it.topic, i, Z.R); },
+  show(cur) { cardShow(cur, $('#stage'), $('#side'), o => { cur.pick = o; const ok = o === cur.card.a; score(ok ? 3 : 0); Z.fb = { p: ok ? 3 : 0, html: cardWhy(cur) }; c.refresh(); }); } };
+/* one card drawn without a test around it, for looking at what a lesson wrote */
+const cardView = (topic, i, done) => { $('main').innerHTML = '<div class="run"><div class="runbar"></div><div class="stage" id="stage"></div><div class="side" id="side"></div></div>'; const cur = cardMake(topic, i, G.rng(7 + i)); if (done) cur.pick = cur.card.a; cardShow(cur, $('#stage'), $('#side'), () => {}); if (done) $('#fb').innerHTML = cardWhy(cur); };
+
 /* ---------- judging by eye ---------- */
 ENG.eye = { make(it) { const task = G.eyeTask(Z.R, it.task || it.tasks[Z.i]); if (task.kind === 'align') task.items.forEach(i => i.drag = 'x'); return { task, done: false, pick: null }; },
   show(cur) { const T = cur.task, kind = T.kind, st = $('#stage'), W = 320, H = 240, k = clamp(Math.min((st.clientWidth - 40) / W, (st.clientHeight - 40) / H), .6, 2.6), f = T.frame;
@@ -100,9 +117,13 @@ const WORDS = ['WAVE', 'LATTE', 'Tokyo', 'RAILWAY', 'Yoyo', 'Avocado', 'LOVELY',
 const prof = (ch, font, px) => { const cv = document.createElement('canvas'), pad = Math.ceil(px * .4); let g = cv.getContext('2d', { willReadFrequently: true }); g.font = font; const adv = g.measureText(ch).width, base = Math.round(px * 1.1); cv.width = Math.ceil(adv) + pad * 2; cv.height = Math.ceil(px * 1.5); g = cv.getContext('2d', { willReadFrequently: true }); g.font = font; g.fillText(ch, pad, base);
   const d = g.getImageData(0, 0, cv.width, cv.height).data, Lp = [], Rp = []; for (let y = Math.round(base - px * .72); y < base; y += 2) { let a = -1, b = -1; for (let i = 0; i < cv.width; i++) if (d[(y * cv.width + i) * 4 + 3] > 90) { if (a < 0) a = i; b = i; } Lp.push(a < 0 ? null : a - pad); Rp.push(a < 0 ? null : pad + adv - b - 1); } return { adv, L: Lp, R: Rp }; };
 ENG.kern = { make() { const serif = Z.i % 2 === 1; return { word: WORDS[Math.floor(Z.R() * WORDS.length)], serif, x: null, done: false, flip: false, seedv: Z.R() }; },
-  show(cur) { const st = $('#stage'), n = cur.word.length, px = Math.round(clamp((st.clientWidth - 60) / (n * .78), 44, 124)), fam = cur.serif ? 'Georgia,"Times New Roman",serif' : '"Helvetica Neue",Helvetica,Arial,sans-serif', font = `${cur.serif ? 400 : 700} ${px}px ${fam}`;
+  show(cur) { const st = $('#stage'), n = cur.word.length, px = Math.round(clamp((st.clientWidth - 60) / (n * .78), 44, 124)), fam = cur.serif ? G.FONTS.serif : G.FONTS.sans, font = `${cur.serif ? 400 : 700} ${px}px ${fam}`;
     if (!cur.x || cur.px !== px) { const P = [...cur.word].map(ch => prof(ch, font, px)), g = document.createElement('canvas').getContext('2d'); g.font = font; const total = g.measureText(cur.word).width - P.reduce((a, p) => a + p.adv, 0), s = G.kernSolve(P, total, px * .32), sol = [0]; for (let i = 0; i < n - 1; i++) sol.push(sol[i] + P[i].adv + s[i]);
-      const R = G.rng(Math.floor(cur.seedv * 1e9) + 7), old = cur.x && cur.px ? cur.x.map((v, i) => (v - cur.sol[i]) / cur.px) : null; cur.P = P; cur.sol = sol; cur.px = px; cur.x = sol.map((v, i) => i === 0 || i === n - 1 ? v : v + (old ? old[i] : (R() < .5 ? -1 : 1) * (.06 + R() * .1)) * px); }
+      const R = G.rng(Math.floor(cur.seedv * 1e9) + 7), old = cur.x && cur.px ? cur.x.map((v, i) => (v - cur.sol[i]) / cur.px) : null; cur.P = P; cur.sol = sol; cur.px = px; 
+      /* the closest the ink of two neighbours comes to touching; a start in which letters collide is drawn again */
+      const ink = i => { let m = 1e9; P[i].R.forEach((r, y) => { const l = P[i + 1].L[y]; if (r != null && l != null) m = Math.min(m, r + l); }); return m > 1e8 ? 0 : m; }, near = sol.map((_, i) => i < n - 1 ? P[i].adv - ink(i) + .025 * px : 0);
+      const draw = q => sol.map((v, i) => i === 0 || i === n - 1 ? v : v + (R() < .5 ? -1 : 1) * (.05 + R() * .09) * q * px), free = x => x.every((v, i) => i === n - 1 || x[i + 1] - v >= near[i]);
+      if (old) cur.x = sol.map((v, i) => v + old[i] * px); else { cur.x = draw(1); for (let k = 0; k < 120 && !free(cur.x); k++) cur.x = draw(1 - k / 160); } }
     const pad = 20, Wd = cur.sol[n - 1] + cur.P[n - 1].adv, letters = (xs, cls) => [...cur.word].map((ch, i) => `<span class="${cls} ${i === 0 || i === n - 1 ? 'fix' : 'can'}" data-i="${i}" ${cls === 'lt' && i > 0 && i < n - 1 ? 'tabindex="0"' : ''} style="left:${pad + xs[i]}px">${ch}</span>`).join('');
     st.innerHTML = `<div class="kern ${cur.flip ? 'flip' : ''}" style="width:${Wd + pad * 2}px;height:${px * 1.3}px;font:${font.replace(/"/g, '&quot;')}">${cur.done ? letters(cur.sol, 'gh') : ''}${letters(cur.x, 'lt')}</div>`;
     const err = () => { let e = 0; for (let i = 0; i < n - 1; i++) e += Math.abs((cur.x[i + 1] - cur.x[i]) - (cur.sol[i + 1] - cur.sol[i])); return e / (n - 1) / px * 100; };
@@ -133,7 +154,8 @@ ENG.wheel = { make: () => ({ task: G.wheelTask(Z.R), done: false }),
 
 /* ---------- set a paragraph by eye ---------- */
 ENG.set = { make() { const R = Z.R; return { text: Math.floor(R() * TX.setText.length), font: R() < .5 ? 'serif' : 'sans', v: { size: G.pick(R, [9, 10, 21, 22]), w: G.pick(R, [170, 190, 580, 600]), lead: G.pick(R, [1, 1.05, 2.05, 2.15]) }, tries: 0, done: false, last: null }; },
-  doc: cur => ({ w: 640, h: 440, bg: '#FBFAF6', els: [{ id: 'body', role: 'body', group: 'b', t: TX.setText[cur.text], x: 20, y: 20, w: cur.v.w, size: cur.v.size, weight: 400, font: cur.font, color: '#1D1D1F', align: 'l', lead: cur.v.lead, track: 0 }] }),
+  /* the paragraph stands on a book page with a running head and a folio, so that it is judged in its place */
+  doc: cur => ({ w: 680, h: 510, bg: '#FBFAF6', els: [{ id: 'rule', type: 'rect', x: 40, y: 52, w: 600, h: 1, color: '#1D1D1F' }, { id: 'run', role: 'meta', group: 'h', t: TX.setRun, x: 40, y: 28, w: 400, size: 12, weight: 700, font: 'sans', color: '#1D1D1F', align: 'l', lead: 1, track: 0 }, { id: 'folio', role: 'meta', group: 'h', t: '14', x: 640, y: 28, w: 100, size: 12, weight: 400, font: 'sans', color: '#1D1D1F', align: 'r', lead: 1, track: 0 }, { id: 'body', role: 'body', group: 'b', t: TX.setText[cur.text], x: 40, y: 78, w: cur.v.w, size: cur.v.size, weight: 400, font: cur.font, color: '#1D1D1F', align: 'l', lead: cur.v.lead, track: 0 }] }),
   show(cur) { const st = $('#stage'), draw = () => { const d = ENG.set.doc(cur); st.innerHTML = '<div class="one"></div>'; const pg = V.page(d, lang(), V.fit(st, d, 1, 16)); $('.one').append(pg); return [d, pg]; }; draw();
     const sl = (id, min, max, step) => `<label class="dial"><span>${t('set_' + id)}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${cur.v[id]}" data-v="${id}" ${cur.done ? 'disabled' : ''}><b></b></label>`, rows = r => r ? ck([[r[0].ok && !r[0].na, TX.now('measure', r[0], lang())], [r[1].ok && !r[1].na, TX.now('lead', r[1], lang())]]) : '';
     $('#side').innerHTML = `<h2>${t('setQ')}</h2><p class="mut">${t('setHint', ...(lang() ? G.STD.cplC : G.STD.cpl), ...G.STD.lead)}</p>${sl('size', 8, 24, 1)}${sl('w', 150, 600, 10)}${sl('lead', 1, 2.3, .05)}${cur.done ? '' : `<button class="btn pri wide" id="chk">${t('checkN', cur.tries + 1, 3)} <kbd>↵</kbd></button>`}<div id="tfb">${!cur.done && cur.last ? `<p class="mut">${t('setTry', cur.tries)}</p>${rows(cur.last)}` : ''}</div><div id="fb"></div>`;
@@ -160,9 +182,9 @@ SCREENS.sprint = () => { if (!SP || SP.over) return go('gym'); if (SP.hold != nu
 /* keys: 1 to 4 pick an answer, A and B pick a page, Enter checks or goes on */
 addEventListener('keydown', e => { const v = c.view(); if ((v !== 'run' && v !== 'sprint') || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.key !== 'Enter')) return; const k = e.key.toLowerCase();
   if (k === 'enter') { const b = $('#nx') || $('#chk'); if (b && document.activeElement !== b) { e.preventDefault(); b.click(); } return; }
-  if (k === 'a' || k === 'b') { const b = $$('.abx:not(:disabled)')[k === 'a' ? 0 : 1]; if (b) { e.preventDefault(); b.click(); } return; }
+  if (/^[a-d]$/.test(k)) { const b = ($$('.abx:not(:disabled)').length ? $$('.abx:not(:disabled)') : $$('.cqb:not(:disabled)'))['abcd'.indexOf(k)]; if (b) { e.preventDefault(); b.click(); } return; }
   if (/^[1-6]$/.test(k)) { const b = $$('.opts [data-o]:not(:disabled)')[+k - 1]; if (b) { e.preventDefault(); b.click(); } } });
 
-return { start, sprint, key, count, TUNE, get Z() { return Z; }, get SP() { return SP; } };
+return { start, sprint, key, count, TUNE, cardView, get Z() { return Z; }, get SP() { return SP; } };
 };
 })(globalThis);

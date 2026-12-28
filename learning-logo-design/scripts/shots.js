@@ -1,0 +1,38 @@
+/* Takes pictures of the lesson plates, the picture questions and the screens with headless Chrome, so that every one of them can be looked at.
+   Nothing is installed and nothing is loaded from outside.
+
+     node scripts/shots.js lesson:<id> [more ...]    every picture of that lesson, 12 to a sheet
+     node scripts/shots.js plate:<id>:<n>            one picture, large (n counts from 0, or is the plate's id)
+     node scripts/shots.js cards:<id>                every picture question of that lesson
+     node scripts/shots.js task:<id>                 six runs of one kind of test question
+     node scripts/shots.js file:<path.js>            pictures from a module that exports [{ n, fig }] or (KIT parts) => the same
+     node scripts/shots.js screen:<name>             a screen of the packed game: home, lib, book, sheet:<id>, lesson:<id>:<n>, page:<id>
+   Options:  --lang en|zh   --out <folder>   --cols 4   --cell 440   --w 1280 (screens: 375 for a phone)   --h 900   --dark   --page <index.html to use for screens>
+             --state '{"k":1}' sets the controls of a plate   --all shows every state of the choices of a plate
+   It prints the path of every PNG it wrote. */
+const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
+const R = (...p) => path.join(__dirname, '..', ...p), args = process.argv.slice(2), opt = {}, what = [];
+for (let i = 0; i < args.length; i++) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true; else what.push(args[i]);
+const lang = opt.lang === 'zh' ? 1 : 0, OUT = opt.out || path.join(os.tmpdir(), 'make-your-mark-shots'); fs.mkdirSync(OUT, { recursive: true });
+const CHROME = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && fs.existsSync(p));
+if (!CHROME) { console.log('Chrome was not found. Set CHROME to its path.'); process.exit(1); }
+const B = require('./build.js'); B.load();
+const L = root => root[lang], esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const pic = f => (typeof f === 'string' ? f : DRAW.svg(f));
+const PX = `<script>for(const im of document.querySelectorAll('image[data-px]')){const [w,h]=im.dataset.px.split('x').map(Number),i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0,w,h);im.setAttribute('href',c.toDataURL())};i.src=im.getAttribute('href')}</script>`;
+const chrome = (html, png, w, h, extra = []) => { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mym-')), f = /^(file|http)/.test(html) ? html : (fs.writeFileSync(path.join(dir, 'p.html'), html), 'file://' + path.join(dir, 'p.html'));
+  cp.execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars', '--allow-file-access-from-files', `--user-data-dir=${path.join(dir, 'c')}`, `--window-size=${w},${h}`, `--force-device-scale-factor=${opt.scale || 1}`, '--virtual-time-budget=6000', `--screenshot=${png}`, ...extra, f], { stdio: 'ignore', timeout: 90000 }); fs.rmSync(dir, { recursive: true, force: true }); console.log(png); };
+const sheet = (list, name, cell, cols) => { const per = opt.per ? +opt.per : 12; for (let k = 0; k < list.length; k += per) { const part = list.slice(k, k + per), rows = Math.ceil(part.length / cols), html = `<!doctype html><meta charset="utf-8"><style>${B.fonts()}\n${fs.readFileSync(R('src/style.css'), 'utf8')}\nbody{margin:0;background:#fff;display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:10px;padding:10px;width:max-content}figure{margin:0;width:${cell}px;position:relative}figure svg{width:100%;height:auto;display:block}figcaption{font:11px/1.35 sans-serif;color:#555;padding:3px 0;max-height:46px;overflow:hidden}.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}</style>${part.map(p => `<figure>${p.html}<figcaption>${esc(p.n)}</figcaption></figure>`).join('')}${PX}`;
+  chrome(html, path.join(OUT, `${name}${list.length > per ? '-' + (k / per + 1) : ''}.png`), cols * (cell + 10) + 10, rows * Math.round(cell * (opt.ratio ? +opt.ratio : .95) + 40) + 10); } };
+const cell = +(opt.cell || 440), cols = +(opt.cols || 4);
+const states = p => { const s = LESSONS.state(p); if (opt.state) return [{ ...s, ...JSON.parse(opt.state) }]; if (!opt.all) return [s]; const c = (p.ctl || []).find(c => c.k === 's' || c.k === 't'); if (c) return (c.k === 's' ? c.o.map((_, i) => i) : [0, 1]).map(v => ({ ...s, [c.id]: v })); const r = (p.ctl || []).find(c => c.k === 'r'); return r ? [r.min, (r.min + r.max) / 2, r.max].map(v => ({ ...s, [r.id]: v })) : [s]; };
+for (const w of what) { const [k, a, b, c] = w.split(':');
+  if (k === 'lesson') { const z = LESSONS.T[a]; sheet(z.plates.flatMap((p, i) => states(p).map((s, j) => ({ n: `${i} ${p.id} [${p.k}] ${j ? 'state ' + j : ''} ${L(p.h)}`, html: pic(p.fig(lang, s)) }))), `lesson-${a}-${lang ? 'zh' : 'en'}`, cell, cols); }
+  else if (k === 'plate') { const z = LESSONS.T[a], p = /^\d+$/.test(b) ? z.plates[+b] : z.plates.find(x => x.id === b); sheet(states(p).map((s, j) => ({ n: `${p.id} ${j}: ${L(p.h)}`, html: pic(p.fig(lang, s)) })), `plate-${a}-${b}-${lang ? 'zh' : 'en'}`, +(opt.cell || 900), +(opt.cols || 1)); }
+  else if (k === 'cards') { const z = LESSONS.T[a]; sheet((z.cards || []).map(c0 => { const cd = LESSONS.card(c0, MYM.rng(7)); return { n: `${c0.id} @${c0.at}: ${L(cd.q)}  ${cd.pics ? '' : cd.opts.map((o, i) => (i === cd.a ? '[*] ' : '[ ] ') + L(o)).join('  ')}`, html: cd.pics ? `<div class="row">${cd.pics.map((p, i) => `<div style="outline:${i === cd.a ? '2px solid #0B7A43' : 'none'}">${pic(p(lang))}</div>`).join('')}</div>` : cd.fig ? pic(cd.fig(lang)) : '' }; }), `cards-${a}-${lang ? 'zh' : 'en'}`, cell, cols); }
+  else if (k === 'task') { const list = []; for (let s = 1; s <= +(opt.n || 6); s++) { const q = TASKS.T[a] ? TASKS.T[a].make(MYM.rng(100 + s), s, 100 + s) : null; if (!q) break; list.push({ n: `${a} ${s}: ${L(q.ask)}`, html: (q.t === 'tune' ? pic(q.fig(lang, { ...LESSONS.state(q), ...(q.start || {}) })) + pic(q.fig(lang, { ...LESSONS.state(q), ...(q.start || {}), ...q.sol })) : q.fig ? pic(q.fig(lang)) : '') + (q.t === 'tune' ? '' : `<div class="row">${q.opts.map((o, i) => `<div style="outline:${i === q.ans ? '2px solid #0B7A43' : '1px solid #ddd'};font:12px sans-serif">${o.fig ? pic(o.fig(lang)) : ''}${o.cap ? L(o.cap) : ''}</div>`).join('')}</div>`) }); } sheet(list, `task-${a}-${lang ? 'zh' : 'en'}`, cell, +(opt.cols || 3)); }
+  else if (k === 'file') { const m = require(path.resolve(a)); sheet((typeof m === 'function' ? m(lang) : m).map(p => ({ n: p.n || '', html: pic(p.fig(lang, p.s || {})) })), path.basename(a, '.js') + (lang ? '-zh' : ''), cell, cols); }
+  else if (k === 'screen') { const page = path.resolve(opt.page || R('index.html')), hash = [a, b, c].filter(x => x != null).join(':'); const url = `file://${encodeURI(page)}?lang=${lang ? 'zh' : 'en'}&seed=5&theme=${opt.dark ? 'dark' : 'light'}&at=${encodeURIComponent(hash)}`;
+    /* Chrome does not open a window narrower than 500, so a phone screen is shown in a frame of its true width */
+    chrome(+(opt.w || 1280) < 500 ? `<!doctype html><style>body{margin:0;background:#888}iframe{border:0;display:block;width:${opt.w}px;height:${opt.h || 900}px}</style><iframe src="${url.replace(/&/g, '&amp;')}"></iframe>` : url, path.join(OUT, `screen-${hash.replace(/[:\/]/g, '-')}-${lang ? 'zh' : 'en'}-${opt.w || 1280}${opt.dark ? '-dark' : ''}.png`), +(opt.w || 1280), +(opt.h || 900)); }
+  else console.log('unknown:', w); }

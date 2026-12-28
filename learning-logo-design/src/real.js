@@ -1,6 +1,6 @@
 /* Make Your Mark: real marks. The owner of this game asked for the real cases to show the real marks themselves,
    so that the lesson is about the thing itself. A real mark comes from one of two places:
-   1. an artwork file: the mark as drawn by its owner, taken from Wikimedia Commons or Wikipedia. The cleaned files are in art/,
+   1. an artwork file: the mark as drawn by its owner, taken from Wikimedia Commons, Wikipedia, or an open collection of brand marks (real-more-art.js). The cleaned files are in art/,
       art/sources.json names where each one came from and its licence, and scripts/art.js packs them into real-art.js;
    2. a drawing in code by this game (real-a.js to real-f.js), from the known geometry and colours of the mark.
       It is used where the game carries no file, and it is close, not exact.
@@ -39,15 +39,15 @@ REAL.pic = (id, x, y, w, h, o = {}) => { const a = REAL.ART[id]; if (!a) return 
 /* the line under a picture: what it is, who drew it and when, where the picture of it comes from, and whose it is */
 REAL.NOTE = ['Redrawn in code by this game for teaching. The mark belongs to its owner.', '本游戏为教学用代码重画。商标归其所有者。'];
 REAL.OWN = ['Each mark belongs to its owner.', '商标归其各自的所有者。'];
-const AT = { 'Wikimedia Commons': '维基共享资源', Wikipedia: '维基百科' };
-/* how one mark is shown: m.how when it is a mix, else the place its file came from, else the drawing */
-const how = m => m.how || (m.art ? [`artwork from ${m.art.at}`, `图稿来自${AT[m.art.at] || m.art.at}`] : ['redrawn in code by this game', '本游戏用代码重画']);
+const AT = { 'Wikimedia Commons': '维基共享资源', Wikipedia: '维基百科', 'Simple Icons': '开放图标库 Simple Icons', 'SVG Logos': '开放图标库 SVG Logos' };
+/* how one mark is shown: m.how when it is a mix, else the photographer, else the place its file came from, else the drawing */
+const how = m => m.how || (m.art && m.art.photo ? [`photograph by ${m.art.by}, from ${m.art.at}`, `照片由 ${m.art.by.replace(', ', ' 拍摄，')}，来自${AT[m.art.at] || m.art.at}`] : m.art ? [`artwork from ${m.art.at}`, `图稿来自${AT[m.art.at] || m.art.at}`] : ['redrawn in code by this game', '本游戏用代码重画']);
 REAL.src = (...ids) => { const a = ids.filter(REAL.has).map(id => REAL.M[id]), names = [a.map(m => `${m.n[0]}, ${m.by[0]}.`).join(' '), a.map(m => `${m.n[1]}，${m.by[1]}。`).join('')];
   if (a.every(m => !m.art && !m.how)) return [names[0] + ' ' + REAL.NOTE[0], names[1] + REAL.NOTE[1]];
   if (new Set(a.map(m => how(m)[0])).size === 1) { const h = how(a[0]); return [`${names[0]} ${h[0][0].toUpperCase()}${h[0].slice(1)}, shown for teaching. ${a.length > 1 ? REAL.OWN[0] : 'The mark belongs to its owner.'}`, `${names[1]}${h[1]}，仅作教学展示。${a.length > 1 ? REAL.OWN[1] : '商标归其所有者。'}`]; }
   return [a.map(m => `${m.n[0]}, ${m.by[0]}: ${how(m)[0]}.`).join(' ') + ' Shown for teaching. ' + REAL.OWN[0], a.map(m => `${m.n[1]}，${m.by[1]}：${how(m)[1]}。`).join('') + '仅作教学展示。' + REAL.OWN[1]]; };
 /* does a credit line say where the picture of a real mark comes from? (the content check and the stories ask) */
-REAL.CREDIT = /[Rr]edrawn in code by this game|[Aa]rtwork from Wiki|本游戏(为教学)?用代码重画|图稿来自维基/;
+REAL.CREDIT = /[Rr]edrawn in code by this game|[Pp]hotograph by .+, from Wiki|[Aa]rtwork from (Wiki|Simple Icons|SVG Logos)|本游戏(为教学)?用代码重画|图稿来自(维基|开放图标库)|照片由 .+来自维基/;
 if (typeof module !== 'undefined' && module.exports) module.exports = REAL;
 root.REAL = REAL;
 })(typeof window !== 'undefined' ? window : globalThis);

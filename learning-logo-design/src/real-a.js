@@ -26,7 +26,7 @@ REAL.add('tokyo1964', { w: T64.D / 100, n: ['Emblem of the Tokyo 1964 Olympic Ga
 
 /* ---------- Tiffany: the blue box with its white ribbon, and the name in wide serif capitals. o.word: the name as ready SVG, in place of the typed one ---------- */
 const TIFF = '#81D8D0';
-REAL.add('tiffany', { w: 1, n: ['Tiffany Blue Box', '蒂芙尼蓝盒子'], by: ['Tiffany & Co., blue in use since 1845', '蒂芙尼公司，这种蓝色自 1845 年起使用'],
+REAL.add('tiffany', { w: 1, n: ['Tiffany blue boxes', '蒂芙尼蓝盒子'], by: ['Tiffany & Co., blue in use since 1845', '蒂芙尼公司，这种蓝色自 1845 年起使用'],
   d: (o = {}) => { const c = o.mono || TIFF, wh = '#FFFFFF', sh = 'rgba(0,0,0,.14)';
     return `<rect x="10" y="38" width="80" height="44" fill="${c}"/><rect x="10" y="38" width="80" height="4" fill="${sh}"/><rect x="7" y="22" width="86" height="17" fill="${c}"/>`
       + `<rect x="44.5" y="22" width="11" height="60" fill="${wh}"/><rect x="10" y="55" width="80" height="9" fill="${wh}"/><rect x="44.5" y="38" width="11" height="3" fill="${sh}"/>`

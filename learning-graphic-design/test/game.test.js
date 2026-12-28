@@ -70,8 +70,8 @@ test('kerning: equal white area between every pair', () => {
 });
 
 test('period posters stay on the page and come in several versions', () => {
-  for (const era of G.ERAS) { const kinds = new Set(); for (const lang of [0, 1]) for (let s = 1; s <= 40; s++) { const d = G.style(era, G.rng(s), lang); assert.ok(d.w === 300 && d.h === 400 && d.els.length >= 3); if (lang === 0) kinds.add(JSON.stringify([d.bg, d.els.map(e => [e.x, e.y, e.w, e.h, e.size, e.color, e.r, e.rot])]));
-      for (const e of d.els) if (e.type !== 'rect') assert.ok(e.t[lang] && G.FONTS[e.font], `${era}: ${e.id}`); } assert.ok(kinds.size >= 3, `${era} has ${kinds.size} versions`); assert.ok(H.ERAS.some(e => e.style === era), `${era} is on the timeline`); }
+  for (const era of G.ERAS) { const kinds = new Set(); for (const lang of [0, 1]) for (let s = 1; s <= 40; s++) { const d = G.style(era, G.rng(s), lang); assert.ok(d.w === G.SHEET.w && d.h === G.SHEET.h && d.els.length >= 3); if (lang === 0) kinds.add(JSON.stringify([d.bg, d.els.map(e => [e.x, e.y, e.w, e.h, e.size, e.color, e.r, e.rot])]));
+      for (const e of d.els) { const b = G.boxes(d, lang)[e.id]; assert.ok(b.x > -8 && b.y >= -8 && b.x + b.w < d.w + 8 && b.y + b.h < d.h + 8, `${era}: ${e.id} leaves the sheet`); if (e.type !== 'rect') assert.ok(e.t[lang] && (G.FONTS[e.font] || G.FACE[e.font]), `${era}: ${e.id}`); else if (e.art) assert.ok(!/undefined|NaN/.test(e.art), `${era}: a broken number in the drawing`); } } assert.ok(kinds.size >= 3, `${era} has ${kinds.size} versions`); assert.ok(H.ERAS.some(e => e.style === era), `${era} is on the timeline`); }
 });
 
 test('ranks and stars', () => {
@@ -169,34 +169,46 @@ test('the built page holds every source file', () => {
 });
 
 /* ---------- lessons: every test has one, with all its parts, and every question leads back to a plate ---------- */
-for (const f of ['lessons', 'lesson-layout', 'lesson-type', 'lesson-colour', 'lesson-swiss']) require(`../src/${f}.js`);
+for (const f of require('../scripts/build.js').ORDER.filter(f => f === 'lessons' || f === 'kit' || /^lesson-/.test(f))) require(`../src/${f}.js`);
 const LS = globalThis.LESSONS, hasPlate = r => !!r && !!LS.T[r[0]] && LS.T[r[0]].plates.some(p => p.id === r[1]);
-const DASH = /[\u2012-\u2015]|\s-\s|--/, YEAR = /\b(1[4-9]\d\d|20[0-2]\d)\b|\bAD \d{2,3}\b/, FIGS = ['pair', 'page', 'svg', 'toy', 'flip', 'swiss', 'dials', 'wheel', 'simul', 'era'];
+const DASH = /[\u2012-\u2015]|\s-\s|--/, YEAR = /\b(1[4-9]\d\d|20[0-2]\d)\b|\bAD \d{2,3}\b/, FIGS = ['pair', 'page', 'svg', 'toy', 'flip', 'swiss', 'dials', 'wheel', 'simul', 'era', 'duo', 'slide'];
 const pairOk = (x, where) => { assert.ok(Array.isArray(x) && x.length === 2 && x[0] && x[1], `${where}: both languages`); assert.ok(x[0] === x[1] || CJK.test(x[1]), `${where}: no Chinese`); assert.ok(!DASH.test(x[0]) && !DASH.test(x[1]), `${where}: a dash in the text`); };
 const svgOk = (s, where) => { assert.ok(s.w > 0 && s.h > 0 && s.body.length > 40, `${where}: empty drawing`); assert.ok(!/undefined|NaN/.test(s.body), `${where}: a broken number in the drawing`); assert.ok(!/<image|href=|url\(http/.test(s.body), `${where}: a drawing may not load a picture from outside`); };
 
 test('every tested topic has a lesson with all its parts, in both languages', () => {
-  assert.deepStrictEqual(LS.ORDER, ['hier', 'align', 'space', 'type', 'letters', 'text', 'colour', 'contrast', 'grid', 'swiss', 'history']);
-  assert.deepStrictEqual(LS.PARTS, ['idea', 'how', 'why', 'real', 'miss', 'look']);
+  const OLD = ['hier', 'align', 'space', 'type', 'letters', 'text', 'colour', 'contrast', 'grid', 'swiss', 'history'];
+  for (const id of OLD) assert.ok(LS.ORDER.includes(id), `the lesson ${id} is still there, so nothing a player has read is lost`);
+  assert.deepStrictEqual(LS.PARTS, ['idea', 'how', 'why', 'measure', 'break', 'real', 'miss', 'look']);
+  for (const ch of LS.CHAPTERS) { const step = LS.chapterTest(ch.id, G.rng(5)), tops = step.items.map(it => it.topic); assert.strictEqual(tops.length, 10, ch.id + ' chapter test'); assert.ok(tops.every(x => ch.ids.includes(x)) && new Set(tops).size === Math.min(10, ch.ids.length), ch.id + ': the questions of a chapter test come from as many of its lessons as possible'); assert.deepStrictEqual(LS.of(step), LS.ORDER.filter(x => tops.includes(x))); }
+  assert.strictEqual(LS.CHAPTERS.length, 7); for (const ch of LS.CHAPTERS) { pairOk(ch.n, ch.id + ' chapter'); pairOk(ch.sum, ch.id + ' chapter summary'); for (const id of ch.ids) assert.ok(LS.T[id], `chapter ${ch.id} names the lesson ${id}, which is not written`); }
+  assert.deepStrictEqual(LS.ORDER, LS.CHAPTERS.flatMap(ch => ch.ids), 'the lessons come in the order of the chapters, and every lesson has a chapter');
+  assert.ok(LS.ORDER.length >= 55, 'the game goes deep: 55 lessons or more');
   const pics = read('src/app.js').match(/const PIC = \{([\s\S]*?)\n\};/)[1];
   for (const id of LS.ORDER) { const T0 = LS.T[id], P = T0.plates, of = k => P.filter(p => p.k === k);
     pairOk(T0.n, id + ' name'); pairOk(T0.sum, id + ' summary'); assert.ok(new RegExp(`\\n  ${T0.pic}: `).test('\n' + pics), `${id}: no picture ${T0.pic}`);
     for (const k of ['k_t_', 'd_t_', 'n_t_']) pairOk(T.ui[k + id], k + id);
     assert.strictEqual(new Set(P.map(p => p.id)).size, P.length, `${id}: two plates share a name`);
     assert.strictEqual(P[0].k, 'idea', `${id} opens with the idea`); assert.strictEqual(P[P.length - 1].k, 'look', `${id} ends with what to look for`);
-    for (const k of ['idea', 'how', 'why', 'miss', 'look']) assert.ok(of(k).length >= 1, `${id}: no ${k} part`);
-    assert.ok(of('how').length >= 2, `${id}: the explanation needs more than one plate`); assert.ok(of('real').length >= 2, `${id}: fewer than two real examples`);
+    for (const k of ['idea', 'how', 'why', 'measure', 'break', 'real', 'miss', 'look']) assert.ok(of(k).length >= 1, `${id}: no ${k} part`);
+    assert.ok(P.length >= 10, `${id}: a lesson has ten pictures or more`); assert.ok(of('how').length >= 2, `${id}: the explanation needs more than one plate`);
+    if (!OLD.includes(id) || T0.cards.length) { assert.ok(T0.cards.length >= (OLD.includes(id) ? 1 : 8), `${id}: too few picture questions`); assert.strictEqual(new Set(T0.cards.map(c => c.id)).size, T0.cards.length, `${id}: two questions share a name`); const R = G.rng(9);
+      for (const c0 of T0.cards) for (let n = 0; n < (c0.make ? 8 : 1); n++) { const c = c0.make ? { ...c0, ...c0.make(R) } : c0, w = `${id} question ${c0.id}`, N = (c.pics || c.opts).length; assert.ok(P.some(p => p.id === c0.at), w + ': it must lead back to a picture of its lesson'); pairOk(c.q, w); pairOk(c.why, w + ' why'); assert.ok(N >= 2 && N <= 4 && c.a >= 0 && c.a < N, w + ': answers');
+        for (const lang of [0, 1]) { if (c.pics) c.pics.forEach(f => svgOk(f(lang), w)); else { svgOk(c.fig(lang), w); c.opts.forEach(o => assert.ok(o[0] && o[1], w + ' answer')); } if (c.after) svgOk(c.after(lang), w); } (c.wrong || []).forEach(x => x && pairOk(x, w + ' wrong')); } }
+    assert.ok(T0.test.items.length >= 5, `${id}: its test has five questions or more`); if (!OLD.includes(id)) assert.ok(T0.test.items.every(i => i.k === 'card' && i.topic === id), `${id}: a new lesson is tested by its own questions`);
     assert.ok(P.some(p => LS.LIVE.includes(p.fig.k)), `${id}: nothing to drag, switch or slide`);
-    assert.ok(P.some(p => p.fig.k === 'pair' || p.fig.k === 'flip'), `${id}: no before and after`);
+    assert.ok(P.some(p => p.fig.k === 'pair' || p.fig.k === 'flip' || p.fig.k === 'duo' || p.fig.k === 'slide'), `${id}: no before and after`);
     assert.ok(of('look')[0].list && of('look')[0].list.length >= 3, `${id}: the list of what to look for`);
     for (const p of P) { const w = `${id}/${p.id}`; assert.ok(LS.PARTS.includes(p.k), w); pairOk(p.h, w + ' heading'); assert.ok(Array.isArray(p.p) && p.p.length + (p.list || []).length >= 1, w + ': a plate says something'); p.p.forEach((x, i) => pairOk(x, `${w} paragraph ${i + 1}`)); (p.list || []).forEach((x, i) => pairOk(x, `${w} list ${i + 1}`));
       if (p.rule) assert.ok(T.std(p.rule, 0) && T.std(p.rule, 1), w + ' standard');
-      if (p.k === 'real') { assert.ok(p.src, w + ': a real example names its source'); pairOk(p.src, w + ' source'); assert.ok(YEAR.test(p.h[0] + p.p.map(x => x[0]).join(' ') + p.src[0]), w + ': a real example carries its year'); }
+      if (p.src) pairOk(p.src, w + ' source');
+      if (p.k === 'real' && OLD.includes(id)) { assert.ok(p.src, w + ': a real example names its source'); assert.ok(YEAR.test(p.h[0] + p.p.map(x => x[0]).join(' ') + p.src[0]), w + ': a real example carries its year'); }
       const f = p.fig; assert.ok(f && FIGS.includes(f.k), w + ': every plate has a picture');
       for (const lang of [0, 1]) {
         if (f.k === 'pair') { const q = f.q(lang); assert.ok(!judge(q.bad, lang)[q.rule].ok, w + ': the weak page must fail its check'); assert.ok(judge(q.good, lang)[q.rule].ok, w + ': the strong page must pass its check'); }
         if (f.k === 'page') { const d = f.doc(lang); assert.ok(d.els.length && d.w && d.h, w); if (f.mark) assert.ok(judge(d, lang)[f.mark].els.length, w + ': nothing to mark'); }
         if (f.k === 'svg') svgOk(f.svg(lang), w);
+        if (f.k === 'duo') { for (const g of f.good ? [f.bad, f.good] : [f.a, f.b]) svgOk(g(lang), w); if (!f.good) f.cap.forEach(x => pairOk(x, w + ' caption')); }
+        if (f.k === 'slide') { pairOk(f.label, w + ' slider'); for (const v of [f.min, f.start, f.max]) { svgOk(f.svg(v, lang), w); if (f.read) { const r = f.read(v, lang); assert.ok(Array.isArray(r) ? r[1] : r, w + ': the slider says what it shows'); } } }
         if (f.k === 'toy') assert.ok(G.TOYS[f.rule], w);
         if (f.k === 'era') assert.ok(H.ERAS.some(e => e.id === f.era) && G.style(f.era, G.rng(3), lang).els.length, w);
         if (f.k === 'flip') { assert.ok(f.states.length >= 2, w); for (const s of f.states) { pairOk(s.n, w + ' switch'); assert.strictEqual([s.doc, s.svg, s.docs].filter(Boolean).length, 1, w); if (s.doc) assert.ok(s.doc(lang).els.length, w); if (s.svg) svgOk(s.svg(lang), w); if (s.docs) for (const d of s.docs) assert.ok(d(lang).els.length, w); if (s.mark) assert.ok(G.RULES.includes(s.mark), w); } } } } }
@@ -252,3 +264,17 @@ test('a lesson stands before every test, and reading counts', () => {
   const { ORDER } = require('../scripts/build.js'); for (const f of ['lessons', 'lesson-layout', 'lesson-type', 'lesson-colour', 'lesson-swiss', 'learn']) assert.ok(ORDER.includes(f), f);
   assert.ok(ORDER.indexOf('jobs') < ORDER.indexOf('lessons') && ORDER.indexOf('lessons') < ORDER.indexOf('lesson-layout') && ORDER.indexOf('lesson-swiss') < ORDER.indexOf('drills') && ORDER.indexOf('learn') < ORDER.indexOf('app'));
 });
+
+test('real works: every packed picture and every link has its lesson, its maker and its source', () => {
+  const O = require('../src/originals.js'), src = JSON.parse(read('art/sources.json')), links = JSON.parse(read('art/links.json')), CJK = /[\u4e00-\u9fff]/, DASH = /[\u2013\u2014]|\s-\s|--/;
+  assert.strictEqual(O.T.length, src.length, 'src/originals.js is packed from art/sources.json: node scripts/originals.js'); assert.ok(src.length >= 20);
+  const at = (a, w) => { const [id, p] = a.split('/'); assert.ok(LS.T[id] && LS.T[id].plates.some(x => x.id === p), `${w}: no lesson picture ${a}`); };
+  for (const o of O.T) { const w = o.n[0]; o.at.forEach(a => at(a, w)); for (const k of ['also', 'later']) for (const a of o[k] || []) assert.ok(o.at.includes(a), `${w}: ${a} is in ${k} and not in at`);
+    assert.ok(/^data:image\/webp;base64,/.test(o.d) && o.w > 200 && o.h > 100, w); assert.ok(o.lic && o.by[0] && o.by[1] && o.y[0], w); if (/^CC BY/.test(o.lic)) assert.ok(/^, ./.test(o.who || ''), `${w}: ${o.lic} without a name`);
+    for (const v of [o.n, o.by, o.y, o.tab].filter(Boolean)) for (const s of v) assert.ok(!DASH.test(s), `${w}: a dash in "${s}"`); assert.ok(CJK.test(o.n[1]) || o.n[1] !== '', w); }
+  for (const a of new Set(O.T.flatMap(o => o.at))) { const [id, p] = a.split('/'), L2 = O.of(id, p); assert.ok(L2.length <= 4, `${a}: too many originals`); if (L2.length > 1) for (const o of L2) assert.ok(o.tab, `${a}: ${o.n[0]} needs its own button text`); }
+  for (const l of links) { l.at.forEach(a => at(a, l.n[0])); assert.ok(/^https:\/\//.test(l.url) && l.site); }
+  assert.deepStrictEqual(O.LINKS, links);
+});
+
+test('every file that is packed can be read by the browser', () => { const vm = require('vm'); for (const f of require('../scripts/build.js').ORDER) assert.doesNotThrow(() => new vm.Script(read(`src/${f}.js`), { filename: f + '.js' }), f); });

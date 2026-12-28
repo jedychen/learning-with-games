@@ -23,7 +23,7 @@ REAL.add('fedex', { w: 3.44, n: ['FedEx wordmark', '联邦快递字标'], by: ['
 
 /* ---------- A Munich 1972 pictogram: the runner. Aicher's rule is the mark here: a square field of 12 by 12 units, lines only upright,
    level or at 45 degrees, one stroke weight, one round head. The box of this drawing is that field. Built on the rule from memory. ---------- */
-REAL.add('munich_run', { w: 1, n: ['Sport pictogram for running, Munich Olympic Games', '慕尼黑奥运会跑步项目图标'], by: ['Otl Aicher and his team, 1972', '奥托·艾舍及其团队，1972 年'],
+REAL.add('munich_run', { w: 1, n: ['Pictogram for athletics, Munich Olympic Games', '慕尼黑奥运会田径项目图标'], by: ['Otl Aicher and his team, 1972', '奥托·艾舍及其团队，1972 年'],
   d: (o = {}) => { const c = o.mono || '#16181D', u = 100 / 12, pt = (x, y) => `${f(x * u)} ${f(y * u)}`, st = a => S('M' + a.map(p => pt(p[0], p[1])).join('L'), c, f(u * .82), ' stroke-linejoin="miter"');
     return `<circle cx="${f(8 * u)}" cy="${f(1.5 * u)}" r="${f(u * .9)}" fill="${c}"/>` + st([[7, 3], [5, 5], [5, 7]]) + st([[7, 3], [9, 3], [10, 2]]) + st([[6, 4], [4, 4], [3, 5]]) + st([[5, 7], [7, 7], [7, 10], [8, 10]]) + st([[5, 7], [3, 9], [1, 9]]); } });
 

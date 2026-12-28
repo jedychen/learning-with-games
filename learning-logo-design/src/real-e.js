@@ -102,7 +102,7 @@ REAL.add('hsbc', { w: 2, n: ['HSBC hexagon', '汇丰银行六边形标志'], by:
    1917: Edward Johnston opens the disc into a ring and sets the name of the railway in his own capitals, the first and last letter larger,
    the letters between them held by a rule above and below. Bar 123 long and 20 high on a ring 100 across and 19 thick. */
 const LU_RED = '#DC241F', LU_BLUE = '#0019A8';
-REAL.add('underground1908', { w: 1.4, n: ['Underground station sign', '伦敦地铁站名牌'], by: ['London, 1908', '伦敦，1908 年'], d: (o = {}) => { const name = 'COVENT GARDEN', t = .17, gap = .15, h = 11.6, wd = wordW(name, GROT, gap) * h;
+REAL.add('underground1908', { w: 1.4, n: ['Underground station sign', '伦敦地铁站名牌'], by: ['London, the form used from 1908; a sign at Ealing Broadway, where some of the signs are later copies', '伦敦，1908 年起使用的式样；图为伊灵百老汇站的站牌，该站部分站牌是后来的复制品'], d: (o = {}) => { const name = 'COVENT GARDEN', t = .17, gap = .15, h = 11.6, wd = wordW(name, GROT, gap) * h;
   return `<circle cx="70" cy="50" r="50" fill="${o.mono || LU_RED}"/><rect x="0" y="37.5" width="140" height="25" fill="${o.mono ? '#FFFFFF' : LU_BLUE}"${o.mono ? ` stroke="${o.mono}" stroke-width="2"` : ''}/>` + word(name, 70 - wd / 2, 50 - h / 2, h, t, GROT, gap, o.mono || '#FFFFFF')[0]; } });
 REAL.add('underground1917', { w: 1.23, n: ['Underground roundel', '伦敦地铁圆标'], by: ['Edward Johnston, 1917', '爱德华·约翰斯顿，1917 年'], d: (o = {}) => { const ink = o.mono || '#FFFFFF', t = .15, gap = .2, hb = 13, hs = 7.9, mid = 'NDERGROUN';
   const wU = JOHNSTON.U * hb, wD = JOHNSTON.D * hb, wm = wordW(mid, JOHNSTON, gap) * hs, sp = 2.1, tot = wU + sp + wm + sp + wD, x = 61.5 - tot / 2, y = 50 - hb / 2, rule = 1.15;

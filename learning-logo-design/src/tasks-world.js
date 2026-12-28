@@ -2,9 +2,9 @@
    then naming a brand's architecture, placing names on the spectrum, counting how close two marks are, and deciding whether to rebrand. */
 (function (root) {
 'use strict';
-const C = root.MYM || require('./core.js'), MK = root.MK || require('./marks.js'), K = root.KIT || require('./kit.js'), LZ = root.LESSONS || require('./lessons.js'), TK = root.TASKS || require('./tasks.js');
-if (!LZ.W) require('./lesson-world.js');
-const W = LZ.W, T = C.STD, { fit, warp } = W, S = W.SIGN, r1 = v => C.round(v, 1), f1 = v => +(+v).toFixed(2);
+const C = root.MYM || require('./core.js'), MK = root.MK || require('./marks.js'), K = root.KIT || require('./kit.js'), DR = root.DRAW || require('./draw.js'), LZ = root.LESSONS || require('./lessons.js'), TK = root.TASKS || require('./tasks.js');
+if (!LZ.W) require('./parts.js');
+const X0 = LZ.BRAND, W = LZ.W, T = C.STD, { fit, warp } = W, S = W.SIGN, r1 = v => C.round(v, 1), f1 = v => +(+v).toFixed(2);
 const SHORT = MK.NAMES.filter(n => n.length <= 9 && !/\s/.test(n)), PALS = MK.PAL.filter(p => !C.neutral(p[0]) && C.ratio(p[0], '#F4F1EA') >= 4.5);
 /* an invented brand with a one colour logo: symbol and name side by side */
 const brand = (r, o = {}) => { const pal = o.pal || C.pick(r, PALS), name = o.name || C.pick(r, SHORT); let s = MK.make(r, 'combo', { pal, name, box: 'none' }); if (!s.name) s = { k: 'combo', g: 'drop', w: 10, box: 'none', c: pal[0], name, font: 'geo', wt: 700, lay: 'h' }; return { ...s, caps: 0, cw: s.c }; };
@@ -13,12 +13,13 @@ const sector = r => C.pick(r, MK.SECTORS);
 /* ================= sheet 09 · applications and guidelines ================= */
 /* a poster with the logo on it. st: sx (width as % of its true width), h (height of the symbol, px), gap (clear space to the headline, in x),
    ground, ink (a recolouring, or null), rev (the white version), rot (degrees). x is half the height of the symbol. */
+const HEAD = ['Open late', 'all summer'];
 const poster = (spec, st, L, o = {}) => { const Wd = 320, Ht = 206, [w0, h0] = MK.size(spec, 'h'), h = st.h, x = h / 2, lx = 32, ly = 30, dw = h * w0 / h0 * st.sx / 100, on = C.on(st.ground), ny = ly + h + st.gap * x;
-  return K.svg(Wd, Ht + 28, K.rect(6, 6, Wd - 12, Ht - 12, st.ground, { s: K.LINE, r: 3 }) + K.rect(6, Ht - 34, Wd - 12, 28, on, { op: .08 })
+  return K.svg(Wd, Ht + 28, DR.sheet(6, 6, Wd - 12, Ht - 12, K.rect(0, 0, Wd - 12, Ht - 12, st.ground) + K.m({ ...K.icon(spec), ex: [], pc: null }, 190, 62, 170, { mono: C.mix(st.ground, on, .1), bg: st.ground }))
     + (o.guides ? K.rect(lx - x, ly - x, dw + 2 * x, h + 2 * x, 'none', { s: K.CY, dash: '4 3' }) + K.dim(lx + dw + x + 8, ly + h, lx + dw + x + 8, ly + h + x, 'x', { c: K.CYT }) : '')
     + warp(spec, lx, ly, dw, h, { lay: 'h', mono: st.ink || (st.rev ? '#FFFFFF' : null), bg: st.ground, rot: st.rot })
-    + K.rect(lx, ny, 176, 11, on, { op: .9 }) + K.rect(lx, ny + 17, 124, 11, on, { op: .9 }) + (ny + 62 < Ht - 36 ? K.rect(lx, ny + 42, 150, 3, on, { op: .5 }) + K.rect(lx, ny + 50, 150, 3, on, { op: .5 }) + K.rect(lx, ny + 58, 90, 3, on, { op: .5 }) : '')
-    + K.cap(8, Ht + 17, L ? '色板' : 'palette') + [spec.c, '#16181D', '#FFFFFF'].map((c, i) => K.rect((L ? 44 : 66) + i * 30, Ht + 4, 24, 18, c, { s: K.LINE, r: 2 })).join('') + K.t(Wd - 8, Ht + 17, L ? 'x = 图形高度的一半' : 'x = half the symbol’s height', { a: 'end', sz: 9.5, c: K.CYT, w: 600 })); };
+    + K.head(lx, ny, HEAD, 25, on) + (ny + 78 < Ht - 14 ? K.textRows(lx, ny + 58, 150, Math.min(3, Math.floor((Ht - 16 - ny - 58) / 10)), on, 10) : '')
+    + K.cap(8, Ht + 17, L ? '色板' : 'Palette') + [spec.c, '#16181D', '#FFFFFF'].map((c, i) => K.rect((L ? 44 : 66) + i * 30, Ht + 4, 24, 18, c, { s: K.LINE, r: 2 })).join('') + K.t(Wd - 8, Ht + 17, L ? 'x = 图形高度的一半' : 'x = half the symbol’s height', { a: 'end', sz: 9.5, c: K.CYT, w: 600 })); };
 const inkOf = (spec, st) => st.ink || (st.rev ? '#FFFFFF' : spec.c), contrast = (spec, st) => r1(C.ratio(inkOf(spec, st), st.ground));
 /* a ground too close to the brand colour, and a colour that is not in the palette but still reads on the ground */
 const weak = c => { for (const t of [.35, .3, .25, .2, .15, .1]) { const g2 = C.mix(c, '#FFFFFF', t), q = C.ratio(c, g2); if (q >= 1.2 && q <= 1.8) return g2; } return C.mix(c, '#FFFFFF', .2); };
@@ -70,14 +71,14 @@ const FNOT = { pdf: { svg: ['vector, but SVG is the format for screens', '是矢
   jpg: { svg: ['vector is for drawn shapes, not photographs', '矢量是给画出来的图形用的，不是给照片用的'], pdf: ['vector is for drawn shapes, not photographs', '矢量是给画出来的图形用的，不是给照片用的'], png: ['it keeps every pixel exactly, so a photograph becomes a very large file', '它把每个像素都原样存下，照片会变成一个非常大的文件'] } };
 const scene = (k, spec, L) => { const c = spec.c, on = C.on(c); let b;
   if (k === 'van') b = K.van(spec, 56, 22, 208) + K.dim(56, 140, 193, 140, '2 m', { side: 'b' });
-  else if (k === 'web' || k === 'app') b = K.tab(spec, 30, 12, 260, spec.name) + K.rect(30, 42, 260, 100, '#FFFFFF', { s: K.LINE }) + (k === 'web' ? K.lock(spec, 40, 50, 16) + [0, 1, 2].map(i => K.rect(196 + i * 30, 55, 22, 5, K.LINE)).join('') + K.rect(30, 74, 260, 44, c) + K.rect(44, 88, 110, 8, on) + K.textRows(44, 126, 200, 1, K.LINE) : K.rect(30, 42, 64, 100, K.SOFT) + K.lock(spec, 36, 50, 9) + K.textRows(38, 70, 44, 5, K.LINE, 11, 4) + fit(spec, 192, 90, 150, 44));
+  else if (k === 'web' || k === 'app') b = K.tab(spec, 30, 10, 260, spec.name) + DR.sheet(30, 44, 260, 100, k === 'web' ? K.lock(spec, 14, 10, 15) + K.print(['Work', 'About', 'Shop'].map((t, i) => K.t(172 + i * 28, 20, t, { sz: 7.5, c: K.INK })).join('')) + K.rect(0, 34, 260, 66, c) + K.head(14, 48, ['Made by hand,', 'made to last'], 17, on) : K.rect(0, 0, 66, 100, K.SOFT) + K.lock(spec, 9, 9, 9) + ['Home', 'Orders', 'Clients', 'Files', 'Settings'].map((t, i) => K.t(9, 34 + i * 12.5, t, { sz: 7, c: i ? K.MUT : K.INK, w: i ? 400 : 600 })).join('') + fit(spec, 163, 50, 150, 40));
   else if (k === 'card') b = K.card(spec, 78, 28, 164);
-  else if (k === 'avatar') b = K.avatar(spec, 96, 78, 42);
-  else if (k === 'slide') b = K.rect(46, 14, 228, 128, c, { r: 3 }) + fit(spec, 126, 46, 130, 28, { mono: on, bg: c }) + K.rect(62, 80, 140, 9, on) + K.rect(62, 96, 100, 9, on, { op: .7 });
-  else if (k === 'photo') b = K.rect(62, 6, 196, 144, '#FFFFFF', { s: K.INK, sw: 1.5 }) + K.shop(spec, 72, 14, 176);
-  else if (k === 'news') b = K.rect(60, 8, 200, 140, '#FBFAF7', { s: K.LINE }) + K.rect(72, 18, 120, 10, K.INK) + [0, 1].map(i => K.textRows(72 + i * 94, 38, 82, 5, K.LINE, 8, 3)).join('') + K.rect(72, 86, 176, 52, '#FFFFFF', { s: K.INK, sw: 1.2 }) + fit(spec, 160, 112, 150, 30);
-  else if (k === 'person') b = K.rect(96, 8, 128, 140, '#DCEAF2', { s: K.INK, sw: 1.5 }) + LZ.H.person(160, 34, 150, K.MUT);
-  else b = K.rect(40, 12, 240, 132, '#FFFFFF', { s: K.LINE, r: 3 }) + K.textRows(54, 28, 200, 4, K.LINE, 10, 4) + K.line(54, 82, 266, 82, K.LINE) + K.lock(spec, 54, 94, 18) + K.textRows(54, 124, 110, 2, K.LINE, 8, 3);
+  else if (k === 'avatar') b = K.avatar(spec, 104, 78, 44);
+  else if (k === 'slide') b = DR.sheet(46, 14, 228, 128, K.rect(0, 0, 228, 128, c) + K.fit(spec, 16, 16, 120, 22, { mono: on, bg: c, left: 1 }) + K.head(16, 74, ['Results for', 'the spring'], 21, on));
+  else if (k === 'photo') b = DR.sheet(62, 6, 196, 144, K.shop(spec, 6, 5, 184));
+  else if (k === 'news') b = DR.sheet(60, 6, 200, 144, K.head(12, 10, ['Ferry returns to the river'], 14.5, K.INK, { f: 'old' }) + [0, 1].map(i => K.textRows(12 + i * 91, 30, 85, 5, '#3B4048', 9, 4, { f: 'old', from: i * 23 })).join('') + K.rect(12, 82, 176, 52, 'none', { s: K.INK, sw: .8 }) + fit(spec, 100, 108, 150, 30), { bg: '#FBFAF6' });
+  else if (k === 'person') b = DR.clip(96, 8, 128, 140, K.rect(96, 8, 128, 140, '#C9D3CF') + K.rect(96, 8, 46, 140, '#D9E0DC') + `<path d="M104 148C104 118 124 110 146 106H172C196 110 216 118 216 148Z" fill="#2B3A46"/><path d="M147 88H173V108C173 116 166 121 160 121S147 116 147 108Z" fill="#B98563"/><ellipse cx="160" cy="70" rx="23" ry="29" fill="#C99573"/><path d="M135 74C130 44 142 32 161 32S191 45 185 74C184 60 178 54 170 52C158 54 142 54 135 74Z" fill="#2A211D"/><path d="M146 106L160 122L174 106L182 109L160 134L138 109Z" fill="#F2EFE8"/>`);
+  else b = DR.sheet(40, 10, 240, 136, K.t(14, 20, 'Thank you for your order', { sz: 10, c: K.INK, w: 600 }) + K.textRows(14, 30, 206, 3, K.LINE, 11) + K.line(14, 72, 226, 72, K.LINE) + K.lock(spec, 14, 82, 18) + K.textRows(14, 110, 130, 2, K.LINE, 9));
   return K.svg(320, 156, b); };
 TK.add('file', { plate: 'apply/files', n: ['The right file', '选对文件'],
   make(r, i, seed) { const j = C.shuffle(C.rng(seed + 11), JOBS)[i % JOBS.length], spec = brand(r), opts = C.shuffle(r, FK), fill = s => s.replace('{0}', spec.name);
@@ -85,11 +86,11 @@ TK.add('file', { plate: 'apply/files', n: ['The right file', '选对文件'],
       per: opts.map(k => (k === j.ans ? [['right: vector for print', '对：印刷用的矢量'], ['right: vector for screens', '对：屏幕用的矢量'], ['right: clean pixels', '对：干净的像素'], ['right: made for photographs', '对：为照片而生']][['pdf', 'svg', 'png', 'jpg'].indexOf(k)] : FNOT[j.ans][k])) }; } });
 
 /* a sign and how far away it is read from */
-const board = (h, need) => { const bh = C.clamp(h / need * 20, 4, 44), n = 5, bw = bh * .55, gap = bh * .28, tw = n * bw + (n - 1) * gap; return K.svg(160, 96, K.rect(8, 8, 144, 62, '#FFFFFF', { s: K.INK, sw: 1.5 }) + Array.from({ length: n }, (_, i) => K.rect(80 - tw / 2 + i * (bw + gap), 39 - bh / 2, bw, bh, K.INK)).join('') + K.t(80, 88, h + ' mm', { a: 'middle', sz: 11, c: K.INK, w: 700 })); };
+const board = (h, need) => { const bh = C.clamp(h / need * 20, 4, 44), sz = bh / .7; return K.svg(160, 100, K.rect(8, 10, 144, 62, '#16181D', { op: .16 }) + K.rect(8, 8, 144, 62, '#17483A') + K.rect(11, 11, 138, 56, 'none', { s: '#6E9385', sw: .7 }) + DR.t(80, 39 + bh / 2, 'OPEN', { size: f1(sz), face: 'cond', w: 400, a: 'middle', fill: '#F7F4EC', track: .03 }) + K.t(80, 91, h + ' mm', { a: 'middle', sz: 11.5, c: K.INK, w: 600 })); };
 TK.add('sign', { plate: 'apply/sign', n: ['Size the sign', '给招牌定尺寸'],
   make(r) { const d = C.pick(r, [6, 9, 12, 15, 18, 24, 30, 45, 60]), need = d / S.per * S.mm, rd = v => Math.round(v / 5) * 5, right = rd(need * C.pick(r, [1.2, 1.5])), hs = C.shuffle(r, [right, rd(need * .3), rd(need * .5), rd(need * .7)]), spec = brand(r);
     return { t: 'pick', d, need, ask: [`The sign is read from ${d} m away. Which letter height is tall enough?`, `要让人站在 ${d} 米外也能看清招牌，应该选哪种字高？`], text: [`The rule of thumb in this game: ${S.mm} mm of letter height for every ${S.per} m of viewing distance.`, `这个游戏用的经验法则：观看距离每 ${S.per} 米，字高 ${S.mm} 毫米。`],
-      fig: L => K.svg(320, 164, K.line(8, 132, 312, 132, K.LINE) + K.shop(spec, 196, 22, 112, {}) + LZ.H.person(34, 82, 50, K.INK) + K.dim(34, 144, 196, 144, d + ' m', { side: 'b' })),
+      fig: L => K.svg(320, 164, K.shop(spec, 190, 45, 122, {}) + K.line(8, 132, 312, 132, '#9AA1AB') + K.person(34, 86, 46, K.INK) + K.dim(34, 144, 190, 144, d + ' m', { side: 'b' })),
       opts: hs.map(h => ({ fig: () => board(h, need), h })), ans: hs.indexOf(right), per: hs.map(h => [`${h} mm reads to ${r1(h / S.mm * S.per)} m`, `${h} 毫米能看到 ${r1(h / S.mm * S.per)} 米`]),
       why: [`${d} m ÷ ${S.per} × ${S.mm} = ${need} mm. Only ${right} mm reaches that. It is a rule of thumb, so a sign maker would still test it on the wall.`, `${d} 米 ÷ ${S.per} × ${S.mm} = ${need} 毫米。只有 ${right} 毫米达到了。这只是经验法则，做招牌的人仍然会贴到墙上试一试。`] }; } });
 
@@ -112,7 +113,7 @@ TK.proof('apply', { id: 'sign', n: ['Size the sign', '给招牌定尺寸'], task
 TK.proof('apply', { id: 'misuse', n: ['Repair the poster', '修好海报'], tasks: ['misuse'], q: 3 });
 
 /* ================= sheet 10 · architecture, rebrands and trademarks ================= */
-const ARCH = W.ARCH, PARENTS = [{ name: 'Halden', g: 'peak', c: '#1F3A93' }, { name: 'Oakmere', g: 'tree', c: '#14532D' }, { name: 'Calloway', g: 'anchor', c: '#9D174D' }, { name: 'Wrenfield', g: 'bird', c: '#7C2D12' }, { name: 'Sablewood', g: 'leaf', c: '#3F6212' }], TAGSET = [['Bank', '银行'], ['Travel', '旅行'], ['Energy', '能源'], ['Homes', '住宅'], ['Foods', '食品'], ['Books', '图书'], ['Cycles', '自行车'], ['Coffee', '咖啡'], ['Tools', '工具']];
+const ARCH = W.ARCH, PARENTS = [{ name: 'Marlo', g: 'peak', c: '#1F3A93' }, { name: 'Oakmere', g: 'tree', c: '#14532D' }, { name: 'Calloway', g: 'anchor', c: '#9D174D' }, { name: 'Quillo', g: 'bird', c: '#7C2D12' }, { name: 'Sablewood', g: 'leaf', c: '#3F6212' }], TAGSET = [['Bank', '银行'], ['Travel', '旅行'], ['Energy', '能源'], ['Homes', '住宅'], ['Foods', '食品'], ['Books', '图书'], ['Cycles', '自行车'], ['Coffee', '咖啡'], ['Tools', '工具']];
 const parent = p => ({ k: 'combo', g: p.g, w: 10, box: 'none', c: p.c, name: p.name, font: 'grot', wt: 700, lay: 'h', cw: p.c });
 /* a family tree reduced to dots, for an answer card */
 const archMini = kind => { const P = '#1F3A93', cs = kind === 0 ? [P, P, P] : ['#C2410C', '#0F6E8C', '#5B2A86'];
@@ -146,7 +147,7 @@ const CLSWHY = (n, goods) => [
   [`${n[0]} does not name the goods. It hints at a quality and the buyer makes the link: suggestive.`, `${n[0]} 让人联想到商品的某种特点，却没有直接说出商品是什么，所以属于暗示性名称。`],
   [`${n[0]} is a real word that has nothing to do with the goods of ${goods[0]}: arbitrary.`, `${n[0]} 是真实存在的词，但和${goods[1]}的商品毫无关系：任意性。`],
   [`${n[0]} meant nothing before it was used as a name: fanciful, the strongest step.`, `${n[0]} 是专门为品牌新造的词，属于臆造词。在本题中，这类名称的显著性最高。`]];
-const signFig = (name, goods, L) => K.svg(320, 96, K.rect(40, 8, 240, 50, '#FFFFFF', { s: K.INK, sw: 1.5 }) + K.t(160, 42, name.toUpperCase(), { f: 'disp', a: 'middle', sz: name.length > 12 ? 17 : 22, c: K.INK }) + K.cap(160, 80, goods[L], { a: 'middle' }));
+const signFig = (name, goods, L) => K.svg(320, 100, X0.sign(name, 40, 10, 240, 54, '#1D3557') + K.t(160, 86, goods[L], { a: 'middle', sz: 11.5 }));
 TK.add('spectrum', { plate: 'protect/spectrum', n: ['Strong names', '名称的显著性'],
   make(r, i) { const set = C.pick(r, NAMESETS), form = i % 3;
     if (form === 0) { const top = C.pick(r, [3, 4]), ks = C.shuffle(r, [0, 1, 2, top]);
@@ -196,7 +197,7 @@ TK.add('rebrand', { plate: 'protect/rec', n: ['Rebrand or not', '需要换标志
       kind === 0 ? ['there is no fault to mend', '目前没有需要改进的地方'] : kind === 1 ? [`${rec}% is over ${hi}%: too much to throw away`, `认知度为 ${rec}%，高于 ${hi}%，建议保留主要特征`] : [`only ${rec}% know it, under ${lo}%: little to protect`, `只有 ${rec}% 的顾客认得它，低于 ${lo}%，可以考虑重新设计`],
       kind === 0 ? [`no fault, and ${rec}% recognition would be thrown away`, `旧标志用起来没问题，而且有 ${rec}% 的顾客认得它`] : kind === 1 ? [`${rec}% recognition would be thrown away`, `换掉标志后，原本认得它的 ${rec}% 的顾客可能认不出新标志`] : [`${rec}% is under ${lo}%: nothing to lose`, `认知度为 ${rec}%，低于 ${lo}%，可以考虑重新设计`]];
     return { t: 'pick', kind, rec, spec, ask: ['The client asks for a new logo. What do you advise?', '客户想要一个新标志。你怎么建议？'], text: [`${name}, ${goods[0]}. ${rec} of 100 buyers recognise the mark. ${state[0]}`, `${name}，${goods[1]}。100 位买家里有 ${rec} 位认得这个标志。${state[1]}`],
-      fig: L => K.svg(320, 158, fit(spec, 84, 70, 120, 104) + K.cap(84, 150, L ? '现在的标志' : 'the mark today', { a: 'middle' }) + W.dots(184, 16, rec, 12.4) + K.cap(240, 150, L ? `认知度为 ${rec}%` : `recognised: ${rec}%`, { a: 'middle', c: K.MAG })) + `<p class="pf-facts">${TK.factLine(spec, L)}</p>`,
+      fig: L => K.svg(320, 158, fit(spec, 84, 70, 120, 104) + K.cap(84, 150, L ? '现在的标志' : 'the mark today', { a: 'middle' }) + W.dots(184, 16, rec, 12.4) + K.cap(240, 150, L ? `100 人里有 ${rec} 人认得` : `recognised by ${rec} in 100`, { a: 'middle' })) + `<p class="pf-facts">${TK.factLine(spec, L)}</p>`,
       opts: opts.map(k => ({ cap: DO[k], k })), ans: opts.indexOf(kind), per: opts.map(k => per[k]),
       why: kind === 0 ? ['A rebrand needs a reason, and boredom is not one. The mark passes every test, so it stays.', '旧标志通过了全部测试，业务也没变。即使天天看它的人已经看腻了，顾客仍然可以靠它认出品牌，所以建议保留。'] : kind === 1 ? [`It has a real fault, and ${rec}% of buyers know it. Over ${hi}% is too much to throw away: mend the fault in a small step and keep what people recognise.`, `旧标志确实需要改，但已有 ${rec}% 的顾客认得它，超过了本题设定的 ${hi}%。建议只修改没通过测试的部分，保留顾客熟悉的特征。`]
         : [`It has a real fault, and only ${rec}% of buyers know it. Under ${lo}% there is nothing to lose, so a new mark is free to fix everything at once.`, `旧标志有一项测试没通过，只有 ${rec}% 的顾客认得它，低于本题设定的 ${lo}%。这时可以考虑重新设计，先解决旧标志在测试中暴露出的问题。`],

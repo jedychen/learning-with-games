@@ -26,9 +26,4 @@ if (REAL.M.aa1967 && REAL.M.aa1967.art) { const m = REAL.M.aa1967, a = REAL.ART.
   m.width = (o = {}) => f2((W * k + (o.sp ? SP : 0)) / 100);
   m.d = (o = {}) => { const id = (o.one || o.mono) && REAL.ART.aa1967_ink ? 'aa1967_ink' : 'aa1967';
     return REAL.pic(id, 0, 0, cut * k, 100, { win: [0, 0, f2(cut), H] }) + REAL.pic(id, cut * k + (o.sp ? SP : 0), 0, (W - cut) * k, 100, { win: [f2(cut), 0, f2(W - cut), H] }); }; }
-
-/* Tiffany: the box and its ribbon stay drawn in code, the name under it is the file */
-if (REAL.M.tiffany && REAL.arts('tiffany_word')) { const m = REAL.M.tiffany, d0 = m.d, ww = 80, hh = ww / ratio('tiffany_word');
-  m.drawn = { w: m.w, d: d0 }; m.d = (o = {}) => d0({ ...o, word: REAL.pic('tiffany_word', 50 - ww / 2, 99 - hh, ww, hh, { mono: o.mono }) });
-  m.how = [`the name is artwork from ${REAL.ART.tiffany_word.at}, the box is drawn in code by this game`, '名称的图稿来自维基共享资源，盒子由本游戏用代码绘制']; }
 })(typeof window !== 'undefined' ? window : globalThis);

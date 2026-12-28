@@ -3,7 +3,7 @@
 (function (root) {
 'use strict';
 const C = root.MYM || require('./core.js'), MK = root.MK || require('./marks.js'), K = root.KIT || require('./kit.js'), LZ = root.LESSONS || require('./lessons.js'), TK = root.TASKS || require('./tasks.js');
-if (!LZ.COL && typeof require !== 'undefined') require('./lesson-colour.js');
+if (!LZ.COL && typeof require !== 'undefined') require('./parts.js');
 const COL = LZ.COL, T = C.STD, INK = K.INK, G = '#0B6E4F', one = v => C.round(v, 1), two = v => C.round(v, 2), norm = h => ((Math.round(h) % 360) + 360) % 360;
 const fit = (s, cx, cy, maxW, maxH, o = {}) => { const [W, Hh] = MK.size(s, o.lay), h = Math.min(maxH, maxW * Hh / W); return K.lock(s, cx, cy - h / 2, h, { ...o, cx: 1 }); };
 const hcol = h => C.hsl(norm(h), .7, .38), SHORT = ['Lumby', 'Arlow', 'Mossa', 'Marlo', 'Nimbu'];
@@ -14,7 +14,7 @@ TK.add('shelf', { plate: 'colour/apart', n: ['Which pack stands apart?', '哪个
   make(r) { const base = C.int(r, 0, 359), g1 = C.int(r, 35, 50), g2 = C.int(r, 35, 50), rv = [base, base + g1, base + g1 + g2].map(norm), right = norm(base + g1 + g2 + C.int(r, 60, 150)), wrong = rv.map(h => norm(h + C.pick(r, [-1, 1]) * C.int(r, 6, 14)));
     const spec = MK.make(r, C.pick(r, ['pict', 'abs']), { box: 'none' }), cand = C.shuffle(r, [right, ...wrong]), gap = h => Math.min(...rv.map(x => C.hueGap(x, h)));
     return { t: 'pick', rivals: rv, cand, ask: ['Three rivals already sit on this shelf. Which new pack stands apart from all of them?', '货架上已有三个品牌。哪款新包装的配色最容易和它们区分开？'],
-      fig: L => K.svg(320, 120, K.cap(160, 18, L ? '货架上的三个对手' : 'the three rivals on the shelf', { a: 'middle' }) + K.line(60, 92, 260, 92, INK, 2) + rv.map((h, i) => COL.pack(86 + i * 56, 30, 36, 62, hcol(h), null) + K.t(104 + i * 56, 108, (L ? '色相 ' : 'hue ') + h + '°', { a: 'middle', sz: 10, c: INK, w: 700 })).join('')),
+      fig: L => K.svg(320, 120, K.cap(160, 18, L ? '货架上的三个对手' : 'the three rivals on the shelf', { a: 'middle' }) + K.line(60, 92, 260, 92, INK, 2) + rv.map((h, i) => COL.pack(86 + i * 56, 30, 36, 62, hcol(h), null, { i }) + K.t(104 + i * 56, 108, (L ? '色相 ' : 'hue ') + h + '°', { a: 'middle', sz: 10, c: INK, w: 700 })).join('')),
       opts: cand.map(h => ({ fig: L => K.svg(160, 110, COL.pack(60, 8, 40, 72, hcol(h), spec) + K.t(80, 100, (L ? '色相 ' : 'hue ') + h + '°', { a: 'middle', sz: 10.5, c: INK, w: 700 })), h })), ans: cand.indexOf(right),
       why: [`A brand colour stands at least ${T.hue}° of hue from every rival, measured the short way round the wheel. Only the pack at ${right}° does: its nearest rival is ${gap(right)}° away.`, `品牌色和每个对手的色相至少相差 ${T.hue}°，沿色轮上较短的一边量。只有 ${right}° 的包装做到了：离它最近的对手有 ${gap(right)}°。`],
       per: cand.map(h => [`nearest rival ${gap(h)}° away`, `离最近的对手 ${gap(h)}°`]),
@@ -27,8 +27,8 @@ TK.add('hue', { plate: 'colour/apart', n: ['Turn the hue', '转动色相'],
     return { t: 'tune', rivals: hs, ask: [`Your pack is lost among its rivals. Turn its hue until it stands at least ${T.hue}° from every one of them.`, `你的包装淹没在对手中间。转动它的色相，直到它离每一个对手都至少 ${T.hue}°。`],
       ctl: [{ id: 'h', k: 'r', min: 0, max: 355, step: 5, v: start, n: ['Hue of your pack', '你的包装的色相'], u: '°' }], sol: { h: best },
       fig: (L, s) => { const pw = n === 4 ? 24 : 28; return K.svg(320, 196, COL.wheel(84, 100, 62) + hs.map((h, j) => COL.rival(84, 100, 62, h, j + 1)).join('') + COL.hand(84, 100, 62, s.h, hcol(s.h))
-        + K.line(162, 150, 316, 150, INK, 2) + hs.map((h, j) => COL.pack(166 + j * (pw + 4), 98, pw, 52, hcol(h), null) + num(166 + j * (pw + 4) + pw / 2, 86, j + 1)).join('') + COL.pack(166 + n * (pw + 4) + 4, 84, 28, 66, hcol(s.h), spec, { hl: 1 })
-        + K.cap(239, 30, L ? '货架' : 'the shelf', { a: 'middle' }) + K.t(239, 172, (L ? '你的包装：' : 'your pack: ') + s.h + '° · ' + COL.hueName(s.h)[L], { a: 'middle', sz: 10, c: K.MAG, w: 700 })); },
+        + K.line(162, 150, 316, 150, INK, 2) + hs.map((h, j) => COL.pack(166 + j * (pw + 4), 98, pw, 52, hcol(h), null, { i: j }) + num(166 + j * (pw + 4) + pw / 2, 86, j + 1)).join('') + COL.pack(166 + n * (pw + 4) + 4, 84, 28, 66, hcol(s.h), spec, { hl: 1 })
+        + K.cap(239, 30, L ? '货架' : 'the shelf', { a: 'middle' }) + K.t(239, 172, (L ? '你的包装：' : 'Your pack: ') + s.h + '° · ' + COL.hueName(s.h)[L], { a: 'middle', sz: 10, c: K.INK, w: 600 })); },
       checks: s => gaps(s.h).map((g, j) => ({ id: 'r' + j, ok: g >= T.hue, n: [`From rival ${j + 1}`, `离对手 ${j + 1}`], v: [`${g}° (needs ${T.hue}°)`, `${g}°（至少 ${T.hue}°）`], m: Math.min(1, g / T.hue) })),
       why: ['Only the place on the wheel moved. Saturation and lightness stayed the same, and the pack is now told apart from every rival at a glance. The gap is measured the short way round, so it is never more than 180°.', '这里只调整了色相，饱和度和明度都没变。现在，这款包装和每个竞争品牌都能明显区分开。比较两个色相时，取色轮上较短的那段弧，所以角度差不会超过 180°。'] }; } });
 const BRANDC = MK.PAL.map(p => p[0]).filter(c => { const l = C.lum(c); return l > .05 && l < .3 && !C.neutral(c); });
@@ -46,18 +46,18 @@ TK.add('onground', { plate: 'colour/versions', n: ['Which version on this ground
 const LEAF = LZ.B.leaf, LEAFS = LZ.B.leafKinds.pict;
 const SPECS = { rgb: { n: ['RGB or HEX: light on a screen', 'RGB 或 HEX：屏幕上的光'], by: ['for anything shown on a screen', '用于屏幕上显示的一切'] }, cmyk: { n: ['CMYK: four process inks', 'CMYK：四色印刷油墨'], by: ['for four ink printing, beside photographs', '用于四色印刷，和照片印在一起'] },
   spot: { n: ['Spot ink: one ink mixed before printing', '专色：印刷前调好的一种油墨'], by: ['for one exact flat colour in print', '用于印刷里必须准确的平涂色'] }, black: { n: ['Black artwork: the shape alone', '黑色稿：只有形状'], by: ['for one ink, stamps and engraving', '用于单色、图章和雕刻'] } };
-const page = (x, y, w, h, body) => K.rect(x + 2, y + 3, w, h, '#000000', { op: .1 }) + K.rect(x, y, w, h, '#FFFFFF', { s: K.LINE }) + body, photo = (x, y, w, h) => K.rect(x, y, w, h, '#F3C98B') + K.path(`M${x} ${y + h}L${x + w * .3} ${y + h * .4}L${x + w * .5} ${y + h * .7}L${x + w * .75} ${y + h * .3}L${x + w} ${y + h * .65}V${y + h}Z`, '#3F6212') + K.circ(x + w * .82, y + h * .22, h * .12, '#E4572E');
+const DR = root.DRAW || require('./draw.js'), page = (x, y, w, h, body) => DR.sheet(x, y, w, h, '') + body, photo = (x, y, w, h, p) => K.photo(x, y, w, h, p), PT = [['#E9C9A0', '#F7E8CF', '#D8A36C', '#A9683B', '#5B3320'], ['#CFE0D2', '#F3F0DC', '#9DB58B', '#5E7F55', '#2E4A35']];
 const SCENE = {
-  web: () => K.rect(60, 8, 200, 114, '#FFFFFF', { s: K.LINE, r: 4 }) + K.rect(60, 8, 200, 14, '#DDE1E6', { r: 4 }) + [0, 1, 2].map(k => K.circ(69 + k * 9, 15, 2.5, '#A9AEB6')).join('') + fit(LEAF, 160, 44, 120, 24) + K.rect(72, 64, 176, 30, '#DCEAF2') + K.textRows(72, 102, 176, 2),
-  app: () => K.phone(LEAF, 130, 4, 122),
-  slide: () => K.rect(66, 8, 188, 100, INK, { r: 4 }) + K.rect(72, 14, 176, 88, '#FFFFFF') + fit(LEAF, 160, 58, 130, 34) + K.rect(152, 108, 16, 10, INK) + K.rect(126, 118, 68, 5, INK, { r: 2 }),
-  mag: () => page(104, 6, 112, 118, photo(112, 14, 96, 58) + K.textRows(112, 80, 96, 2) + fit(LEAF, 160, 108, 70, 16)),
-  menu: () => page(62, 14, 196, 104, photo(72, 24, 50, 38) + photo(72, 70, 50, 38) + fit(LEAF, 190, 40, 100, 22) + K.textRows(136, 66, 110, 5)),
-  tin: () => [0, 1, 2].map(k => K.rect(76 + k * 60, 30, 48, 86, G, { r: 3 }) + `<ellipse cx="${100 + k * 60}" cy="30" rx="24" ry="7" fill="#D7DADF" stroke="${INK}"/>` + K.m(LEAFS, 84 + k * 60, 54, 32, { mono: '#FFFFFF', bg: G })).join(''),
-  card: () => page(66, 10, 86, 110, fit(LEAF, 109, 28, 60, 14) + K.textRows(76, 48, 66, 6)) + K.card(LEAF, 168, 44, 100),
-  stamp: () => K.path('M110 30H210L222 122H98Z', '#D9B98C') + K.path('M134 30V18a26 14 0 0 1 52 0V30', '', { s: '#B89462', sw: 4 }) + K.stamp(LEAFS, 134, 50, 52, '#1F3A93', -8),
-  wood: () => K.rect(86, 22, 148, 92, '#D9B98C', { r: 4, s: '#B89462' }) + [44, 62, 82, 98].map(y => K.line(86, y, 234, y + 4, '#C9A676', 1)).join('') + K.m(LEAFS, 132, 40, 56, { mono: '#6B4423', bg: '#D9B98C' }),
-  news: () => page(84, 6, 152, 118, K.rect(92, 14, 136, 12, INK) + K.textRows(92, 34, 62, 6, '#B8BEC6', 8, 3) + K.textRows(166, 34, 62, 6, '#B8BEC6', 8, 3) + K.rect(92, 86, 136, 30, '#FFFFFF', { s: INK }) + fit(LEAF, 160, 101, 100, 18, { mono: INK })) };
+  web: () => DR.sheet(60, 8, 200, 116, K.rect(0, 0, 200, 13, '#E3E6EA') + [0, 1, 2].map(k => K.circ(8 + k * 8, 6.5, 2.2, '#A9AEB6')).join('') + K.fit(LEAF, 10, 19, 78, 15, { left: 1 }) + K.print(['Teas', 'Shop', 'Visit'].map((t, i) => K.t(128 + i * 23, 29, t, { sz: 7, c: INK })).join('')) + photo(0, 40, 200, 76, PT[1]) + K.head(12, 54, ['Picked in April,', 'open all year'], 15, '#FFFFFF')),
+  app: () => K.phone(LEAF, 122, 4, 124),
+  slide: () => K.rect(62, 6, 196, 104, '#23262C', { r: 5 }) + K.rect(67, 11, 186, 94, '#FFFFFF') + fit(LEAF, 160, 58, 130, 32) + K.path('M150 110H170L174 124H146Z', '#8A919C') + K.rect(130, 123, 60, 3, '#6B717B', { r: 1.5 }),
+  mag: () => page(108, 4, 104, 124, photo(108, 4, 104, 66, PT[1]) + K.head(116, 77, ['A morning in the', 'tea hills'], 9.5, INK, { f: 'old' }) + K.textRows(116, 98, 88, 2, K.LINE, 6) + fit(LEAF, 160, 119, 66, 11)),
+  menu: () => page(62, 10, 196, 112, photo(62, 10, 74, 56, PT[0]) + photo(62, 66, 74, 56, PT[1]) + fit(LEAF, 197, 28, 92, 18) + ['Spring green', 'Smoked black', 'White peony', 'Roasted rice', 'Cold brew'].map((t, i) => K.t(148, 54 + i * 13.5, t, { sz: 8.5, c: INK }) + K.t(248, 54 + i * 13.5, [6, 7, 9, 5, 6][i], { sz: 8.5, a: 'end' })).join('')),
+  tin: () => [0, 1, 2].map(k => (root.MOCK || require('./mock.js')).on('tin', 26 + k * 78, 8, 112, { wall: (W, H) => K.rect(0, 0, W, H, G) + K.m(LEAFS, W / 2 - 34, H * .28, 68, { mono: '#FFFFFF', bg: G }) })).join(''),
+  card: () => DR.sheet(60, 6, 88, 118, fit(LEAF, 44, 16, 60, 13) + K.textRows(10, 34, 68, 7, K.LINE, 8)) + K.card(LEAF, 166, 42, 106),
+  stamp: () => K.tote({ ...LEAFS, k: 'pict' }, 108, 2, 126, { mono: '#1F3A93' }),
+  wood: () => { const id = DR.id('w'); DR.def(`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2BF8E"/><stop offset="1" stop-color="#C79B66"/></linearGradient>`); return K.rect(84, 16, 152, 100, `url(#${id})`, { r: 4 }) + DR.clip(84, 16, 152, 100, [22, 31, 43, 52, 66, 77, 90, 101, 111].map((y, i) => `<path d="M84 ${y}C120 ${y - 3 + (i % 3) * 2} 170 ${y + 5 - (i % 2) * 4} 236 ${y + 1}" stroke="#A97B48" stroke-opacity="${.25 + (i % 3) * .12}" stroke-width="${.6 + (i % 3) * .5}" fill="none"/>`).join('')) + K.m(LEAFS, 131, 38.800, 58, { mono: '#EBCFA5', bg: '#D3A873' }) + K.m(LEAFS, 131, 37.600, 58, { mono: '#5B371B', bg: '#D3A873' }); },
+  news: () => DR.sheet(84, 4, 152, 124, K.head(8, 9, ['Ferry returns to the river'], 11, INK, { f: 'old' }) + K.textRows(8, 25, 66, 6, '#3B4048', 8.5, 3, { f: 'old' }) + K.textRows(79, 25, 66, 6, '#3B4048', 8.5, 3, { f: 'old', from: 21 }) + K.rect(8, 82, 136, 34, 'none', { s: INK, sw: .7 }) + fit(LEAF, 76, 99, 100, 18, { mono: INK }), { bg: '#F7F5EF' }) };
 const SJOBS = [
   { sc: 'web', a: 'rgb', t: ['Morrowleaf’s new website needs the green for its header.', 'Morrowleaf 的新网站需要把这种绿用在页眉上。'], why: ['A website is seen on screens, and a screen makes colour from red, green and blue light. The colour is given as RGB or HEX.', '屏幕通过红、绿、蓝三种色光显示颜色。给网站指定颜色时，可以用 RGB 数值或 HEX 色值。'] },
   { sc: 'app', a: 'rgb', t: ['A developer is building Morrowleaf’s ordering app and asks for the brand green.', '一位开发者在做 Morrowleaf 的点单应用，来要品牌绿的色值。'], why: ['An app lives on a phone screen. Screens take RGB or HEX. Ink values mean nothing to them.', '手机应用需要的是屏幕显示用的色值。这里选 RGB 或 HEX，不用印刷油墨的配比。'] },
@@ -84,7 +84,7 @@ TK.add('resp', { plate: 'family/fit', n: ['Which version fits this width?', '这
   make(r, i) { const cls = ['h', 'icon', 'full', 'h', 'icon', 'full', 'none'][(i + C.int(r, 0, 6)) % 7], N = C.pick(r, { none: [8, 10, 12], icon: [20, 24, 32, 40, 48], h: [80, 96, 120, 136], full: [200, 240, 300] }[cls]);
     const spec = { ...MK.make(r, 'combo', { name: C.pick(r, SHORT.concat(['Pedalo', 'Fennel', 'Tessel'])) }), tag: C.pick(r, TAGS) }, order = C.shuffle(r, ['full', 'h', 'icon', 'none']);
     return { t: 'pick', width: N, spec, ask: [`This space is ${N} px wide. Which member of the family goes in it?`, `这个空间宽 ${N} 像素。该放家族里的哪个成员？`],
-      fig: () => K.svg(320, 92, K.rect(10, 14, N, 44, '#F2FAFD', { s: K.CY, dash: '4 3' }) + K.dim(10, 72, 10 + N, 72, null) + K.t(Math.max(28, 10 + N / 2), 87, N + ' px', { a: 'middle', sz: 10.5, c: K.MAG, w: 700 })),
+      fig: () => K.svg(320, 92, K.rect(160 - N / 2, 12, N, 44, '#F2FAFD', { s: K.CY, dash: '4 3' }) + K.dim(160 - N / 2, 68, 160 + N / 2, 68, null) + K.t(160, 85, N + ' px', { a: 'middle', sz: 10.5, c: K.CYT, w: 700 })),
       opts: order.map(v => ({ fig: () => (v === 'none' ? K.svg(160, 110, K.rect(50, 25, 60, 60, 'none', { s: K.LINE, dash: '4 3' }) + K.path('M68 43l24 24M92 43l-24 24', '', { s: '#A9AEB6', sw: 3 })) : TK.card(spec, { lay: v })), cap: VER[v], v })), ans: order.indexOf(cls),
       why: cls === 'none' ? [`Use the widest version that fits. Even the symbol alone needs ${T.fam.icon} px and this space has ${N}. The logo is left out.`, `用放得下的最宽的版本。就连单独的图形也需要 ${T.fam.icon} 像素，而这里只有 ${N} 像素。这里不放标志。`]
         : [`Use the widest version that fits. ${N} px ${cls === 'full' ? `reaches ${T.fam.full} px, so the full version fits.` : cls === 'h' ? `is under ${T.fam.full} px and reaches ${T.fam.lock} px: the lockup.` : `is under ${T.fam.lock} px and reaches ${T.fam.icon} px: the symbol alone.`}`, `用放得下的最宽的版本。${N} 像素${cls === 'full' ? `达到了 ${T.fam.full} 像素，完整版放得下。` : cls === 'h' ? `不到 ${T.fam.full} 像素，但达到了 ${T.fam.lock} 像素：用组合。` : `不到 ${T.fam.lock} 像素，但达到了 ${T.fam.icon} 像素：用单独的图形。`}`],
@@ -131,9 +131,9 @@ TK.add('clear', { plate: 'family/x', n: ['Give it clear space', '留出安全空
       text: [`The logo opens an advert, in the top left corner. It must be at least ${hmin} px high and keep ${T.clear} x of clear space on every side: from both edges of the page, from the headline and from the photograph. x is half the height of the symbol. Drag the logo and set its height.`, `这个标志放在一则广告的左上角。它至少要有 ${hmin} 像素高，而且四周都要留出 ${T.clear} 个 x 的空地：离纸的两条边、离标题、离照片都一样。x 是图形高度的一半。拖动标志，再定它的高度。`],
       ctl: [{ id: 'pt', k: 'xy', x: [10, 310], y: [10, 190] }, { id: 'h', k: 'r', min: 16, max: 70, step: 2, v: h0, n: ['Height of the logo', '标志的高度'], u: ' px' }], start: { x: 10 + h0 * ar / 2 + 6, y: 10 + h0 / 2 + 6 }, sol: { h: hmin + 2, x: 10 + (R - 10) / 2, y: 10 + (Bt - 10) / 2 },
       fig: (L, s) => { const o = geo(s), all = o.g.every(v => v >= T.clear), hw = 300 - R;
-        return K.svg(320, 200, K.rect(10, 10, 300, 180, '#FFFFFF', { s: INK, sw: 1.2 }) + K.rect(10.6, Bt, 298.8, 189.4 - Bt, '#DCEAF2') + K.path(`M10.6 189.4V${Bt + 34}L70 ${Bt + 12}L120 ${Bt + 30}L190 ${Bt + 6}L309.4 ${Bt + 36}V189.4Z`, '#9DBFD1')
-          + K.rect(R, 26, hw, 11, INK) + K.rect(R, 43, hw * .8, 11, INK) + K.rect(R, 60, hw * .55, 11, INK) + K.textRows(R, 82, hw, 3, K.LINE, 8, 3)
-          + K.rect(o.lx - o.x, o.ly - o.x, o.w + 2 * o.x, o.h + 2 * o.x, all ? '#DDF3E6' : '#FCE4F1', { s: all ? K.OK : K.MAG, dash: '4 3', op: .85 }) + K.lock(s0, o.lx, o.ly, o.h, { lay }) + K.dim(o.lx + o.w + 3, s.y, o.lx + o.w + 3, o.ly + o.h, 'x', { sz: 8.5 })); },
+        return K.svg(320, 200, DR.sheet(10, 10, 300, 180, '') + photo(10, Bt, 300, 190 - Bt)
+          + K.head(R, 26, ['Out of the', 'office by', 'half past five'], Math.min(16.5, hw * .152), INK) + K.textRows(R, 84, hw, 3, K.LINE, 8.5)
+          + K.rect(o.lx - o.x, o.ly - o.x, o.w + 2 * o.x, o.h + 2 * o.x, all ? '#DDF3E6' : '#DDF1FA', { s: all ? K.OK : K.CYT, dash: '3 3', op: .82, sw: .8 }) + K.lock(s0, o.lx, o.ly, o.h, { lay }) + K.dim(o.lx + o.w + 3, s.y, o.lx + o.w + 3, o.ly + o.h, 'x', { sz: 8.5 })); },
       checks, why: ['Clear space is measured in x, half the height of the symbol, so a larger logo needs more room around it. When a space is tight the logo gets smaller, down to its smallest allowed size, before anything is allowed to touch it.', '这里用图形高度的一半作为单位 x。标志越大，四周预留的安全空间也越大。位置不够时，可以先缩小标志，但不能小于规定的最小尺寸，也别让其他元素挤进安全空间。'] }; } });
 TK.proof('family', { id: 'fit', n: ['The widest version that fits', '放得下的最宽版本'], tasks: ['resp'], q: 6 });
 TK.proof('family', { id: 'lock', n: ['The lockup for the place', '为地方选组合'], tasks: ['lock'], q: 5 });
