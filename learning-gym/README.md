@@ -1,0 +1,84 @@
+# Show Up · 练起来
+
+A training tool that teaches as you use it, in English and 中文. You tell it where you are starting from, what you want, how many days you have, what equipment is at home, whether you also go to a gym, and which movements you already do. It writes a plan, lets you choose home or gym on the day, leads each session with a voice and a timer, shows every movement as a moving 3D body, and tells you what to do after a break.
+
+Open `index.html` with a double click. Nothing is installed and nothing is sent anywhere. Your answers stay in this browser.
+
+This is general education, not medical advice. The tool asks a few health questions before the first plan and says when to see a doctor first.
+
+## Format
+
+Every learning game starts by choosing the format that fits its subject. Training is learned by doing it, on a schedule, with someone showing the movement. So this one is a tool first: once a profile exists, the first screen is today's training, and the lessons sit beside the work instead of in front of it. A movement is never explained with words alone. Each one is a jointed body drawn in code, in 3D, that moves through the whole repetition at the real tempo, with the working muscles lit, the breathing shown, and each common mistake animated on the same body. In the gym the tool speaks, because nobody trains with a phone in the hand. The reasons behind the plan are short lessons with one small picture each, and every claim that matters shows where it comes from.
+
+## What is inside
+
+- **Today**: what to do today. A training day shows the session and a Start button. A rest day says so and offers a walk. After a break it says how long the break was, what to do today and why.
+- **Profile** (nine short steps, changeable at any time): six health questions, training experience, goals (lose fat, build muscle, get stronger, general health) and the areas to build, training days and minutes, equipment at home (none, dumbbells or kettlebells with their weights, bench, bands, pull-up bar) and whether you go to a gym, sore areas (knee, shoulder, lower back, wrist), the movements you already do and like, and the order of work (sets in a row or rounds).
+- **Home or gym, chosen on the day**: with a gym ticked, Today asks where you are training and builds the whole session for that place: at home from what you own, at the gym from machines, a bench, a bar and the full rack of dumbbells. The two versions of a session train the same muscles and take the same turns. Weights are remembered for each place, and a weight that does not exist where you are is replaced by the nearest one that does.
+- **Your own movements first**: the movements ticked in the profile go into the plan before the tool's own choices. One that does not fit (a sore area, equipment that is missing, no room in the minutes) is replaced by the closest movement, and the plan says which one and why.
+- **Plan**: made on the device by plain rules in `src/core.js`. One to three days train the whole body each time; four or more split into upper and lower days when the equipment allows it. Each movement has sets, a repetition range or seconds, and rest. The page shows the week, the block of weeks, how many sets each muscle group gets, a swap for every movement, and the reasons in plain words with their sources.
+- **Progression**: reach the top of the range in every set with effort to spare and the next session asks for the next dumbbell, or for a harder version when there is no weight to add. A large step between dumbbells (5 kg to 8 kg) waits until you are three repetitions over the top.
+- **Break and return**: the tool knows the date of the last session. Up to 7 days: carry on. 8 to 14: repeat the last session. 15 to 28: one easier week. 29 to 56: two weeks back up. 57 to 84: three weeks. Longer: start the block again. Each step shows the reduced sets and loads and when the old loads return. These steps are the tool's own cautious rule; the lesson on breaks says what the research does and does not show.
+- **Session player with a voice coach**: press Start once and put the phone down. The voice names each movement and its target, counts down, counts every repetition at the tempo of the moving figure (with the breathing on the first two), says when to switch sides, times the rest, announces what comes next and moves on by itself. Each set is written down as planned; the rest screen has a Change button for what really happened. The voice is the device's own speech engine, so nothing is downloaded or sent. One button mutes everything; voice and hands-free can each be switched off, and then every step waits for a press as before. Large numbers that read from two metres away. Pause, back, skip, add 15 seconds. A session can be left and picked up again; finishing is recorded.
+- **Key points first**: a page with today's movements, their targets, three cues each, the breathing and the mistakes to watch for, which can be read aloud, with the Start button at the bottom.
+- **32 movements**, each with its own page: a 3D human body that can be seen from the side, the front, the back or any angle by dragging, with the muscles a movement works lit on its skin, with play, pause, slow motion and a scrubber, and each mistake shown on the same body; or, with one switch, the flat drawing with the path of the hand or hip, joint angles and the line of balance as layers; set-up, the steps tied to moments in the animation, cues, breathing, two common mistakes each animated beside the right form, an easier and a harder version, swaps for other equipment, cautions, and sources.
+- **14 lessons** in order, each three short cards with a diagram and two small checks: the first week, how much activity, fat loss, why fat cannot be trained off one spot, how muscle grows, effort, progressive overload, warming up, rest and sleep, eating and protein, soreness and pain, when to stop and get help, breaks, and form. Lessons also say what the idea means for your own plan, and the protein lesson works the numbers out for your body weight.
+- **Me**: rank, sessions and streak, waist and weight over time, the log, your profile with a button to change it, language, text size, units, sound, voice coach, hands-free, vibration, moving progress to another device, all sources, and Reset.
+- **Sources**: 125 entries (WHO, ACSM, NSCA, AHA, NHS, CDC, ACE, Mayo Clinic and peer-reviewed papers), each with a link. The page also lists what could not be confirmed.
+
+## Safety
+
+- Six questions in the tool's own words before the first plan. An answer that calls for it leads to "talk to a doctor first" with the reason, and the plan starts gently or not at all. For the standard questionnaire the tool links to the PAR-Q+ site.
+- Sore areas remove or replace the movements that load them, and say so.
+- Stop signs (chest pain, dizziness, shortness of breath out of proportion, sharp joint pain) are in a lesson, on the player and in Sources.
+
+## Files
+
+- `src/rig.js`, `src/rig.css`: the jointed figure, its muscles and its solver.
+- `src/body3d.js`: the same poses as a 3D body, drawn with hand-written WebGL (no library). It hangs the human mesh on the rig's joints, closes or opens the hands around what they hold, bends the toes, and lights the working muscles.
+- `src/bodymesh.js`: the human mesh, one block of numbers (about 122 KB, 63 KB gzipped). See “The body” below.
+- `src/moves.js`: the 32 movements as poses and timelines. `src/moves-text-a.js`, `src/moves-text-b.js`: their words.
+- `src/core.js`: plan, progression, break rule, session steps, progress. No screen code.
+- `src/sources.js`, `src/lessons.js`, `src/figs.js`, `src/text.js`: sources, lessons, lesson diagrams, interface words.
+- `src/app-a.js`, `src/app-b.js`, `src/app-c.js`: screens and the player. `src/style.css`: the look.
+- `scripts/build.js` packs everything into one `index.html` with no network requests.
+- `scripts/sheet.js` draws any movement frame by frame for looking at it. `scripts/walk.js` presses every button in a headless Chrome. `scripts/chrome.js` is the small driver they use; it starts Chrome with a software graphics context so the 3D body is drawn in the checks too (`GL=0` leaves it out, and the page then falls back to the flat drawing, as it does on a device without WebGL).
+
+## The body
+
+The 3D body is not drawn by hand. It is made from the MakeHuman project's base mesh (`hm08`), its body shape targets, and its `game_engine` skeleton and skin weights, taken from the project's `mpfb2` repository on GitHub (`makehumancommunity/mpfb2`, folder `src/mpfb/data`). The project's `LICENSE.md` and `LICENSE.ASSETS.md` release these assets as CC0 1.0, public domain; none of the project's code (GPL) is used.
+
+What `scripts/body/` does to it (plain Node, nothing to install):
+
+- shaped as an average young man with trained muscles, then scaled so the limbs have the lengths the rig uses (the upper arm is lengthened the most);
+- only the right half is kept and mirrored when the page reads it;
+- the head, hands and feet are thinned to about a fifth of their points, the trunk and limbs keep the original faces: 6,403 points and 12,794 triangles once mirrored;
+- every point hangs on up to four of 40 bones; long bones are cut into pieces so a turning arm does not pinch;
+- fifteen muscle regions are painted on the skin, with a soft shade in the hollows between muscles;
+- positions are stored as 16-bit numbers. Nothing is loaded at run time: the mesh is inside `index.html`.
+
+To make the body again, put these files from that folder into `scripts/body/mh-data/` (about 6 MB, not kept in this repo): `3dobjs/base.obj`, `mesh_metadata/basemesh_vertex_groups.json`, `rigs/standard/rig.game_engine.json`, `rigs/standard/weights.game_engine.json`, and from `targets/macrodetails/` the files `african-male-young.target.gz`, `asian-male-young.target.gz`, `caucasian-male-young.target.gz` and `universal-male-young-maxmuscle-averageweight.target.gz`. These were the paths on 2026-12-29; the repository may move things. Then:
+
+```bash
+node scripts/body/pack.js male 1.0
+```
+
+`node scripts/body/pose.js out.png squat:0.5 pushup:0.5:sag --views=side,front` draws the finished body in any movement without a browser.
+
+Limits: there is one body, a man's. The fingers close around a handle as one shape, they are not posed one by one. Shoulder blades and collarbones do not move.
+
+## Working on it
+
+```bash
+node scripts/build.js
+```
+
+```bash
+node --test test/
+```
+
+```bash
+node scripts/walk.js
+```
+
+Every text is a pair `[English, 中文]`. `?lang=en` or `?lang=zh` picks the language. Progress is saved under `show-up` in `localStorage`, and a small record for the home page under `lwg:learning-gym`.

@@ -1,0 +1,31 @@
+/* the figure and its equipment: one set of colours wherever the body is drawn */
+.rg { --rg-body: #262B35; --rg-arm: #343B48; --rg-far: #9AA2B1; --rg-m1: #FF5A1F; --rg-m2: #FFB648; --rg-gear: #5B6472; --rg-gear2: #C9CED6; --rg-stage: #EEF0EA; display: block; width: 100%; height: auto; overflow: visible; }
+.rg-body { fill: var(--rg-body); }
+.rg-arm { fill: var(--rg-arm); stroke: var(--rg-stage); stroke-width: 1.1; paint-order: stroke; }
+.rg-arm .rg-m1, .rg-arm .rg-m2 { stroke: none; }
+.rg-far { fill: var(--rg-far); }
+.rg-m1 { fill: var(--rg-m1); }
+.rg-m2 { fill: var(--rg-m2); }
+.rg-shadow { fill: #1B1F27; opacity: .1; }
+.rg-floor { stroke: #1B1F27; stroke-width: 2.2; stroke-linecap: round; fill: none; }
+.rg-mat { fill: #B9E04A; }
+.rg-prop { fill: #1B1F27; stroke: var(--rg-stage); stroke-width: 1; paint-order: stroke; }
+.rg-prop .rg-prop2 { fill: #8A93A3; stroke: none; }
+.rg-gear { fill: var(--rg-gear); }
+.rg-gearline { stroke: var(--rg-gear); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.rg-thin { stroke: var(--rg-gear); stroke-width: 1.5; stroke-linecap: round; fill: none; }
+.rg-rail { fill: var(--rg-gear2); }
+.rg-box { fill: var(--rg-gear2); stroke: var(--rg-gear); stroke-width: 1.4; }
+.rg-padd { fill: #3E4654; }
+.rg-wheel { fill: var(--rg-stage); stroke: var(--rg-gear); stroke-width: 2; }
+.rg-band { stroke: #7A3FF2; stroke-linecap: round; fill: none; }
+.rg-trace { stroke: #1B1F27; stroke-width: 1.6; stroke-dasharray: .1 4.2; stroke-linecap: round; fill: none; opacity: .62; }
+.rg-tracehead { fill: #1B1F27; opacity: .7; }
+.rg-bal { stroke: #1565D8; stroke-width: 1.4; stroke-dasharray: 3 3; fill: none; }
+.rg-com { fill: #1565D8; stroke: #fff; stroke-width: 1.2; }
+.rg-ang path { stroke: #1565D8; stroke-width: 1.8; fill: none; }
+.rg-ang circle { fill: #1565D8; }
+.rg-ang rect { fill: #fff; stroke: #1565D8; stroke-width: 1; }
+.rg-ang text { font: 700 9px/1 ui-monospace, "SF Mono", Menlo, monospace; fill: #0E3F8C; text-anchor: middle; }
+.rg-mark { fill: rgba(226, 38, 38, .12); stroke: #E22626; stroke-width: 2.2; stroke-dasharray: 5 3.4; }
+.rg-puff { stroke: #1565D8; stroke-width: 1.6; stroke-linecap: round; fill: none; }
