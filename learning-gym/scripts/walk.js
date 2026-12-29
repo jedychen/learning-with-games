@@ -25,6 +25,10 @@ const SEEDS = { none: null, fresh: { ...base, log: [], xp: 0, seen: {}, lessons:
   two: { ...base, prof: prof2, log: [], auto: 1, voice: 1, snd: 1, place: 'gym' } };
 /* the same player with the flat drawing chosen instead of the 3D body */
 SEEDS.flat = { ...SEEDS.mid, fig3: 0 };
+/* someone at a gym who reaches for the barbell first and has answered the newer questions; the same with the flat drawing */
+/* someone with more of their own movements than a session can hold, and one place where they chose for themself */
+SEEDS.pick = { ...base, asked: 2, log: [], place: 'gym', prof: { ...prof2, mins: 30, fav: ['bbrdl', 'inclinepush', 'chestpress', 'bbbench', 'dbbench', 'ohp', 'curl', 'goblet', 'pullup', 'bandrow', 'plank'], pick: { home: {}, gym: { press: 'bbbench' } } } };
+SEEDS.bar = { ...base, prof: { ...prof2, limits: [], tool: 'bb' }, asked: 2, log: [], place: 'gym' }; SEEDS.barFlat = { ...SEEDS.bar, fig3: 0 };
 
 /* ---- the screens: [saved game, address, presses that lead there] ---- */
 const P = (...sel) => sel.map(s => `await __W.press(${JSON.stringify(s)});`).join(' ');
@@ -40,10 +44,14 @@ const SCENES = {
   today: ['mid', '#/today', ''], todayFresh: ['fresh', '#/today', ''], todayGap: ['gap', '#/today', ''], plan: ['mid', '#/plan', ''], moves: ['mid', '#/moves', ''],
   move: ['mid', '#/move/goblet', ''], moveFloor: ['mid', '#/move/pushup', ''], moveWalk: ['mid', '#/move/walk', ''],
   learn: ['mid', '#/learn', ''], lesson: ['mid', '#/lesson/spot', ''], lessonCheck: ['mid', '#/lesson/spot', 'await __W.until(\'[data-act="lnext"]\', \'.ans\');'], lessonAnswered: ['mid', '#/lesson/spot', 'await __W.until(\'[data-act="lnext"]\', \'.ans\'); await __W.press(\'.ans\');'],
-  me: ['mid', '#/me', ''], log: ['mid', '#/log', ''], sources: ['mid', '#/sources', ''],
+  me: ['mid', '#/me', ''], log: ['mid', '#/log', ''], logOld: ['gap', '#/log', 'await __W.press(\'[data-act="logMonth"]\');'], logDay: ['mid', '#/log', 'await __W.press(\'[data-act="logDay"]\');'], sources: ['mid', '#/sources', ''],
   goWarm: ['mid', '#/today', P(START)], goReady: ['mid', '#/today', P(START, SKIPW)], goLog: ['mid', '#/today', P(START, SKIPW, DONE)], goRest: ['mid', '#/today', P(START, SKIPW, DONE, EFF)],
   setup8: ['mid', '#/me', P(SETUP, NEXT, NEXT, NEXT, NEXT, NEXT, NEXT, NEXT)], setupLikes2: ['two', '#/me', P(SETUP, NEXT, NEXT, NEXT, NEXT, NEXT)], setupRev2: ['two', '#/me', P(SETUP, NEXT, NEXT, NEXT, NEXT, NEXT, NEXT, NEXT)],
   moveDraw: ['flat', '#/move/goblet', ''], goFlat: ['flat', '#/today', P(START, SKIPW)],
+  /* the barbell: the day, a lift in 3D and as a flat drawing, a set under way, and the two questions opened straight from the profile */
+  todayBar: ['bar', '#/today', ''], planBar: ['bar', '#/plan', ''], moveBar: ['bar', '#/move/bbbench', ''], moveBarDraw: ['barFlat', '#/move/bbsquat', ''], goBar: ['bar', '#/today', P(START, SKIPW)],
+  setupGearMe: ['bar', '#/me', P('[data-act="setup"][data-arg="gear"]')], setupLikesMe: ['mid', '#/me', P('[data-act="setup"][data-arg="likes"]')], setupAsk: ['mid', '#/today', P('.nq-card [data-act="setup"]')],
+  planPick: ['pick', '#/plan', ''], todayPick: ['pick', '#/today', ''], setupRevPick: ['pick', '#/me', P(SETUP, NEXT, NEXT, NEXT, NEXT, NEXT, NEXT, NEXT)],
   today2: ['two', '#/today', ''], plan2: ['two', '#/plan', ''], brief: ['two', '#/brief', ''],
   /* hands-free: the lead-in, a counted set, the rest with the set already written down, and changing that set */
   goAuto: ['two', '#/today', P(START)], goAutoRun: ['two', '#/today', P(START, SKIPW) + NOW], goAutoRest: ['two', '#/today', P(START, SKIPW) + NOW + NOW], goFix: ['two', '#/today', P(START, SKIPW) + NOW + NOW + P('[data-act="gfix"]')],
@@ -64,10 +72,22 @@ const IN_PAGE = `window.__W = (() => {
   const press = async s => { const e = typeof s === 'string' ? [...document.querySelectorAll(s)].find(seen) : s; if (!e) throw new Error('nothing to press: ' + s); e.click(); await wait(30); };
   const until = async (s, stop) => { for (let i = 0; i < 30 && ![...document.querySelectorAll(stop)].some(seen); i++) await press(s); };
   const finish = async () => { for (let i = 0; i < 80; i++) { const v = __SHOWUP__.M.live; if (!v || v.st === 'done') return; const b = [...document.querySelectorAll('.eff[data-arg="2"], [data-act="gdone"], [data-act="gstart"], .gmain')].find(seen); if (b) b.click(); await wait(15); } };
+  /* rows of one list must look like one list: the same corners, the same type for their names (a class name that means something else
+     elsewhere once turned two rows of a list into cards with display type) */
+  const odd = () => { const out = []; for (const list of document.querySelectorAll('main ul, main ol, dialog[open] ul, dialog[open] ol')) { if (!seen(list)) continue; const rows = [...list.children].filter(e => e.tagName === 'LI' && seen(e)); if (rows.length < 2) continue;
+      const sig = li => { const st = getComputedStyle(li), b = li.querySelector('b, strong, h3, h4'), bs = b && getComputedStyle(b); return [st.borderTopLeftRadius, st.display, bs ? bs.fontFamily.slice(0, 24) + ' ' + bs.fontSize : ''].join(' | '); };
+      const kinds = [...new Set(rows.map(sig))], box = new Set(kinds.map(k => k.split(' | ').slice(0, 2).join(' | '))), type = new Set(kinds.map(k => k.split(' | ')[2]).filter(Boolean)); if (box.size > 1 || type.size > 1) out.push(say(list) + ': its rows look different: ' + kinds.join(' // ')); } return out.slice(0, 3); };
+  /* words that are not words: the name of a text that does not exist, an empty slot, a broken number */
+  const words = () => { const out = [], walker = document.createTreeWalker($('main') || document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = walker.nextNode())) { const t = n.nodeValue.trim(), e = n.parentElement; if (!t || !e || e.closest('svg, script, style, details.srcs') || location.hash.startsWith('#/sources') || !seen(e)) continue;
+      if (/^[a-z]+([A-Z][a-z0-9]*)+$|^[a-z][A-Za-z0-9]*\\.[A-Za-z][A-Za-z0-9.]*$/.test(t) && !/^(e\\.g|i\\.e)\\.?$/.test(t)) out.push('the name of a text instead of the text: ' + t);
+      else if (/\\{\\d\\}|\\bundefined\\b|\\bNaN\\b|\\[object |\\bnull\\b/.test(t)) out.push('a hole in a sentence: ' + t.slice(0, 80));
+      else if (/[a-z] (At home|At the gym|In your plan|A (gym|bench|pull-up bar|barbell)|Dumbbells|Resistance bands|Knee|Shoulder|Lower back|Wrist)\\b/.test(t)) out.push('a label with a capital letter inside a sentence: ' + t.slice(0, 90)); }
+    return [...new Set(out)].slice(0, 4); };
   const look = () => { const hub = $('header a.hub'), hr = hub && hub.getBoundingClientRect(), rec = localStorage.getItem('lwg:learning-gym'); let ok = false; try { const r = JSON.parse(rec); ok = r.v === 1 && r.parts.length === 3 && r.pct >= 0 && r.pct <= 100; } catch (e) { ok = false; }
     return { hash: location.hash, sw: document.documentElement.scrollWidth, iw: innerWidth, hub: hub ? (seen(hub) ? (hr.left < 40 && hr.top < 30 ? hub.getAttribute('href') : 'not at the top left: ' + Math.round(hr.left) + ',' + Math.round(hr.top)) : 'hidden') : 'missing', first: hub ? hub === [...$('header').querySelectorAll('a, button')][0] : false, record: ok,
       wide: [...document.querySelectorAll('main *, header *, dialog[open] *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.scroll') && !e.closest('svg') && seen(e); }).slice(0, 4).map(e => say(e) + ' to ' + Math.round(e.getBoundingClientRect().right)),
-      small: INNER_SMALL };
+      small: INNER_SMALL, odd: odd(), words: words() };
   };
   const probe = async (k, still) => { const els = list(), e = els[k], out = { what: e ? say(e) : '?', kind: e ? kind(e) : '' }; if (!e) { out.gone = true; return out; }
     if (e.disabled || e.getAttribute('aria-disabled') === 'true') { out.skip = 'off'; return out; }
@@ -108,6 +128,8 @@ async function walk(dev, lang, press, names) { const [w, h, mobile] = DIM[dev], 
     const playing = name.startsWith('go') && name !== 'goDone';
     if (!playing && v.hub !== `../index.html?lang=${lang}`) bad.push(`${tag} ${name}: the link to all games is ${v.hub}`); if (!playing && !v.first) bad.push(`${tag} ${name}: the link to all games is not the first thing in the top bar`);
     if (!v.record) bad.push(`${tag} ${name}: no record for the home page in storage`);
+    for (const o of v.odd) bad.push(`${tag} ${name}: ${o}`); for (const o of v.words) bad.push(`${tag} ${name}: ${o}`);
+    if (process.env.WALK_TEXT) { require('fs').writeFileSync(path.join(process.env.WALK_TEXT, `${tag}-${name}.txt`.replace(/ /g, '-')), await c.run('return (document.querySelector("dialog[open]") || document.querySelector("main") || document.body).innerText')); continue; }
     if (mobile && v.small.length) notes.push(`${tag} ${name}: small to tap: ${v.small.join('; ')}`);
     if (!press) continue;
     const still = await c.run('const a = __W.sig(); await __W.wait(220); return a === __W.sig()');

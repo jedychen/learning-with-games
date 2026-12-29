@@ -114,7 +114,7 @@ function vGo() { const v = M.live; if (!v) return vEmpty('goNo'); if (v.st === '
   return `<section class="go st-${v.st}">${top}${body}</section>`; }
 function vDone() { const v = M.live, e = M.log[M.log.length - 1], ids = [...new Set(e.sets.map(s => s.m))], chain = ['inclinepush', 'kneepush', 'pushup'], wk = GYM.thisWeek(M, today()), p = profNow();
   const rows = ids.map(m => { const sets = e.sets.filter(s => s.m === m), c = GYM.CAT[m], it = v.targets.find(t => t.m === m), nx = GYM.target(M, { m, sets: it ? it.sets : sets.length, rest: c.rest }, { sets: 1, load: 1 });
-    const tier = chain.includes(nx.next) && (nx.move === 'harder' || nx.move === 'easier') ? `<button class="chip${M.tier.push === chain.indexOf(nx.next) ? ' on' : ''}" data-act="gtier" data-arg="${chain.indexOf(nx.next)}" aria-pressed="${M.tier.push === chain.indexOf(nx.next)}">${T(nx.move === 'harder' ? 'gMoveUp' : 'gMoveDown', mname(nx.next))}</button>` : '';
+    const tier = chain.includes(nx.next) && (nx.move === 'harder' || nx.move === 'easier') ? `<button class="chip${M.tier.push === chain.indexOf(nx.next) ? ' on' : ''}" data-act="gtier" data-arg="${chain.indexOf(nx.next)}" aria-pressed="${M.tier.push === chain.indexOf(nx.next)}">${T(nx.move === 'harder' ? 'gMoveUp' : 'gMoveDown', mmid(nx.next))}</button>` : '';
     return `<li><span class="mthumb">${thumb(m)}</span><span class="mmain"><b>${esc(mname(m))}</b><i>${sets.map(s => (c.kind === 'reps' ? s.r : s.s + T('sShort'))).join(' · ')}${sets[0].w ? ' × ' + fmtW(sets[0].w) : ''}</i><em>${T('gNextTime')}: ${tagOf(nx)}</em>${tier}</span></li>`; }).join('');
   return `<section class="go done"><div class="donein"><div class="bigtick">${ic('check')}</div><p class="eyebrow">${fmtDate(e.d)} · ${T('sessionN', e.sess)}</p><h1 class="display">${T('gDoneH')}</h1>
     <div class="stats"><div><b>${Math.max(1, Math.round(e.dur / 60))}</b><span>${T('min')}</span></div><div><b>${e.sets.length}</b><span>${T('stSets')}</span></div><div><b>${wk.done.reduce((a, b) => a + b, 0)}<i>/${p.wdays.length}</i></b><span>${T('stWeek')}</span></div></div>
@@ -131,8 +131,9 @@ const stepW = dir => { const v = M.live, t = liveStep().t, p = profNow(); if (GY
 const stepEnds = () => { const v = M.live; if (!v || !$('#grv')) return; const off = (act, dir, on) => { const b = $(`[data-act="${act}"][data-arg="${dir}"]`); if (b) b.disabled = on; };
   off('gr', '-1', v.r <= 0); off('gr', '1', v.r >= 300); if ($('#gwv')) { const w = v.w; stepW(-1); off('gw', '-1', v.w === w); v.w = w; stepW(1); off('gw', '1', v.w === w); v.w = w; } };
 const ACT = {
-  go(a, el) { if (el.dataset.replace) { LS = { id: '', i: 0, pick: {} }; location.replace(location.pathname + location.search + '#/' + a); return; } go(a, { keep: el.dataset.keep === '1' }); },
-  back() { back(); }, lang() { M.lang = M.lang ? 0 : 1; save(); render(); }, setup() { openSetup(); },
+  logMonth(a) { LOGV = { ym: a, day: '' }; render(); }, logDay(a) { LOGV.day = LOGV.day === a ? '' : a; render(); },
+  go(a, el) { if (a === 'log') LOGV = { ym: '', day: '' }; if (el.dataset.replace) { LS = { id: '', i: 0, pick: {} }; location.replace(location.pathname + location.search + '#/' + a); return; } go(a, { keep: el.dataset.keep === '1' }); },
+  back() { back(); }, lang() { M.lang = M.lang ? 0 : 1; save(); render(); }, setup(a) { openSetup(a); }, nqno() { M.asked = QV; save(); render(); },
   start() { startSession(); }, easy() { M.easy = M.easy === today() ? 0 : today(); save(); render(); },
   walk(a) { M.log.push({ d: today(), at: Date.now(), kind: 'walk', mins: +a }); M.xp += GYM.XP.walk; save(); render(); toast(T('walkAdded', +a)); },
   mf(a) { MF = a; render(); }, tog(a) { MP[a] = !MP[a]; if (MAIN) { MAIN.dirty = true; drawPlayer(MAIN); } const b = $(`[data-act="tog"][data-arg="${a}"]`); if (b) { b.classList.toggle('on', MP[a]); b.setAttribute('aria-pressed', MP[a]); } },
@@ -170,7 +171,7 @@ const ACT = {
   wnext() { const s = WSTEPS[W.step]; if (s === 'screen' && !W.result) { W.result = true; render(); scrollTo(0, 0); return; } W.result = false;
     if (s === 'screen') { const lvl = SCREENQ.some(([k, l]) => W.scr[k] === 1 && l === 'ask') ? 'ask' : SCREENQ.some(([k]) => W.scr[k] === 1) ? 'note' : 'ok'; M.screen = { a: { ...W.scr }, lvl, at: Date.now() }; save(); }
     if (W.step < WSTEPS.length - 1) { W.step++; render(); scrollTo(0, 0); return; }
-    const was = !!M.prof; M.prof = GYM.tidy(W.prof); if (!was) M.planAt = Date.now(); if (!M.screen) M.screen = { a: {}, lvl: 'ok', at: Date.now() }; M.intro = 1; save(); W = null; NAV = []; location.hash = '#/plan'; toast(T(was ? 'planChanged' : 'planMade')); },
+    const was = !!M.prof; M.prof = GYM.tidy(W.prof); if (!was) M.planAt = Date.now(); if (!M.screen) M.screen = { a: {}, lvl: 'ok', at: Date.now() }; M.intro = 1; M.asked = QV; save(); W = null; NAV = []; location.hash = '#/plan'; toast(T(was ? 'planChanged' : 'planMade')); },
   /* the player */
   gstart() { beep(660, .08, .12); wake(); say(cueOf(liveStep().m, liveStep().warm ? 0 : liveStep().s.set - 1), { cut: 1 }); begin(liveStep().warm ? 3 : LEAD); },
   gdone() { beep(880, .08, .12); enterLog(); },
@@ -190,7 +191,15 @@ const ACT = {
   gprev() { const v = M.live; hush(); if (v.st === 'log' && v.fix) { v.st = 'rest'; v.end = Date.now() + v.fix; v.fix = 0; v.pz = 0; save(); render(); return; } if (v.st !== 'ready') { if (v.st === 'rest') v.sets = v.sets.filter(x => x.k !== v.i); v.st = 'ready'; v.pz = 0; v.plus = 0; v.rp = 0; save(); render(); return; } if (v.i > 0) { v.sets = v.sets.filter(x => x.k !== v.i - 1); toStep(v.i - 1, { hold: 1 }); } },
   gend() { const n = M.live.sets.length; ask(`<h2>${T('gEndH')}</h2><p>${T(n ? 'gEndP' : 'gEndP0', n)}</p><div class="dbtn col"><button class="btn big" data-act="shut">${T('gKeep')}</button>${n ? `<button class="btn" data-act="gsave">${T('gSave')}</button>` : ''}<button class="btn ghost danger" data-act="gdrop">${T('gDrop')}</button></div>`); },
   gsave() { shut(); finishSession(true); }, gdrop() { shut(); finishSession(false); },
-  gtier(a) { M.tier.push = M.tier.push === +a ? undefined : +a; if (M.tier.push === undefined) delete M.tier.push; save(); render(); },
+  gtier(a) { M.tier.push = M.tier.push === +a ? undefined : +a; if (M.tier.push === undefined) delete M.tier.push; /* moving up or down the push-up ladder takes back an earlier choice for that place in the session */ for (const pl of ['home', 'gym']) M.prof = GYM.setPick(M.prof, pl, 'push', null); save(); render(); },
+  /* the other movements that do the job of one in the plan; choosing one keeps it for that place */
+  swap(a) { const [place, slot, cur] = a.split(':'), opts = GYM.options(M.prof, place, slot, cur), two = hasPlaces(), sep = M.lang ? '、' : ', ';
+    ask(`<h2>${T('swapH')}</h2><p>${two ? T('swapP.' + place) : T('swapP1')}</p><ul class="sw-list">${opts.map(o => { const gear = o.need.map(n => low(T('gear.' + n))).join(sep);
+      const why = o.limit ? T('swapNoLimit', low(T('limit.' + o.limit))) : o.need.length ? (two ? T('swapNoGear.' + place, gear) : T('swapNoGear1', gear)) : o.on ? T(o.mine ? 'swapMine' : 'swapNow') : GYM.CAT[o.m].need.length ? listOf(GYM.CAT[o.m].need.map(n => T('gear.' + n))) : T('gear.none');
+      const inner = `<span class="mthumb">${thumb(o.m)}</span><span class="sw-txt"><b>${esc(mname(o.m))}</b><i>${why}</i></span>${o.on ? ic('check') : ''}`;
+      return `<li>${o.ok ? `<button class="sw-opt${o.on ? ' on' : ''}" data-act="swapSet" data-arg="${place}:${slot}:${o.m}" aria-pressed="${o.on}">${inner}</button>` : `<button class="sw-opt off" disabled>${inner}</button>`}</li>`; }).join('')}</ul>
+      <div class="dbtn col">${opts.some(o => o.mine) ? `<button class="btn ghost" data-act="swapSet" data-arg="${place}:${slot}:">${T('swapAuto')}</button>` : ''}<button class="btn" data-act="shut">${T('cancel')}</button></div>`); },
+  swapSet(a) { const [place, slot, id] = a.split(':'); M.prof = GYM.setPick(M.prof, place, slot, id || null); save(); shut(); render(); toast(id ? T('swapDone', mmid(id)) : T('swapUndone')); },
   gfin() { M.live = null; save(); NAV = []; location.hash = '#/today'; }
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn) { e.preventDefault(); fn(el.dataset.arg || '', el); } });

@@ -41,8 +41,8 @@ const LAT = {
   hinge: { hand: 5, flare: 40, feet: 13, toe: 6 },                                  // hands on the chest, feet shoulder width
   rdl: { grip: 'over', hand: 11.5, flare: 0, feet: 9 },                                           // dumbbells in front of the thighs, feet hip width
   legpress: { hand: 16, feet: 12, knee: 8, toe: 0 },
-  pushup: { hand: 19.5, flare: 38, feet: 4, toe: 0 },                               // hands shoulder width, elbows flare a little, feet together
-  kneepush: { hand: 19.5, flare: 38, feet: 7, toe: 0 },
+  pushup: { hand: 21, flare: 30, feet: 4, toe: 0 },                                 // hands a little wider than the shoulders, elbows back and a little out, feet together
+  kneepush: { hand: 21, flare: 30, feet: 7, toe: 0 },
   inclinepush: { hand: 19, flare: 28, feet: 5, toe: 0 },                            // elbows fairly close to the sides
   floorpress: { grip: 'over', hand: [18, 31], flare: 52, slide: .42, feet: 10, toe: 0 },          // dumbbell stacked over the elbow
   dbbench: { grip: 'over', hand: [18, 32], flare: 55, slide: .42, feet: 18, knee: 20, toe: 12 },  // feet on the floor either side of the bench
@@ -57,7 +57,12 @@ const LAT = {
   superman: { hand: 19, flare: 20, feet: 9, toe: 0 },
   curl: { grip: 'under', hand: [24, 20], flare: 4, feet: 9 },                                      // arms at the sides, palms forward, elbows pinned to the ribs
   triext: { hand: 3.6, flare: 24, feet: 9 },                                        // one dumbbell in both hands, elbows pointing forward
-  dip: { hand: 19, flare: 6, feet: 5, toe: 0 },                                     // palms beside the hips, elbows straight back, feet together
+  dip: { hand: 19, flare: 6, feet: 5, toe: 0 },
+  bbsquat: { grip: 'over', hand: 29, flare: 34, feet: 13, knee: 14, toe: 10 },                    // hands wider than the shoulders on the bar, feet a little wider than the shoulders
+  bbrdl: { grip: 'over', hand: 21, flare: 0, feet: 9 },                                           // hands about shoulder width, feet hip width
+  bbbench: { grip: 'over', hand: 26, flare: 58, slide: .42, feet: 18, knee: 20, toe: 12 },        // grip slightly wider than the shoulders
+  bbohp: { grip: 'over', hand: 22, flare: 38, feet: 13, toe: 8 },                                 // grip about shoulder width, elbows pointing ahead
+  bbrow: { grip: 'over', hand: 23, flare: 30, feet: 13, toe: 8 },                                     // palms beside the hips, elbows straight back, feet together
   plank: { hand: 14, flare: 0, feet: 6, toe: 0 },                                   // elbows under the shoulders
   deadbug: { hand: 17, flare: 0, feet: 8, toe: 0 },
   curlup: { hand: 6.5, flare: 66, feet: 9, toe: 0 },                                // hands behind the head, elbows wide
@@ -85,7 +90,7 @@ const sideOf = (root, end) => { const n = unit(sub(end, root), [0, -1, 0]); retu
 /* where a handle lies in the closed hand, in the hand's own axes: [toward its back, along it, across it]; set once the mesh is read */
 let GC = null, TOE = null; const FLATG = -.22;
 /* what the hands close around, and which way its handle runs: the same directions the equipment below is drawn with */
-const HOLD = { goblet: { g: .5 }, triext: { g: .55 }, bandrow: {}, rdl: { ax: () => Z }, ohp: { ax: () => Z }, pullup: { ax: () => Z }, pulldown: { ax: () => Z }, cablerow: { ax: () => Z },
+const HOLD = { bbsquat: { ax: () => Z }, bbrdl: { ax: () => Z }, bbbench: { ax: () => Z }, bbohp: { ax: () => Z }, bbrow: { ax: () => Z }, goblet: { g: .5 }, triext: { g: .55 }, bandrow: {}, rdl: { ax: () => Z }, ohp: { ax: () => Z }, pullup: { ax: () => Z }, pulldown: { ax: () => Z }, cablerow: { ax: () => Z },
   curl: { ax: (d, fa) => unit(cross(d, fa), Z) }, floorpress: { ax: d => unit(perp(Z, d), Z) }, dbbench: { ax: d => unit(perp(Z, d), Z) },
   row: { ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, onearmrow: { one: 1, ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, chestpress: { ax: () => UP }, legpress: { ax: () => UP } };
 /* the side-view joints J, in space */
@@ -120,9 +125,17 @@ function lift(id, J, ref) {
     if (TOE) { const ftd = unit(sub(toe0, heel0), [1, 0, 0]); tip = smooth((heel0[1] - toe0[1] - 2) / 7) * smooth((3.5 - toe0[1]) / 2.5);
       if (tip > 0) { th = unit([ftd[0], 0, 0], [1, 0, 0]); const upf = unit(perp(sub(A0, toe0), ftd), UP), ball = [toe0[0], toe0[1] + TOE[2], 0], dz = side * (lat(q, 'feet', s) - HW), reach = L.thigh + L.shin - .4; let best = null;
         /* the ball of the foot stands where the stiff foot's toe stood; the heel swings a little if the leg would otherwise be too short */
-        for (let a = 0; a <= 48 && !best; a += 4) for (const sg of a ? [1, -1] : [1]) { const f = rotZ(ftd, sg * a), u = rotZ(upf, sg * a), an = add(add(ball, f, -TOE[1]), u, TOE[3]); if (Math.hypot(an[0] - H0[0], an[1] - H0[1], dz) <= reach) { best = { an, f }; break; } }
+        let near = null;
+        for (let a = 0; a <= 48 && !best; a += 4) for (const sg of a ? [1, -1] : [1]) { const f = rotZ(ftd, sg * a), u = rotZ(upf, sg * a), an = add(add(ball, f, -TOE[1]), u, TOE[3]), dd = Math.hypot(an[0] - H0[0], an[1] - H0[1], dz); if (dd <= reach) { best = { an, f }; break; } if (!near || dd < near.dd) near = { an, f, dd }; }
+        /* no swing brings the ankle within reach: take the nearest, if the foot giving way along the floor (below) can make up the rest */
+        if (!best && near && near.dd - reach < 5) best = near;
+        /* the leg stays as long as the side view drew it: this ankle sits lower than the stiff foot's, and a straight leg that comes out a hair
+           short bows at the knee. The foot gives way along the floor instead, by no more than a few units. */
+        if (best) { const want = Math.min(L.thigh + L.shin - .05, Math.hypot(A0[0] - H0[0], A0[1] - H0[1], dz)), dy = best.an[1] - H0[1], rest = want * want - dy * dy - dz * dz;
+          if (rest > 0) best.an = [best.an[0] + clamp(H0[0] + (best.an[0] < H0[0] ? -1 : 1) * Math.sqrt(rest) - best.an[0], -6, 6), best.an[1], 0]; }
         if (best) { A2 = mix(A0, best.an, tip); ftA = unit(mix(ftd, best.f, tip)); } else tip = 0; } }
-    const kl = two(H0, [A2[0], A2[1], side * lat(q, 'feet', s)], L.thigh, L.shin, add(bend2(hip, K2, A2), sideOf(hip, A2), ref.leg[i] * 1.5), [0, 0, side], lat(q, 'knee', s));
+    /* the knee bends to the side the drawing bent it: measured against the drawing's own ankle, since the ankle moved above would make a straight leg look bent the wrong way */
+    const kl = two(H0, [A2[0], A2[1], side * lat(q, 'feet', s)], L.thigh, L.shin, add(bend2(hip, K2, A0), sideOf(hip, A2), ref.leg[i] * 1.5), [0, 0, side], lat(q, 'knee', s));
     const dA = sub(kl.end, A0), tau = rad(lat(q, 'toe', s)), c = Math.cos(tau), sn = Math.sin(tau) * side;
     const turn = pt => { const v = sub(add(P3(pt), dA), kl.end); return add(kl.end, [v[0] * c - v[2] * sn, v[1], v[0] * sn + v[2] * c]); };
     S.leg.push({ side, H: H0, K: kl.mid, A: kl.end, pole: kl.pole, toe: turn(J['toe' + s]), heel: turn(J['heel' + s]), up: mul(D3(p['foot' + s] + 90), -1), tip, th: [th[0] * c, 0, th[0] * sn], ft: ftA && [ftA[0] * c, ftA[1], ftA[0] * sn] });
@@ -254,7 +267,7 @@ function body(S) {
 
 /* ---------- equipment ----------
    Each movement's own things, placed where rig.js draws them in the side view. q(x, y, z) takes side-view numbers. */
-const q3 = (x, y, z = 0) => [x, FL - y, z];
+const q3 = (x, y, z = 0) => [x, FL - y, z], BT3 = FL - 38;
 /* a dumbbell at c along the unit direction ax */
 function dumb(c, ax, k = 1) { cyl(add(c, ax, -5.6 * k), add(c, ax, 5.6 * k), 1.25 * k, 1.25 * k, STEEL);
   for (const s of [1, -1]) { cyl(add(c, ax, s * 4.9 * k), add(c, ax, s * 10.4 * k), 5.5 * k, 5.5 * k, INK); cyl(add(c, ax, s * 10.4 * k), add(c, ax, s * 10.9 * k), 3.1 * k, 3.1 * k, VOLT); } }
@@ -262,10 +275,15 @@ function dumb(c, ax, k = 1) { cyl(add(c, ax, -5.6 * k), add(c, ax, 5.6 * k), 1.2
 function bench(x, w, h, z0, z1) { slab(x, FL - h, x + w, FL - h + 7, z0, z1, PAD); const zc = (z0 + z1) / 2, hz = Math.max(4, (z1 - z0) / 2 - 2);
   for (const xx of [x + 9, x + w - 9]) { rod(q3(xx, FL - h + 7, zc), q3(xx, FL - 1.4, zc), 1.7, GEAR); rod(q3(xx, FL - 1.4, zc - hz), q3(xx, FL - 1.4, zc + hz), 1.5, GEAR); }
   shade(x + w / 2, zc, w / 2 + 4, (z1 - z0) / 2 + 4, .22); }
+/* A mat is as long as the movement needs and no longer: the stage frames the body with a little of what is around it, so a mat that
+   runs far past the head or the feet is cut off by the edge of the stage. Keep each end within about 15 units of the body. */
+/* a barbell lying across the body through the point c: the bar, a plate and a collar at each end */
+function barbell(c, half = 52, pr = 11) { cyl([c[0], c[1], -half], [c[0], c[1], half], 1.05, 1.05, STEEL);
+  for (const s of [1, -1]) { cyl([c[0], c[1], s * (half - 13)], [c[0], c[1], s * (half - 10)], pr, pr, INK); cyl([c[0], c[1], s * (half - 10)], [c[0], c[1], s * (half - 8.6)], 2.6, 2.6, VOLT); } }
 const mat = (x0, x1, hz = 27) => { slab(x0, FL - .55, x1, FL + .5, -hz, hz, MAT); SHADE_Y = .62; };
 /* a weight stack: two posts, a top bar and six plates; the upper three ride up by lift */
-function stack(x, y, lift) { const top = y - 74; for (const xx of [x + 2, x + 20]) rod(q3(xx, FL, 0), q3(xx, top, 0), 1.3, GEAR); rod(q3(x + 2, top, 0), q3(x + 20, top, 0), 1.3, GEAR);
-  for (let i = 0; i < 6; i++) { const yy = y - 8 - i * 7.4 - (i > 2 ? lift : 0); slab(x + 3.5, yy, x + 18.5, yy + 6, -7, 7, i === 3 ? VOLT : INK); } shade(x + 11, 0, 15, 11, .2); }
+function stack(x, y, lift, z = 0) { const top = y - 74; for (const xx of [x + 2, x + 20]) rod(q3(xx, FL, z), q3(xx, top, z), 1.3, GEAR); rod(q3(x + 2, top, z), q3(x + 20, top, z), 1.3, GEAR);
+  for (let i = 0; i < 6; i++) { const yy = y - 8 - i * 7.4 - (i > 2 ? lift : 0); slab(x + 3.5, yy, x + 18.5, yy + 6, z - 7, z + 7, i === 3 ? VOLT : INK); } shade(x + 11, z, 15, 11, .2); }
 const line = (pts, z = 0, r = 1.6, col = GEAR) => { for (let i = 0; i < pts.length - 1; i++) rod(q3(pts[i][0], pts[i][1], z), q3(pts[i + 1][0], pts[i + 1][1], z), r, col); };
 const wheel = (x, y, r = 4, z = 0) => cyl(q3(x, y, z - 1.3), q3(x, y, z + 1.3), r, r, PALE);
 /* a pad: a box centred at (x, y), w thick and h long, turned by rot degrees the way rig.js turns it */
@@ -273,20 +291,20 @@ function pad(x, y, w, h, rot, hz, col = PAD) { const c = Math.cos(rad(rot)), s =
 const hands2 = S => mix(S.arm[0].H, S.arm[1].H, .5);
 const GEAR3 = {
   goblet: S => { const c = add(hands2(S), UP, 3); dumb([c[0] + 1, c[1], 0], UP, .92); },
-  bridge: () => mat(96, 250), pushup: () => mat(40, 246), kneepush: () => mat(60, 246), plank: () => mat(40, 246), superman: () => mat(44, 262), deadbug: () => mat(72, 246), curlup: () => mat(72, 250), birddog: () => mat(60, 240), mountain: () => mat(40, 246),
-  legraise: () => mat(84, 250, 66),
+  bridge: () => mat(90, 236), pushup: () => mat(46, 220), kneepush: () => mat(60, 222), plank: () => mat(46, 236), superman: () => mat(50, 232), deadbug: () => mat(72, 246), curlup: () => mat(80, 250), birddog: () => mat(60, 240), mountain: () => mat(56, 226),
+  legraise: () => mat(88, 240, 66),
   rdl: S => { for (const A of S.arm) dumb(A.H, Z); },
   curl: S => { for (const A of S.arm) dumb(A.H, unit(cross(A.d, unit(sub(A.W, A.E))), Z)); },
   ohp: S => { for (const A of S.arm) dumb(A.H, Z); },
-  floorpress: S => { mat(84, 246, 40); for (const A of S.arm) dumb(A.H, unit(perp(Z, A.d), Z)); },
+  floorpress: S => { mat(82, 236, 40); for (const A of S.arm) dumb(A.H, unit(perp(Z, A.d), Z)); },
   dbbench: S => { bench(88, 96, 38, -12.5, 12.5); for (const A of S.arm) dumb(A.H, unit(perp(Z, A.d), Z)); },
   row: S => { for (const A of S.arm) dumb(A.H, unit(perp([1, 0, 0], unit(sub(A.W, A.E))), [1, 0, 0])); },
   onearmrow: S => { bench(118, 96, 38, -22, -4); const A = S.arm[0]; dumb(A.H, unit(perp([1, 0, 0], unit(sub(A.W, A.E))), [1, 0, 0])); },
   triext: S => { const A = S.arm[0], d = unit(add(S.arm[0].d, S.arm[1].d)), c = add(hands2(S), d, 5.5); dumb([c[0], c[1], 0], d, .9); },
-  inclinepush: () => bench(160, 76, 38, -27, 27), dip: () => bench(40, 80, 38, -27, 27),
+  inclinepush: () => bench(142, 76, 38, -27, 27), dip: () => bench(40, 80, 38, -27, 27),
   pullup: S => { const y = FL - (S.arm[0].H[1] + S.arm[1].H[1]) / 2, x = (S.arm[0].H[0] + S.arm[1].H[0]) / 2; cyl(q3(x, y, -38), q3(x, y, 38), 1.5, 1.5, INK);
     for (const s of [1, -1]) { rod(q3(x, y - 5, s * 38), q3(x, FL - 1.5, s * 38), 1.9, GEAR); rod(q3(x - 22, FL - 1.5, s * 38), q3(x + 22, FL - 1.5, s * 38), 1.7, GEAR); cyl(q3(x, y, s * 37), q3(x, y, s * 39.5), 2.6, 2.6, VOLT); shade(x, s * 38, 24, 5, .2); } },
-  bandrow: S => { mat(84, 240); const so = S.leg.map(G => add(mix(G.toe, G.heel, .55), G.up, -.6)); rod(so[0], so[1], .9, BAND); S.arm.forEach((A, i) => rod(so[i], A.H, .9, BAND)); },
+  bandrow: S => { mat(90, 214); const so = S.leg.map(G => add(mix(G.toe, G.heel, .55), G.up, -.6)); rod(so[0], so[1], .9, BAND); S.arm.forEach((A, i) => rod(so[i], A.H, .9, BAND)); },
   legpress: (S, J) => { const a = J.ank, c = R.add(R.add(a, R.dir(100), 9), R.dir(10), 5);
     for (const s of [1, -1]) { line([[92, FL], [92, 186], [214, 186], [214, FL]], s * 13); rod(q3(c[0] + 4, c[1] + 6, s * 13), q3(c[0] + 4, 183, s * 13), 1.4, GEAR); wheel(c[0] + 4, 183, 3.2, s * 13); }
     slab(96, 164, 130, 186, -12, 12, PALE); pad(89, 141, 10, 64, -32, 11); pad(c[0], c[1], 6, 42, 10, 18, GEAR); for (const A of S.arm) cyl(add(A.H, UP, -3), add(A.H, UP, 4), 1.2, 1.2, INK); shade(152, 0, 66, 18, .2); },
@@ -297,9 +315,13 @@ const GEAR3 = {
   cablerow: (S, J) => { const h = J.hand, lf = (158 - h[0]) * .5, c = hands2(S); slab(82, 178, 132, 200, -12, 12, PALE); stack(232, 196, lf); line([[220, FL], [220, 168]]); pad(196, 176, 7, 30, 14, 16, GEAR); line([[196, 190], [196, FL]]);
     cyl([c[0], c[1], -14], [c[0], c[1], 14], 1.2, 1.2, INK); for (const s of [1, -1]) cyl([c[0], c[1], s * 11.5], [c[0], c[1], s * 14.5], 1.7, 1.7, VOLT);
     rod([c[0], c[1], 0], q3(220, 168), .7, GEAR); line([[220, 168], [243, 110], [243, 122 - lf]], 0, .7); wheel(220, 168); wheel(243, 110, 3.4); shade(107, 0, 28, 15, .2); },
-  pulldown: (S, J) => { const h = J.hand, lf = (h[1] - 62) * .5, c = hands2(S), hz = Math.abs(S.arm[0].H[2]) + 7; stack(44, 196, lf); line([[38, FL], [38, 14], [122, 14]]); slab(96, 166, 136, 200, -12, 12, PALE);
+  /* the weight stack and its post stand to the far side, clear of the body in the back view; the top beam reaches over to them */
+  pulldown: (S, J) => { const h = J.hand, lf = (h[1] - 62) * .5, c = hands2(S), hz = Math.abs(S.arm[0].H[2]) + 7, sz = -50; stack(44, 196, lf, sz); line([[38, FL], [38, 14]], sz); rod(q3(38, 14, sz), q3(38, 14, 0), 1.6, GEAR); line([[38, 14], [122, 14]]); slab(96, 166, 136, 200, -12, 12, PALE);
     line([[150, 150], [150, FL]]); pad(140, 146, 24, 7, 0, 15); cyl([c[0], c[1] + 1, -hz], [c[0], c[1] + 1, hz], 1.3, 1.3, INK); for (const s of [1, -1]) cyl([c[0], c[1] + 1, s * (hz - 3)], [c[0], c[1] + 1, s * hz], 1.8, 1.8, VOLT);
-    rod([c[0], c[1] + 2, 0], q3(h[0] + 2, 18), .7, GEAR); line([[h[0] + 2, 18], [55, 18], [55, 124 - lf]], 0, .7); wheel(h[0] + 1, 16); wheel(56, 16); shade(116, 0, 24, 15, .2); },
+    rod([c[0], c[1] + 2, 0], q3(h[0] + 2, 18), .7, GEAR); line([[h[0] + 2, 18], [55, 18]], 0, .7); rod(q3(55, 18, 0), q3(55, 18, sz), .7, GEAR); line([[55, 18], [55, 124 - lf]], sz, .7); wheel(h[0] + 1, 16); wheel(56, 16, 4, sz); shade(116, 0, 24, 15, .2); },
+  bbsquat: S => barbell(hands2(S)), bbrdl: S => barbell(hands2(S)), bbohp: S => barbell(hands2(S)), bbrow: S => barbell(hands2(S)),
+  /* the bench, the bar, and the two uprights of the rack behind the head with their hooks */
+  bbbench: S => { bench(88, 96, 38, -12.5, 12.5); barbell(hands2(S)); for (const s of [1, -1]) { line([[113, FL], [113, BT3 - 52]], s * 33); rod(q3(113, BT3 - 47, s * 33), q3(119, BT3 - 47, s * 33), 1.4, GEAR); rod(q3(105, FL - 1.4, s * 33), q3(121, FL - 1.4, s * 33), 1.5, GEAR); } },
   walk: (S, J, a) => { const off = -(a.u * 132) % 33; for (let x = 20 + off; x < 320; x += 33) for (const s of [1, -1]) slab(x, FL - .25, x + 14, FL + .3, s * 19 - .8, s * 19 + .8, GEAR).bb.length = 0; }
 };
 

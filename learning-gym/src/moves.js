@@ -42,7 +42,7 @@ MOVE('lunge', { group: 'legs', mus: { p: ['quads', 'glutes'], s: ['hams', 'calve
 
 const SUP = { pin: 'sh', neck: 274, chest: 270, pelvis: 270, pair: true, footB: 90 };
 MOVE('bridge', { group: 'legs', mus: { p: ['glutes', 'hams'], s: ['lowback', 'abs'] }, trace: 'hip', ang: ['hip'], touch: [['toe', FL], ['heel', FL]], view: LOW,
-  gear: () => ({ back: P.mat(96, 250) }),
+  gear: () => ({ back: P.mat(90, 236) }),
   base: { ...SUP, at: [126, 188], ank: [204, ANK], uarm: 98, farm: 93, handA: 90, grip: 'flat' },
   poses: { down: {}, up: { pelvis: 246, chest: 246, uarm: 99, farm: 93 } },
   tl: [T('up', 1.4, 'up', 'out'), T('up', 1.2, 'hold', 'free'), T('down', 2, 'down', 'in'), T('down', .6, 'rest', 'free')],
@@ -70,34 +70,37 @@ MOVE('legpress', { group: 'legs', mus: { p: ['quads', 'glutes'], s: ['hams', 'ca
   tl: [T('in', 2.2, 'down', 'in'), T('in', .4, 'hold', 'hold'), T('out', 1.5, 'up', 'out'), T('out', .7, 'rest', 'free')],
   faults: [{ id: 'lock', mark: 'knee', poses: { out: { ank: [184.6, 146] } } }, { id: 'deep', mark: 'hip', base: { pelvis: -8 }, poses: { in: { ank: [146, 152] } } }] });
 
-/* ================= push ================= */
+/* ================= push =================
+   In a push-up the hands lie under the chest, not ahead of the shoulders: at the top the shoulders are a little in front of the wrists,
+   and as the body comes down and forward the elbows go back and stay above the wrists. Hands set further forward leave the elbow no
+   room at the bottom but the floor. */
 const PU = { pin: 'toe', at: [62, FL], foot: 168, grip: 'flat', handA: 90 };
 MOVE('pushup', { group: 'push', mus: { p: ['chest', 'triceps', 'delts'], s: ['abs', 'quads'] }, trace: 'sh', ang: ['elbow'], touch: [['toe', FL], ['wri', FL - 4]], view: LOW,
-  gear: () => ({ back: P.mat(40, 246) }),
-  base: { ...PU, hand: [186, FL - 4] },
-  poses: { top: { thigh: 253.2, shin: 253.2, pelvis: 73.2, chest: 73.2, neck: 63.5 }, bottom: { thigh: 267, shin: 267, pelvis: 87, chest: 87, neck: 76 } },
+  gear: () => ({ back: P.mat(46, 220) }),
+  base: { ...PU, hand: [166, FL - 4] },
+  poses: { top: { thigh: 253.2, shin: 253.2, pelvis: 73.2, chest: 73.2, neck: 63.5 }, bottom: { thigh: 266, shin: 266, pelvis: 86, chest: 86, neck: 75 } },
   tl: [T('bottom', 2, 'down', 'in'), T('bottom', .4, 'hold', 'hold'), T('top', 1.3, 'up', 'out'), T('top', .7, 'rest', 'free')],
   faults: [{ id: 'sag', mark: 'hip', poses: { top: { thigh: 258, shin: 258, pelvis: 86, chest: 62, neck: 44 }, bottom: { thigh: 272, shin: 272, pelvis: 100, chest: 58, neck: 40 } } },
     { id: 'pike', mark: 'hip', poses: { top: { thigh: 242, shin: 242, pelvis: 62, chest: 114, neck: 122 }, bottom: { thigh: 250, shin: 250, pelvis: 62, chest: 98, neck: 104 } } }] });
 
 MOVE('kneepush', { group: 'push', mus: { p: ['chest', 'triceps', 'delts'], s: ['abs'] }, trace: 'sh', ang: ['elbow'], touch: [['knee', FL - 5.5], ['wri', FL - 4]], view: LOW,
-  gear: () => ({ back: P.mat(60, 246) }),
-  base: { pin: 'knee', at: [104, FL - 5.5], shin: 284, foot: 250, grip: 'flat', handA: 90, hand: [169, FL - 4] },
-  poses: { top: { thigh: 233, pelvis: 53, chest: 53, neck: 46 }, bottom: { thigh: 263, pelvis: 83, chest: 83, neck: 72 } },
+  gear: () => ({ back: P.mat(60, 222) }),
+  base: { pin: 'knee', at: [104, FL - 5.5], shin: 284, foot: 250, grip: 'flat', handA: 90, hand: [157, FL - 4] },
+  poses: { top: { thigh: 235, pelvis: 55, chest: 55, neck: 48 }, bottom: { thigh: 256, pelvis: 76, chest: 76, neck: 66 } },
   tl: [T('bottom', 2, 'down', 'in'), T('bottom', .4, 'hold', 'hold'), T('top', 1.3, 'up', 'out'), T('top', .7, 'rest', 'free')],
-  faults: [{ id: 'hips', mark: 'hip', poses: { top: { thigh: 214, pelvis: 62, chest: 74, neck: 70 }, bottom: { thigh: 226, pelvis: 76, chest: 96, neck: 90 } } },
-    { id: 'sag', mark: 'mid', poses: { top: { thigh: 244, pelvis: 70, chest: 40, neck: 26 }, bottom: { thigh: 270, pelvis: 98, chest: 74, neck: 54 } } }] });
+  faults: [{ id: 'hips', mark: 'hip', poses: { top: { thigh: 216, pelvis: 64, chest: 76, neck: 72 }, bottom: { thigh: 219, pelvis: 69, chest: 89, neck: 84 } } },
+    { id: 'sag', mark: 'mid', poses: { top: { thigh: 246, pelvis: 72, chest: 42, neck: 28 }, bottom: { thigh: 263, pelvis: 91, chest: 67, neck: 48 } } }] });
 
 MOVE('inclinepush', { group: 'push', mus: { p: ['chest', 'triceps', 'delts'], s: ['abs'] }, trace: 'sh', ang: ['elbow'], touch: [['toe', FL], ['wri', BT - 4]], view: MID,
-  gear: () => ({ back: P.bench(160, 76, 38) }),
-  base: { pin: 'toe', at: [66, FL], foot: 160, grip: 'flat', handA: 90, hand: [176, BT - 4] },
-  poses: { top: { thigh: 238, shin: 238, pelvis: 58, chest: 58, neck: 50 }, bottom: { thigh: 252, shin: 252, pelvis: 72, chest: 72, neck: 62 } },
+  gear: () => ({ back: P.bench(142, 76, 38) }),
+  base: { pin: 'toe', at: [66, FL], foot: 160, grip: 'flat', handA: 90, hand: [150, BT - 4] },
+  poses: { top: { thigh: 232, shin: 232, pelvis: 52, chest: 52, neck: 44 }, bottom: { thigh: 248, shin: 248, pelvis: 68, chest: 68, neck: 58 } },
   tl: [T('bottom', 2, 'down', 'in'), T('bottom', .4, 'hold', 'hold'), T('top', 1.3, 'up', 'out'), T('top', .7, 'rest', 'free')],
-  faults: [{ id: 'sag', mark: 'hip', poses: { top: { thigh: 246, shin: 246, pelvis: 74, chest: 50, neck: 34 }, bottom: { thigh: 258, shin: 258, pelvis: 86, chest: 64, neck: 46 } } },
-    { id: 'pike', mark: 'hip', poses: { top: { thigh: 226, shin: 226, pelvis: 40, chest: 84, neck: 92 }, bottom: { thigh: 238, shin: 238, pelvis: 52, chest: 84, neck: 90 } } }] });
+  faults: [{ id: 'sag', mark: 'hip', poses: { top: { thigh: 240, shin: 240, pelvis: 68, chest: 44, neck: 28 }, bottom: { thigh: 254, shin: 254, pelvis: 82, chest: 60, neck: 42 } } },
+    { id: 'pike', mark: 'hip', poses: { top: { thigh: 222, shin: 222, pelvis: 36, chest: 84, neck: 90 }, bottom: { thigh: 234, shin: 234, pelvis: 48, chest: 80, neck: 86 } } }] });
 
 MOVE('floorpress', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] }, trace: 'hand', ang: ['elbow'], touch: [['toe', FL], ['heel', FL]], view: LOW,
-  gear: J => ({ back: P.mat(84, 246), front: db(J), mid: db(J, 'B') }),
+  gear: J => ({ back: P.mat(82, 236), front: db(J), mid: db(J, 'B') }),
   base: { ...SUP, at: [122, 188], ank: [204, ANK] },
   poses: { up: { uarm: 2, farm: 0 }, down: { uarm: 100, farm: 0 } },
   tl: [T('down', 2.2, 'down', 'in'), T('down', .5, 'hold', 'hold'), T('up', 1.4, 'up', 'out'), T('up', .7, 'rest', 'free')],
@@ -143,7 +146,7 @@ MOVE('onearmrow', { group: 'pull', mus: { p: ['lats', 'upback'], s: ['biceps', '
 
 const band = (J, a) => P.band(a, J.hand);
 MOVE('bandrow', { group: 'pull', mus: { p: ['lats', 'upback'], s: ['biceps', 'forearms', 'lowback'] }, trace: 'hand', ang: ['elbow'], touch: [], view: LOW,
-  gear: J => { const s = R.add(J.ank, R.dir(J.p.foot + 90), 6); return { back: P.mat(84, 240), front: band(J, s), mid: P.band(s, J.handB) }; },
+  gear: J => { const s = R.add(J.ank, R.dir(J.p.foot + 90), 6); return { back: P.mat(90, 214), front: band(J, s), mid: P.band(s, J.handB) }; },
   base: { pin: 'hip', at: [122, FL - 10], pelvis: -2, chest: -2, neck: 2, ank: [191, FL - 7.4], pair: true, foot: 8, footB: 8 },
   poses: { reach: { hand: [164, 164] }, pull: { hand: [128, 170] } },
   tl: [T('pull', 1.3, 'up', 'out'), T('pull', .6, 'hold', 'hold'), T('reach', 2.2, 'down', 'in'), T('reach', .6, 'rest', 'free')],
@@ -164,7 +167,7 @@ MOVE('pullup', { group: 'pull', mus: { p: ['lats', 'biceps'], s: ['upback', 'for
   faults: [{ id: 'kip', mark: 'knee', poses: { hang: { thigh: 200, shin: 250, pelvis: -10, chest: -14 }, top: { uarm: 120, farm: 2, thigh: 128, shin: 196, pelvis: 6, chest: -6 } } }, { id: 'half', mark: 'elb', poses: { hang: { uarm: 62, farm: 2 } } }] });
 
 MOVE('superman', { group: 'pull', mus: { p: ['lowback', 'upback'], s: ['glutes', 'delts', 'hams'] }, trace: 'hand', ang: [], touch: [], view: LOW,
-  gear: () => ({ back: P.mat(44, 262) }),
+  gear: () => ({ back: P.mat(50, 232) }),
   base: { pin: 'hip', at: [128, FL - 10], handA: 90, grip: 'flat', foot: 262 },
   poses: { down: { pelvis: 90, chest: 91, neck: 90, uarm: 91, farm: 91, thigh: 270.5, shin: 270.5 }, up: { pelvis: 86, chest: 77, neck: 78, uarm: 70, farm: 70, thigh: 278, shin: 278 } },
   tl: [T('up', 1.4, 'up', 'out'), T('up', 1.2, 'hold', 'free'), T('down', 1.8, 'down', 'in'), T('down', .6, 'rest', 'free')],
@@ -200,7 +203,7 @@ MOVE('dip', { group: 'arms', mus: { p: ['triceps'], s: ['chest', 'delts'] }, tra
 
 /* ================= core ================= */
 MOVE('plank', { group: 'core', hold: true, mus: { p: ['abs'], s: ['obliques', 'glutes', 'delts', 'quads'] }, ang: ['back'], touch: [['toe', FL], ['elb', FL - 4.3]], view: LOW,
-  gear: () => ({ back: P.mat(40, 246) }),
+  gear: () => ({ back: P.mat(46, 236) }),
   base: { pin: 'toe', at: [62, FL], foot: 168, thigh: 263.3, shin: 263.3, pelvis: 83.3, chest: 83.3, neck: 75.5, uarm: 180, farm: 90, handA: 90, grip: 'flat' },
   poses: { a: {}, b: { chest: 82.9, neck: 74.9 } },
   tl: [T('b', 2.5, 'hold', 'in'), T('a', 2.5, 'hold', 'out')],
@@ -215,7 +218,7 @@ MOVE('deadbug', { group: 'core', mus: { p: ['abs'], s: ['obliques', 'hipflex'] }
   faults: [{ id: 'arch', mark: 'mid', poses: { l: { pelvis: 258, chest: 282, thigh: 58, shin: 127, uarmB: -86, farmB: -86 }, r: { pelvis: 258, chest: 282, thighB: 58, shinB: 127, uarm: -86, farm: -86 } } },
     { id: 'rest', mark: 'ank', poses: { l: { thigh: 62, shin: 129, foot: 90, uarmB: -90, farmB: -92 }, r: { thighB: 62, shinB: 129, footB: 90, uarm: -90, farm: -92 } } }] });
 MOVE('curlup', { group: 'core', mus: { p: ['abs'], s: ['obliques'] }, trace: 'sh', ang: [], touch: [['toe', FL], ['heel', FL]], view: LOW,
-  gear: () => ({ back: P.mat(72, 250) }),
+  gear: () => ({ back: P.mat(80, 250) }),
   base: { pin: 'hip', at: [166, FL - 12], pelvis: 270, ank: [222, ANK], pair: true, footB: 90 },
   poses: { down: { chest: 270, neck: 274, uarm: 312, farm: 184 }, up: { chest: 292, neck: 298, uarm: 334, farm: 208 } },
   tl: [T('up', 1.5, 'up', 'out'), T('up', .8, 'hold', 'free'), T('down', 2, 'down', 'in'), T('down', .6, 'rest', 'free')],
@@ -228,15 +231,17 @@ MOVE('birddog', { group: 'core', mus: { p: ['lowback', 'glutes'], s: ['abs', 'de
   faults: [{ id: 'arch', mark: 'mid', poses: { a: { pelvis: 96, chest: 66, neck: 40, thighB: 292, shinB: 292, hand: [204, 122] }, b: { pelvis: 96, chest: 66, neck: 40, thigh: 292, shin: 292, handB: [204, 122] } } },
     { id: 'round', mark: 'mid', poses: { a: { pelvis: 64, chest: 96, neck: 110, thighB: 236, shinB: 250, hand: [206, 160] }, b: { pelvis: 64, chest: 96, neck: 110, thigh: 236, shin: 250, handB: [206, 160] } } }] });
 
+const HOP = { pelvis: 11, chest: 11, ank: [0, -5], ankB: [0, -5] };
 MOVE('mountain', { group: 'core', mus: { p: ['abs', 'hipflex'], s: ['delts', 'quads', 'chest'] }, ang: [], touch: [['wri', FL - 4]], view: LOW,
-  gear: () => ({ back: P.mat(40, 246) }),
+  gear: () => ({ back: P.mat(56, 226) }),
   base: { pin: 'wri', at: [186, FL - 4], uarm: 177, farm: 180, handA: 90, grip: 'flat', pelvis: 73, chest: 73, neck: 64 },
   poses: { a: { ank: [142, 178], foot: 196, ankB: [75, FL - 18.4], footB: 168 }, b: { ank: [75, FL - 18.4], foot: 168, ankB: [142, 178], footB: 196 } },
-  tl: [T('a', .55, 'up', 'out', { e: 'io' }), T('b', .55, 'up', 'in', { e: 'io' })],
+  /* the hips lift a little as the legs change places and the feet leave the floor: with the hips still, the knee that passes under them has no room and scrapes the floor */
+  tl: [T('a', .55, 'up', 'out', { e: 'io', arc: HOP }), T('b', .55, 'up', 'in', { e: 'io', arc: HOP })],
   faults: [{ id: 'pike', mark: 'hip', base: { pelvis: 46, chest: 92, neck: 100, uarm: 166, farm: 170 } }, { id: 'sag', mark: 'hip', base: { pelvis: 92, chest: 60, neck: 44 }, poses: { a: { ank: [150, 184], foot: 196, ankB: [82, FL - 18.4], footB: 168 }, b: { ank: [82, FL - 18.4], foot: 168, ankB: [150, 184], footB: 196 } } }] });
 
 MOVE('legraise', { group: 'core', mus: { p: ['abs', 'hipflex'], s: ['obliques'] }, trace: 'knee', ang: [], touch: [], view: LOW,
-  gear: () => ({ back: P.mat(84, 250) }),
+  gear: () => ({ back: P.mat(88, 240) }),
   base: { pin: 'sh', at: [130, 188], neck: 274, chest: 270, uarm: 98, farm: 93, handA: 90, grip: 'flat', foot: 40 },
   poses: { low: { pelvis: 270, thigh: 0, shin: 90 }, high: { pelvis: 246, thigh: -30, shin: 60 } },
   tl: [T('high', 1.5, 'up', 'out'), T('high', .5, 'hold', 'hold'), T('low', 2.4, 'down', 'in'), T('low', .5, 'rest', 'free')],
@@ -261,5 +266,47 @@ MOVE('march', { group: 'cardio', timed: true, mus: { p: ['hipflex', 'quads'], s:
     r: { ank: [156, ANK], foot: 90, ankB: [187, 161], footB: 104, uarm: 138, farm: 46, uarmB: 208, farmB: 124 } },
   tl: [T('l', .42, 'up', 'free'), T('mid', .42, 'down', 'free'), T('r', .42, 'up', 'free'), T('mid', .42, 'down', 'free')],
   faults: [{ id: 'lean', mark: 'mid', base: { pelvis: -10, chest: -16, neck: -8 } }, { id: 'slump', mark: 'sh', base: { pelvis: 8, chest: 30, neck: 40 } }] });
+
+/* ================= the barbell =================
+   The same lifts as their dumbbell cousins above, with one bar in both hands. The bar is drawn end on, as a plate, where the hands are. */
+const bar = J => P.bb(J.hand);
+/* the bar lies across the top of the back in a squat, with the elbows under it: the folded arm is set from the angle of the chest */
+const onBack = q => ({ ...q, uarm: (q.chest || 0) + 186, farm: (q.chest || 0) + 350, handA: (q.chest || 0) - 5 });
+{ const base = { pin: 'ankle', at: [150, ANK] }, hb = { pin: 'toe', at: [150 + R.LEN.toe, FL] };
+  MOVE('bbsquat', { group: 'legs', mus: { p: ['quads', 'glutes'], s: ['hams', 'lowback', 'abs'] }, trace: 'hip', ang: ['knee', 'hip'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
+    gear: J => ({ front: bar(J) }), base, poses: { top: onBack({}), bottom: onBack({ thigh: 99, shin: 207, pelvis: 36, chest: 31, neck: 16 }) },
+    tl: [T('bottom', 2.4, 'down', 'in'), T('bottom', .4, 'hold', 'hold'), T('top', 1.6, 'up', 'out'), T('top', 1, 'rest', 'free')],
+    faults: [{ id: 'round', mark: 'mid', poses: { bottom: onBack({ thigh: 99, shin: 200, pelvis: 50, chest: 72, neck: 58 }) } },
+      { id: 'heels', mark: 'heel', base: hb, poses: { bottom: onBack({ thigh: 104, shin: 222, foot: 104, pelvis: 28, chest: 24, neck: 14 }) } }] }); }
+
+MOVE('bbrdl', { group: 'legs', mus: { p: ['hams', 'glutes'], s: ['lowback', 'lats', 'forearms'] }, trace: 'hand', ang: ['hip', 'knee'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => ({ front: bar(J) }),
+  base: { pin: 'ankle', at: [158, ANK] },
+  poses: { top: { thigh: 178, shin: 182, uarm: 174, farm: 176 }, bottom: { thigh: 157, shin: 186, pelvis: 62, chest: 62, neck: 52, uarm: 192, farm: 186 } },
+  tl: [T('bottom', 2.4, 'down', 'in'), T('bottom', .4, 'hold', 'hold'), T('top', 1.5, 'up', 'out'), T('top', .8, 'rest', 'free')],
+  faults: [{ id: 'round', mark: 'mid', poses: { bottom: { thigh: 168, shin: 184, pelvis: 54, chest: 98, neck: 100, uarm: 184, farm: 180 } } },
+    { id: 'away', mark: 'hand', poses: { bottom: { thigh: 162, shin: 184, pelvis: 62, chest: 62, neck: 52, uarm: 166, farm: 170 } } }] });
+
+MOVE('bbbench', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] }, trace: 'hand', ang: ['elbow'], touch: [['toe', FL], ['heel', FL]], view: MID,
+  gear: J => ({ back: P.rack(113, BT - 52) + P.bench(88, 96, 38), front: bar(J) }),
+  base: { ...SUP, at: [120, BT - 12], ank: [204, ANK] },
+  poses: { up: { uarm: 2, farm: 0 }, down: { uarm: 116, farm: 0 } },
+  tl: [T('down', 2.4, 'down', 'in'), T('down', .4, 'hold', 'hold'), T('up', 1.5, 'up', 'out'), T('up', .8, 'rest', 'free')],
+  faults: [{ id: 'arch', mark: 'mid', base: { pelvis: 250, chest: 284 } }, { id: 'head', mark: 'head', poses: { down: { neck: 306 }, up: { neck: 290 } } }] });
+
+MOVE('bbohp', { group: 'push', mus: { p: ['delts', 'triceps'], s: ['upback', 'abs'] }, trace: 'hand', ang: ['elbow', 'shoulder'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => ({ front: bar(J) }),
+  base: { pin: 'ankle', at: [160, ANK], thigh: 179, shin: 181, pelvis: 0, chest: -2, neck: 4 },
+  poses: { low: { hand: [171, 80], handA: 0, neck: 0 }, high: { hand: [161.5, 31], handA: 0 } },
+  tl: [T('high', 1.5, 'up', 'out'), T('high', .5, 'hold', 'hold'), T('low', 2.3, 'down', 'in'), T('low', .8, 'rest', 'free')],
+  faults: [{ id: 'arch', mark: 'mid', base: { pelvis: -7, chest: -24, neck: -8 }, poses: { low: { hand: [160, 84], handA: 0 }, high: { hand: [158, 38], handA: 350 } } },
+    { id: 'front', mark: 'hand', poses: { high: { hand: [185, 40], handA: 20 } } }] });
+
+MOVE('bbrow', { group: 'pull', mus: { p: ['lats', 'upback'], s: ['biceps', 'lowback', 'hams', 'forearms'] }, trace: 'hand', ang: ['elbow', 'hip'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => ({ front: bar(J) }),
+  base: { pin: 'ankle', at: [150, ANK], thigh: 158, shin: 187, pelvis: 62, chest: 62, neck: 52 },
+  poses: { hang: { uarm: 182, farm: 180 }, top: { uarm: 250, farm: 168 } },
+  tl: [T('top', 1.3, 'up', 'out'), T('top', .6, 'hold', 'hold'), T('hang', 2.2, 'down', 'in'), T('hang', .6, 'rest', 'free')],
+  faults: [{ id: 'round', mark: 'mid', base: { pelvis: 50, chest: 92, neck: 94 } }, { id: 'jerk', mark: 'sh', poses: { top: { pelvis: 36, chest: 32, neck: 24, uarm: 246, farm: 158 } } }] });
 })();
 if (typeof module !== 'undefined') module.exports = { MOVES, MOVE };

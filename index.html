@@ -83,7 +83,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .gym h2 { font-family: "Avenir Next Condensed", "DIN Condensed", "Arial Narrow", "PingFang SC", sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; font-size: 34px; }
 .gym .tags li { background: #C6F432; border-color: transparent; color: #2E3D00; font-weight: 600; } .gym .prog .bar i { background: #FF5A1F; }
 /* five or six games sit three to a row, so the last row is never one card alone */
-@media (min-width: 1181px) { .shelf.n5, .shelf.n6 { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1181px) { .shelf:not(.n4) { grid-template-columns: repeat(3, 1fr); } }
 footer { border-top: 1px solid var(--line); padding: 18px 0 30px; color: var(--mut); font-size: 14px; }
 /* the way to carry progress to another device */
 .code { font: inherit; font-size: 14px; font-weight: 600; color: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-align: left; } .code:hover { color: var(--ink, #111); } .sum .code { display: block; margin-top: 10px; }

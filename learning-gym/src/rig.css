@@ -1,9 +1,14 @@
 /* the figure and its equipment: one set of colours wherever the body is drawn */
-.rg { --rg-body: #262B35; --rg-arm: #343B48; --rg-far: #9AA2B1; --rg-m1: #FF5A1F; --rg-m2: #FFB648; --rg-gear: #5B6472; --rg-gear2: #C9CED6; --rg-stage: #EEF0EA; display: block; width: 100%; height: auto; overflow: visible; }
+.rg { --rg-body: #E6DCCD; --rg-arm: #EDE4D6; --rg-far: #C3BAAD; --rg-ink: #262B35; --rg-m1: #FF5A1F; --rg-m2: #FFB648; --rg-gear: #5B6472; --rg-gear2: #C9CED6; --rg-stage: #EEF0EA; display: block; width: 100%; height: auto; overflow: visible; }
+/* each layer of the body is one path with its line painted under its fill, so the layer has one outline and no seams inside */
+.rg-skin { stroke: var(--rg-ink); stroke-width: 2.2px; stroke-linejoin: round; paint-order: stroke; vector-effect: non-scaling-stroke; }
 .rg-body { fill: var(--rg-body); }
-.rg-arm { fill: var(--rg-arm); stroke: var(--rg-stage); stroke-width: 1.1; paint-order: stroke; }
-.rg-arm .rg-m1, .rg-arm .rg-m2 { stroke: none; }
+.rg-arm { fill: var(--rg-arm); }
 .rg-far { fill: var(--rg-far); }
+.rg-shorts { fill: #343A46; }
+.rg-far .rg-shorts { fill: #555C69; }
+.rg-shorts.rg-veil { opacity: .38; }
+.rg-line { fill: none; stroke: var(--rg-ink); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; opacity: .42; }
 .rg-m1 { fill: var(--rg-m1); }
 .rg-m2 { fill: var(--rg-m2); }
 .rg-shadow { fill: #1B1F27; opacity: .1; }
@@ -11,6 +16,7 @@
 .rg-mat { fill: #B9E04A; }
 .rg-prop { fill: #1B1F27; stroke: var(--rg-stage); stroke-width: 1; paint-order: stroke; }
 .rg-prop .rg-prop2 { fill: #8A93A3; stroke: none; }
+.rg-prop .rg-prop3 { fill: none; stroke: #5B6472; stroke-width: 1; }
 .rg-gear { fill: var(--rg-gear); }
 .rg-gearline { stroke: var(--rg-gear); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
 .rg-thin { stroke: var(--rg-gear); stroke-width: 1.5; stroke-linecap: round; fill: none; }
