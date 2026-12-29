@@ -15856,7 +15856,7 @@ const IT = () => Z.step.k === 'mix' ? Z.step.items[Z.i] : Z.step;   /* what the 
 function start(step, o = {}) { Z = { step, o, i: 0, of: count(step), pts: [], refs: [], R: G.rng(o.seed || seed()), cur: null, fb: null, paid: null, combo: 0, best: 0 }; go('run'); }
 const dots = () => Array.from({ length: Z.of }, (_, i) => `<i class="${Z.pts[i] != null ? (Z.pts[i] >= 3 ? 'y' : Z.pts[i] > 0 ? 'h' : 'n') : i === Z.i ? 'on' : ''}"></i>`).join('');
 const bar = () => `${Z.combo >= 2 ? `<b class="combo">${t('combo', Z.combo)}</b>` : ''}<div class="dots" aria-label="${t('progress', Z.i + 1, Z.of)}">${dots()}</div>`;
-const leave = () => Z.o.back ? Z.o.back() : Z.o.job ? c.openJob(Z.o.job.id) : Z.step.topic ? c.openLib('lessons') : go(Z.step.daily ? 'home' : 'gym');
+const leaveOf = z => z.o.back ? z.o.back() : z.o.job ? c.openJob(z.o.job.id) : z.step.topic ? c.openLib('lessons') : go(z.step.daily ? 'home' : 'gym'), leave = () => leaveOf(Z);
 /* what one item asked, in the words the lessons are filed under: see LESSONS.ref */
 const refOf = (it, cur) => it.k === 'ab' || it.k === 'find' ? { k: it.k, rule: cur.q.rule } : it.k === 'tune' ? { k: 'tune', rule: cur.rule } : it.k === 'quiz' ? { k: 'quiz', kind: cur.q.kind, a: cur.q.a } : it.k === 'eye' ? { k: 'eye', task: cur.task.kind } : it.k === 'card' ? { k: 'card', topic: cur.topic, at: cur.card.at } : { k: it.k };
 /* the lessons behind the question on screen. Where the answer is itself a topic, the whole list opens, so the button gives nothing away. */
@@ -15866,10 +15866,11 @@ SCREENS.run = () => { if (!Z) return go('home'); if (Z.i >= Z.of) return end(); 
   $('#rx').onclick = leave; $('#rl').onclick = () => c.LE().here(lessonsNow()); if (!Z.cur || Z.cur.i !== Z.i) Z.cur = { i: Z.i, ...eng.make(it) }; eng.show(Z.cur, it); if (Z.fb) { drawFb(); if (eng.after) eng.after(Z.cur, it); } };
 function score(p) { Z.pts[Z.i] = p; Z.refs[Z.i] = { p, d: refOf(IT(), Z.cur) }; if (p >= 3) { Z.combo++; Z.best = Math.max(Z.best, Z.combo); } else Z.combo = 0; FX.play(p >= 3 ? 'ok' : p > 0 ? 'mid' : 'no'); }
 function drawFb() { const f = Z.fb, el = $('#fb'); if (!el) return; $('#rbr').innerHTML = bar(); el.innerHTML = `<p class="verdict v${f.p}" role="status">${t(f.p >= 3 ? 'vGood' : f.p > 0 ? 'vClose' : 'vMiss')}<span class="pips">${[1, 2, 3].map(i => `<i class="${i <= f.p ? 'on' : ''}"></i>`).join('')}</span></p>${f.html}<p class="lzwhere">${c.LE().link(Z.refs[Z.i] && Z.refs[Z.i].d)}</p><button class="btn pri wide" id="nx">${t(Z.i < Z.of - 1 ? 'next' : 'seeResult')} <kbd>↵</kbd></button>`; $('#nx').onclick = () => { Z.i++; Z.fb = null; c.refresh(); }; $('#nx').focus({ preventScroll: true }); }
-function end() { const sum = Z.pts.reduce((a, b) => a + b, 0), max = Z.of * 3, stars = sum >= max * .85 ? 3 : sum >= max * .65 ? 2 : sum >= max * .4 ? 1 : 0, first = !Z.paid; if (first) Z.paid = c.reward({ job: Z.o.job, idx: Z.o.idx, stars, xp: sum * 3 + Math.max(0, Z.best - 1) * 2, gym: key(Z.step), combo: Z.best, daily: Z.step.daily });
+/* the buttons of a result keep the round they belong to: it can be shown again after another test */
+function end() { const z = Z, sum = Z.pts.reduce((a, b) => a + b, 0), max = Z.of * 3, stars = sum >= max * .85 ? 3 : sum >= max * .65 ? 2 : sum >= max * .4 ? 1 : 0, first = !Z.paid; if (first) Z.paid = c.reward({ job: Z.o.job, idx: Z.o.idx, stars, xp: sum * 3 + Math.max(0, Z.best - 1) * 2, gym: key(Z.step), combo: Z.best, daily: Z.step.daily });
   const nxt = Z.o.job && Z.o.job.steps[Z.o.idx + 1], nl = Z.step.topic && LS.ORDER[LS.ORDER.indexOf(Z.step.topic) + 1], home = Z.o.backN || (Z.o.job ? 'toJob' : Z.step.daily ? 'toHome' : Z.step.topic ? 'toLessons' : 'toGym');
   c.result({ kick: t('k_' + key(Z.step)), stars, big: `${sum}/${max}`, head: t(stars === 3 ? 'endGreat' : stars ? 'endGood' : 'endTry'), xp: Z.paid.xp, note: Z.step.daily ? t('dailyDone', c.M.streak || 1) : t('n_' + key(Z.step)), fresh: first, review: Z.refs.map((r, i) => r && r.p < 3 ? { i: i + 1, d: r.d } : null).filter(Boolean),
-    btns: [nxt && stars ? ['pri', t('nextStep', t('k_' + key(nxt))), () => c.startStep(Z.o.job, Z.o.idx + 1)] : null, nl && stars ? ['pri', t('lsNextL', L(LS.T[nl].n)), () => c.LE().open(nl, { ret: { n: () => t('lsBack'), f: () => c.openLib('lessons') } })] : null, Z.step.daily ? null : [(nxt || nl) && stars ? '' : 'pri', t('again'), () => start(Z.step, Z.o)], [Z.step.daily ? 'pri' : '', t(home), leave]].filter(Boolean) }); }
+    btns: [nxt && stars ? ['pri', t('nextStep', t('k_' + key(nxt))), () => c.startStep(z.o.job, z.o.idx + 1)] : null, nl && stars ? ['pri', t('lsNextL', L(LS.T[nl].n)), () => c.LE().open(nl, { ret: { n: () => t('lsBack'), f: () => c.openLib('lessons') } })] : null, Z.step.daily ? null : [(nxt || nl) && stars ? '' : 'pri', t('again'), () => start(z.step, z.o)], [Z.step.daily ? 'pri' : '', t(home), () => leaveOf(z)]].filter(Boolean) }); }
 const opts = (list, label, cur, a) => `<div class="opts">${list.map((o, i) => `<button class="btn opt ${cur != null && o === a ? 'yes' : cur != null && o === cur ? 'no' : ''}" data-o="${o}" ${cur != null ? 'disabled' : ''}><kbd>${cur != null && o === a ? '✓' : cur != null && o === cur ? '✕' : i + 1}</kbd><span>${label(o)}</span></button>`).join('')}</div>`;
 const wire = f => $$('[data-o]').forEach(b => b.onclick = () => f(b.dataset.o));
 const dragX = (el, onMove, onEnd) => { el.onpointerdown = e => { e.preventDefault(); el.setPointerCapture(e.pointerId); const x0 = e.clientX, y0 = e.clientY; el.classList.add('drag'); el.onpointermove = m => onMove(m.clientX - x0, m.clientY - y0, m); el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; el.classList.remove('drag'); if (onEnd) onEnd(); }; }; };
@@ -16257,19 +16258,22 @@ const { $, $$, L, t, go, SCREENS, lang, ic } = c, G = root.GD, V = root.VIEW, TX
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), GRID = { m: 30, cols: 4, gut: 12, rows: 6 };
 let LZ = null, BR = null;
 const isRead = id => !!c.M.read[id], seen = id => c.M.seen[id] == null ? -1 : c.M.seen[id];
-const backTo = v => v === 'run' || v === 'sprint' ? { n: () => t('lsBackQ'), f: () => go(v) } : v === 'result' ? { n: () => t('lsBackR'), f: () => go('result') } : v === 'brief' && BR ? { n: () => t('lsBackB'), f: () => go('brief') } : v === 'lesson' && LZ ? LZ.ret : { n: () => t('lsBack'), f: () => go(v === 'lesson' || v === 'brief' ? 'lib' : v) };
+/* While a question waits, a lesson leads back to it. Everywhere else its last button starts the lesson's own test. The result is kept, so it can be shown again after that test. */
+const waits = v => v === 'run' || v === 'sprint';
+/* n = the name of the way back, f = where it goes, key = the text of that name for the result page of the test, top = also named at the top of the lesson */
+const backTo = v => waits(v) ? { n: () => t('lsBackQ'), f: () => go(v) } : v === 'result' ? (R => ({ n: () => t('lsBackR'), f: () => c.result(R), key: 'lsBackR', top: true }))(c.last()) : v === 'brief' && BR ? { n: () => t('lsBackB'), f: () => go('brief'), key: 'lsBackB' } : v === 'lesson' && LZ ? LZ.ret : { key: v === 'lib' ? 'toLessons' : 'lsBack', top: v === 'studio', n: () => t('lsBack'), f: () => go(v === 'lesson' || v === 'brief' ? 'lib' : v) };
 
 /* ---------- opening a lesson, a list of lessons, a test ---------- */
 /* o.at = a plate (its name or number), o.hot = what that plate should point at, o.ret = where Back goes, o.test = what the "Test yourself" control does, o.skip = offered when a test is waiting */
 function open(id, o = {}) { const T = LS.T[id]; if (!T) return; const from = c.view(), ret = o.ret || backTo(from), n = T.plates.length;
   const i = typeof o.at === 'number' ? o.at : o.at ? LS.plate(id, o.at) : o.resume && !isRead(id) && seen(id) < n - 1 ? Math.max(0, seen(id)) : 0;
-  const test = o.test || (from === 'run' || from === 'sprint' || from === 'result' || from === 'studio' ? { n: ret.n, f: ret.f } : from === 'brief' && BR ? BR.go : from === 'lesson' && LZ ? LZ.test : null);
+  const test = o.test || (waits(from) ? ret : from === 'brief' && BR ? (BR.test === undefined ? BR.go : BR.test) : from === 'lesson' && LZ ? LZ.test : null);
   LZ = { id, i: clamp(i, 0, n - 1), hot: o.hot || null, ret, test, skip: o.skip || null, st: {} }; const d = $('dialog'); if (d && d.open) d.close(); go('lesson'); }
-const startTest = (id, back) => c.DR().start(LS.T[id].test, { back: back || (() => c.openLib('lessons')) });
+const startTest = (id, back, backN) => c.DR().start(LS.T[id].test, { back: back || (() => c.openLib('lessons')), backN });
 function brief(ids, o) { BR = { ids, ...o }; go('brief'); }
 /* the lessons behind the question on screen. One lesson opens at its start; several open as a list, so the choice gives nothing away. */
-function here(ids) { const from = c.view(), ret = backTo(from); if (!ids.length) return; if (ids.length === 1) return open(ids[0], { ret, test: { n: ret.n, f: ret.f } });
-  brief(ids, { kick: () => t('lsInTest'), h: () => t('lsHereH'), p: () => t(from === 'sprint' ? 'lsPause' : 'lsHereP'), go: { n: ret.n, f: ret.f }, ret }); }
+function here(ids) { const from = c.view(), ret = backTo(from); if (!ids.length) return; if (ids.length === 1) return open(ids[0], { ret, test: waits(from) ? ret : null });
+  brief(ids, { kick: () => t('lsInTest'), h: () => t('lsHereH'), p: () => t(from === 'sprint' ? 'lsPause' : 'lsHereP'), go: ret, test: waits(from) ? ret : null, ret }); }
 /* before a test: one unread lesson opens first, several are offered as a list. A lesson that was read or skipped does not come up again. */
 function gate(step, o, run) { const ids = LS.of(step, o.job && o.job.id), M = c.M, ret = { n: () => t('lsBack'), f: o.back || (() => go('home')) };
   if (!ids.length) return run();
@@ -16381,15 +16385,15 @@ function closer() { const d = document.querySelector('dialog'), all = $$('#stage
 
 /* ---------- one lesson ---------- */
 const move = d => { const n = LS.T[LZ.id].plates.length, i = clamp(LZ.i + d, 0, n - 1); if (i === LZ.i) return; LZ.i = i; LZ.hot = null; c.refresh(); const s = $('#side'); if (s) s.scrollTop = 0; scrollTo(0, 0); };
-SCREENS.lesson = () => { if (!LZ || !LS.T[LZ.id]) return go('lib'); const T = LS.T[LZ.id], n = T.plates.length, p = T.plates[LZ.i], last = LZ.i === n - 1, test = LZ.test || { n: () => t('lsTest'), f: () => startTest(LZ.id, LZ.ret.f) }, M = c.M, O = ORIG.of(LZ.id, p.id);
+SCREENS.lesson = () => { if (!LZ || !LS.T[LZ.id]) return go('lib'); const T = LS.T[LZ.id], n = T.plates.length, p = T.plates[LZ.i], last = LZ.i === n - 1, test = LZ.test || { n: () => t('lsTest'), f: () => startTest(LZ.id, LZ.ret.f, LZ.ret.key) }, top = !LZ.test && LZ.ret.top ? LZ.ret : test, M = c.M, O = ORIG.of(LZ.id, p.id);
   if (seen(LZ.id) < LZ.i) { M.seen[LZ.id] = LZ.i; c.save(); } if (last) c.readLesson(LZ.id);
-  $('main').innerHTML = `<div class="run lz"><div class="runbar"><button class="ib" id="lx" aria-label="${LZ.ret.n()}" title="${LZ.ret.n()}">${ic('back')}</button><div class="rt"><b>${L(T.n)}</b><small>${t('lsK')} · ${t('lsOf', LZ.i + 1, n)}</small></div><div class="rbr"><button class="btn sm" id="lt">${test.n()}</button></div></div>
+  $('main').innerHTML = `<div class="run lz"><div class="runbar"><button class="ib" id="lx" aria-label="${LZ.ret.n()}" title="${LZ.ret.n()}">${ic('back')}</button><div class="rt"><b>${L(T.n)}</b><small>${t('lsK')} · ${t('lsOf', LZ.i + 1, n)}</small></div><div class="rbr"><button class="btn sm" id="lt">${top.n()}</button></div></div>
     <div class="stage" id="stage"></div>
     <div class="side" id="side"><div class="lzpips">${T.plates.map((q, i) => `<button class="k-${q.k} ${i === LZ.i ? 'on' : ''} ${i <= seen(LZ.id) ? 'seen' : ''}" data-pl="${i}" aria-label="${i + 1}. ${L(q.h).replace(/"/g, '&quot;')}" title="${i + 1}. ${L(q.h).replace(/"/g, '&quot;')}" ${i === LZ.i ? 'aria-current="step"' : ''}></button>`).join('')}</div>
       <p class="kick">${t('p_' + p.k)}${LS.LIVE.includes(p.fig.k) ? ` · ${t('lsTouch')}` : ''}</p><h2 class="noterm">${L(p.h)}</h2>${p.p.map(x => `<p>${L(x)}</p>`).join('')}${p.list ? `<ul class="lzl">${p.list.map(x => `<li>${L(x)}</li>`).join('')}</ul>` : ''}${p.rule ? `<div class="rls"><h3>${t('lsStd')}</h3><p>${TX.std(p.rule, lang())}</p></div>` : ''}${O.map(o => `<p class="lzsrc">${credit(o)}</p>`).join('')}${p.src ? `<p class="lzsrc">${O.length ? `<b>${t('orStudy')}</b> ` : ''}${L(p.src)}</p>` : ''}${ORIG.links(LZ.id, p.id).map(l => `<p class="lzsrc"><b>${t('orSee')}</b> <a href="${l.url}" target="_blank" rel="noopener noreferrer">${L(l.n)}</a>${lang() ? '（' : ' ('}${l.site}${lang() ? '，' : ', '}${t('orOut')}${lang() ? '）' : ')'}</p>`).join('')}
       <div class="lznav">${LZ.i ? `<button class="btn" id="lp">← ${t('lsPrev')}</button>` : ''}${last ? `<button class="btn pri" id="ln">${test.n()} →</button>` : `<button class="btn pri" id="ln">${t('lsNext')} →</button>`}</div>
       ${LZ.skip && !last ? `<p class="lzskip"><button class="btn sm" id="lk">${t('lsSkip')}</button><span>${t('lsSkipP')}</span></p>` : ''}</div></div>`;
-  $('#lx').onclick = LZ.ret.f; $('#lt').onclick = test.f; if ($('#lp')) $('#lp').onclick = () => move(-1); $('#ln').onclick = last ? test.f : () => move(1); if ($('#lk')) $('#lk').onclick = LZ.skip;
+  $('#lx').onclick = LZ.ret.f; $('#lt').onclick = top.f; if ($('#lp')) $('#lp').onclick = () => move(-1); $('#ln').onclick = last ? test.f : () => move(1); if ($('#lk')) $('#lk').onclick = LZ.skip;
   $$('[data-pl]').forEach(b => b.onclick = () => move(+b.dataset.pl - LZ.i));
   const k = LZ.id + ':' + LZ.i, S = LZ.st[k] = LZ.st[k] || {}; if (O.length) original($('#stage'), O, p, S); else FIG[p.fig.k]($('#stage'), p.fig, S); lens(); };
 SCREENS.brief = () => { if (!BR) return go('home');
@@ -16577,7 +16581,7 @@ function settings() { const d = $('dialog'), seg = (k, o, now) => `<div class="s
   const ask = () => { d.innerHTML = `<div class="dlg"><h2>${t('resetH')}</h2><p>${t('resetQ')}</p><div class="row"><button class="btn" id="no">${t('resetNo')}</button><button class="btn danger" id="yes">${t('resetYes')}</button></div></div>`; $('#no').onclick = draw; $('#yes').onclick = resetAll; $('#no').focus(); };
   d.className = 'small'; draw(); d.showModal(); }
 
-const CTX = { $, $$, L, t, go, SCREENS, lang: () => M.lang, seed, ic, M, save, refresh, reward, result, openJob, startStep, JOBS, view: () => view, DR: () => DR, toast, pict, stars, readLesson, openLib, test, LE: () => LE };
+const CTX = { $, $$, L, t, go, SCREENS, lang: () => M.lang, seed, ic, M, save, refresh, reward, result, last: () => RES, openJob, startStep, JOBS, view: () => view, DR: () => DR, toast, pict, stars, readLesson, openLib, test, LE: () => LE };
 const DR = DRILLS(CTX), ST = STUDIO(CTX), PL = PLAY(CTX), LE = LEARN(CTX);
 GLOSS.start({ lang: () => M.lang, t, seen: id => { if (!M.words[id]) { M.words[id] = 1; save(); badges(); } } });
 /* redraw when the window really changes size; a phone hiding its address bar is not a reason to reset a slider */

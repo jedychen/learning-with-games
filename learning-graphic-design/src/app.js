@@ -168,7 +168,7 @@ function settings() { const d = $('dialog'), seg = (k, o, now) => `<div class="s
   const ask = () => { d.innerHTML = `<div class="dlg"><h2>${t('resetH')}</h2><p>${t('resetQ')}</p><div class="row"><button class="btn" id="no">${t('resetNo')}</button><button class="btn danger" id="yes">${t('resetYes')}</button></div></div>`; $('#no').onclick = draw; $('#yes').onclick = resetAll; $('#no').focus(); };
   d.className = 'small'; draw(); d.showModal(); }
 
-const CTX = { $, $$, L, t, go, SCREENS, lang: () => M.lang, seed, ic, M, save, refresh, reward, result, openJob, startStep, JOBS, view: () => view, DR: () => DR, toast, pict, stars, readLesson, openLib, test, LE: () => LE };
+const CTX = { $, $$, L, t, go, SCREENS, lang: () => M.lang, seed, ic, M, save, refresh, reward, result, last: () => RES, openJob, startStep, JOBS, view: () => view, DR: () => DR, toast, pict, stars, readLesson, openLib, test, LE: () => LE };
 const DR = DRILLS(CTX), ST = STUDIO(CTX), PL = PLAY(CTX), LE = LEARN(CTX);
 GLOSS.start({ lang: () => M.lang, t, seen: id => { if (!M.words[id]) { M.words[id] = 1; save(); badges(); } } });
 /* redraw when the window really changes size; a phone hiding its address bar is not a reason to reset a slider */

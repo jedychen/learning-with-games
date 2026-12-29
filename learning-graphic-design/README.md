@@ -48,7 +48,7 @@ Underlined words anywhere in the game open the glossary panel.
 **Flow.**
 
 - Starting a test opens its lesson first. A test that draws on several lessons shows the list once. "Skip to the test" is always there, and a lesson you have read is not shown again.
-- The last picture ends in **Test yourself**, a short test on that lesson alone. Most of its questions are pictures made for the lesson.
+- The last picture ends in **Test yourself**, a short test on that lesson alone. Most of its questions are pictures made for the lesson. It does so wherever the lesson was opened from. The one exception is a lesson opened while a question is waiting: its last button leads back to that question.
 - During a question the **Lessons** button opens the lesson from its first picture and nothing is marked, so it never gives the answer away. Back returns to the same question. In the sprint the clock stands still meanwhile and you return to a fresh question.
 - After each answer a button names the picture that explains it, and the result lists the pictures behind every miss. Each opens that picture, and Back returns to where you were.
 - Lessons can be reopened from the Library, each job page, each practice card and every playground.

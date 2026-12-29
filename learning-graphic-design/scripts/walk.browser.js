@@ -19,6 +19,8 @@
    6. The result lists every miss with its plate. Each opens its plate and Back returns to the result.
    7. Every lesson button elsewhere (job pages, practice room, library tabs, rule toys, the studio) opens a lesson and
       Back returns to where it was pressed.
+      The last button of a lesson starts that lesson's test, unless a question is waiting: then it leads back to the question.
+      Leaving or finishing the test leads back to the place the lesson was opened from, a result included.
    8. No control on a top screen is dead, the page is never wider than the screen, and no text reads "undefined".
    The walk changes saved progress while it runs and puts the old progress back at the end. Reload the page afterwards. */
 window.__walk = async function (opt = {}) {
@@ -129,6 +131,20 @@ window.__walk = async function (opt = {}) {
   for (const tab of ['rules', 'history', 'swiss', 'grid', 'colour']) { await elsewhere(`library ${tab}`, 'lib', async () => { T.openLib(tab); await tick(); await wait(60); }, 'main [data-lesson]'); if (!$(`.tabs [aria-selected="true"]`) || view() !== 'lib') err(`library ${tab}: the tab was lost`); }
   for (const r of T.G.RULES) { T.openLib('rules'); await tick(); T.PL.openToy(r); await tick(); const b = $('dialog [data-lesson]'); if (!b) { err(`rule toy ${r}: no lesson button`); continue; } await press(b); rep.elsewhere++; if (view() !== 'lesson' || LZ().id !== LS.RULE[r][0] || plateId() !== LS.RULE[r][1]) err(`rule toy ${r}: led to ${view()} ${LZ() && LZ().id}`); if ($('dialog').open) err(`rule toy ${r}: the window stayed open`); await back('lib', `rule toy ${r}`); }
   fresh(true); T.go('port'); await tick(); T.play('free'); await tick(); if (view() !== 'studio') err('free studio did not open'); else { await during('free studio', 'studio'); await press($('#sx')); }
+  }
+
+  if (does('rest')) {
+  /* the last button, wherever the lesson was opened from */
+  const last = async () => { await press($$('.lzpips button').pop()); };
+  async function finish(where, home, whole) { const id = LZ().id; await last(); rep.finished = (rep.finished || 0) + 1; await press($('#ln')); if (view() !== 'run' || Z().step.topic !== id) return err(`${where}: the last button of the lesson ${id} led to ${view()}, not to its test`);
+    if (whole) { for (let i = 0, n = Z().of; i < n; i++) { await answer(); await press($('#nx')); await wait(30); } if (view() !== 'result') return err(`${where}: no result after the test`); await press($$('[data-b]').pop()); } else await press($('#rx')); if (view() !== home) err(`${where}: after the test Back led to ${view()}, not to ${home}`); }
+  const ids = LS.ORDER, wrong = async () => { for (let i = 0, n = Z().of; i < n; i++) { await answer(); await press($('#nx')); await wait(30); } };
+  for (const whole of [false, true]) { fresh(true); T.openLib('lessons'); await tick(); await press($(`[data-ltest="${ids[0]}"]`)); await wrong(); const head = $('.resband').textContent, b = $('.lzrev .lzgo'); if (!b) err('a missed test has nothing to review'); else { await press(b); await finish('from the result', 'result', whole); if ($('.resband').textContent !== head) err('from the result: another result was shown after the test');
+      const again = $$('[data-b]').find(x => x.textContent.trim() === $$('[data-b]')[$$('[data-b]').length - 2].textContent.trim()); await press(again); if (view() !== 'run' || Z().step.topic !== ids[0]) err('the result shown again repeats another test'); } }
+  /* after a passed test: "Next lesson" */
+  fresh(true); T.openLib('lessons'); await tick(); await press($(`[data-ltest="${ids[0]}"]`)); while (view() === 'run' && Z().i < Z().of) { const n = Z().i; await answer(); Z().pts[n] = 3; await press($('#nx')); await wait(30); } await press($('[data-b]')); if (view() !== 'lesson' || LZ().id !== ids[1]) err(`after a passed test: "Next lesson" led to ${view()}`); else await finish('next lesson', 'lib');
+  fresh(true); T.go('port'); await tick(); T.play('free'); await tick(); const m0 = view(); await press($('#les')); if (view() === 'brief') { await press($('.lzc [data-lesson]')); await finish('list in the studio', 'brief'); await back('studio', 'list in the studio'); } else await finish('studio', m0);
+  fresh(true); T.openLib('lessons'); await tick(); await press($(`[data-ltest="${ids[0]}"]`)); await answer(); await press($('#fb .lzgo')); await last(); await press($('#ln')); if (view() !== 'run' || !Z().fb) err('a lesson opened during a test must lead back to the question');
   }
 
   /* ---------- 8: no dead control on the top screens ---------- */
