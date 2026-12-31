@@ -1,6 +1,6 @@
 /* Little by Little: every label on the screen, as a pair [English, 中文]. {0} {1} are filled in by the code. */
 const TEXT = { ui: {
-  title: ['Little by Little', '慢慢长大'], hub: ['All games', '全部游戏'], hubT: ['Back to all games', '回到全部游戏'], navA11y: ['Sections', '栏目'], navPath: ['Path', '成长路'], navGuide: ['Guide', '指南'], navHer: ['Her page', '她的一页'],
+  title: ['Little by Little', '慢慢长大'], hub: ['More games', '更多游戏'], hubSub: ['All learning games', '全部学习游戏'], homeT: ['Home', '首页'], navA11y: ['Sections', '栏目'], navPath: ['Path', '成长路'], navGuide: ['Guide', '指南'], navHer: ['Her page', '她的一页'],
   callBtn: ['When to call', '何时就医'], settings: ['Settings', '设置'], points: ['points', '分'], back: ['Back', '返回'], close: ['Close', '关闭'], next: ['Next', '下一个'], finish: ['Finish', '完成'], again: ['Do it again', '再来一次'], right: ['Right.', '对。'], notQuite: ['Not quite.', '不太对。'], on: ['On', '开'], off: ['Off', '关'], less: ['Less', '减少'], more: ['More', '增加'],
   she: ['She', '她'], ageD: ['{0} days', '{0} 天'], ageM: ['{0} months', '{0} 个月'], ageMD: ['{0} months and {1} days', '{0} 个月零 {1} 天'], ageY: ['{0} years', '{0} 岁'], ageYM: ['{0} years and {1} months', '{0} 岁 {1} 个月'],
   tick0: ['Birth', '出生'], tickM: ['{0} months', '{0} 个月'], tickY: ['{0} years', '{0} 岁'], monthsN: ['{0} months', '{0} 个月'], mins: ['{0} min', '{0} 分钟'], hm: ['{0} h {1} min', '{0} 小时 {1} 分'], hOnly: ['{0} h', '{0} 小时'],

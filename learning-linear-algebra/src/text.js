@@ -1,6 +1,6 @@
 /* Every label on the screens, as a pair [English, 中文]. {0}, {1} are filled in by the code. */
 const TEXT = { ui: {
-  title: ['Square One', '从一格开始'], hub: ['All games', '全部游戏'], hubT: ['Back to the Learning with Games home page', '回到“边玩边学”首页'], points: ['points', '分'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
+  title: ['Square One', '从一格开始'], hub: ['More games', '更多游戏'], hubT: ['All learning games', '全部学习游戏'], homeT: ['Square One home page', '回到《从一格开始》首页'], topT: ['Square One: back to the top of this page', '《从一格开始》：回到本页顶部'], points: ['points', '分'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
   navPath: ['Path', '路线'], navPractice: ['Practice', '练习'], navPlay: ['Playground', '试验场'], navBook: ['Notebook', '笔记本'], navMe: ['Me', '我'],
   /* what the home page of all games shows */
   pSteps: ['steps solved', '已完成步骤'], pStars: ['stars', '星'], pStories: ['real uses seen', '看过的实际用处'],

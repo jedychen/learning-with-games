@@ -4,7 +4,7 @@
      node scripts/walk.js phone en me  one screen only (the names are in SCENES below)
    For each thing that can be pressed it checks: the middle of it is really on top (nothing covers it), pressing it
    changes something a person can see, a jump to another screen leaves a way back that returns to where it started,
-   and no error is thrown. For each screen: nothing is wider than the window, the link to all games is at the top left,
+   and no error is thrown. For each screen: nothing is wider than the window, the game's mark at the top left goes to the home page (and is plain on it), More games stands at the end of the home page only,
    and the record the home page reads is in storage. Exit code 1 when something is wrong. */
 const path = require('path'), { open } = require('./chrome.js');
 const URL = 'file://' + path.join(__dirname, '..', 'index.html'), DAY = '2026-12-30', KEY = 'show-up';
@@ -84,8 +84,13 @@ const IN_PAGE = `window.__W = (() => {
       else if (/\\{\\d\\}|\\bundefined\\b|\\bNaN\\b|\\[object |\\bnull\\b/.test(t)) out.push('a hole in a sentence: ' + t.slice(0, 80));
       else if (/[a-z] (At home|At the gym|In your plan|A (gym|bench|pull-up bar|barbell)|Dumbbells|Resistance bands|Knee|Shoulder|Lower back|Wrist)\\b/.test(t)) out.push('a label with a capital letter inside a sentence: ' + t.slice(0, 90)); }
     return [...new Set(out)].slice(0, 4); };
-  const look = () => { const hub = $('header a.hub'), hr = hub && hub.getBoundingClientRect(), rec = localStorage.getItem('lwg:learning-gym'); let ok = false; try { const r = JSON.parse(rec); ok = r.v === 1 && r.parts.length === 3 && r.pct >= 0 && r.pct <= 100; } catch (e) { ok = false; }
-    return { hash: location.hash, sw: document.documentElement.scrollWidth, iw: innerWidth, hub: hub ? (seen(hub) ? (hr.left < 40 && hr.top < 30 ? hub.getAttribute('href') : 'not at the top left: ' + Math.round(hr.left) + ',' + Math.round(hr.top)) : 'hidden') : 'missing', first: hub ? hub === [...$('header').querySelectorAll('a, button')][0] : false, record: ok,
+  const look = () => { const hub = $('main a.hub'), hr = hub && hub.getBoundingClientRect(), tabs = $('nav.tabs'), tr = tabs && seen(tabs) && getComputedStyle(tabs).position === 'fixed' ? tabs.getBoundingClientRect() : null, rec = localStorage.getItem('lwg:learning-gym'); let ok = false; try { const r = JSON.parse(rec); ok = r.v === 1 && r.parts.length === 3 && r.pct >= 0 && r.pct <= 100; } catch (e) { ok = false; }
+    const mark = $('header .brand'), mr = mark && mark.getBoundingClientRect(), home = (location.hash || '#/today') === '#/today';
+    return { hash: location.hash, sw: document.documentElement.scrollWidth, iw: innerWidth, home, barHub: !!$('header a.hub, header a[href*="index.html"]'),
+      /* More games: on the home page only, at the end of its content, tall enough, wide, and clear of the tab bar once scrolled to */
+      hub: hub ? (seen(hub) ? (hr.height >= 48 && hr.width >= innerWidth * .7 ? hub.getAttribute('href') : 'too small: ' + Math.round(hr.width) + 'x' + Math.round(hr.height)) : 'hidden') : 'missing',
+      hubClear: !hub || !tr || hr.bottom + scrollY <= document.documentElement.scrollHeight - tr.height, hubWords: hub ? hub.textContent.trim().length : 0,
+      first: mark ? (seen(mark) && mr.left < 40 && mr.top < 30 && mark === [...$('header').children][0] ? (mark.tagName === 'BUTTON' ? 'go:' + mark.dataset.arg : 'plain') : 'not at the top left') : 'missing', record: ok,
       wide: [...document.querySelectorAll('main *, header *, dialog[open] *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.scroll') && !e.closest('svg') && seen(e); }).slice(0, 4).map(e => say(e) + ' to ' + Math.round(e.getBoundingClientRect().right)),
       small: INNER_SMALL, odd: odd(), words: words() };
   };
@@ -126,7 +131,9 @@ async function walk(dev, lang, press, names) { const [w, h, mobile] = DIM[dev], 
     const v = await c.run('return __W.look()');
     if (v.sw > v.iw + 1) bad.push(`${tag} ${name}: the page is ${v.sw} wide in a ${v.iw} window (${v.wide.join('; ')})`); else if (v.wide.length) bad.push(`${tag} ${name}: wider than the window: ${v.wide.join('; ')}`);
     const playing = name.startsWith('go') && name !== 'goDone';
-    if (!playing && v.hub !== `../index.html?lang=${lang}`) bad.push(`${tag} ${name}: the link to all games is ${v.hub}`); if (!playing && !v.first) bad.push(`${tag} ${name}: the link to all games is not the first thing in the top bar`);
+    if (!playing) { if (v.barHub) bad.push(`${tag} ${name}: a link to the other games stands in the top bar`);
+      if (v.home) { if (v.hub !== `../index.html?lang=${lang}`) bad.push(`${tag} ${name}: More games on the home page is ${v.hub}`); if (!v.hubClear) bad.push(`${tag} ${name}: More games sits behind the tab bar`); if (v.hubWords < 4) bad.push(`${tag} ${name}: More games has no words`); if (v.first !== 'plain') bad.push(`${tag} ${name}: on the home page the mark is ${v.first}`); }
+      else { if (v.hub !== 'missing') bad.push(`${tag} ${name}: More games shows away from the home page`); if (v.first !== 'go:today') bad.push(`${tag} ${name}: the mark at the top left is ${v.first}, not the way home`); } }
     if (!v.record) bad.push(`${tag} ${name}: no record for the home page in storage`);
     for (const o of v.odd) bad.push(`${tag} ${name}: ${o}`); for (const o of v.words) bad.push(`${tag} ${name}: ${o}`);
     if (process.env.WALK_TEXT) { require('fs').writeFileSync(path.join(process.env.WALK_TEXT, `${tag}-${name}.txt`.replace(/ /g, '-')), await c.run('return (document.querySelector("dialog[open]") || document.querySelector("main") || document.body).innerText')); continue; }

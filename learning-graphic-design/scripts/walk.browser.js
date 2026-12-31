@@ -21,6 +21,7 @@
       Back returns to where it was pressed.
       The last button of a lesson starts that lesson's test, unless a question is waiting: then it leads back to the question.
       Leaving or finishing the test leads back to the place the lesson was opened from, a result included.
+      The game's own mark stands at the top left of every screen and leads to the home page. The other games are named at the end of the home page only.
    8. No control on a top screen is dead, the page is never wider than the screen, and no text reads "undefined".
    The walk changes saved progress while it runs and puts the old progress back at the end. Reload the page afterwards. */
 window.__walk = async function (opt = {}) {
@@ -145,6 +146,14 @@ window.__walk = async function (opt = {}) {
   fresh(true); T.openLib('lessons'); await tick(); await press($(`[data-ltest="${ids[0]}"]`)); while (view() === 'run' && Z().i < Z().of) { const n = Z().i; await answer(); Z().pts[n] = 3; await press($('#nx')); await wait(30); } await press($('[data-b]')); if (view() !== 'lesson' || LZ().id !== ids[1]) err(`after a passed test: "Next lesson" led to ${view()}`); else await finish('next lesson', 'lib');
   fresh(true); T.go('port'); await tick(); T.play('free'); await tick(); const m0 = view(); await press($('#les')); if (view() === 'brief') { await press($('.lzc [data-lesson]')); await finish('list in the studio', 'brief'); await back('studio', 'list in the studio'); } else await finish('studio', m0);
   fresh(true); T.openLib('lessons'); await tick(); await press($(`[data-ltest="${ids[0]}"]`)); await answer(); await press($('#fb .lzgo')); await last(); await press($('#ln')); if (view() !== 'run' || !Z().fb) err('a lesson opened during a test must lead back to the question');
+  }
+
+  if (does('rest')) {
+  const bar = (where, home) => { const b = $('header').firstElementChild, r = b.getBoundingClientRect(), n = $$('a.hub'); if (!b.classList.contains('brand') || r.left > 24 || r.width < 60 || !b.textContent.trim()) err(`${where}: the game's mark and name are not at the top left`); if ((b.tagName === 'BUTTON') === home) err(`${where}: the mark should ${home ? 'not ' : ''}be a button here`);
+    if (n.length !== (home ? 1 : 0)) err(`${where}: ${n.length} links to the other games`); if (home) { const h = n[0].getBoundingClientRect(); if (!$('main').contains(n[0]) || h.height < 48 || h.left < 0 || h.right > innerWidth || n[0].getAttribute('href') !== `../index.html?lang=${T.M.lang ? 'zh' : 'en'}`) err('home: the More games button'); } };
+  fresh(true); T.go('home'); await tick(); bar('home', true);
+  const at = [['practice', () => T.go('gym')], ['my work', () => T.go('port')], ['library', () => T.openLib('lessons')], ['job', () => T.openJob(T.JOBS[0].id)], ['lesson', () => T.LE.open(LS.ORDER[0])], ['test', () => T.DR.start(LS.T[LS.ORDER[0]].test)], ['sprint', () => T.DR.sprint()], ['studio', () => T.ST.open(T.JOBS[0], T.JOBS[0].steps.length - 1)]];
+  for (const [where, show] of at) { show(); await tick(); bar(where, false); await press($('header').firstElementChild); if (view() !== 'home') err(`${where}: the mark led to ${view()}, not home`); if (where === 'studio' && !M().jobs[T.JOBS[0].id].draft) err('studio: leaving by the mark lost the work'); }
   }
 
   /* ---------- 8: no dead control on the top screens ---------- */

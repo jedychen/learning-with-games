@@ -65,8 +65,10 @@ a { color: inherit; } input { font: inherit; color: inherit; }
 header { position: sticky; top: 0; z-index: 30; height: var(--hd); display: flex; align-items: center; gap: 10px; padding: 0 max(12px, env(safe-area-inset-left)); border-bottom: 1px solid var(--line); }
 /* the blur sits on a layer of its own: on the bar itself it would trap the fixed tabs inside the bar */
 header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(244, 243, 238, .92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-.hub { display: inline-flex; align-items: center; gap: 2px; height: 36px; padding: 0 12px 0 6px; border-radius: 99px; border: 1px solid var(--line2); background: var(--paper); font-size: .82rem; font-weight: 600; text-decoration: none; white-space: nowrap; flex: none; }
-.hub .ic { width: 1.1em; height: 1.1em; }
+/* the way to the other games: a full-width card at the end of the home page */
+.hub { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 68px; padding: 14px 18px; border-radius: var(--r); background: var(--ink); color: #fff; text-decoration: none; }
+.hub-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .hub-t b { font-size: 1.1rem; font-weight: 800; } .hub-t i { font-style: normal; font-size: .86rem; color: #C9CED8; }
+.hub .ic { width: 26px; height: 26px; flex: none; color: var(--volt); }
 .brand { display: inline-flex; align-items: center; gap: 8px; flex: none; min-width: 0; }
 .brand .logo { width: 30px; height: 30px; flex: none; }
 .brand b { font: 400 1.5rem/1 var(--disp); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
@@ -92,7 +94,6 @@ body.playing main { padding-bottom: 0; }
   .langb { margin-left: 0; }
   main { padding-bottom: 64px; }
 }
-@media (max-width: 380px) { .brand b { display: none; } }
 
 /* ---------- common pieces ---------- */
 .wrap { max-width: 760px; margin: 0 auto; padding: 22px 16px 8px; display: flex; flex-direction: column; gap: 16px; }
@@ -150,6 +151,9 @@ ul.plain { display: flex; flex-direction: column; gap: 8px; } ul.plain li { posi
 .livebar + .backbar { top: calc(var(--hd) + 44px); }
 dialog.dlg { border: 0; border-radius: 26px; padding: 24px; width: min(420px, calc(100vw - 32px)); background: var(--paper); color: var(--ink); box-shadow: 0 30px 80px rgba(0, 0, 0, .3); } dialog.dlg::backdrop { background: rgba(22, 24, 29, .5); }
 dialog.dlg h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; } dialog.dlg p { color: var(--ink2); }
+/* a movement at a glance */
+.peek-fig { margin: 4px 0 12px; } .peek-fig .rg, .peek-fig .b3-slot { display: block; width: 100%; } .peek-h { font-size: 1rem; font-weight: 800; margin: 14px 0 6px; }
+.peek-list { display: flex; flex-direction: column; gap: 6px; padding-left: 18px; list-style: disc; color: var(--ink2); font-size: .95rem; line-height: 1.45; } .peek-br { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: .92rem; } .peek-br .ic { width: 18px; height: 18px; flex: none; margin-top: 2px; }
 .dbtn { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; flex-wrap: wrap; } .dbtn.col { flex-direction: column; } .dbtn.col .btn { width: 100%; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--tabh) + 20px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 60; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 650; font-size: .92rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; text-align: center; } .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .bartrack { position: relative; height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; } .bartrack i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--ink); } .bartrack u { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ember); }
@@ -281,6 +285,8 @@ p.you { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; backg
 dl.prof { display: grid; gap: 2px; } dl.prof dt { font-size: .74rem; font-weight: 750; color: var(--ink3); margin-top: 10px; line-height: 1.3; } dl.prof dt:first-child { margin-top: 0; } dl.prof dd { font-weight: 650; line-height: 1.4; } .card > .btn { align-self: flex-start; }
 .settings { gap: 0; } .settings h3 { margin-bottom: 8px; }
 .setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 650; line-height: 1.3; } .setrow b { color: var(--ink3); font-weight: 650; white-space: nowrap; } .setrow.danger { color: var(--red); }
+.vol-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 54px; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 650; line-height: 1.3; }
+.vol-ctl { display: inline-flex; align-items: center; gap: 10px; flex: none; } .vol-ctl b { min-width: 3.2em; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; } .vol-ctl .ic { width: 18px; height: 18px; } .vol-ctl .rnd:disabled { opacity: .3; } .snd-rows { margin-top: 6px; } .snd-rows .setrow:first-child { border-top: 0; }
 .sw { width: 50px; height: 30px; border-radius: 99px; background: var(--line2); position: relative; flex: none; transition: background .2s; } .sw u { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); } .sw.on { background: var(--ink); } .sw.on u { transform: translateX(20px); background: var(--volt); }
 
 /* ---------- the questions ---------- */
@@ -319,7 +325,8 @@ body.typing .wnav { position: static; }
 .gover .gclock { width: min(46vw, 210px); } .gover .gclock b { font-size: clamp(4.6rem, 25vw, 7.4rem); } .gover.count .gcfg { stroke: var(--blue); } .gover.run .gcfg { stroke: var(--ember); }
 .st-count .gtarget, .st-run .gtarget, .st-count .gcue, .st-run .gcue, .st-count .gtag, .st-run .gtag { display: none; } .st-count .gostage .stage, .st-run .gostage .stage { max-width: min(100%, 40vh); }
 .gorest { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; } .gorest > .eyebrow { font-size: 1rem; color: var(--blue); } .gorest .gcfg { stroke: var(--blue); }
-.gnext { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 440px; padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); } .gnext .mthumb { width: 72px; } .gnext > span:last-child { display: flex; flex-direction: column; min-width: 0; } .gnext i { font-style: normal; font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); } .gnext b { font-weight: 800; line-height: 1.25; } .gnext em { font-style: normal; font-size: .86rem; color: var(--ink2); }
+.gnext { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 440px; padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); } .gnext .mthumb { width: 72px; } .gnext-t { display: flex; flex-direction: column; min-width: 0; flex: 1; text-align: left; } .gnext-how { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex: none; font-size: .72rem; font-weight: 700; color: var(--ink2); } .gnext-how .ic { width: 22px; height: 22px; }
+.g-busy { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; width: 100%; } .g-busy span { font-size: .84rem; font-weight: 700; color: var(--ink3); } .g-busy .chip { min-height: 40px; } .g-busy .chip .ic { width: 1.1em; height: 1.1em; } .gnext i { font-style: normal; font-size: .7rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); } .gnext b { font-weight: 800; line-height: 1.25; } .gnext em { font-style: normal; font-size: .86rem; color: var(--ink2); }
 .gobtns { display: grid; grid-template-columns: 68px 1fr 68px; gap: 10px; align-items: center; padding-top: 12px; }
 .gside { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 68px; border-radius: 20px; border: 1.5px solid var(--line2); background: var(--paper); font-size: .68rem; font-weight: 700; color: var(--ink2); line-height: 1.1; text-align: center; padding: 0 2px; } .gside .ic { width: 22px; height: 22px; } .gside:disabled { opacity: .35; } span.gside.ghost { border: 0; background: none; }
 .gmain { height: 76px; border-radius: 24px; background: var(--volt); border: 2px solid var(--ink); box-shadow: 0 5px 0 var(--ink); font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; line-height: 1.1; margin-bottom: 5px; padding: 0 10px; } .gmain .ic { width: 28px; height: 28px; stroke-width: 2.8; }
@@ -367,10 +374,13 @@ body.typing .wnav { position: static; }
 .pl-seg button.on { background: var(--ink); color: var(--volt); }
 .pl-fixed { display: inline-flex; align-items: center; gap: 7px; margin: 4px 0 10px; font-weight: 700; font-size: .9rem; color: var(--ink2); } .pl-fixed .ic { width: 1.1em; height: 1.1em; }
 /* ---------- the movements the player already does (fv-) ---------- */
-.fv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.fv-pick { position: relative; display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 2px 10px; min-height: 60px; padding: 8px 34px 8px 8px; border-radius: 16px; background: var(--paper); border: 1.5px solid var(--line2); text-align: left; }
-.fv-pick .mthumb { grid-row: 1 / span 2; width: 44px; height: 44px; } .fv-pick b { font-size: .88rem; line-height: 1.2; font-weight: 700; } .fv-pick i { grid-column: 2; font-style: normal; font-size: .72rem; color: var(--ink3); }
-.fv-pick .pk { position: absolute; right: 8px; top: 8px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; color: transparent; } .fv-pick .pk .ic { width: 13px; height: 13px; stroke-width: 3; }
+.fv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }      /* one card a row on a phone: the name, the picture and the tick each have room */
+.fv-pick { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: stretch; min-height: 68px; border-radius: 16px; background: var(--paper); border: 1.5px solid var(--line2); overflow: hidden; }
+/* the picture opens the movement's details; the rest of the card ticks it */
+.fv-see { position: relative; display: grid; place-items: center; padding: 6px 0 6px 6px; } .fv-see .mthumb { width: 54px; } .fv-see .ic { position: absolute; right: -3px; bottom: 5px; width: 20px; height: 20px; padding: 1px; border-radius: 50%; background: var(--paper); color: var(--ink2); }
+.fv-tog { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 8px 40px 8px 10px; text-align: left; } .fv-tog b { font-size: .88rem; line-height: 1.2; font-weight: 700; } .fv-tog i { font-style: normal; font-size: .72rem; color: var(--ink3); }
+/* the tick sits in the middle of the card's height, inside its outline */
+.fv-tog .pk { position: absolute; right: 10px; top: 50%; margin-top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line2); display: grid; place-items: center; color: transparent; } .fv-tog .pk .ic { width: 13px; height: 13px; stroke-width: 3; opacity: 1; }
 .fv-pick.on { border-color: var(--ink); background: var(--volt2); } .fv-pick.on .pk { background: var(--ink); border-color: var(--ink); color: var(--volt); }
 .fv-list { display: flex; flex-direction: column; margin-top: 6px; } .fv-list li { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); } .fv-list li:first-child { border-top: 0; }
 .fv-list .mthumb { width: 46px; height: 46px; } .fv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; min-height: 26px; } .fv-head b { font-weight: 750; font-size: .98rem; line-height: 1.3; } .fv-txt p { font-size: .88rem; color: var(--ink2); line-height: 1.45; margin-top: 3px; max-width: 62ch; text-wrap: pretty; }
@@ -379,6 +389,10 @@ body.typing .wnav { position: static; }
 .fv-more { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; } .fv-more .chip { white-space: normal; }
 /* swapping a movement of the plan for another one that does the same job */
 .psess .mlist > li { display: flex; align-items: center; gap: 2px; } .psess .mrow { flex: 1; min-width: 0; }
+/* today's session open for changes */
+.td-hint { font-size: .9rem; color: var(--ink2); line-height: 1.4; } .td-row { display: flex; align-items: center; gap: 10px; padding: 8px 6px; } .td-row .mmain { flex: 1; min-width: 0; }
+.td-btns { display: flex; gap: 6px; flex: none; } .td-btns .ic { width: 18px; height: 18px; } .td-btns .rnd:disabled { opacity: .3; } .td-gap { width: 38px; flex: none; }
+.td-acts { display: flex; flex-wrap: wrap; gap: 8px; } .td-go { align-self: center; margin: 2px 0 4px; }
 .sw-btn { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 54px; min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line2); background: var(--paper); font-size: .7rem; font-weight: 700; color: var(--ink2); } .sw-btn .ic { width: 18px; height: 18px; } .sw-btn:active { background: var(--line); }
 .sw-list { display: flex; flex-direction: column; gap: 8px; margin: 10px -4px 0; padding: 4px; max-height: 52vh; overflow-y: auto; } .sw-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px 8px 8px; border-radius: 16px; border: 1.5px solid var(--line2); background: var(--paper); text-align: left; } .sw-opt .mthumb { width: 52px; flex: none; }
 .sw-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .sw-txt b { font-weight: 750; font-size: .95rem; line-height: 1.25; } .sw-txt i { font-style: normal; font-size: .8rem; color: var(--ink3); line-height: 1.3; } .sw-opt .ic { width: 18px; height: 18px; flex: none; stroke-width: 3; }
@@ -409,6 +423,8 @@ body.typing .wnav { position: static; }
 .b3-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 99px; background: var(--paper); border: 1.5px solid var(--line2); max-width: 360px; }
 .b3-mode button { min-height: 40px; border-radius: 99px; font-weight: 750; font-size: .9rem; padding: 0 10px; } .b3-mode button.on { background: var(--ink); color: var(--volt); }
 .b3-forms .chip.bad.on { background: var(--ember); border-color: var(--ember); color: #fff; } .b3-forms .chip .ic { width: 1em; height: 1em; }
+/* a mistake's name can be a whole sentence: it wraps inside its chip instead of pushing the page wider than the screen */
+.b3-forms .chip { max-width: 100%; height: auto; min-height: 38px; padding-top: 7px; padding-bottom: 7px; white-space: normal; text-align: left; line-height: 1.25; } .b3-forms .chip .ic { flex: none; }
 @media (max-width: 350px) { .b3-views button { padding: 0 8px; font-size: .74rem; } }
 @media (min-width: 900px) { .st-count .gostage .stage, .st-run .gostage .stage { max-width: min(100%, 56vh); margin: 0 auto; } }
 
@@ -466,7 +482,10 @@ function solve(pose) {
   for (const s of ['', 'B']) { J['elb' + s] = add(J.sh, dir(p['uarm' + s]), LEN.uarm); J['wri' + s] = add(J['elb' + s], dir(p['farm' + s]), LEN.farm); }
   const pinAt = J[p.pin === 'ankle' ? 'ank' : p.pin] || J.hip, t = sub(p.at, pinAt); for (const k in J) J[k] = add(J[k], t);
   for (const s of ['', 'B']) {
-    const h = p['hand' + s] === undefined ? p.hand : p['hand' + s]; if (h) { const r = ik(J.sh, h, LEN.uarm, LEN.farm, p['eb' + s] ?? p.eb ?? 1); J['elb' + s] = r.mid; J['wri' + s] = r.end; p['uarm' + s] = r.a1; p['farm' + s] = r.a2; }
+    const h = p['hand' + s] === undefined ? p.hand : p['hand' + s]; if (h) { const r = ik(J.sh, h, LEN.uarm, LEN.farm, p['eb' + s] ?? p.eb ?? 1); J['elb' + s] = r.mid; J['wri' + s] = r.end; p['uarm' + s] = r.a1; p['farm' + s] = r.a2;
+      /* fore: a press with the elbows out to the side. The forearm keeps this direction and the upper arm, which points partly at the
+         viewer, shows shorter than it is. Where the hand is too far away for that, the arm stays a plain reach of two full bones. */
+      if (p.fore != null) { const E = add(h, dir(p.fore), -LEN.farm); if (len(sub(E, J.sh)) <= LEN.uarm) { J['elb' + s] = E; J['wri' + s] = h; p['uarm' + s] = angOf(sub(E, J.sh)); p['farm' + s] = p.fore; } } }
     const a = s && p.ankB === undefined && p.ank && p.pair ? p.ank : p['ank' + s]; if (a && a.length) { const r = ik(J.hip, a, LEN.thigh, LEN.shin, p['kb' + s] ?? p.kb ?? -1); J['knee' + s] = r.mid; J['ank' + s] = r.end; p['thigh' + s] = r.a1; p['shin' + s] = r.a2; foot(s); }
     /* a far hand that is left out copies the near one while the two forearms point the same way */
     const near = s && p.handA != null && Math.abs(((p.farmB - p.farm) % 360 + 540) % 360 - 180) < 25 ? p.handA : null, ha = p['handA' + s] ?? near ?? p['farm' + s]; J['hand' + s] = add(J['wri' + s], dir(ha), LEN.hand * .55); p['handA' + s] = ha;
@@ -776,20 +795,25 @@ MOVE('dbbench', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] },
   tl: [T('down', 2.2, 'down', 'in'), T('down', .4, 'hold', 'hold'), T('up', 1.4, 'up', 'out'), T('up', .7, 'rest', 'free')],
   faults: [{ id: 'arch', mark: 'mid', base: { pelvis: 250, chest: 284 } }, { id: 'drift', mark: 'hand', poses: { up: { uarm: -30, farm: -32 }, down: { uarm: 116, farm: -22 } } }] });
 
-MOVE('ohp', { group: 'push', mus: { p: ['delts', 'triceps'], s: ['upback', 'abs'] }, trace: 'hand', ang: ['elbow', 'shoulder'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
+/* the dumbbells come down to about ear height, beside the head: elbows out to the sides and a little forward, forearms upright */
+MOVE('ohp', { group: 'push', mus: { p: ['delts', 'triceps'], s: ['upback', 'abs'] }, trace: 'hand', bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
   gear: J => ({ front: db(J), mid: db(J, 'B') }),
-  base: { pin: 'ankle', at: [160, ANK], thigh: 179, shin: 181, pelvis: 0, chest: -2, neck: 4 },
-  poses: { low: { hand: [172, 84], handA: 0 }, high: { hand: [161.5, 31], handA: 0 } },
+  base: { pin: 'ankle', at: [160, ANK], thigh: 179, shin: 181, pelvis: 0, chest: -2, neck: 4, fore: 0 },
+  poses: { low: { hand: [168, 66], handA: 0 }, high: { hand: [161.5, 31], handA: 0 } },
   tl: [T('high', 1.4, 'up', 'out'), T('high', .5, 'hold', 'hold'), T('low', 2.2, 'down', 'in'), T('low', .7, 'rest', 'free')],
-  faults: [{ id: 'arch', mark: 'mid', base: { pelvis: -7, chest: -24, neck: -8 }, poses: { low: { hand: [160, 86], handA: 0 }, high: { hand: [158, 38], handA: 350 } } },
+  faults: [{ id: 'arch', mark: 'mid', base: { pelvis: -7, chest: -24, neck: -8 }, poses: { low: { hand: [158, 70], handA: 0 }, high: { hand: [158, 38], handA: 350 } } },
     { id: 'front', mark: 'hand', poses: { high: { hand: [184, 40], handA: 20 } } }] });
 
-MOVE('chestpress', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] }, trace: 'hand', ang: ['elbow'], touch: [['toe', FL], ['heel', FL]], view: MID,
-  gear: J => { const h = J.hand, lift = (h[0] - 134) * .5; return { back: P.stack(62, 196, lift) + P.line([[96, FL], [96, 60], [122, 60]]) + P.box(104, 42, 34) + P.pad(106, 130, 9, 64, -4) + P.line([[122, 60], [h[0] + 3, 76], [h[0], h[1]]]) + P.line([[122, 60], [73, 60], [73, 124 - lift]], 'rg-thin') + P.wheel([122, 60]), front: P.db(h, 'end', 0, .5) }; },
-  base: { pin: 'ankle', at: [160, ANK], thigh: 90, shin: 180, pelvis: -4, chest: -4, neck: 0 },
-  poses: { back: { hand: [134, 122] }, out: { hand: [166, 120] } },
-  tl: [T('out', 1.4, 'up', 'out'), T('out', .4, 'hold', 'hold'), T('back', 2.2, 'down', 'in'), T('back', .6, 'rest', 'free')],
-  faults: [{ id: 'lift', mark: 'sh', base: { pelvis: 4, chest: 14, neck: 16 } }, { id: 'lock', mark: 'elb', poses: { out: { hand: [169.6, 118] } } }] });
+/* a press arm hinged low in front of the seat, one lever each side of the body, with handles that lie across the hands at chest height:
+   the hands start beside the chest with the elbows out and back, and go straight forward */
+const CPIV = [148.8, 188], CARC = { hand: [0, -2.2] };      // the hinge, and how far the handle's arc rises between its two ends
+MOVE('chestpress', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: MID,
+  gear: J => { const h = J.hand, lift = (h[0] - 132.5) * .5; return { back: P.stack(62, 196, lift) + P.line([[96, FL], [96, 86]]) + P.line([[96, FL - 2], [CPIV[0], FL - 2]]) + P.box(104, 42, 34) + P.pad(106, 130, 9, 64, -4),
+    front: P.line([CPIV, [h[0], h[1]]]) + P.wheel(CPIV) + P.db(h, 'end', 0, .5) }; },
+  base: { pin: 'ankle', at: [160, ANK], thigh: 90, shin: 180, pelvis: -4, chest: -4, neck: 0, fore: 90 },
+  poses: { back: { hand: [128.4, 128] }, out: { hand: [161, 128] } },
+  tl: [T('out', 1.4, 'up', 'out', { arc: CARC }), T('out', .4, 'hold', 'hold'), T('back', 2.2, 'down', 'in', { arc: CARC }), T('back', .6, 'rest', 'free')],
+  faults: [{ id: 'lift', mark: 'sh', base: { pelvis: 4, chest: 14, neck: 16 } }, { id: 'lock', mark: 'elb', poses: { out: { hand: [166, 126] } } }] });
 
 /* ================= pull ================= */
 MOVE('row', { group: 'pull', mus: { p: ['lats', 'upback'], s: ['biceps', 'lowback', 'hams', 'forearms'] }, trace: 'hand', ang: ['elbow', 'hip'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
@@ -1029,8 +1053,8 @@ const LAT = {
   inclinepush: { hand: 19, flare: 28, feet: 5, toe: 0 },                            // elbows fairly close to the sides
   floorpress: { grip: 'over', hand: [18, 31], flare: 52, slide: .42, feet: 10, toe: 0 },          // dumbbell stacked over the elbow
   dbbench: { grip: 'over', hand: [18, 32], flare: 55, slide: .42, feet: 18, knee: 20, toe: 12 },  // feet on the floor either side of the bench
-  ohp: { grip: 'over', hand: [19, 22.5], flare: 52, feet: 13, toe: 8 },                           // elbows a little in front, feet shoulder width
-  chestpress: { hand: [20, 24], flare: 50, feet: 12, toe: 6 },
+  ohp: { grip: 'over', hand: [20, 41], flare: 47, feet: 13, toe: 8 },                              // overhead the hands are above the shoulders; at ear height they are above the elbows, which are out to the sides
+  chestpress: { grip: 'over', hand: 37, flare: 25, feet: 12, toe: 6 },                             // the handles are wide and fixed: elbows out and back, forearms pointing straight ahead
   row: { hand: [20, 19], flare: 16, feet: 13, toe: 8 },                             // elbows travel back beside the ribs
   onearmrow: { hand: 19, handB: 13, flare: 8, flareB: 4, feet: 10, feetB: 13, toe: 0 },   // left hand and left knee on the bench
   bandrow: { hand: [8, 16], flare: 14, feet: 6, toe: 0 },
@@ -1075,7 +1099,7 @@ let GC = null, TOE = null; const FLATG = -.22;
 /* what the hands close around, and which way its handle runs: the same directions the equipment below is drawn with */
 const HOLD = { bbsquat: { ax: () => Z }, bbrdl: { ax: () => Z }, bbbench: { ax: () => Z }, bbohp: { ax: () => Z }, bbrow: { ax: () => Z }, goblet: { g: .5 }, triext: { g: .55 }, bandrow: {}, rdl: { ax: () => Z }, ohp: { ax: () => Z }, pullup: { ax: () => Z }, pulldown: { ax: () => Z }, cablerow: { ax: () => Z },
   curl: { ax: (d, fa) => unit(cross(d, fa), Z) }, floorpress: { ax: d => unit(perp(Z, d), Z) }, dbbench: { ax: d => unit(perp(Z, d), Z) },
-  row: { ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, onearmrow: { one: 1, ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, chestpress: { ax: () => UP }, legpress: { ax: () => UP } };
+  row: { ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, onearmrow: { one: 1, ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, chestpress: { ax: () => Z }, legpress: { ax: () => UP } };
 /* the side-view joints J, in space */
 function lift(id, J, ref) {
   const p = J.p, q = LAT[id] || {}, hip = P3(J.hip), mid = P3(J.mid), sh = P3(J.sh), head = P3(J.head);
@@ -1291,10 +1315,11 @@ const GEAR3 = {
   legpress: (S, J) => { const a = J.ank, c = R.add(R.add(a, R.dir(100), 9), R.dir(10), 5);
     for (const s of [1, -1]) { line([[92, FL], [92, 186], [214, 186], [214, FL]], s * 13); rod(q3(c[0] + 4, c[1] + 6, s * 13), q3(c[0] + 4, 183, s * 13), 1.4, GEAR); wheel(c[0] + 4, 183, 3.2, s * 13); }
     slab(96, 164, 130, 186, -12, 12, PALE); pad(89, 141, 10, 64, -32, 11); pad(c[0], c[1], 6, 42, 10, 18, GEAR); for (const A of S.arm) cyl(add(A.H, UP, -3), add(A.H, UP, 4), 1.2, 1.2, INK); shade(152, 0, 66, 18, .2); },
-  chestpress: (S, J) => { const h = J.hand, lf = (h[0] - 134) * .5; stack(62, 196, lf); line([[96, FL], [96, 60], [122, 60]]); slab(104, 166, 146, 200, -12, 12, PALE); pad(106, 130, 9, 64, -4, 11);
-    rod(q3(122, 60, S.arm[0].H[2]), q3(122, 60, S.arm[1].H[2]), 1.5, GEAR);
-    for (const A of S.arm) { const z = A.H[2]; rod(q3(122, 60, z), [A.H[0] + 3, A.H[1] + 44, z], 1.5, GEAR); rod([A.H[0] + 3, A.H[1] + 44, z], [A.H[0], A.H[1] + 4, z], 1.5, GEAR); cyl(add(A.H, UP, -4.2), add(A.H, UP, 4.2), 1.5, 1.5, VOLT); }
-    line([[122, 60], [73, 60], [73, 124 - lf]], 0, .7); wheel(122, 60); shade(125, 0, 24, 16, .2); },
+  /* the press arm: a hinge low in front of the seat with an axle across, a lever up each side outside the arm, and a handle lying across each hand */
+  chestpress: (S, J) => { const h = J.hand, lf = (h[0] - 132.5) * .5, PV = [148.8, 188], zl = Math.abs(S.arm[0].H[2]) + 5.5; stack(62, 196, lf); line([[96, FL], [96, 86]]); slab(104, 166, 146, 200, -12, 12, PALE); pad(106, 130, 9, 64, -4, 11);
+    rod(q3(PV[0], PV[1], -zl), q3(PV[0], PV[1], zl), 1.7, GEAR); rod(q3(96, FL - 2, 0), q3(PV[0], FL - 2, 0), 1.5, GEAR); rod(q3(PV[0], FL - 2, 0), q3(PV[0], PV[1], 0), 1.5, GEAR);
+    for (const A of S.arm) { const sd = Math.sign(A.H[2]) || 1, top = [A.H[0], A.H[1], sd * zl]; rod(q3(PV[0], PV[1], sd * zl), top, 1.6, GEAR); rod(top, add(A.H, Z, -sd * 5), 1.4, GEAR); cyl(add(A.H, Z, -4.4), add(A.H, Z, 4.4), 1.6, 1.6, VOLT); }
+    shade(128, 0, 32, 30, .2); },
   cablerow: (S, J) => { const h = J.hand, lf = (158 - h[0]) * .5, c = hands2(S); slab(82, 178, 132, 200, -12, 12, PALE); stack(232, 196, lf); line([[220, FL], [220, 168]]); pad(196, 176, 7, 30, 14, 16, GEAR); line([[196, 190], [196, FL]]);
     cyl([c[0], c[1], -14], [c[0], c[1], 14], 1.2, 1.2, INK); for (const s of [1, -1]) cyl([c[0], c[1], s * 11.5], [c[0], c[1], s * 14.5], 1.7, 1.7, VOLT);
     rod([c[0], c[1], 0], q3(220, 168), .7, GEAR); line([[220, 168], [243, 110], [243, 122 - lf]], 0, .7); wheel(220, 168); wheel(243, 110, 3.4); shade(107, 0, 28, 15, .2); },
@@ -1575,9 +1600,9 @@ WORDS('dbbench', { n: ['Dumbbell bench press', '哑铃卧推'],
   src: ['aceChestPress', 'mayoDbPress'] });
 
 WORDS('ohp', { n: ['Standing overhead press', '站姿哑铃推举'],
-  one: ['Press two dumbbells from your shoulders to straight above your head. It trains the shoulders and the back of the arms, and the trunk has to hold you still.', '把两只哑铃从肩膀推到头顶正上方。练肩膀和上臂后侧，躯干要负责把你稳住。'],
-  setup: [['Stand with feet shoulder width apart, a dumbbell in each hand at shoulder level.', '双脚与肩同宽站好，双手各拿一只哑铃，举在肩膀高度。'], ['Forearms upright, wrists straight. Tighten your stomach and buttocks.', '前臂竖直，手腕伸直。收紧腹部和臀部。']],
-  steps: [{ at: 0, t: ['Start with the dumbbells at your shoulders.', '起始时哑铃在肩膀位置。'] }, { at: .7, t: ['Press both up together in a straight line. Breathe out.', '两只一起沿直线向上推。呼气。'] }, { at: 1.65, t: ['Finish with arms extended over your shoulders, elbows not snapped locked.', '手臂伸到肩膀正上方结束，手肘不要猛地锁死。'] }, { at: 3, t: ['Lower slowly to shoulder level, elbows coming down close to your sides.', '慢慢放回肩膀高度，手肘贴近身体两侧落下。'] }],
+  one: ['Press two dumbbells from beside your ears to straight above your head. It trains the shoulders and the back of the arms, and the trunk has to hold you still.', '把两只哑铃从耳朵两侧推到头顶正上方。练肩膀和上臂后侧，躯干要负责把你稳住。'],
+  setup: [['Stand with feet shoulder width apart, a dumbbell in each hand beside your head at about ear height, elbows under your hands.', '双脚与肩同宽站好，双手各拿一只哑铃，举在头两侧、大约与耳朵齐平的位置，手肘在手的正下方。'], ['Forearms upright, wrists straight. Tighten your stomach and buttocks.', '前臂竖直，手腕伸直。收紧腹部和臀部。']],
+  steps: [{ at: 0, t: ['Start with the dumbbells beside your ears, forearms upright.', '起始时哑铃在耳朵两侧，前臂竖直。'] }, { at: .7, t: ['Press both up together in a straight line. Breathe out.', '两只一起沿直线向上推。呼气。'] }, { at: 1.65, t: ['Finish with arms extended over your shoulders, elbows not snapped locked.', '手臂伸到肩膀正上方结束，手肘不要猛地锁死。'] }, { at: 3, t: ['Lower slowly until the dumbbells are level with your ears again, elbows out to the sides and a little in front of you.', '慢慢放下，直到哑铃回到与耳朵齐平的位置，手肘朝向两侧并稍微靠前。'] }],
   cues: [['Neck and shoulders relaxed, no shrug.', '脖子和肩膀放松，不耸肩。'], ['Pointing the elbows a little forward can feel more comfortable.', '手肘稍微朝前，可能会更舒服。'], ['Ribs stay down over the hips.', '肋骨保持在髋部正上方，不外翻。']],
   faults: { arch: { n: ['The body leans back and the lower back arches', '身体后仰，下背反弓'], fix: ['Use a lighter weight, squeeze the buttocks and keep the ribs down.', '换轻一点的重量，夹紧臀部，肋骨下沉。'] }, front: { n: ['The dumbbells drift out in front of the body', '哑铃飘到身体前面'], fix: ['Press straight up so the weights finish over your shoulders, beside your ears.', '直直向上推，让哑铃停在肩膀正上方、耳朵两侧。'] } },
   breath: ['Out as you press, in as you lower.', '推起呼气，放下吸气。'],
@@ -1969,8 +1994,11 @@ const fitsSlot = (slot, id) => CAT[id].slot === slot || (FALL[slot] || []).inclu
    so a movement done in only one of the two places picks up where it stopped there. */
 const RACK = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40];
 const places = prof => (tidy(prof).gear.includes('gym') ? ['home', 'gym'] : ['home']);
-function at(prof, place) { const p = tidy(prof); if (!p.gear.includes('gym')) return { ...p, picked: p.pick.home }; /* at the gym a first try starts from the lightest weight the player owns at home, the one they know, or from 5 kg; the tag still says to find a weight that feels good */
-  return place === 'gym' ? { ...p, gear: ['db', 'bench', 'bar', 'bb', 'gym'], db: RACK, place: 'gym', picked: p.pick.gym, start: RACK.reduce((b, x) => (Math.abs(x - (p.db[0] || 5)) < Math.abs(b - (p.db[0] || 5)) ? x : b), RACK[0]) } : { ...p, gear: p.gear.filter(g => g !== 'gym'), place: 'home', picked: p.pick.home }; }
+/* The dumbbell weights in the profile are the ones at home and count only there. At the gym the whole rack is there, and a first try of a dumbbell
+   movement names no weight at all: the player finds one that feels good, and the weight box starts from GYMSTART to step up or down from. */
+const GYMSTART = 5;
+function at(prof, place) { const p = tidy(prof); if (!p.gear.includes('gym')) return { ...p, picked: p.pick.home };
+  return place === 'gym' ? { ...p, gear: ['db', 'bench', 'bar', 'bb', 'gym'], db: RACK, place: 'gym', picked: p.pick.gym } : { ...p, gear: p.gear.filter(g => g !== 'gym'), place: 'home', picked: p.pick.home }; }
 /* the plan for one place; when one place can only do whole-body sessions, both do, so the sessions keep their turns */
 function planFor(prof, place, opt = {}) { const ps = places(prof), i = Math.max(0, ps.indexOf(place)), all = ps.map(x => plan(at(prof, x), opt)), full = all.some(x => x.kind === 'full');
   const out = full && all[i].kind !== 'full' ? plan(at(prof, ps[i]), { ...opt, kind: 'full' }) : all[i]; out.place = ps[i]; out.places = ps; out.why = [out.why[0], ...(out.prof.fav.length ? [['wFav', [], []]] : []), ...out.why.slice(1), ...(ps.length > 1 ? [['wPlace', [], []]] : [])]; return out; }      // how the player's own movements shaped the plan is said second, right after the shape of the week
@@ -1990,6 +2018,20 @@ function favReport(prof, opt = {}) { const p = tidy(prof), ps = places(p), all =
 /* the movements that could stand where one stands now: the same job, each with whether this place and this body allow it and, if not, why */
 function options(prof, place, slot, cur) { const pp = at(prof, place), ids = [...new Set([...(PICK[slot] || []), ...(CAT[cur] ? PICK[CAT[cur].slot] || [] : [])])].filter(id => fitsSlot(slot, id));
   return ids.map(id => { const c = CAT[id], limit = c.no.find(l => pp.limits.includes(l)) || null, need = c.need.filter(n => !pp.gear.includes(n)); return { m: id, on: id === cur, ok: !limit && !need.length, limit, need, mine: (pp.picked || {})[slot] === id }; }); }
+/* ---------- one day's own version of a session ----------
+   On the day, the player may put the movements in another order or do a similar movement in place of one (a machine is taken, a bar is
+   busy). That changes the day only: the plan stays as it is. `list` is the day's order, each entry the movement done (m) and the one
+   of the plan it stands for (from). */
+/* a plan item with another movement in its place: its sets and its job stay, the rest comes from the new movement */
+function itemFor(it, id, prof) { const c = CAT[id], p = tidy(prof); if (!c || id === it.m) return it; return { ...it, m: id, kind: c.kind, lo: c.lo, hi: c.hi, rest: p.order === 'rounds' ? Math.min(c.rest, 40) : c.rest, side: !!c.side, load: !!c.load, fav: p.fav.includes(id), pick: false, stands: it.stands || it.m }; }
+/* the similar movements that can stand in for one today: the same job (or the nearest job the plan's rules allow), possible at this place, and not in the session already */
+function similar(prof, place, slot, cur, taken = []) { return options(prof, place, slot || (CAT[cur] || {}).slot, cur).filter(o => o.ok && o.m !== cur && !taken.includes(o.m)).map(o => o.m); }
+/* the session's items as the day's list asks for them; a list that no longer matches the plan (other movements, other count) is ignored */
+function dayItems(items, list, prof, place) { const p = at(prof, place);
+  if (!Array.isArray(list) || list.length !== items.length || new Set(list.map(x => x.from)).size !== items.length || !list.every(x => x && items.some(it => it.m === x.from) && CAT[x.m] && has(p, x.m)) || new Set(list.map(x => x.m)).size !== items.length) return { items, changed: false };
+  const out = list.map(x => itemFor(items.find(it => it.m === x.from), x.m, p)); return { items: out, changed: out.some((it, i) => it.m !== items[i].m) }; }
+const dayList = items => items.map(it => ({ m: it.m, from: it.stands || it.m }));
+
 /* write the choice into a profile (id) or take it back (no id); a choice that the rules would not accept changes nothing */
 function setPick(prof, place, slot, id) { const p = tidy(prof), pl = places(p).includes(place) ? place : 'home'; if (!PICK[slot]) return p; if (!id) delete p.pick[pl][slot]; else if (CAT[id] && fitsSlot(slot, id) && has(at(p, pl), id)) p.pick[pl][slot] = id; return p; }
 
@@ -2011,7 +2053,10 @@ function choose(p, slot, taken = [], tier = {}, tried = []) { if (tried.includes
   /* with several of them for one job, the sessions take turns, starting with the kind of equipment the player reaches for first */
   { const mine = (p.fav || []).filter(id => CAT[id].slot === slot && ok(id)), f = TOOL[p.tool], l = f ? [...mine.filter(f), ...mine.filter(id => !f(id))] : mine; if (l.length) return l[((p.turns || {})[slot] || 0) % l.length]; }
   /* someone who reaches for the barbell or the machines first presses with those where a push-up would stand, when the place has them */
-  if (slot === 'push' && (p.tool === 'bb' || p.tool === 'machine')) for (const id of listFor(p, 'press')) if (TOOL[p.tool](id) && ok(id) && CAT[id].lvl <= top(p)) return id;
+  if (slot === 'push' && (p.tool === 'bb' || p.tool === 'machine' || (p.tool === 'db' && p.place === 'gym'))) for (const id of listFor(p, 'press')) if (id !== 'floorpress' && TOOL[p.tool](id) && ok(id) && CAT[id].lvl <= top(p)) return id;
+  /* at a gym the equipment is there, so a press with it stands where a push-up would: the same muscles, and the weight can be set to fit.
+     Where there is a choice it is a different press from the one the other day's press job takes, so the two days are not the same */
+  if (slot === 'push' && p.place === 'gym') { const l = listFor(p, 'press').filter(id => id !== 'floorpress' && !CAT[id].need.includes('bb') && has(p, id) && CAT[id].lvl <= top(p)); for (const id of [...l.slice(1), ...l]) if (ok(id)) return id; }      // the barbell only for those who asked for it
   if (slot === 'push') { const chain = ['inclinepush', 'kneepush', 'pushup'], start = tier.push != null ? tier.push : p.exp === 'new' ? 0 : p.exp === 'some' ? 1 : 2; for (let i = Math.min(2, Math.max(0, start)); i >= 0; i--) if (ok(chain[i])) return chain[i]; }
   else for (const id of list) if (ok(id) && CAT[id].lvl <= top(p)) return id;
   for (const f of FALL[slot] || []) { const id = choose(p, f, taken, tier, tried); if (id) return id; }
@@ -2047,7 +2092,9 @@ function plan(prof, opt = {}) { const p = tidy(prof), days = p.wdays.length, tie
     for (const part of kind === 'full' ? ['legs', 'push', 'pull', 'trunk'] : upper(t.id) ? ['push', 'pull'] : ['legs']) { const fs = frame.find(s => PART[s] === part), c = liked.filter(s => PART[s] === part && !lead.includes(s));
       const best = c.find(s => s === fs && fresh(s)) || c.find(fresh) || (c.includes(fs) ? fs : c[0]) || fs; if (!best) continue; lead.push(best); if (fs && best !== fs) moved.push(fs); }
     for (const turn of [0, 1]) for (const f of p.focus) { const list = SLOT_FOR[f], s = list[(turn + ti) % list.length]; if (list.length < 2 && turn) continue; if (!mine || mine.includes(s)) extra.push(s); }
-    const order = [...lead, ...liked, ...frame.filter(s => !moved.includes(s)), ...extra, ...t.slots.slice(4), ...moved];
+    /* at a gym, the jobs the tool adds by itself are the ones it has equipment for first; those done with the body alone come after */
+    const kit = s => (PICK[s] || []).some(id => CAT[id].need.length && has(p, id) && CAT[id].lvl <= top(p)), rest = t.slots.slice(4), tail = p.place === 'gym' ? [...rest.filter(kit), ...rest.filter(s => !kit(s))] : rest;
+    const order = [...lead, ...liked, ...frame.filter(s => !moved.includes(s)), ...extra, ...tail, ...moved];
     const add = s => { if (used.includes(s)) return; const id = choose(pf, s, taken, tier); if (!id || used.includes(CAT[id].slot)) return; used.push(s); if (!used.includes(CAT[id].slot)) used.push(CAT[id].slot); taken.push(id); if (p.fav.includes(id)) { placed.add(id); turns[CAT[id].slot] = (turns[CAT[id].slot] || 0) + 1; }      // the next session takes the next of the player's own movements for this job
       const c = CAT[id], focus = p.focus.some(f => SLOT_FOR[f].includes(c.slot)), fav = p.fav.includes(id), sets = Math.max(1, baseSets + (focus && c.big && p.exp !== 'new' ? 1 : 0));
       items.push({ m: id, slot: s, sets, kind: c.kind, lo: c.lo, hi: c.hi, rest: p.order === 'rounds' ? Math.min(c.rest, 40) : c.rest, side: !!c.side, load: !!c.load, focus, fav, pick: (p.picked || p.pick.home)[s] === id }); };
@@ -2135,9 +2182,9 @@ function target(M, it, f = { sets: 1, load: 1 }, prof) { const t = target0(M, it
   if (c.load && c.need.includes('db') && p.db.length && t.w != null && !p.db.some(x => Math.abs(x - t.w) < .01)) { const lower = [...p.db].reverse().find(x => x < t.w), w = lower != null ? lower : p.db[0]; if (w < t.w) { t.aim = c.hi; t.move = 'fit'; } else if (t.move !== 'start') { t.aim = c.lo; t.move = 'fit'; } t.w = w; }
   return t; }
 function target0(M, it, f = { sets: 1, load: 1 }, prof) { const p = tidy(prof || M.prof), c = CAT[it.m], last = lastSets(M, it.m, p.place), ramping = f.sets < 1 || f.load < 1 || f.hold;
-  const sets = Math.max(1, Math.round(it.sets * f.sets)), t = { m: it.m, sets, kind: c.kind, lo: c.lo, hi: c.hi, rest: it.rest, side: !!c.side, load: !!c.load, w: null, aim: c.lo, move: 'start', lastSets: last ? last.sets : null, lastDay: last ? last.d : null };
+  const sets = Math.max(1, Math.round(it.sets * f.sets)), t = { m: it.m, slot: it.slot || c.slot, sets, kind: c.kind, lo: c.lo, hi: c.hi, rest: it.rest, side: !!c.side, load: !!c.load, w: null, aim: c.lo, move: 'start', lastSets: last ? last.sets : null, lastDay: last ? last.d : null };
   const bb = c.need.includes('bb');
-  if (!last) { if (c.load && c.need.includes('db') && p.db.length) t.w = p.start != null ? p.start : p.db[0]; else if (bb) t.w = BAR; t.aim = c.kind === 'hold' ? c.lo : Math.round((c.lo + c.hi) / 2); return t; }
+  if (!last) { if (c.load && c.need.includes('db') && p.db.length) t.w = p.place === 'gym' ? null : p.db[0]; else if (bb) t.w = BAR; t.aim = c.kind === 'hold' ? c.lo : Math.round((c.lo + c.hi) / 2); return t; }
   const v = last.sets.map(s => c.kind === 'hold' ? s.s || 0 : s.r || 0), w = last.sets.reduce((a, s) => Math.max(a, s.w || 0), 0), eff = last.sets[last.sets.length - 1].e || 2, min = Math.min(...v), all = min >= c.hi;
   t.w = c.load ? w || null : null;
   if (ramping) { t.move = 'ease'; if (c.load && w) { const want = w * f.load, own = c.need.includes('db') && p.db.length ? p.db.reduce((b, x) => Math.abs(x - want) < Math.abs(b - want) && x <= w ? x : b, p.db[0]) : bb ? Math.max(BAR, Math.round(want / 2.5) * 2.5) : Math.round(want * 2) / 2; t.w = Math.min(w, own); } t.aim = c.kind === 'hold' ? Math.max(c.lo, Math.round(min * (c.load ? 1 : f.load) / 5) * 5) : Math.max(c.lo, Math.min(c.hi, c.load ? min : Math.round(min * f.load))); return t; }
@@ -2211,7 +2258,7 @@ const sessMins = l => Math.max(1, Math.round((l.dur || 0) / 60));
 /* the sets of a session, movement by movement in the order they were first done */
 function setsByMove(l) { const out = []; for (const s of l.sets || []) { let g = out.find(x => x.m === s.m); if (!g) out.push(g = { m: s.m, sets: [] }); g.sets.push(s); } return out; }
 
-return { month, sessMins, setsByMove, day, gap, wday, addDays, noon, CAT, AREA, SLOT_FOR, EXP, GOALS, FOCUS, LIMITS, GEAR, TOOLS, BAR, MINS, WEEK, RACK, blank, tidy, places, at, planFor, favReport, options, setPick, likable, has, choose, plan, weeklySets, sessionsOf, since, blockWeek, nextSession, lastDay, RAMPS, breakKind, resume, afterSession, HARDER, EASIER, lastSets, target, steps, warmup, RANKS, rank, XP, progress, thisWeek, streak, isPair, textFaults, validate, setTime };
+return { itemFor, similar, dayItems, dayList, GYMSTART, month, sessMins, setsByMove, day, gap, wday, addDays, noon, CAT, AREA, SLOT_FOR, EXP, GOALS, FOCUS, LIMITS, GEAR, TOOLS, BAR, MINS, WEEK, RACK, blank, tidy, places, at, planFor, favReport, options, setPick, likable, has, choose, plan, weeklySets, sessionsOf, since, blockWeek, nextSession, lastDay, RAMPS, breakKind, resume, afterSession, HARDER, EASIER, lastSets, target, steps, warmup, RANKS, rank, XP, progress, thisWeek, streak, isPair, textFaults, validate, setTime };
 })();
 if (typeof module !== 'undefined') module.exports = GYM;
 
@@ -2602,7 +2649,7 @@ if (typeof module !== 'undefined') module.exports = { FIGS };
 /* Show Up: every word of the interface, as [English, 中文]. {0} {1} are filled in by the screen. */
 const TX = {
 ui: {
-  title: ['Show Up', '练起来'], tag: ['A training tool that teaches as you go', '边练边学的训练工具'], hub: ['All games', '全部游戏'], hubT: ['Back to all games', '回到全部游戏'], langT: ['Switch language', '切换语言'], tabsT: ['Sections', '栏目'],
+  title: ['Show Up', '练起来'], tag: ['A training tool that teaches as you go', '边练边学的训练工具'], hub: ['More games', '更多游戏'], hubSub: ['All learning games', '全部学习游戏'], langT: ['Switch language', '切换语言'], tabsT: ['Sections', '栏目'],
   tab_today: ['Today', '今天'], tab_plan: ['Plan', '计划'], tab_moves: ['Moves', '动作'], tab_learn: ['Learn', '学习'], tab_me: ['Me', '我'],
   backTo: ['Back to {0}', '回到{0}'], sources: ['Sources', '来源'], to: [' to ', ' 到 '], min: ['min', '分钟'], sShort: [' s', ' 秒'], secWord: ['seconds', '秒'], repsWord: ['reps', '次'], holdWord: ['hold', '保持'], eachSide: ['each side', '每侧'],
   reps: ['{0} reps', '{0} 次'], repsSide: ['{0} reps each side', '每侧 {0} 次'], secs: ['{0} seconds', '{0} 秒'], restS: ['rest {0} s', '休息 {0} 秒'], yes: ['Yes', '是'], no: ['No', '不是'], next: ['Next', '下一步'], prev: ['Back', '上一步'], cancel: ['Cancel', '取消'], done: ['Done', '完成'], add: ['Add', '添加'], less: ['Less', '减少'], more: ['More', '增加'], how: ['How to do it', '怎么做'],
@@ -2621,7 +2668,7 @@ ui: {
   startAuto: ['Press start and put the phone down. The voice counts your repetitions, times your rests and moves on by itself.', '按下开始，把手机放在一边。语音会替你数次数、计休息时间，并自动进入下一步。'], coVoice: ['Voice', '语音'], coAuto: ['Hands-free', '免手动'],
   briefGo: ['Key points first', '先看动作要点'], briefH: ['Key points for today', '今天的动作要点'], briefP: ['Read these once before you start, or have them read to you. During the session the voice reminds you of them.', '开始前看一遍，或者让它读给你听。训练时语音还会再提醒你。'], briefSay: ['Read it to me', '读给我听'], briefStop: ['Stop reading', '停止朗读'], briefMore: ['Full details and mistakes', '完整讲解和常见错误'], briefWatch: ['Watch out for:', '留意：'],
   setVoice: ['Voice coach', '语音教练'], setAuto: ['Hands-free: moves on by itself', '免手动：自动进入下一步'], voiceNote: ['The voice is the one built into your phone, so it works without a connection. If you hear nothing, check the volume and the silent switch.', '语音用的是手机自带的朗读，没有网络也能用。如果听不到，请检查音量和静音开关。'], voiceNo: ['This browser has no built-in voice. The timer and the tones still lead you.', '这个浏览器没有自带语音。计时器和提示音照常带着你走。'],
-  gMute: ['Mute', '静音'], gUnmute: ['Turn the sound on', '打开声音'], gAuto: ['Hands-free', '免手动'], autoOn: ['Hands-free is on: the session moves on by itself', '免手动已开启：训练会自动进入下一步'], autoOff: ['Hands-free is off: you press for each step', '免手动已关闭：每一步由你来按'], gStartCount: ['Start, count for me', '开始，替我数'], gRepOf: ['of {0}', '共 {0} 次'], gSide: ['side {0} of 2', '第 {0} 侧'], gLogged: ['Written down:', '已记下：'], gFix: ['Change', '修改'],
+  gSound: ['Sound and voice', '声音和语音'], setTick: ['A tick each second on timed movements', '计时动作每秒响一声'], setVol: ['Voice volume', '语音音量'], volDown: ['Quieter voice', '语音小一点'], volUp: ['Louder voice', '语音大一点'], sayVol: ['This is how loud I am now.', '这是我现在的音量。'], volNote: ['Your phone’s volume buttons still set the overall level. The voice volume here sets the voice against the beeps.', '整体音量仍由手机的音量键决定。这里的语音音量调的是语音相对提示音的大小。'], gAuto: ['Hands-free', '免手动'], autoOn: ['Hands-free is on: the session moves on by itself', '免手动已开启：训练会自动进入下一步'], autoOff: ['Hands-free is off: you press for each step', '免手动已关闭：每一步由你来按'], gStartCount: ['Start, count for me', '开始，替我数'], gRepOf: ['of {0}', '共 {0} 次'], gSide: ['side {0} of 2', '第 {0} 侧'], gLogged: ['Written down:', '已记下：'], gFix: ['Change', '修改'],
   sayBegin: ['Let us begin.', '我们开始。'], sayWarm: ['Warm-up {0} of {1}. {2}. {3} seconds.', '热身，第 {0} 个，共 {1} 个。{2}。{3} 秒。'], sayReps: ['{0} repetitions', '{0} 次'], sayRepsSide: ['{0} repetitions each side', '每侧 {0} 次'], saySecs: ['{0} seconds', '{0} 秒'], sayW: [' with {0}', '，重量 {0}'], sayKg: ['kilos', '公斤'], sayLb: ['pounds', '磅'], saySet: ['Set {0} of {1}.', '第 {0} 组，共 {1} 组。'], sayRound: ['Round {0} of {1}.', '第 {0} 轮，共 {1} 轮。'], saySets: ['{0} sets.', '{0} 组。'],
   sayGo: ['Go.', '开始。'], sayHalf: ['Halfway.', '过半了。'], sayTen: ['Ten seconds left.', '还有十秒。'], sayRelax: ['And relax.', '好，放松。'], saySetDone: ['Set done.', '这组完成。'], sayRest: ['Rest for {0} seconds. Breathe slowly.', '休息 {0} 秒。慢慢呼吸。'], sayNext: ['Next: {0}, {1}.', '下一个动作：{0}，{1}。'], sayReady: ['Get ready. {0}.', '准备。{0}。'], sayTwoMore: ['Two more.', '还有两次。'], sayLast: ['Last one.', '最后一次。'], saySwitch: ['Switch sides.', '换另一侧。'], sayDone: ['Session complete. Well done.', '训练完成。做得好。'], sayOn: ['Sound on.', '声音已打开。'],
   startFine: ['Warm-up first, then {0}. The timer leads you.', '先热身，然后{0}。计时器会带着你走。'], gapDays: ['{0} days since your last session', '距离上次训练 {0} 天'], backHow: ['How this is decided', '这是怎么定的'],
@@ -2660,7 +2707,7 @@ ui: {
   q_exp: ['How much strength training have you done?', '你做过多少力量训练？'], q_expP: ['This sets where you start. Be modest: starting easy costs a week, starting too hard can cost a month.', '这决定了你的起点。保守一点：起点低只耽误一周，起点太高可能耽误一个月。'], q_goals: ['What do you want?', '你想要什么？'], q_goalsP: ['Pick as many as you like.', '可以多选。'], q_focus: ['Where do you want more muscle?', '想让哪里的肌肉多一些？'], q_focusP: ['These areas get extra work. The rest of the body is still trained.', '这些部位会多练一些。身体的其他部位也照样会练。'],
   fatNote: ['Fat comes off the whole body, not from the place you train. The plan builds muscle where you ask and adds walking for the fat. The lesson on belly fat shows the evidence.', '脂肪是从全身减的，不是练哪里减哪里。计划会在你指定的部位增肌，再加上快走来减脂。关于腹部脂肪的那一课会给出证据。'],
   q_days: ['Which days can you train?', '你哪几天可以练？'], q_daysP: ['Tap the days. Two or three is plenty to start.', '点选日子。刚开始两三天就足够。'], daysFull: ['{0} days: every session trains the whole body.', '{0} 天：每次都练全身。'], daysOne: ['One day works, and two would do much more. WHO recommends strengthening on 2 or more days.', '一天也有用，两天效果会好很多。世卫组织建议每周 2 天或以上做力量练习。'], daysSplit: ['{0} days: upper body and lower body take turns, so each gets rest.', '{0} 天：上半身和下半身轮流练，各自都有休息。'], q_mins: ['How long is one session?', '每次练多久？'],
-  q_gear: ['What can you use?', '你有什么器械？'], q_gearP: ['Your body is always available. Tick what you have at home, and tick the gym if you go to one, even only some days.', '身体随时可用。家里有的都勾上；会去健身房的话也勾上，哪怕只是偶尔去。'], gearGym: ['On each training day you choose home or gym, and the session is built for that place: at home from what you ticked, at the gym from machines, a bench, a pull-up bar, a barbell and the full rack of dumbbells.', '每个训练日你自己选在家还是去健身房，当天的训练就按那个地方来排：在家用你勾选的器械，在健身房用器械、训练凳、单杠、杠铃和整排哑铃。'],
+  q_gear: ['What can you use?', '你有什么器械？'], q_gearP: ['Your body is always available. First tick what you have at home. Then tick the gym if you go to one, even only some days.', '身体随时可用。先把家里有的勾上；会去健身房的话，再勾上健身房，哪怕只是偶尔去。'], gearGym: ['On each training day you choose home or gym, and the session is built for that place: at home from what you ticked, at the gym from machines, a bench, a pull-up bar, a barbell and the full rack of dumbbells.', '每个训练日你自己选在家还是去健身房，当天的训练就按那个地方来排：在家用你勾选的器械，在健身房用器械、训练凳、单杠、杠铃和整排哑铃。'],
   q_tool: ['What do you reach for first?', '有得选的时候，你先用哪种？'], q_toolP: ['Where a barbell, dumbbells and a machine can all do the job, the plan takes the one you prefer.', '同一个动作杠铃、哑铃和器械都能做的时候，计划会选你偏好的那一种。'],
   nqH: ['Make the plan more yours', '让计划更贴合你'], nqP: ['The questions now ask two more things: which movements you already do, and whether you reach for a barbell, dumbbells or machines first. Answer them and the plan is rebuilt around your answers.', '问卷里新增了两个问题：你平时常做哪些动作，以及有得选时先用杠铃、哑铃还是器械。回答之后，计划会按你的答案重新排。'], nqGo: ['Answer now', '现在回答'], nqNo: ['Not now', '先不用'], meLikes: ['My movements', '我常做的动作'], meGear: ['My equipment', '我的器械'],
   placeQ: ['Where are you training today?', '今天在哪里练？'], placeShow: ['Show the sessions for', '查看哪里的训练'], placeFixed: ['This session: {0}', '这次训练：{0}'],
@@ -2670,7 +2717,7 @@ ui: {
   favRoom: ['It fits you, but your sessions are full. For now the {0} takes its place.', '它适合你，但训练时间已经排满。目前由{0}代替。'], favRoom2: ['It fits you, but your sessions are full. For now the {0} takes its place at home and the {1} at the gym.', '它适合你，但训练时间已经排满。目前在家由{0}代替，在健身房由{1}代替。'], favRoom0: ['It fits you, but your sessions are full.', '它适合你，但训练时间已经排满。'], favMore: ['Your sessions hold only so many movements. Longer sessions or one more training day make room for more of your own.', '每次训练能排的动作数量有限。把每次训练的时间加长，或者每周多练一天，就能排进更多你自己的动作。'], favMoreGo: ['Change days and minutes', '修改天数和时长'], favGearGo: ['Change my equipment', '修改我的器械'],
   favPickHint: ['Where two of your movements do the same job, you choose between them on the Plan page.', '如果你的两个动作做的是同一件事，可以在计划页里自己选用哪一个。'], favOne: ['One movement does this job in a session.', '一次训练里，这类动作只排一个。'], favHas1: ['Right now it is the {0}.', '现在排的是{0}。'], favMine1: ['Your choice.', '这是你选的。'], favUse1: ['Use this one instead', '改用这个'], favUndo1: ['Let the plan choose', '交给计划选'],
   swap: ['Swap', '换一个'], yourPick: ['your choice', '你选的'], swapH: ['Other movements for this job', '做同样事情的其他动作'], swapP1: ['Choose the one you prefer. The plan keeps your choice, and your records stay with each movement.', '选你更想做的那个。计划会记住你的选择，每个动作的记录也都保留。'], swapNow: ['In your plan now', '现在排的是它'], swapMine: ['Your choice', '你选的'], swapNoLimit: ['Left out because of your sore {0}', '因为{0}不舒服，先不排'], swapNoGear1: ['Needs {0}, which you did not tick', '需要{0}，而你没有勾选'], swapAuto: ['Let the plan choose', '交给计划选'], swapDone: ['The plan now uses the {0}', '计划已改用{0}'], swapUndone: ['The plan chooses again', '已交回计划来选'],
-  revTwo: ['You train in two places, so each session has a home version and a gym version. You choose on the day.', '你在两个地方练，所以每次训练都有在家版和健身房版。当天再选。'], dbH: ['Which weights do you have?', '你有哪些重量？'], dbP: ['One dumbbell of a weight counts. For an adjustable pair, tick each weight you can set.', '某个重量有一只也算。如果是可调节的，把能调出的重量都勾上。'], dbAdd: ['Another weight', '其他重量'], dbBad: ['Type a weight, for example 7.5', '请输入重量，比如 7.5'], gearNote: ['The plan uses what you ticked and fills the gaps with your body weight.', '计划会用上你勾选的器械，其余用自身体重补上。'], gearNone: ['No equipment is fine. Push-ups, squats, bridges and planks build real strength.', '没有器械也没问题。俯卧撑、深蹲、臀桥和平板支撑都能练出实打实的力量。'],
+  revTwo: ['You train in two places, so each session has a home version and a gym version. You choose on the day.', '你在两个地方练，所以每次训练都有在家版和健身房版。当天再选。'], tdEdit: ['Change today’s session', '调整今天的训练'], tdHint: ['Move a movement up or down, or do a similar one in its place. Only today changes. Your plan stays as it is.', '把动作上移或下移，或者换成相近的动作。只改今天这一次，计划不变。'], tdUp: ['Move the {0} up', '把{0}上移'], tdDown: ['Move the {0} down', '把{0}下移'], tdSwapA: ['Do a similar movement in place of the {0}', '把{0}换成相近的动作'], tdFor: ['Today, in place of the {0}', '今天代替{0}'], tdReset: ['Back to the plan’s version', '恢复计划原样'], tdResetDone: ['Today’s session is the plan’s again.', '今天的训练已恢复计划原样。'], tdSwapH: ['A similar movement', '换成相近的动作'], tdSwapP: ['These train the same part as the {0} with what is here. Only this session changes.', '这些动作用这里的器械练到和{0}相同的部位。只改这一次训练。'], tdSwapNo: ['Nothing else here trains the same part as the {0}.', '这里没有别的动作能练到和{0}相同的部位。'], tdBackTo: ['Back to the {0}', '换回{0}'], tdSwapDone: ['Today: the {0}.', '今天做{0}。'], gBusy: ['Equipment taken?', '器械被占用？'], gLater: ['Do it later', '晚点再做'], gSwap: ['Swap', '换一个'], gLaterDone: ['The {0} moves to the end.', '{0}挪到最后做。'], gNextHow: ['How', '怎么做'], peekShut: ['Close', '关闭'], peekA: ['How to do the {0}', '{0}怎么做'], peekTick: ['I do this one', '我平时做这个'], peekUntick: ['Take it off my list', '从我的清单里去掉'], dbH: ['Which dumbbell weights do you have at home?', '你家里的哑铃有哪些重量？'], gearHomeH: ['At home', '在家'], gearGymH: ['At a gym', '在健身房'], dbP: ['One dumbbell of a weight counts. For an adjustable pair, tick each weight you can set. These weights are used at home only: at a gym the plan counts on the whole rack.', '某个重量有一只也算。如果是可调节的，把能调出的重量都勾上。这些重量只用于在家训练：在健身房，计划按整排哑铃来排。'], dbAdd: ['Another weight', '其他重量'], dbBad: ['Type a weight, for example 7.5', '请输入重量，比如 7.5'], gearNote: ['The plan uses what you ticked and fills the gaps with your body weight.', '计划会用上你勾选的器械，其余用自身体重补上。'], gearNone: ['No equipment is fine. Push-ups, squats, bridges and planks build real strength.', '没有器械也没问题。俯卧撑、深蹲、臀桥和平板支撑都能练出实打实的力量。'],
   q_limits: ['Anything sore or injured?', '有哪里不舒服或受过伤吗？'], q_limitsP: ['Movements that load that area are left out and replaced.', '会给这个部位增加负担的动作将被去掉，换成别的。'], limitsNote: ['This only avoids load. It does not treat anything. Pain that lasts needs a doctor or a physiotherapist.', '这只是避开负荷，并不能治疗什么。持续的疼痛需要医生或物理治疗师来看。'],
   q_order: ['How do you like to train?', '你喜欢怎么练？'], q_orderP: ['Both work. Sets in a row give more rest for each lift. Rounds keep you moving and save time.', '两种都有效。连续做完一个动作，每个动作休息更充分。循环着做，一直在动，更省时间。'],
   revH: ['Your week', '你的一周'], revFull: ['{0} whole-body sessions a week, about {1} minutes each.', '每周 {0} 次全身训练，每次约 {1} 分钟。'], revSplit: ['{0} sessions a week, upper and lower body in turns, about {1} minutes each.', '每周 {0} 次训练，上下半身轮流，每次约 {1} 分钟。'], revP: ['You can change any answer later. The plan follows.', '以后任何一项都可以改，计划会跟着变。'], makePlan: ['Make my plan', '生成计划'], saveChange: ['Save changes', '保存修改'], planMade: ['Your plan is ready.', '你的计划准备好了。'], planChanged: ['Plan updated.', '计划已更新。'],
@@ -2978,7 +3025,7 @@ try { arrive(); } catch (e) { /* no page here, or one that will not let its addr
 /* Show Up: the screens, part one. What is saved, small helpers, the moving figure on a page, the top bar and the way around.
    app-b.js holds the screens, app-c.js the session player and the start. They share this file's names. */
 const KEY = 'show-up', HUB = 'lwg:learning-gym', URLQ = new URLSearchParams(location.search), FAST = URLQ.has('fast') ? 25 : 1;
-const fresh = () => ({ v: 1, lang: 0, size: 0, snd: 1, vib: 1, unit: 'kg', intro: 0, screen: null, prof: null, planAt: 0, log: [], seen: {}, lessons: {}, xp: 0, ramp: null, tier: {}, kg: 0, easy: 0, live: null, voice: 1, auto: 1, place: '' });
+const fresh = () => ({ v: 1, lang: 0, size: 0, snd: 1, vib: 1, unit: 'kg', intro: 0, screen: null, prof: null, planAt: 0, log: [], seen: {}, lessons: {}, xp: 0, ramp: null, tier: {}, kg: 0, easy: 0, live: null, voice: 1, auto: 1, place: '', vol: 1, tick: 1 });
 function load() { let m = null; try { m = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { m = null; } const M = { ...fresh(), ...(m && m.v === 1 ? m : {}) };
   if (!Array.isArray(M.log)) M.log = []; for (const k of ['seen', 'lessons', 'tier']) if (!M[k] || typeof M[k] !== 'object') M[k] = {};
   if (!m) M.lang = /^zh/i.test(navigator.language || '') ? 1 : 0; const q = URLQ.get('lang'); if (q === 'zh') M.lang = 1; if (q === 'en') M.lang = 0; return M; }
@@ -2999,7 +3046,7 @@ function share() { try { const p = GYM.progress(M, counts()); hubRec([[TX.ui.pSe
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* private mode */ } share(); };
 
 /* ---------- small pictures ---------- */
-const IC = { swap: '<path d="M6 8h12l-3-3M18 16H6l3 3"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor" stroke="none"/>', check: '<path d="M4.5 12.5l5 5 10-11"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+const IC = { up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', swap: '<path d="M6 8h12l-3-3M18 16H6l3 3"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor" stroke="none"/>', check: '<path d="M4.5 12.5l5 5 10-11"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
   skip: '<path d="M5 5l9 7-9 7zM18 5v14"/>', prev: '<path d="M19 5l-9 7 9 7zM6 5v14"/>', sound: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/>', mute: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   today: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', plan: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>', moves: '<path d="M3.5 9.5v5M6.5 7v10M17.5 7v10M20.5 9.5v5M6.5 12h11"/>', learn: '<path d="M4 6.5c3-1.5 5.5-1.5 8 0v12c-2.5-1.5-5-1.5-8 0zM20 6.5c-3-1.5-5.5-1.5-8 0v12c2.5-1.5 5-1.5 8 0z"/>', me: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/>',
   walk: '<circle cx="13" cy="4.500" r="2"/><path d="M13 8l-3 4.500 3 3-1 5M11 9.500l-3.500 2M13.500 10l3.500 2.500M10 15.500l-2.500 4.500"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.3"/>', link: '<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>', warn: '<path d="M12 4l9 15.500H3zM12 10v4.500M12 17v.3"/>',
@@ -3044,7 +3091,10 @@ const favLines = (prof, act) => { const rep = GYM.favReport(prof, { tier: M.tier
     return `<li class="fv-r-${kind}"><span class="mthumb">${thumb(r.m)}</span><div class="fv-txt"><div class="fv-head"><b>${esc(mname(r.m))}</b><span class="fv-tag">${kind === 'in' ? ic('check') : ''}${tag}</span></div>${line ? `<p>${line}</p>` : ''}${btn ? `<div class="fv-acts">${btn}</div>` : ''}</div></li>`; }).join('')}</ul>${rep.some(r => r.why === 'room' && !Object.keys(r.swap).length) ? `<div class="fv-more"><p class="note">${ic('info')}<span>${T('favMore')}</span></p>${act ? `<button class="chip ghost" data-act="setup" data-arg="days">${T('favMoreGo')}</button>` : ''}</div>` : ''}${!act && rep.some(r => Object.keys(r.swap).length) ? `<p class="note">${ic('info')}<span>${T('favPickHint')}</span></p>` : ''}`; };
 /* what today asks for: the next session, eased if the player is coming back from a break or asked for a lighter day */
 function todayPlan() { const pl = thePlan(), sess = GYM.nextSession(M, pl), back = GYM.resume(M, today()), f0 = back.f || { sets: 1, load: 1 }, f = M.easy ? { ...f0, sets: Math.min(f0.sets, .7), hold: 1 } : f0;
-  const targets = sess.items.map(it => GYM.target(M, it, f, pl.prof)); return { pl, sess, back, f, targets, mins: Math.max(8, Math.round((300 + targets.reduce((a, t, i) => a + t.sets * GYM.setTime(sess.items[i]), 0)) / 60)) }; }
+  /* the day's own order and stand-ins, when the player made any today for this session at this place */
+  const mine = M.day && M.day.d === today() && M.day.sess === sess.id && M.day.place === placeNow() ? M.day.list : null, day = GYM.dayItems(sess.items, mine, M.prof, placeNow()), items = day.items;
+  const targets = items.map(it => GYM.target(M, it, f, pl.prof)); return { pl, sess, back, f, items, changed: day.changed, targets, mins: Math.max(8, Math.round((300 + targets.reduce((a, t, i) => a + t.sets * GYM.setTime(items[i]), 0)) / 60)) }; }
+const setDay = items => { const td = todayPlan(); M.day = { d: today(), sess: td.sess.id, place: placeNow(), list: GYM.dayList(items) }; save(); };
 
 /* ---------- the moving figure ----------
    One frame of a movement as an <svg>. o: muscles, path, angles, bal (the toggles), variant (a mistake), plain (no floor label). */
@@ -3110,18 +3160,20 @@ function route() { VIEW = parse(location.hash); if (M.live && VIEW.name !== 'go'
 
 /* ---------- the top bar and the tabs ---------- */
 function header() { const tab = TABS.includes(VIEW.name) ? VIEW.name : PARENT[VIEW.name] || 'today';
-  $('header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${T('hubT')}" aria-label="${T('hubT')}">${ic('back')}<span>${T('hub')}</span></a>
-    ${tab === 'today' && VIEW.name === 'today' ? `<span class="brand">${LOGO}<b>${T('title')}</b></span>` : `<button class="brand" data-act="go" data-arg="today" aria-label="${T('title')}">${LOGO}<b>${T('title')}</b></button>`}
+  /* top left: the game's own mark and name. Away from the home page (Today) it goes there; on the home page it is not a control */
+  $('header').innerHTML = `${tab === 'today' && VIEW.name === 'today' ? `<span class="brand">${LOGO}<b>${T('title')}</b></span>` : `<button class="brand" data-act="go" data-arg="today" aria-label="${T('title')}">${LOGO}<b>${T('title')}</b></button>`}
     <nav class="tabs" aria-label="${T('tabsT')}">${TABS.map(t => `<button data-act="go" data-arg="${t}" class="${t === tab ? 'on' : ''}"${t === tab ? ' aria-current="page"' : ''}>${ic(t)}<span>${T('tab_' + t)}</span></button>`).join('')}</nav>
     <button class="langb" data-act="lang" aria-label="${T('langT')}">${M.lang ? 'EN' : '中文'}</button>`;
   document.documentElement.lang = M.lang ? 'zh-Hans' : 'en'; document.documentElement.dataset.size = ['m', 'l', 'xl'][M.size] || 'm'; document.title = L(TX.ui.title) + ' · ' + L(TX.ui.tag);
   document.body.classList.toggle('playing', VIEW.name === 'go'); }
+/* the way to the other games: only on the home page, at the end of its content, never in the top bar */
+const moreGames = () => `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}"><span class="hub-t"><b>${T('hub')}</b><i>${T('hubSub')}</i></span>${ic('next')}</a>`;
 const backBar = (label) => `<div class="backbar"><button class="backb" data-act="back">${ic('back')}<span>${label || (NAV.length ? T('backTo', T('tab_' + (TABS.includes(parse(NAV[NAV.length - 1].hash).name) ? parse(NAV[NAV.length - 1].hash).name : PARENT[parse(NAV[NAV.length - 1].hash).name] || 'today'))) : T('backTo', T('tab_' + (PARENT[VIEW.name] || 'today'))))}</span></button></div>`;
 /* a session in progress shows on every other screen, so it can never be lost */
 const liveBar = () => (M.live && VIEW.name !== 'go' ? `<button class="livebar" data-act="go" data-arg="go">${ic('play')}<span>${T('liveOn')}</span><b>${T('liveBack')}</b></button>` : '');
 
 /* ---------- a small window for questions ---------- */
-function ask(html, onOpen) { const d = $('dialog.dlg'); d.innerHTML = html; if (!d.open) d.showModal(); if (onOpen) onOpen(d); }
+function ask(html, onOpen) { const d = $('dialog.dlg'); d.innerHTML = html; delete d.dataset.peek; delete d.dataset.snd; if (!d.open) d.showModal(); if (onOpen) onOpen(d); }
 const shut = () => { const d = $('dialog.dlg'); if (d.open) d.close(); d.innerHTML = ''; };
 let TOAST = 0; function toast(s) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = s; el.classList.add('on'); clearTimeout(TOAST); TOAST = setTimeout(() => el.classList.remove('on'), 2600); }
 
@@ -3129,6 +3181,11 @@ let TOAST = 0; function toast(s) { let el = $('.toast'); if (!el) { el = documen
 /* Show Up: the screens, part two. Today, the plan, the movements, the lessons, me, and the questions that build a plan. */
 
 /* ---------- pieces used on several screens ---------- */
+/* ---------- a movement at a glance: opened over the page, so the questionnaire or a session under way stays where it is ---------- */
+function peek(id, act = '') { if (!MOVES[id]) return; const t = MOVE_TEXT[id], mv = MOVES[id], li = a => (a || []).map(x => `<li>${esc(L(x))}</li>`).join('');
+  ask(`<p class="eyebrow">${T('grp.' + mv.group)} · ${gearOf(id)}</p><h2>${esc(L(t.n))}</h2><div class="stage peek-fig">${moveFig(id)}</div><p>${esc(L(t.one))}</p>
+    <h3 class="peek-h">${T('setupH')}</h3><ul class="peek-list">${li(t.setup)}</ul><h3 class="peek-h">${T('cuesH')}</h3><ul class="peek-list">${li(t.cues)}</ul>${t.breath ? `<p class="peek-br">${ic('info')}<span>${esc(L(t.breath))}</span></p>` : ''}
+    <div class="dbtn col">${act}<button class="btn${act ? ' ghost' : ''}" data-act="shut">${T('peekShut')}</button></div>`, d => { d.dataset.peek = id; d.tabIndex = -1; d.focus(); d.scrollTop = 0; wire(d); }); }
 const gearOf = id => GYM.CAT[id].need.length ? GYM.CAT[id].need.map(n => T('gear.' + n)).join(' + ') : T('gear.none');
 const musNames = list => list.map(m => T('mus.' + m)).join(M.lang ? '、' : ', ');
 const tagOf = t => { const k = t.move; if (k === 'up' || k === 'down' || k === 'fit') return T('tag.' + k, fmtW(t.w)); if ((k === 'harder' || k === 'easier') && t.next) return T('tag.' + k, mmid(t.next)); if (k === 'start' && t.w != null && GYM.CAT[t.m].need.includes('bb')) return T('tag.startBb', fmtW(t.w)); return T(k === 'start' && !t.load ? 'tag.start0' : 'tag.' + k); };
@@ -3137,12 +3194,19 @@ const ring = (pct, big, small) => { const r = 34, c = 2 * Math.PI * r; return `<
 const nextLesson = () => LESSONS.find(l => !(M.lessons[l.id] && M.lessons[l.id].done));
 const stopLine = () => `<button class="stopline" data-act="go" data-arg="lesson/stop" data-keep="1">${ic('warn')}<span>${T('stopLine')}</span>${ic('next', 'chev')}</button>`;
 
+/* ---------- sound: cues, the voice and how loud it is, the tick of a timed movement. On the Me page and, during a session, behind the sound button ---------- */
+const sw = (k, on, label) => `<button class="setrow" data-act="set" data-arg="${k}" role="switch" aria-checked="${!!on}"><span>${label}</span><i class="sw${on ? ' on' : ''}"><u></u></i></button>`;
+const volPct = () => Math.round(Math.max(.2, Math.min(1, +M.vol || 1)) * 100);
+const soundRows = () => `${sw('snd', M.snd, T('setSnd'))}${sw('tick', M.tick, T('setTick'))}${SP ? `${sw('voice', M.voice, T('setVoice'))}<div class="vol-row"><span>${T('setVol')}</span><span class="vol-ctl"><button class="rnd sm" data-act="vol" data-arg="-1" aria-label="${T('volDown')}"${volPct() <= 20 ? ' disabled' : ''}>${ic('minus')}</button><b aria-live="polite">${volPct()}%</b><button class="rnd sm" data-act="vol" data-arg="1" aria-label="${T('volUp')}"${volPct() >= 100 ? ' disabled' : ''}>${ic('plus')}</button></span></div>` : ''}`;
+function sndAsk() { ask(`<h2>${T('gSound')}</h2><div class="snd-rows">${soundRows()}</div><p class="fine">${T('volNote')}</p><div class="dbtn col"><button class="btn" data-act="shut">${T('peekShut')}</button></div>`, d => { d.dataset.snd = 1; }); }
+/* TDE: today's session is open for changes (order, a similar movement in place of one). Only the day changes, never the plan */
+let TDE = false;
 /* ---------- welcome: before there is a plan ---------- */
 function vWelcome() { return `<section class="hero"><div class="heroin"><p class="eyebrow">${T('tag')}</p><h1 class="display">${T('heroH')}</h1><p class="lead">${T('heroP')}</p>
     <div class="herobtn"><button class="btn big" data-act="setup">${T('heroGo')}${ic('next')}</button><button class="btn ghost" data-act="go" data-arg="moves">${T('heroLook')}</button></div>
     <p class="fine">${T('heroFine')}</p></div><div class="heropic"><div class="stage tall">${moveSvg('goblet')}</div><div class="tape" aria-hidden="true"></div></div></section>
   <section class="three"><div><b>1</b><h3>${T('h1H')}</h3><p>${T('h1P')}</p></div><div><b>2</b><h3>${T('h2H')}</h3><p>${T('h2P')}</p></div><div><b>3</b><h3>${T('h3H')}</h3><p>${T('h3P')}</p></div></section>
-  <section class="wrap">${lessonTeaser()}${stopLine()}<p class="fine center">${T('notMedical')}</p></section>`; }
+  <section class="wrap">${lessonTeaser()}${stopLine()}${moreGames()}<p class="fine center">${T('notMedical')}</p></section>`; }
 const lessonTeaser = () => { const l = nextLesson(); if (!l) return ''; const n = LESSONS.indexOf(l) + 1; return `<button class="teaser" data-act="go" data-arg="lesson/${l.id}" data-keep="1"><span class="tnum">${n}</span><span><i>${T('nextLesson')}</i><b>${esc(L(l.n))}</b><em>${esc(L(l.one))}</em></span>${ic('next', 'chev')}</button>`; };
 
 /* ---------- today ---------- */
@@ -3157,12 +3221,15 @@ function vToday() { if (!M.prof) return vWelcome(); const td = todayPlan(), d = 
   return `<section class="wrap today"><div class="thead"><div><p class="eyebrow">${fmtDate(d)} · ${dayName(GYM.wday(d), 1)}</p><h1 class="display">${head}</h1><p class="lead">${sub}</p></div></div>
     <div class="week" aria-label="${T('weekT')}">${strip}</div>${M.log.length ? `<button class="link rec-go" data-act="go" data-arg="log" data-keep="1">${T('recOpen')}${ic('next')}</button>` : ''}${(M.asked || 0) < QV ? `<section class="card nq-card"><h2>${T('nqH')}</h2><p>${T('nqP')}</p><div class="nq-row"><button class="btn" data-act="setup" data-arg="gear">${T('nqGo')}${ic('next')}</button><button class="btn ghost" data-act="nqno">${T('nqNo')}</button></div></section>` : ''}${banner}
     ${placeSwitch('placeQ')}<section class="card session"><div class="shead"><div><p class="eyebrow">${T('sessionN', td.sess.id)}${M.easy === d ? ' · ' + T('easyOn') : ''}</p><h2>${T('sessH', td.targets.length, td.mins)}</h2></div><button class="chip${M.easy === d ? ' on' : ''}" data-act="easy" aria-pressed="${M.easy === d}">${T('easy')}</button></div>
-      <ol class="mlist">${td.targets.map((t, i) => rowOf(t, i)).join('')}</ol>
+      ${TDE && !M.live ? `<p class="td-hint">${T('tdHint')}</p><ol class="mlist td-list">${td.targets.map((t, i) => { const it = td.items[i], can = GYM.similar(M.prof, placeNow(), it.slot, it.m, td.items.map(x => x.m)).length > 0 || !!it.stands;
+        return `<li class="td-row"><span class="mthumb">${thumb(t.m)}</span><span class="mmain"><b>${esc(mname(t.m))}</b><i>${it.stands ? T('tdFor', mmid(it.stands)) : tagOf(t)}</i></span><span class="td-btns"><button class="rnd sm" data-act="tdMove" data-arg="${i}:-1" aria-label="${T('tdUp', mname(t.m))}" title="${T('tdUp', mname(t.m))}"${i ? '' : ' disabled'}>${ic('up')}</button><button class="rnd sm" data-act="tdMove" data-arg="${i}:1" aria-label="${T('tdDown', mname(t.m))}" title="${T('tdDown', mname(t.m))}"${i < td.targets.length - 1 ? '' : ' disabled'}>${ic('down')}</button>${can ? `<button class="rnd sm" data-act="tdSwap" data-arg="${i}" aria-label="${T('tdSwapA', mname(t.m))}" title="${T('tdSwapA', mname(t.m))}">${ic('swap')}</button>` : '<span class="td-gap"></span>'}</span></li>`; }).join('')}</ol>
+      <div class="td-acts"><button class="btn" data-act="tdEdit">${ic('check')}${T('done')}</button>${M.day && M.day.d === d ? `<button class="btn ghost" data-act="tdReset">${T('tdReset')}</button>` : ''}</div>`
+      : `<ol class="mlist">${td.targets.map((t, i) => rowOf(t, i, td.items[i].stands ? { sub: T('tdFor', mmid(td.items[i].stands)) } : {})).join('')}</ol>${M.live ? '' : `<button class="link td-go" data-act="tdEdit">${ic('swap')}${T('tdEdit')}</button>`}`}
       <button class="btn big start" data-act="start">${ic('play')}${M.live ? T('resume') : did ? T('startAgain') : T('start')}</button><p class="fine center">${T(M.auto ? 'startAuto' : 'startFine', T('orderIn.' + p.order))}</p>
       <div class="co-opts">${SP ? `<button class="chip${M.voice && M.snd ? ' on' : ''}" data-act="covoice" aria-pressed="${!!(M.voice && M.snd)}">${ic(M.voice && M.snd ? 'sound' : 'mute')}${T('coVoice')}</button>` : ''}<button class="chip${M.auto ? ' on' : ''}" data-act="set" data-arg="auto" aria-pressed="${!!M.auto}">${T('coAuto')}</button><button class="chip" data-act="go" data-arg="brief" data-keep="1">${ic('info')}${T('briefGo')}</button></div></section>
     <section class="card walk"><div class="wring">${ring(walkPct, wk.walk, T('ofMin', cardio.target))}</div><div class="wtxt"><p class="eyebrow">${ic('walk')}${T('walkE')}</p><h3>${T('walkH')}</h3><p>${T(cardio.fat ? 'walkPfat' : 'walkP', cardio.per, cardio.days)}</p>
       <div class="wbtn">${[10, 20, 30].map(m => `<button class="chip" data-act="walk" data-arg="${m}">+${m} ${T('min')}</button>`).join('')}<button class="chip ghost" data-act="go" data-arg="move/walk" data-keep="1">${T('how')}</button></div>${srcList(['who20', 'nhsWalk'])}</div></section>
-    ${lessonTeaser()}${stopLine()}</section>`; }
+    ${lessonTeaser()}${stopLine()}${moreGames()}</section>`; }
 
 /* ---------- the plan ---------- */
 function vPlan() { if (!M.prof) return vEmpty('planNo'); const pl = thePlan(), p = pl.prof, wk = GYM.blockWeek(M, days()), ws = GYM.weeklySets(pl, MOVES);
@@ -3260,7 +3327,6 @@ function bodyCard() { const B = M.body || [], last = B[B.length - 1], lu = BD.lu
     ${B.length ? `<ul class="log bd-log">${B.map((b, i) => [b, i]).reverse().slice(0, 5).map(([b, i]) => `<li><span>${fmtDate(b.d)}</span><b>${[b.waist ? `${BD.n(BD.len(b.waist))} ${lu}` : '', b.kg ? `${BD.n(BD.wt(b.kg))} ${M.unit}` : ''].filter(Boolean).join(' · ')}</b><button class="rnd sm" data-act="bodydel" data-arg="${i}" aria-label="${T('bodyDel')}">${ic('x')}</button></li>`).join('')}</ul>` : ''}${srcList(['nhsObesity', 'spot11'])}</section>`; }
 function vMe() { const r = GYM.rank(M.xp), p = GYM.progress(M, counts()), st = GYM.streak(M, today()), prof = M.prof ? GYM.tidy(M.prof) : null, log = [...M.log].reverse().slice(0, 6);
   const part = (k, a) => `<div class="part"><b>${a[0]}<i>/${a[1]}</i></b><span>${T(k)}</span><div class="bartrack"><i style="width:${(Math.min(1, a[0] / a[1]) * 100).toFixed(1)}%"></i></div></div>`;
-  const sw = (k, on, label) => `<button class="setrow" data-act="set" data-arg="${k}" role="switch" aria-checked="${!!on}"><span>${label}</span><i class="sw${on ? ' on' : ''}"><u></u></i></button>`;
   return `<section class="wrap me"><p class="eyebrow">${T('meE')}</p><h1 class="display">${esc(L(r.n))}</h1><p class="lead">${r.next ? T('meP', r.next - M.xp) : T('mePtop')}</p>
     <div class="xpbar"><i style="width:${(r.next ? (M.xp - r.at) / (r.next - r.at) * 100 : 100).toFixed(1)}%"></i></div>
     <div class="parts">${part('pSess', p.sessions)}${part('pLess', p.lessons)}${part('pMove', p.moves)}</div>
@@ -3272,7 +3338,7 @@ function vMe() { const r = GYM.rank(M.xp), p = GYM.progress(M, counts()), st = G
       <button class="setrow" data-act="lang"><span>${T('setLang')}</span><b>${M.lang ? '中文' : 'English'}</b></button>
       <button class="setrow" data-act="set" data-arg="size"><span>${T('setSize')}</span><b>${T('size' + M.size)}</b></button>
       <button class="setrow" data-act="set" data-arg="unit"><span>${T('setUnit')}</span><b>${M.unit}</b></button>
-      ${sw('snd', M.snd, T('setSnd'))}${SP ? sw('voice', M.voice, T('setVoice')) : ''}${sw('auto', M.auto, T('setAuto'))}${sw('vib', M.vib, T('setVib'))}<p class="fine co-note">${T(SP ? 'voiceNote' : 'voiceNo')}</p>
+      ${soundRows()}${sw('auto', M.auto, T('setAuto'))}${sw('vib', M.vib, T('setVib'))}<p class="fine co-note">${T(SP ? 'voiceNote' : 'voiceNo')}</p>
       <button class="setrow" data-act="code"><span>${T('setCode')}</span>${ic('next', 'chev')}</button>
       <button class="setrow" data-act="go" data-arg="sources" data-keep="1"><span>${T('allSources', Object.keys(SOURCES).length)}</span>${ic('next', 'chev')}</button>
       <button class="setrow danger" data-act="reset"><span>${T('setReset')}</span>${ic('next', 'chev')}</button></section>
@@ -3337,13 +3403,14 @@ function vSetup() { if (!W) { W = { step: M.screen && M.prof ? 1 : 0, prof: M.pr
       <h2 class="h2">${T('q_focus')}</h2><p class="mut">${T('q_focusP')}</p><div class="focusrow"><div class="stage tall small">${focusFig(p.focus)}</div><div class="chips wrapc">${GYM.FOCUS.map(f => `<button class="chip${p.focus.includes(f) ? ' on' : ''}" data-act="wpick" data-arg="focus:${f}" aria-pressed="${p.focus.includes(f)}">${T('focus.' + f)}</button>`).join('')}</div></div>${p.goals.includes('fat') ? `<p class="note">${ic('info')}<span>${T('fatNote')}</span></p>` : ''}`; }
   else if (s === 'days') { can = p.wdays.length > 0; body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('q_days')}</h1><p class="lead">${T('q_daysP')}</p><div class="daypick">${[0, 1, 2, 3, 4, 5, 6].map(d => `<button class="dayb${p.wdays.includes(d) ? ' on' : ''}" data-act="wday" data-arg="${d}" aria-pressed="${p.wdays.includes(d)}">${dayName(d)}</button>`).join('')}</div><p class="note">${ic('info')}<span>${T(p.wdays.length >= 4 ? 'daysSplit' : p.wdays.length === 1 ? 'daysOne' : 'daysFull', p.wdays.length)}</span></p>
       <h2 class="h2">${T('q_mins')}</h2><div class="chips wrapc">${GYM.MINS.map(m => `<button class="chip lg${p.mins === m ? ' on' : ''}" data-act="wpick" data-arg="mins:${m}" aria-pressed="${p.mins === m}">${m} ${T('min')}</button>`).join('')}</div>`; }
-  else if (s === 'gear') { const common = M.unit === 'lb' ? [5, 8, 10, 12, 15, 20, 25, 30, 35, 40] : [2, 3, 4, 5, 6, 8, 10, 12, 15, 20], has = p.gear.includes('db') || W.dbOpen;
-    body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('q_gear')}</h1><p class="lead">${T('q_gearP')}</p><div class="picks multi">${GYM.GEAR.map(g => { const on = g === 'db' ? has : p.gear.includes(g); return `<button class="pick${on ? ' on' : ''}" data-act="wgear" data-arg="${g}" aria-pressed="${on}"><b>${T('gear.' + g)}</b><i>${T('gearP.' + g)}</i><span class="pk">${ic('check')}</span></button>`; }).join('')}</div>
-      ${has ? `<div class="dbbox"><h2 class="h2">${T('dbH')}</h2><p class="mut">${T('dbP')}</p><div class="chips wrapc">${[...new Set([...common, ...p.db.map(wNum)])].sort((a, b) => a - b).map(v => { const on = p.db.some(x => wNum(x) === v); return `<button class="chip${on ? ' on' : ''}" data-act="wdb" data-arg="${v}" aria-pressed="${on}">${v} ${M.unit}</button>`; }).join('')}</div><div class="addrow"><label for="dbadd">${T('dbAdd')}</label><div class="addin"><input id="dbadd" type="number" inputmode="decimal" min="0.5" max="${M.unit === 'lb' ? 220 : 100}" step="0.5" placeholder="${M.unit === 'lb' ? '17.5' : '7.5'}"><button class="btn" data-act="wdbadd">${T('add')}</button></div></div></div>` : ''}<p class="note">${ic('info')}<span>${T(p.gear.includes('gym') ? 'gearGym' : p.gear.length || has ? 'gearNote' : 'gearNone')}</span></p>${toolChoice(p, has) ? `<h2 class="h2" id="q-tool">${T('q_tool')}</h2><p class="mut">${T('q_toolP')}</p><div class="chips wrapc">${toolChoice(p, has).map(t => `<button class="chip lg${p.tool === t ? ' on' : ''}" data-act="wpick" data-arg="tool:${t}" aria-pressed="${p.tool === t}">${T('tool.' + t)}</button>`).join('')}</div><p class="note">${ic('info')}<span>${T('toolNote.' + (toolChoice(p, has).includes(p.tool) ? p.tool : 'any'))}</span></p>` : ''}`;
+  else if (s === 'gear') { /* what is at home first, with the dumbbell weights under it (they count at home only); the gym after, on its own */
+    const gearPick = g => { const on = g === 'db' ? p.gear.includes('db') || W.dbOpen : p.gear.includes(g); return `<button class="pick${on ? ' on' : ''}" data-act="wgear" data-arg="${g}" aria-pressed="${on}"><b>${T('gear.' + g)}</b><i>${T('gearP.' + g)}</i><span class="pk">${ic('check')}</span></button>`; }, common = M.unit === 'lb' ? [5, 8, 10, 12, 15, 20, 25, 30, 35, 40] : [2, 3, 4, 5, 6, 8, 10, 12, 15, 20], has = p.gear.includes('db') || W.dbOpen;
+    body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('q_gear')}</h1><p class="lead">${T('q_gearP')}</p><h2 class="h2">${T('gearHomeH')}</h2><div class="picks multi">${GYM.GEAR.filter(g => g !== 'gym').map(gearPick).join('')}</div>
+      ${has ? `<div class="dbbox"><h2 class="h2">${T('dbH')}</h2><p class="mut">${T('dbP')}</p><div class="chips wrapc">${[...new Set([...common, ...p.db.map(wNum)])].sort((a, b) => a - b).map(v => { const on = p.db.some(x => wNum(x) === v); return `<button class="chip${on ? ' on' : ''}" data-act="wdb" data-arg="${v}" aria-pressed="${on}">${v} ${M.unit}</button>`; }).join('')}</div><div class="addrow"><label for="dbadd">${T('dbAdd')}</label><div class="addin"><input id="dbadd" type="number" inputmode="decimal" min="0.5" max="${M.unit === 'lb' ? 220 : 100}" step="0.5" placeholder="${M.unit === 'lb' ? '17.5' : '7.5'}"><button class="btn" data-act="wdbadd">${T('add')}</button></div></div></div>` : ''}<h2 class="h2">${T('gearGymH')}</h2><div class="picks multi">${gearPick('gym')}</div><p class="note">${ic('info')}<span>${T(p.gear.includes('gym') ? 'gearGym' : p.gear.length || has ? 'gearNote' : 'gearNone')}</span></p>${toolChoice(p, has) ? `<h2 class="h2" id="q-tool">${T('q_tool')}</h2><p class="mut">${T('q_toolP')}</p><div class="chips wrapc">${toolChoice(p, has).map(t => `<button class="chip lg${p.tool === t ? ' on' : ''}" data-act="wpick" data-arg="tool:${t}" aria-pressed="${p.tool === t}">${T('tool.' + t)}</button>`).join('')}</div><p class="note">${ic('info')}<span>${T('toolNote.' + (toolChoice(p, has).includes(p.tool) ? p.tool : 'any'))}</span></p>` : ''}`;
     if (has && !p.db.length) can = false; }
   else if (s === 'limits') body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('q_limits')}</h1><p class="lead">${T('q_limitsP')}</p>${pickCards('limits', GYM.LIMITS, true, 'limit')}<p class="note">${ic('warn')}<span>${T('limitsNote')}</span></p>${srcList(['nhsWarm', 'medlineInj'])}`;
   else if (s === 'likes') { const fits = id => GYM.places(p).some(x => GYM.has(GYM.at(p, x), id)), groups = ['legs', 'push', 'pull', 'arms', 'core'];
-    body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('q_likes')}</h1><p class="lead">${T('q_likesP')}</p>${groups.map(g => `<h2 class="h2">${T('grp.' + g)}</h2><div class="fv-grid">${GYM.likable().filter(id => MOVES[id].group === g).map(id => { const on = p.fav.includes(id); return `<button class="fv-pick${on ? ' on' : ''}" data-act="wpick" data-arg="fav:${id}" aria-pressed="${on}"><span class="mthumb">${thumb(id)}</span><b>${esc(mname(id))}</b>${fits(id) ? '' : `<i>${T('likeSwap')}</i>`}<span class="pk">${ic('check')}</span></button>`; }).join('')}</div>`).join('')}<p class="note">${ic('info')}<span>${T(p.fav.length ? 'likesNote' : 'likesNone')}</span></p>`; }
+    body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('q_likes')}</h1><p class="lead">${T('q_likesP')}</p>${groups.map(g => `<h2 class="h2">${T('grp.' + g)}</h2><div class="fv-grid">${GYM.likable().filter(id => MOVES[id].group === g).map(id => { const on = p.fav.includes(id); return `<div class="fv-pick${on ? ' on' : ''}"><button class="fv-see" data-act="peek" data-arg="${id}" aria-label="${T('peekA', mname(id))}" title="${T('peekA', mname(id))}"><span class="mthumb">${thumb(id)}</span>${ic('info')}</button><button class="fv-tog" data-act="wpick" data-arg="fav:${id}" aria-pressed="${on}"><b>${esc(mname(id))}</b>${fits(id) ? '' : `<i>${T('likeSwap')}</i>`}<span class="pk">${ic('check')}</span></button></div>`; }).join('')}</div>`).join('')}<p class="note">${ic('info')}<span>${T(p.fav.length ? 'likesNote' : 'likesNone')}</span></p>`; }
   else if (s === 'style') body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('q_order')}</h1><p class="lead">${T('q_orderP')}</p>${pickCards('order', ['sets', 'rounds'], false, 'order')}${srcList(['rest24'])}`;
   else { const opt = { tier: M.tier, week: M.prof ? GYM.blockWeek(M, p.wdays.length) : 1 }, ps = GYM.places(p), plans = ps.map(x => GYM.planFor(p, x, opt)), pl = plans[0]; nextLabel = T(W.edit ? 'saveChange' : 'makePlan');
     body = `<p class="eyebrow">${T('stepN', W.step - first + 1, WSTEPS.length - first)}</p><h1 class="display">${T('revH')}</h1><p class="lead">${T(pl.kind === 'full' ? 'revFull' : 'revSplit', pl.days, p.mins)}</p>${ps.length > 1 ? `<p class="note">${ic('info')}<span>${T('revTwo')}</span></p>` : ''}
@@ -3374,10 +3441,11 @@ const loadVoices = () => { try { VOICES = SP ? SP.getVoices() || [] : []; } catc
 if (SP) { loadVoices(); try { SP.addEventListener('voiceschanged', loadVoices); } catch (e) { /* an old engine has no such event */ } }
 const voiceOn = () => !!(M.snd && M.voice && SP);
 /* o.cut: stop what is being said first. o.q: wait in line (reading the key points). Otherwise a line is dropped when one is already waiting, so the voice never falls behind the count. */
+const secTick = () => beep(1500, .035, .13);      /* the sound of one second passing in a timed movement */
 function say(text, o = {}) { text = String(text || '').trim(); if (!text) return; SAID.push(text); if (SAID.length > 80) SAID.shift(); if (!SP || FAST > 1 || !(o.force || voiceOn())) return;
   try { if (o.cut) SP.cancel(); else if (!o.q && SP.pending) return; const u = new SpeechSynthesisUtterance(text), want = M.lang ? 'zh' : 'en', nav = (navigator.language || '').replace('_', '-'), pref = M.lang ? 'zh-CN' : /^en/i.test(nav) ? nav : 'en-US';
     const norm = x => (x.lang || '').replace('_', '-').toLowerCase(), list = VOICES.filter(x => norm(x).startsWith(want)), v = list.find(x => norm(x) === pref.toLowerCase() && x.localService) || list.find(x => norm(x) === pref.toLowerCase()) || list.find(x => x.localService) || list[0];
-    u.lang = v ? v.lang.replace('_', '-') : pref; if (v) u.voice = v; u.rate = 1; u.volume = 1; if (o.end) u.onend = o.end; SP.speak(u); } catch (e) { /* no voice here */ } }
+    u.lang = v ? v.lang.replace('_', '-') : pref; if (v) u.voice = v; u.rate = 1; u.volume = volPct() / 100; if (o.end) u.onend = o.end; SP.speak(u); } catch (e) { /* no voice here */ } }
 const hush = () => { try { if (SP) SP.cancel(); } catch (e) { /* nothing to stop */ } };
 
 /* ---------- the session ---------- */
@@ -3412,10 +3480,11 @@ function sayIntro(full, lead = '') { const c = liveStep(); if (!c) return; say(l
 function startRun() { const v = M.live, c = liveStep(); v.rp = c.timed ? 0 : 1; setTimer(runSecs(c), 'run'); say(T('sayGo')); beep(1175, .2); buzz(120); }
 function begin(lead) { const v = M.live; v.plus = 0; if (lead > 0) { v.lead = lead; setTimer(lead, 'count'); } else startRun(); save(); render(); }
 /* o.rested: the step follows a rest, where the voice has already said what comes. o.hold: wait for a press (after Back). */
-function toStep(i, o = {}) { const v = M.live; v.i = i; v.st = 'ready'; v.end = 0; v.pz = 0; v.rp = 0; v.fix = 0; if (i >= v.steps.length) return finishSession(true);
+function toStep(i, o = {}) { const v = M.live; { const d = $('dialog.dlg'); if (d.open && d.dataset.peek) shut(); }      /* the session moves on: a movement being read about gives way to it */
+  v.i = i; v.st = 'ready'; v.end = 0; v.pz = 0; v.rp = 0; v.fix = 0; if (i >= v.steps.length) return finishSession(true);
   if (AUTO() && !o.hold) { if (o.rested) return begin(0); sayIntro(true); return begin(liveStep().warm ? 6 : 14); }
   if (!o.hold) { if (o.rested) say(cueOf(liveStep().m, liveStep().s.set - 1), { cut: 1 }); else sayIntro(true); } save(); render(); }
-const weightFor = t => { const v = M.live, p = profNow(); let w = t.load ? (t.w != null ? t.w : GYM.CAT[t.m].need.includes('db') && p.db.length ? p.db[0] : 0) : 0; const prev = [...v.sets].reverse().find(x => x.m === t.m && x.k !== v.i); if (prev && t.load) w = prev.w || w; return w; };
+const weightFor = t => { const v = M.live, p = profNow(); let w = t.load ? (t.w != null ? t.w : GYM.CAT[t.m].need.includes('db') && p.db.length ? (p.place === 'gym' ? GYM.GYMSTART : p.db[0]) : 0) : 0; const prev = [...v.sets].reverse().find(x => x.m === t.m && x.k !== v.i); if (prev && t.load) w = prev.w || w; return w; };
 function enterLog(done) { const v = M.live, t = liveStep().t; hush(); v.st = 'log'; v.r = Math.max(1, done != null ? done : t.aim); v.w = weightFor(t); save(); render(); }
 function logSet(e, auto) { const v = M.live, c = liveStep(), t = c.t, set = { m: t.m, e, k: v.i }, keep = v.fix || 0; v.fix = 0; if (t.kind === 'reps') set.r = v.r; else set.s = v.r; if (t.load && v.w) set.w = v.w; if (auto) set.auto = 1; v.sets = v.sets.filter(x => x.k !== v.i); v.sets.push(set);
   if (v.i >= v.steps.length - 1) return finishSession(true);
@@ -3442,13 +3511,28 @@ setInterval(() => { const v = M.live; if (!v || VIEW.name !== 'go' || !['count',
   const rg = $('#gring'); if (rg) rg.style.strokeDashoffset = (+rg.dataset.c * (1 - Math.max(0, left) / (+rg.dataset.total * 1000 / FAST))).toFixed(1);
   if (v.st === 'run' && v.rp && !c.warm && !c.timed) return paceTick(el);
   if (el && el.textContent !== String(secs)) { el.textContent = secs; const live = $('#glive'); if (live && secs % 10 === 0) live.textContent = secs; }
+  /* a movement done by the clock ticks once a second, so the time can be followed without looking; the last three seconds have their own higher beeps */
+  if (v.st === 'run' && c.timed && M.tick) { if (COACH.tk === undefined) COACH.tk = secs; else if (COACH.tk !== secs) { COACH.tk = secs; if (secs > 3) secTick(); } }
   if (secs <= 3 && v.bp !== secs) { v.bp = secs; beep(v.st === 'count' ? 660 : 587, .09); }
   if (v.st === 'run') { if (c.secs >= 20 && !COACH.half && secs <= c.secs / 2) { COACH.half = 1; say(T('sayHalf')); } if (c.secs >= 30 && !COACH.ten && secs <= 10) { COACH.ten = 1; say(T('sayTen')); } }
   if (v.st === 'rest' && !COACH.ready && secs <= 10 && c.t.rest >= 20) { COACH.ready = 1; const s = v.steps[v.i + 1], nx = s && v.targets[s.i]; if (nx) say(`${T('sayReady', mname(nx.m))} ${setWord(s)}`); } }, 100);
 
+/* ---------- a session under way can change too: a machine is taken, a bar is busy ----------
+   The change is about the movement that is waiting (before its set starts) or, during a rest, the one that comes next.
+   Later: every set of it that is left goes to the end of the session. Swap: a similar movement does the sets that are left. */
+const liveAt = () => (M.live.st === 'rest' ? M.live.i + 1 : M.live.i);
+const liveCan = () => { const v = M.live, k = liveAt(), s = v.steps[k]; if (!s || s.phase !== 'work' || !['ready', 'count', 'rest'].includes(v.st)) return { later: false, swap: false };
+  const t = v.targets[s.i]; return { later: v.steps.slice(k).some(x => x.phase === 'work' && x.i !== s.i), swap: GYM.similar(M.prof, v.place, t.slot, t.m, v.targets.map(x => x.m)).length > 0, m: t.m }; };
+/* during a rest before another set of the same movement the player is on the equipment already: nothing to offer */
+const busyRow = () => { const v = M.live, nx = v.steps[v.i + 1], c = v.st === 'rest' && nx && nx.i === v.steps[v.i].i ? {} : liveCan(); return c.later || c.swap ? `<div class="g-busy"><span>${T('gBusy')}</span>${c.later ? `<button class="chip" data-act="glater">${T('gLater')}</button>` : ''}${c.swap ? `<button class="chip" data-act="gswap">${ic('swap')}${T('gSwap')}</button>` : ''}</div>` : ''; };
+function liveMoved(k) { const v = M.live; if (v.st === 'rest') { save(); render(); } else { hush(); v.sets = v.sets.filter(x => x.k !== k); toStep(k); } }
+/* the window that offers similar movements for one day or one session: used on Today and in the player */
+function swapAsk(ids, actOf, extra, cur) { const sep = M.lang ? '、' : ', ';
+  ask(`<h2>${T('tdSwapH')}</h2><p>${T(ids.length ? 'tdSwapP' : 'tdSwapNo', mmid(cur))}</p><ul class="sw-list">${ids.map(id => `<li><button class="sw-opt" data-act="${actOf(id)}"><span class="mthumb">${thumb(id)}</span><span class="sw-txt"><b>${esc(mname(id))}</b><i>${GYM.CAT[id].need.length ? listOf(GYM.CAT[id].need.map(n => T('gear.' + n))) : T('gear.none')}</i></span></button></li>`).join('')}</ul>
+    <div class="dbtn col">${extra || ''}<button class="btn" data-act="shut">${T('cancel')}</button></div>`); }
 function vGo() { const v = M.live; if (!v) return vEmpty('goNo'); if (v.st === 'done') return vDone(); const c = liveStep(), work = v.steps.filter(x => x.phase === 'work'), wi = c.warm ? 0 : work.indexOf(c.s) + 1, pct = (v.i + (v.st === 'rest' ? 1 : 0)) / v.steps.length, mt = MOVE_TEXT[c.m];
   const where = c.warm ? T('gWarm', c.n, c.of) : `${T('gMove', [...new Set(work.slice(0, wi).map(x => x.i))].length, v.targets.length)} · ${c.s.rounds ? T('gRound', c.s.round, c.s.rounds) : T('gSet', c.s.set, c.s.of)}`;
-  const top = `<div class="gotop"><button class="rnd" data-act="gend" aria-label="${T('gEnd')}">${ic('x')}</button><div class="gprog"><div class="gbar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div><span>${where}</span></div><button class="rnd co-snd${M.snd ? ' on' : ''}" data-act="gsnd" aria-label="${T(M.snd ? 'gMute' : 'gUnmute')}" aria-pressed="${!!M.snd}">${ic(M.snd ? 'sound' : 'mute')}</button></div>`;
+  const top = `<div class="gotop"><button class="rnd" data-act="gend" aria-label="${T('gEnd')}">${ic('x')}</button><div class="gprog"><div class="gbar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div><span>${where}</span></div><button class="rnd co-snd${M.snd ? ' on' : ''}" data-act="gsnd" aria-label="${T('gSound')}" title="${T('gSound')}">${ic(M.snd ? 'sound' : 'mute')}</button></div>`;
   const timing = ['count', 'run', 'rest'].includes(v.st), left = timing ? (v.pz ? v.left : v.end - Date.now()) : 0, pace = v.st === 'run' && !!v.rp && !c.warm && !c.timed, q = pace ? paceAt(c.t, elapsed()) : null, total = v.st === 'rest' ? c.t.rest + (v.plus || 0) : v.st === 'count' ? v.lead || LEAD : runSecs(c), C = 2 * Math.PI * 54;
   const clock = `<div class="gclock"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="gcbg"/><circle cx="60" cy="60" r="54" class="gcfg" id="gring" data-c="${C.toFixed(1)}" data-total="${total}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - Math.max(0, left) / (total * 1000 / FAST))).toFixed(1)}" transform="rotate(-90 60 60)"/></svg><b id="gnum">${pace ? (q.sw ? '⇄' : q.rep) : secsOf(left)}</b></div><span class="sr" id="glive" aria-live="polite"></span>`;
   const nav = (main, o = {}) => `<div class="gobtns"><button class="gside" data-act="gprev"${v.i === 0 && v.st === 'ready' ? ' disabled' : ''}>${ic('prev')}<span>${T('gBack')}</span></button>${main}${o.noSkip ? '<span class="gside ghost"></span>' : `<button class="gside" data-act="gskip">${ic('skip')}<span>${T('gSkip')}</span></button>`}</div>`;
@@ -3457,7 +3541,7 @@ function vGo() { const v = M.live; if (!v) return vEmpty('goNo'); if (v.st === '
   if (v.st === 'rest') { const nx = (() => { const s = v.steps[v.i + 1]; if (!s) return null; const t = v.targets[s.i]; return { t, s }; })(), ls = v.sets.find(x => x.k === v.i);
     const logged = ls && ls.auto ? `<div class="co-logged"><span>${T('gLogged')} <b>${c.t.kind === 'reps' ? T(c.t.side ? 'repsSide' : 'reps', ls.r) : T('secs', ls.s)}${ls.w ? ' × ' + fmtW(ls.w) : ''}</b> · ${T('eff' + ls.e)}</span><button class="chip" data-act="gfix">${T('gFix')}</button></div>` : '';
     body = `<div class="gorest"><p class="eyebrow">${T('gRest')}</p>${clock}<div class="grow3"><button class="chip" data-act="gplus">+15 ${T('sShort')}</button><button class="chip" data-act="gpause" aria-pressed="${!!v.pz}">${ic(v.pz ? 'play' : 'pause')}${T(v.pz ? 'gResume' : 'gPause')}</button></div>${logged}
-      ${nx ? `<div class="gnext"><span class="mthumb">${thumb(nx.t.m)}</span><span><i>${T('gNext')}</i><b>${esc(mname(nx.t.m))}</b><em>${nx.s.rounds ? T('gRound', nx.s.round, nx.s.rounds) : T('gSet', nx.s.set, nx.s.of)} · ${fmtAim(nx.t)}${nx.t.w ? ' · ' + fmtW(nx.t.w) : ''}</em></span></div>` : ''}</div>${nav(`<button class="gmain" data-act="gskip">${T('gReady')}</button>`, { noSkip: 1 })}`; }
+      ${nx ? `<button class="gnext" data-act="peek" data-arg="${nx.t.m}" aria-label="${T('peekA', mname(nx.t.m))}"><span class="mthumb">${thumb(nx.t.m)}</span><span class="gnext-t"><i>${T('gNext')}</i><b>${esc(mname(nx.t.m))}</b><em>${nx.s.rounds ? T('gRound', nx.s.round, nx.s.rounds) : T('gSet', nx.s.set, nx.s.of)} · ${fmtAim(nx.t)}${nx.t.w ? ' · ' + fmtW(nx.t.w) : ''}</em></span><span class="gnext-how">${ic('info')}${T('gNextHow')}</span></button>${busyRow()}` : ''}</div>${nav(`<button class="gmain" data-act="gskip">${T('gReady')}</button>`, { noSkip: 1 })}`; }
   else if (v.st === 'log') { const t = c.t;
     body = `<div class="golog"><h1>${esc(mname(c.m))}</h1><p class="eyebrow">${T(t.kind === 'reps' ? 'gHowMany' : 'gHowLong')}</p>
       <div class="stepper"><button class="rnd xl" data-act="gr" data-arg="-1" aria-label="${T('less')}">${ic('minus')}</button><div><b id="grv">${v.r}</b><i>${t.kind === 'reps' ? (t.side ? T('eachSide') : T('repsWord')) : T('secWord')}</i></div><button class="rnd xl" data-act="gr" data-arg="1" aria-label="${T('more')}">${ic('plus')}</button></div>
@@ -3468,7 +3552,7 @@ function vGo() { const v = M.live; if (!v) return vEmpty('goNo'); if (v.st === '
     const main = v.st === 'ready' ? (c.timed || counted ? `<button class="gmain" data-act="gstart">${ic('play')}${T(counted ? 'gStartCount' : 'gStart')}</button>` : `<button class="gmain" data-act="gdone">${ic('check')}${T('gDone')}</button>`) : `<button class="gmain alt" data-act="gpause" aria-pressed="${!!v.pz}">${ic(v.pz ? 'play' : 'pause')}${T(v.pz ? 'gResume' : 'gPause')}</button>`;
     body = `<div class="gowork"><div class="gostage"><div class="stage${has3() ? ' b3-stage' : ''}">${moveFig(c.m, { clock: 1 })}</div>${timing ? `<div class="gover ${v.st}${pace ? ' pace' : ''}">${v.st === 'count' ? `<i>${T('gGetReady')}</i>` : pace ? `<i id="gof">${repLabel(t, q)}</i>` : ''}${clock}</div>` : ''}</div>
       <div class="goinfo"><h1>${esc(mname(c.m))}</h1><p class="gtarget">${num}</p><p class="gtag">${c.warm ? T('gWarmTag') : tagOf(t)}</p><p class="gcue">${esc(L(cue))}</p>
-      <div class="grow3"><button class="chip" data-act="go" data-arg="move/${c.m}" data-keep="1">${ic('info')}${T('how')}</button>${c.warm ? `<button class="chip" data-act="gskipwarm">${T('gSkipWarm')}</button>` : ''}${v.st === 'run' && !c.warm ? `<button class="chip" data-act="gstop">${T('gStop')}</button>` : ''}${v.st === 'ready' && counted ? `<button class="chip" data-act="gdone">${T('gDone')}</button>` : ''}${autoChip}</div></div></div>${nav(main)}`; }
+      <div class="grow3"><button class="chip" data-act="go" data-arg="move/${c.m}" data-keep="1">${ic('info')}${T('how')}</button>${c.warm ? `<button class="chip" data-act="gskipwarm">${T('gSkipWarm')}</button>` : ''}${v.st === 'run' && !c.warm ? `<button class="chip" data-act="gstop">${T('gStop')}</button>` : ''}${v.st === 'ready' && counted ? `<button class="chip" data-act="gdone">${T('gDone')}</button>` : ''}${autoChip}</div>${!c.warm && ['ready', 'count'].includes(v.st) ? busyRow() : ''}</div></div>${nav(main)}`; }
   return `<section class="go st-${v.st}">${top}${body}</section>`; }
 function vDone() { const v = M.live, e = M.log[M.log.length - 1], ids = [...new Set(e.sets.map(s => s.m))], chain = ['inclinepush', 'kneepush', 'pushup'], wk = GYM.thisWeek(M, today()), p = profNow();
   const rows = ids.map(m => { const sets = e.sets.filter(s => s.m === m), c = GYM.CAT[m], it = v.targets.find(t => t.m === m), nx = GYM.target(M, { m, sets: it ? it.sets : sets.length, rest: c.rest }, { sets: 1, load: 1 });
@@ -3489,6 +3573,23 @@ const stepW = dir => { const v = M.live, t = liveStep().t, p = profNow(); if (GY
 const stepEnds = () => { const v = M.live; if (!v || !$('#grv')) return; const off = (act, dir, on) => { const b = $(`[data-act="${act}"][data-arg="${dir}"]`); if (b) b.disabled = on; };
   off('gr', '-1', v.r <= 0); off('gr', '1', v.r >= 300); if ($('#gwv')) { const w = v.w; stepW(-1); off('gw', '-1', v.w === w); v.w = w; stepW(1); off('gw', '1', v.w === w); v.w = w; } };
 const ACT = {
+  /* a movement at a glance. In the questionnaire's list of own movements it can be ticked from there */
+  peek(a) { const likes = VIEW.name === 'setup' && W && WSTEPS[W.step] === 'likes' && GYM.likable().includes(a); peek(a, likes ? `<button class="btn" data-act="peekFav" data-arg="${a}">${ic('check')}${T(W.prof.fav.includes(a) ? 'peekUntick' : 'peekTick')}</button>` : ''); },
+  peekFav(a) { shut(); ACT.wpick('fav:' + a); },
+  glater() { const v = M.live, k = liveAt(), s = v.steps[k]; if (!liveCan().later) return; const rest = v.steps.slice(k), mine = rest.filter(x => x.i === s.i).map(({ round, rounds, ...x }) => x), others = rest.filter(x => x.i !== s.i);
+    v.steps = [...v.steps.slice(0, k), ...others, ...mine]; toast(T('gLaterDone', mmid(v.targets[s.i].m))); liveMoved(k); },
+  gswap() { const v = M.live, s = v.steps[liveAt()]; if (!s || s.phase !== 'work') return; const t = v.targets[s.i]; swapAsk(GYM.similar(M.prof, v.place, t.slot, t.m, v.targets.map(x => x.m)), id => `gswapSet" data-arg="${id}`, '', t.m); },
+  gswapSet(id) { const v = M.live, k = liveAt(), s = v.steps[k]; if (!s || s.phase !== 'work' || !GYM.CAT[id]) return; const t = v.targets[s.i], left = v.steps.slice(k).filter(x => x.i === s.i), begun = v.steps.slice(0, k).some(x => x.i === s.i);
+    const nt = GYM.target(M, GYM.itemFor({ m: t.m, slot: t.slot, sets: left.length, rest: t.rest }, id, M.prof), { ...todayPlan().f, sets: 1 }, GYM.at(M.prof, v.place)); nt.sets = left.length;
+    /* sets of the first movement already done stay its own; the new one takes the sets that are left, counted from one */
+    if (begun) { t.sets -= left.length; v.targets.push(nt); left.forEach((x, n) => { x.i = v.targets.length - 1; x.set = n + 1; x.of = left.length; delete x.round; delete x.rounds; }); for (const x of v.steps.slice(0, k)) if (x.i === s.i) x.of = t.sets; } else v.targets[s.i] = nt;
+    shut(); toast(T('tdSwapDone', mmid(id))); liveMoved(k); },
+  /* today's session, changed for the day: order and stand-ins */
+  tdEdit() { TDE = !TDE; render(); },
+  tdMove(a) { const [i, dir] = a.split(':').map(Number), items = [...todayPlan().items], j = i + dir; if (j < 0 || j >= items.length) return; [items[i], items[j]] = [items[j], items[i]]; setDay(items); render(); },
+  tdReset() { M.day = null; save(); render(); toast(T('tdResetDone')); },
+  tdSwap(a) { const td = todayPlan(), it = td.items[+a]; if (!it) return; swapAsk(GYM.similar(M.prof, placeNow(), it.slot, it.m, td.items.map(x => x.m)), id => `tdSwapSet" data-arg="${a}:${id}`, it.stands ? `<button class="btn ghost" data-act="tdSwapSet" data-arg="${a}:${it.stands}">${T('tdBackTo', mmid(it.stands))}</button>` : '', it.m); },
+  tdSwapSet(a) { const [i, id] = a.split(':'), td = todayPlan(), items = [...td.items], it = items[+i]; if (!it || !GYM.CAT[id]) return; const from = td.sess.items.find(x => x.m === (it.stands || it.m)); items[+i] = id === from.m ? from : GYM.itemFor(from, id, M.prof); setDay(items); shut(); render(); toast(T('tdSwapDone', mmid(id))); },
   logMonth(a) { LOGV = { ym: a, day: '' }; render(); }, logDay(a) { LOGV.day = LOGV.day === a ? '' : a; render(); },
   go(a, el) { if (a === 'log') LOGV = { ym: '', day: '' }; if (el.dataset.replace) { LS = { id: '', i: 0, pick: {} }; location.replace(location.pathname + location.search + '#/' + a); return; } go(a, { keep: el.dataset.keep === '1' }); },
   back() { back(); }, lang() { M.lang = M.lang ? 0 : 1; save(); render(); }, setup(a) { openSetup(a); }, nqno() { M.asked = QV; save(); render(); },
@@ -3512,7 +3613,7 @@ const ACT = {
   bodydel(a) { M.body = (M.body || []).filter((_, i) => i !== +a); save(); render(); },
   bodyheight() { M.height = 0; save(); render(); const f = $('#bheight'); if (f) f.focus(); },
   kg(a) { M.kg = Math.max(35, Math.min(160, (M.kg || 70) + +a)); save(); render(); },
-  set(a) { if (a === 'size') M.size = (M.size + 1) % 3; else if (a === 'unit') M.unit = M.unit === 'kg' ? 'lb' : 'kg'; else M[a] = M[a] ? 0 : 1; save(); if ((a === 'snd' || a === 'voice') && !M[a]) hush(); if (a === 'voice' && M.voice) say(T('sayOn'), { cut: 1 }); if (a === 'snd' && M.snd) beep(880, .1); if (a === 'vib' && M.vib) buzz(80); render(); },
+  set(a) { if (a === 'size') M.size = (M.size + 1) % 3; else if (a === 'unit') M.unit = M.unit === 'kg' ? 'lb' : 'kg'; else M[a] = M[a] ? 0 : 1; save(); if ((a === 'snd' || a === 'voice') && !M[a]) hush(); if (a === 'voice' && M.voice) say(T('sayOn'), { cut: 1 }); if (a === 'snd' && M.snd) beep(880, .1); if (a === 'vib' && M.vib) buzz(80); if (a === 'tick' && M.tick) setTimeout(secTick, 120); const open = $('dialog.dlg').dataset.snd; render(); if (open) sndAsk(); },
   code() { if (typeof LWG_CODE === 'undefined' || !LWG_CODE.GAMES['learning-gym']) return toast(T('codeNo')); LWG_CODE.open({ folder: 'learning-gym', lang: M.lang, accent: '#16181D' }); },
   reset() { ask(`<h2>${T('resetH')}</h2><p>${T('resetP')}</p><div class="dbtn"><button class="btn ghost" data-act="shut">${T('cancel')}</button><button class="btn danger" data-act="resetYes">${T('resetYes')}</button></div>`); },
   resetYes() { const lang = M.lang; try { localStorage.removeItem(KEY); localStorage.removeItem(HUB); } catch (e) { /* private mode */ } M = fresh(); M.lang = lang; save(); shut(); NAV = []; W = null; if (VIEW.name === 'today') render(); else location.hash = '#/today'; toast(T('resetDone')); },
@@ -3536,7 +3637,9 @@ const ACT = {
   gstop() { const v = M.live, c = liveStep(); if (v.rp && !c.timed) { const q = paceAt(c.t, elapsed()); return enterLog(q.sw ? q.n : Math.max(1, q.rep - 1)); } const done = Math.max(1, Math.round(c.secs - Math.max(0, (v.pz ? v.left : v.end - Date.now())) / 1000 * FAST)); enterLog(done); },
   gpause() { const v = M.live; if (v.pz) { v.end = Date.now() + v.left; v.pz = 0; } else { v.left = Math.max(0, v.end - Date.now()); v.pz = 1; hush(); } save(); render(); },
   covoice() { const on = !(M.voice && M.snd); M.voice = on ? 1 : 0; if (on) M.snd = 1; save(); if (on) say(T('sayOn'), { cut: 1 }); else hush(); render(); },
-  gsnd() { M.snd = M.snd ? 0 : 1; save(); if (M.snd) { beep(880, .1); say(T('sayOn'), { cut: 1 }); } else hush(); render(); },
+  /* the sound button of the player opens the sound settings, so the voice can be made louder or quieter without leaving the session */
+  gsnd() { sndAsk(); },
+  vol(a) { M.vol = Math.max(.2, Math.min(1, Math.round((volPct() / 100 + a * .2) * 5) / 5)); save(); say(T('sayVol'), { cut: 1, force: !!M.snd }); const open = $('dialog.dlg').dataset.snd; render(); if (open) sndAsk(); },
   gauto() { M.auto = M.auto ? 0 : 1; save(); toast(T(M.auto ? 'autoOn' : 'autoOff')); render(); },
   gfix() { const v = M.live, set = v.sets.find(x => x.k === v.i), t = liveStep().t; if (!set) return; v.fix = Math.max(1000, v.pz ? v.left : v.end - Date.now()); v.st = 'log'; v.pz = 0; v.r = t.kind === 'reps' ? set.r : set.s; v.w = set.w || weightFor(t); hush(); save(); render(); },
   briefsay() { if (READING) { READING = false; hush(); render(); return; } const td = todayPlan(), n = td.targets.length; READING = true; hush(); td.targets.forEach((t, i) => { const mt = MOVE_TEXT[t.m], lines = [`${i + 1}${dot()} ${mname(t.m)}${dot()} ${T('saySets', t.sets)} ${aimWord(t)}${dot()}`, ...mt.cues.slice(0, 3).map(L), L(mt.breath)]; lines.forEach((x, j) => say(x, { q: 1, force: 1, end: i === n - 1 && j === lines.length - 1 ? () => { READING = false; if (VIEW.name === 'brief') render(); } : null })); }); render(); },

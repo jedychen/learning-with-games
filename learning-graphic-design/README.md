@@ -53,6 +53,8 @@ Underlined words anywhere in the game open the glossary panel.
 - After each answer a button names the picture that explains it, and the result lists the pictures behind every miss. Each opens that picture, and Back returns to where you were.
 - Lessons can be reopened from the Library, each job page, each practice card and every playground.
 
+**The top left.** The mark and name of the game stand there on every screen and lead to its home page. The way to the other games is one wide button, **More games**, at the end of the home page and nowhere else.
+
 **Progress.** A lesson counts as read when you reach its last picture. Lessons read is one of four equal parts of the progress shown in the hub (with jobs, practice stars and glossary terms), so reading all of them and finishing the rest reaches 100%. A save from the first version (eleven lessons) opens as it is; its share of lessons read is now counted out of all 58.
 
 ## The 13 checks

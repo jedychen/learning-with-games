@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const TEXT = { ui: {
-  title: ['Make Your Mark', '金字招牌'], hub: ['All games', '全部游戏'], hubT: ['Back to all games', '回到全部游戏'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
+  title: ['Make Your Mark', '金字招牌'], hub: ['More games', '更多游戏'], hubT: ['All learning games', '全部学习游戏'], homeT: ['Make Your Mark: home page', '金字招牌首页'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
   nav_home: ['Jobs', '工作台'], nav_lib: ['Library', '资料室'], nav_book: ['My studio', '我的工作室'],
   xp: ['{0} points', '{0} 分'], points: ['points', '积分'], stripT: ['{0} of {1} sheets finished', '已完成 {0}/{1} 张图纸'], starsSum: ['{0} of {1} marks', '已获得 {0}/{1} 个记号'], starsOf: ['{0} of 3 marks', '已获得 {0}/3 个记号'],
   sLessons: ['Lessons read', '已读课程'], sProofs: ['Proofs passed', '已通过的校样'], sStars: ['Marks earned', '已获记号'], sBook: ['Brand book pages', '品牌手册页数'],

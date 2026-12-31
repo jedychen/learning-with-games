@@ -86,8 +86,11 @@ const fitsSlot = (slot, id) => CAT[id].slot === slot || (FALL[slot] || []).inclu
    so a movement done in only one of the two places picks up where it stopped there. */
 const RACK = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40];
 const places = prof => (tidy(prof).gear.includes('gym') ? ['home', 'gym'] : ['home']);
-function at(prof, place) { const p = tidy(prof); if (!p.gear.includes('gym')) return { ...p, picked: p.pick.home }; /* at the gym a first try starts from the lightest weight the player owns at home, the one they know, or from 5 kg; the tag still says to find a weight that feels good */
-  return place === 'gym' ? { ...p, gear: ['db', 'bench', 'bar', 'bb', 'gym'], db: RACK, place: 'gym', picked: p.pick.gym, start: RACK.reduce((b, x) => (Math.abs(x - (p.db[0] || 5)) < Math.abs(b - (p.db[0] || 5)) ? x : b), RACK[0]) } : { ...p, gear: p.gear.filter(g => g !== 'gym'), place: 'home', picked: p.pick.home }; }
+/* The dumbbell weights in the profile are the ones at home and count only there. At the gym the whole rack is there, and a first try of a dumbbell
+   movement names no weight at all: the player finds one that feels good, and the weight box starts from GYMSTART to step up or down from. */
+const GYMSTART = 5;
+function at(prof, place) { const p = tidy(prof); if (!p.gear.includes('gym')) return { ...p, picked: p.pick.home };
+  return place === 'gym' ? { ...p, gear: ['db', 'bench', 'bar', 'bb', 'gym'], db: RACK, place: 'gym', picked: p.pick.gym } : { ...p, gear: p.gear.filter(g => g !== 'gym'), place: 'home', picked: p.pick.home }; }
 /* the plan for one place; when one place can only do whole-body sessions, both do, so the sessions keep their turns */
 function planFor(prof, place, opt = {}) { const ps = places(prof), i = Math.max(0, ps.indexOf(place)), all = ps.map(x => plan(at(prof, x), opt)), full = all.some(x => x.kind === 'full');
   const out = full && all[i].kind !== 'full' ? plan(at(prof, ps[i]), { ...opt, kind: 'full' }) : all[i]; out.place = ps[i]; out.places = ps; out.why = [out.why[0], ...(out.prof.fav.length ? [['wFav', [], []]] : []), ...out.why.slice(1), ...(ps.length > 1 ? [['wPlace', [], []]] : [])]; return out; }      // how the player's own movements shaped the plan is said second, right after the shape of the week
@@ -107,6 +110,20 @@ function favReport(prof, opt = {}) { const p = tidy(prof), ps = places(p), all =
 /* the movements that could stand where one stands now: the same job, each with whether this place and this body allow it and, if not, why */
 function options(prof, place, slot, cur) { const pp = at(prof, place), ids = [...new Set([...(PICK[slot] || []), ...(CAT[cur] ? PICK[CAT[cur].slot] || [] : [])])].filter(id => fitsSlot(slot, id));
   return ids.map(id => { const c = CAT[id], limit = c.no.find(l => pp.limits.includes(l)) || null, need = c.need.filter(n => !pp.gear.includes(n)); return { m: id, on: id === cur, ok: !limit && !need.length, limit, need, mine: (pp.picked || {})[slot] === id }; }); }
+/* ---------- one day's own version of a session ----------
+   On the day, the player may put the movements in another order or do a similar movement in place of one (a machine is taken, a bar is
+   busy). That changes the day only: the plan stays as it is. `list` is the day's order, each entry the movement done (m) and the one
+   of the plan it stands for (from). */
+/* a plan item with another movement in its place: its sets and its job stay, the rest comes from the new movement */
+function itemFor(it, id, prof) { const c = CAT[id], p = tidy(prof); if (!c || id === it.m) return it; return { ...it, m: id, kind: c.kind, lo: c.lo, hi: c.hi, rest: p.order === 'rounds' ? Math.min(c.rest, 40) : c.rest, side: !!c.side, load: !!c.load, fav: p.fav.includes(id), pick: false, stands: it.stands || it.m }; }
+/* the similar movements that can stand in for one today: the same job (or the nearest job the plan's rules allow), possible at this place, and not in the session already */
+function similar(prof, place, slot, cur, taken = []) { return options(prof, place, slot || (CAT[cur] || {}).slot, cur).filter(o => o.ok && o.m !== cur && !taken.includes(o.m)).map(o => o.m); }
+/* the session's items as the day's list asks for them; a list that no longer matches the plan (other movements, other count) is ignored */
+function dayItems(items, list, prof, place) { const p = at(prof, place);
+  if (!Array.isArray(list) || list.length !== items.length || new Set(list.map(x => x.from)).size !== items.length || !list.every(x => x && items.some(it => it.m === x.from) && CAT[x.m] && has(p, x.m)) || new Set(list.map(x => x.m)).size !== items.length) return { items, changed: false };
+  const out = list.map(x => itemFor(items.find(it => it.m === x.from), x.m, p)); return { items: out, changed: out.some((it, i) => it.m !== items[i].m) }; }
+const dayList = items => items.map(it => ({ m: it.m, from: it.stands || it.m }));
+
 /* write the choice into a profile (id) or take it back (no id); a choice that the rules would not accept changes nothing */
 function setPick(prof, place, slot, id) { const p = tidy(prof), pl = places(p).includes(place) ? place : 'home'; if (!PICK[slot]) return p; if (!id) delete p.pick[pl][slot]; else if (CAT[id] && fitsSlot(slot, id) && has(at(p, pl), id)) p.pick[pl][slot] = id; return p; }
 
@@ -128,7 +145,10 @@ function choose(p, slot, taken = [], tier = {}, tried = []) { if (tried.includes
   /* with several of them for one job, the sessions take turns, starting with the kind of equipment the player reaches for first */
   { const mine = (p.fav || []).filter(id => CAT[id].slot === slot && ok(id)), f = TOOL[p.tool], l = f ? [...mine.filter(f), ...mine.filter(id => !f(id))] : mine; if (l.length) return l[((p.turns || {})[slot] || 0) % l.length]; }
   /* someone who reaches for the barbell or the machines first presses with those where a push-up would stand, when the place has them */
-  if (slot === 'push' && (p.tool === 'bb' || p.tool === 'machine')) for (const id of listFor(p, 'press')) if (TOOL[p.tool](id) && ok(id) && CAT[id].lvl <= top(p)) return id;
+  if (slot === 'push' && (p.tool === 'bb' || p.tool === 'machine' || (p.tool === 'db' && p.place === 'gym'))) for (const id of listFor(p, 'press')) if (id !== 'floorpress' && TOOL[p.tool](id) && ok(id) && CAT[id].lvl <= top(p)) return id;
+  /* at a gym the equipment is there, so a press with it stands where a push-up would: the same muscles, and the weight can be set to fit.
+     Where there is a choice it is a different press from the one the other day's press job takes, so the two days are not the same */
+  if (slot === 'push' && p.place === 'gym') { const l = listFor(p, 'press').filter(id => id !== 'floorpress' && !CAT[id].need.includes('bb') && has(p, id) && CAT[id].lvl <= top(p)); for (const id of [...l.slice(1), ...l]) if (ok(id)) return id; }      // the barbell only for those who asked for it
   if (slot === 'push') { const chain = ['inclinepush', 'kneepush', 'pushup'], start = tier.push != null ? tier.push : p.exp === 'new' ? 0 : p.exp === 'some' ? 1 : 2; for (let i = Math.min(2, Math.max(0, start)); i >= 0; i--) if (ok(chain[i])) return chain[i]; }
   else for (const id of list) if (ok(id) && CAT[id].lvl <= top(p)) return id;
   for (const f of FALL[slot] || []) { const id = choose(p, f, taken, tier, tried); if (id) return id; }
@@ -164,7 +184,9 @@ function plan(prof, opt = {}) { const p = tidy(prof), days = p.wdays.length, tie
     for (const part of kind === 'full' ? ['legs', 'push', 'pull', 'trunk'] : upper(t.id) ? ['push', 'pull'] : ['legs']) { const fs = frame.find(s => PART[s] === part), c = liked.filter(s => PART[s] === part && !lead.includes(s));
       const best = c.find(s => s === fs && fresh(s)) || c.find(fresh) || (c.includes(fs) ? fs : c[0]) || fs; if (!best) continue; lead.push(best); if (fs && best !== fs) moved.push(fs); }
     for (const turn of [0, 1]) for (const f of p.focus) { const list = SLOT_FOR[f], s = list[(turn + ti) % list.length]; if (list.length < 2 && turn) continue; if (!mine || mine.includes(s)) extra.push(s); }
-    const order = [...lead, ...liked, ...frame.filter(s => !moved.includes(s)), ...extra, ...t.slots.slice(4), ...moved];
+    /* at a gym, the jobs the tool adds by itself are the ones it has equipment for first; those done with the body alone come after */
+    const kit = s => (PICK[s] || []).some(id => CAT[id].need.length && has(p, id) && CAT[id].lvl <= top(p)), rest = t.slots.slice(4), tail = p.place === 'gym' ? [...rest.filter(kit), ...rest.filter(s => !kit(s))] : rest;
+    const order = [...lead, ...liked, ...frame.filter(s => !moved.includes(s)), ...extra, ...tail, ...moved];
     const add = s => { if (used.includes(s)) return; const id = choose(pf, s, taken, tier); if (!id || used.includes(CAT[id].slot)) return; used.push(s); if (!used.includes(CAT[id].slot)) used.push(CAT[id].slot); taken.push(id); if (p.fav.includes(id)) { placed.add(id); turns[CAT[id].slot] = (turns[CAT[id].slot] || 0) + 1; }      // the next session takes the next of the player's own movements for this job
       const c = CAT[id], focus = p.focus.some(f => SLOT_FOR[f].includes(c.slot)), fav = p.fav.includes(id), sets = Math.max(1, baseSets + (focus && c.big && p.exp !== 'new' ? 1 : 0));
       items.push({ m: id, slot: s, sets, kind: c.kind, lo: c.lo, hi: c.hi, rest: p.order === 'rounds' ? Math.min(c.rest, 40) : c.rest, side: !!c.side, load: !!c.load, focus, fav, pick: (p.picked || p.pick.home)[s] === id }); };
@@ -252,9 +274,9 @@ function target(M, it, f = { sets: 1, load: 1 }, prof) { const t = target0(M, it
   if (c.load && c.need.includes('db') && p.db.length && t.w != null && !p.db.some(x => Math.abs(x - t.w) < .01)) { const lower = [...p.db].reverse().find(x => x < t.w), w = lower != null ? lower : p.db[0]; if (w < t.w) { t.aim = c.hi; t.move = 'fit'; } else if (t.move !== 'start') { t.aim = c.lo; t.move = 'fit'; } t.w = w; }
   return t; }
 function target0(M, it, f = { sets: 1, load: 1 }, prof) { const p = tidy(prof || M.prof), c = CAT[it.m], last = lastSets(M, it.m, p.place), ramping = f.sets < 1 || f.load < 1 || f.hold;
-  const sets = Math.max(1, Math.round(it.sets * f.sets)), t = { m: it.m, sets, kind: c.kind, lo: c.lo, hi: c.hi, rest: it.rest, side: !!c.side, load: !!c.load, w: null, aim: c.lo, move: 'start', lastSets: last ? last.sets : null, lastDay: last ? last.d : null };
+  const sets = Math.max(1, Math.round(it.sets * f.sets)), t = { m: it.m, slot: it.slot || c.slot, sets, kind: c.kind, lo: c.lo, hi: c.hi, rest: it.rest, side: !!c.side, load: !!c.load, w: null, aim: c.lo, move: 'start', lastSets: last ? last.sets : null, lastDay: last ? last.d : null };
   const bb = c.need.includes('bb');
-  if (!last) { if (c.load && c.need.includes('db') && p.db.length) t.w = p.start != null ? p.start : p.db[0]; else if (bb) t.w = BAR; t.aim = c.kind === 'hold' ? c.lo : Math.round((c.lo + c.hi) / 2); return t; }
+  if (!last) { if (c.load && c.need.includes('db') && p.db.length) t.w = p.place === 'gym' ? null : p.db[0]; else if (bb) t.w = BAR; t.aim = c.kind === 'hold' ? c.lo : Math.round((c.lo + c.hi) / 2); return t; }
   const v = last.sets.map(s => c.kind === 'hold' ? s.s || 0 : s.r || 0), w = last.sets.reduce((a, s) => Math.max(a, s.w || 0), 0), eff = last.sets[last.sets.length - 1].e || 2, min = Math.min(...v), all = min >= c.hi;
   t.w = c.load ? w || null : null;
   if (ramping) { t.move = 'ease'; if (c.load && w) { const want = w * f.load, own = c.need.includes('db') && p.db.length ? p.db.reduce((b, x) => Math.abs(x - want) < Math.abs(b - want) && x <= w ? x : b, p.db[0]) : bb ? Math.max(BAR, Math.round(want / 2.5) * 2.5) : Math.round(want * 2) / 2; t.w = Math.min(w, own); } t.aim = c.kind === 'hold' ? Math.max(c.lo, Math.round(min * (c.load ? 1 : f.load) / 5) * 5) : Math.max(c.lo, Math.min(c.hi, c.load ? min : Math.round(min * f.load))); return t; }
@@ -328,6 +350,6 @@ const sessMins = l => Math.max(1, Math.round((l.dur || 0) / 60));
 /* the sets of a session, movement by movement in the order they were first done */
 function setsByMove(l) { const out = []; for (const s of l.sets || []) { let g = out.find(x => x.m === s.m); if (!g) out.push(g = { m: s.m, sets: [] }); g.sets.push(s); } return out; }
 
-return { month, sessMins, setsByMove, day, gap, wday, addDays, noon, CAT, AREA, SLOT_FOR, EXP, GOALS, FOCUS, LIMITS, GEAR, TOOLS, BAR, MINS, WEEK, RACK, blank, tidy, places, at, planFor, favReport, options, setPick, likable, has, choose, plan, weeklySets, sessionsOf, since, blockWeek, nextSession, lastDay, RAMPS, breakKind, resume, afterSession, HARDER, EASIER, lastSets, target, steps, warmup, RANKS, rank, XP, progress, thisWeek, streak, isPair, textFaults, validate, setTime };
+return { itemFor, similar, dayItems, dayList, GYMSTART, month, sessMins, setsByMove, day, gap, wday, addDays, noon, CAT, AREA, SLOT_FOR, EXP, GOALS, FOCUS, LIMITS, GEAR, TOOLS, BAR, MINS, WEEK, RACK, blank, tidy, places, at, planFor, favReport, options, setPick, likable, has, choose, plan, weeklySets, sessionsOf, since, blockWeek, nextSession, lastDay, RAMPS, breakKind, resume, afterSession, HARDER, EASIER, lastSets, target, steps, warmup, RANKS, rank, XP, progress, thisWeek, streak, isPair, textFaults, validate, setTime };
 })();
 if (typeof module !== 'undefined') module.exports = GYM;

@@ -4,7 +4,7 @@
 const T = {}, f = (s, a) => s.replace(/\{(\d)\}/g, (_, i) => a[i] == null ? '' : a[i]);
 
 T.ui = {
- title: ['Good Eye', '好眼力'], hub: ['All games', '全部游戏'], hubT: ['Back to the Learning with Games home page', '回到“边玩边学”首页'], settings: ['Settings', '设置'], close: ['Close', '关闭'], back: ['Back', '返回'], next: ['Next', '下一题'], seeResult: ['See the result', '查看结果'], again: ['Again', '再来一次'], start: ['Start', '开始'], check: ['Check', '检查'], checkN: ['Check ({0} of {1})', '检查（第{0}次，共{1}次）'], done: ['Done', '已完成'],
+ title: ['Good Eye', '好眼力'], hub: ['More games', '更多游戏'], hubT: ['All learning games', '全部学习游戏'], homeT: ['Good Eye home page', '好眼力首页'], settings: ['Settings', '设置'], close: ['Close', '关闭'], back: ['Back', '返回'], next: ['Next', '下一题'], seeResult: ['See the result', '查看结果'], again: ['Again', '再来一次'], start: ['Start', '开始'], check: ['Check', '检查'], checkN: ['Check ({0} of {1})', '检查（第{0}次，共{1}次）'], done: ['Done', '已完成'],
  navJobs: ['Jobs', '任务'], navGym: ['Practice', '练习'], navLib: ['Library', '资料室'], navPort: ['My work', '我的作品'],
  xp: ['{0} points', '{0}分'], xpGain: ['+{0} points', '+{0}分'], rankUp: ['New rank: {0}', '新职级：{0}'], topRank: ['You have reached the top rank.', '你已达到最高职级。'], toNext: ['{0} points to {1}', '距离“{1}”还差{0}分'],
  kick: ['Learn graphic design by doing it', '在动手中学习平面设计'], heroH: ['Train your eye.', '练就设计好眼力。'], heroP: ['Nine real jobs, from a flyer nobody reads to a Swiss poster on a grid. See what is wrong, train the skill, then fix the piece yourself. Every judgement here is measured, and you can always read the rule behind it.', '九个真实的任务，从一张没人看的传单，到一张建立在网格上的瑞士风格海报。先看出问题，再训练技能，然后亲手修改作品。这里的每一个判断都经过测量，你随时可以查看它背后的规则。'],

@@ -203,7 +203,12 @@ test('the page builds the same twice, holds everything itself and asks the netwo
   assert.ok(!/\bfetch\(|XMLHttpRequest|\bimport\(|sendBeacon|new WebSocket|new EventSource/.test(a.replace(/\/\* transfer\.js \*\/[\s\S]*?\/\* app-a\.js \*\//, '')), 'the game talks to the network');
   assert.match(a, /<header><\/header>\s*<main><\/main>\s*<dialog class="dlg"><\/dialog>/);
   assert.ok(a.includes('href="../index.html?lang=${M.lang ? \'zh\' : \'en\'}"'), 'the way back to all games');
-  assert.ok(APP.indexOf('class="hub"') < APP.indexOf('class="brand"'), 'All games comes first in the top bar');
+  /* the top left is the game's own mark: a way to its home page (Today) from everywhere else, and not a control on the home page itself. The other games are reached from the end of the home page only */
+  const bar = APP.slice(APP.indexOf("$('header').innerHTML"), APP.indexOf('<nav class="tabs"')); assert.ok(!bar.includes('hub') && !bar.includes('index.html'), 'no link to the other games in the top bar');
+  assert.ok(bar.includes('<span class="brand">') && bar.includes('<button class="brand" data-act="go" data-arg="today"'), 'the mark goes to the home page, and is plain on it');
+  assert.equal(APP.split('${moreGames()}').length - 1, 2, 'More games stands at the end of the home page, with or without a plan'); assert.equal(APP.split('class="hub"').length - 1, 1);
+  for (const f of ['vWelcome', 'vToday']) { const i = APP.indexOf(`function ${f}(`), body = APP.slice(i, APP.indexOf('\nfunction ', i + 10)); assert.ok(body.includes('${moreGames()}'), `${f} ends with More games`); }
+  assert.deepEqual(plain([TX.ui.hub, TX.ui.hubSub]), [['More games', '更多游戏'], ['All learning games', '全部学习游戏']]);
   assert.ok(!/\/Users\/|\/home\/[a-z]|@gmail|@[a-z0-9-]+\.(com|cn|net)\b/i.test(a.replace(/url\(data:[^)]*\)/g, '')), 'no local path or address in the page');
 });
 test('progress is saved under the game\u2019s own name and shared with the home page', () => {
@@ -242,7 +247,10 @@ test('the weight asked for belongs to the place: the last one used there, or the
   assert.ok(home.w <= 8 && [5, 8].includes(home.w), 'home never asks for a weight that is not there');
   const only = { prof: P2, log: [S('2026-12-20', 'gym', 14, 12)] }, h2 = GYM.target(only, it, undefined, GYM.at(P2, 'home'));
   assert.strictEqual(h2.w, 8); assert.strictEqual(h2.move, 'fit'); assert.strictEqual(h2.aim, GYM.CAT.goblet.hi, 'a lighter weight than last time asks for the top of the range');
-  for (const place of ['home', 'gym']) { const first = GYM.target({ prof: P2, log: [] }, it, undefined, GYM.at(P2, place)); assert.strictEqual(first.move, 'start'); assert.ok(GYM.at(P2, place).db.includes(first.w)); }
+  /* a first try: at home the lightest dumbbell that is there; at the gym no weight is named, because the weights in the profile are the ones at home */
+  { const first = GYM.target({ prof: P2, log: [] }, it, undefined, GYM.at(P2, 'home')); assert.strictEqual(first.move, 'start'); assert.strictEqual(first.w, GYM.at(P2, 'home').db[0]); }
+  for (const db of [[5, 8], [20], [2, 40]]) { const pg = GYM.at({ ...P2, db }, 'gym'), first = GYM.target({ prof: { ...P2, db }, log: [] }, it, undefined, pg); assert.strictEqual(first.move, 'start'); assert.strictEqual(first.w, null, `home weights ${db} do not reach the gym`); assert.equal(pg.start, undefined); assert.ok(pg.db.includes(GYM.GYMSTART)); }
+  { const a = APP.slice(APP.indexOf("s === 'gear'"), APP.indexOf("s === 'limits'")), home = a.indexOf("T('gearHomeH')"), box = a.indexOf('class="dbbox"'), gym = a.indexOf("T('gearGymH')"); assert.ok(home > 0 && home < box && box < gym, 'the weights stand under what is at home, before the gym'); }
 });
 test('movements the player already does come first, and each one that cannot be used is explained', () => {
   const likable = GYM.likable(); assert.ok(likable.length >= 25);
@@ -501,9 +509,85 @@ test('a plan is built from the player’s own movements: one for each part of th
   /* on a split week the upper days lead with their push and pull, the lower days with their legs */
   pl = of({ mins: 45, wdays: [0, 1, 3, 4], fav: [...lifter, 'legpress'] }); assert.equal(pl.kind, 'split'); for (const m of [...lifter, 'legpress']) assert.ok(week(pl).has(m), `${m} is in the split week`);
   for (const s of pl.sessions) assert.ok(s.items[0].fav, `session ${s.id} opens with one of theirs: ${ids(s)}`);
-  /* nothing named: the plan is what it was, frame first */
-  pl = of({ fav: [] }); assert.deepEqual(pl.sessions.map(s => ids(s).sort()), [['goblet', 'kneepush', 'onearmrow', 'plank', 'rdl'], ['birddog', 'dbbench', 'lunge', 'pulldown', 'rdl']]);
+  /* nothing named: the frame of jobs stands as it is */
+  pl = of({ fav: [] }); assert.deepEqual(pl.sessions.map(s => ids(s).sort()), [['chestpress', 'goblet', 'onearmrow', 'plank', 'rdl'], ['birddog', 'dbbench', 'pulldown', 'rdl', 'triext']]);
+  pl = of({ fav: [], gear: ['db'] }); assert.deepEqual(pl.sessions.map(s => ids(s).sort()), [['goblet', 'kneepush', 'plank', 'rdl', 'row'], ['birddog', 'floorpress', 'lunge', 'rdl', 'row']]);
   /* a sore area or a choice of the player's still comes before all of it */
   pl = of({ fav: lifter, limits: ['knee'] }); assert.ok(!week(pl).has('bbsquat'), 'a sore knee keeps the squat out');
   const picked = GYM.setPick({ ...base, fav: lifter }, 'gym', 'press', 'chestpress'); pl = GYM.planFor(picked, 'gym'); assert.ok(week(pl).has('chestpress') && !week(pl).has('bbbench'), 'the player’s swap stays');
+});
+
+/* ---------- at a gym the plan reaches for the equipment ---------- */
+test('at a gym a press with equipment stands where a push-up would, and the jobs the tool adds are the ones with equipment first', () => {
+  const base = { exp: 'new', goals: ['muscle'], focus: [], wdays: [0, 2, 4], mins: 30, gear: ['db', 'gym'], db: [5, 8], limits: [], order: 'sets', fav: [] }, bare = id => !GYM.CAT[id].need.length, trunk = id => ['brace', 'core'].includes(GYM.CAT[id].slot);
+  for (const exp of ['new', 'some', 'steady']) for (const mins of [20, 30, 45, 60]) for (const wdays of [[0, 2, 4], [0, 1, 3, 4]]) for (const tool of ['', 'db', 'bb', 'machine']) { const prof = { ...base, exp, mins, wdays, ...(tool ? { tool } : {}) }, pl = GYM.planFor(prof, 'gym'), tag = `${exp} ${mins} min ${wdays.length} days ${tool}`;
+    for (const s of pl.sessions) { for (const i of s.items) assert.notEqual(GYM.CAT[i.m].slot, 'push', `${tag}, session ${s.id}: ${i.m} at a gym`);
+      /* nothing done with the body alone comes in while a job with equipment is still waiting, the trunk aside */
+      const on = new Set(s.items.map(i => GYM.CAT[i.m].slot)); if (pl.kind === 'full' && s.items.some(i => bare(i.m) && !trunk(i.m))) for (const job of [['squat'], ['hinge'], ['press', 'push'], ['vpush'], ['row', 'vpull'], ['biceps'], ['triceps']]) assert.ok(job.some(j => on.has(j)), `${tag}, session ${s.id}: ${plain(s.items.map(i => i.m))} has a body-only movement before ${job}`); }
+    if (tool !== 'bb') for (const s of pl.sessions) for (const i of s.items) assert.ok(!GYM.CAT[i.m].need.includes('bb'), `${tag}: no barbell without asking for it`);
+    if (pl.kind === 'full' && !tool) assert.notEqual(pl.sessions[0].items.find(i => GYM.CAT[i.m].slot === 'press').m, pl.sessions[1].items.find(i => GYM.CAT[i.m].slot === 'press').m, `${tag}: the two days press differently`); }
+  /* at home the push-up ladder stays, and so does a push-up the player named or chose, also at the gym */
+  assert.ok(GYM.planFor(base, 'home').sessions.some(s => s.items.some(i => GYM.CAT[i.m].slot === 'push')), 'push-ups at home');
+  assert.ok(GYM.planFor({ ...base, fav: ['pushup'] }, 'gym').sessions.every(s => s.items.some(i => i.m === 'pushup')), 'their own push-up stays');
+  const picked = GYM.setPick({ ...base }, 'gym', 'push', 'kneepush'); assert.ok(picked.pick.gym.push === 'kneepush' && GYM.planFor(picked, 'gym').sessions[0].items.some(i => i.m === 'kneepush'), 'a push-up can still be chosen with Swap');
+  assert.ok(plain(GYM.options(base, 'gym', 'push', 'chestpress')).some(o => o.m === 'kneepush' && o.ok), 'Swap on that row offers the push-ups');
+});
+
+test('the packed page parses: one name declared twice would stop the whole game', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).filter(x => x.trim());
+  assert.ok(scripts.length >= 1, 'the page holds its script');
+  for (const code of scripts) assert.doesNotThrow(() => new (require('node:vm').Script)(code), 'the script of the packed page has no syntax error');
+});
+
+/* ---------- the tenth round: a day's own version, a session that can change, sound, and two drawings ---------- */
+test('today can be changed without changing the plan: another order, a similar movement in place of one', () => {
+  const P = { exp: 'some', goals: ['muscle'], focus: [], wdays: [0, 2, 4], mins: 30, gear: ['db', 'gym'], db: [5, 8], limits: [], order: 'sets', fav: [] };
+  const pl = GYM.planFor(P, 'gym'), items = pl.sessions[0].items, before = JSON.stringify(plain(items));
+  /* a similar movement trains the same job with what is at this place, and is not in the session already */
+  const press = items.find(it => ['press', 'push'].includes(it.slot)), opts = plain(GYM.similar(P, 'gym', press.slot, press.m, items.map(x => x.m)));
+  assert.ok(opts.length >= 1, 'a pressing movement at a gym has a similar movement to offer');
+  for (const id of opts) { assert.notEqual(id, press.m); assert.ok(!items.some(x => x.m === id), `${id} is not offered twice in one session`); assert.ok(GYM.has(GYM.at(P, 'gym'), id), `${id} can be done at the gym`); }
+  /* the day's list: order reversed and the press swapped */
+  const list = [...GYM.dayList(items)].reverse().map(x => (x.from === press.m ? { m: opts[0], from: press.m } : x)), day = GYM.dayItems(items, list, P, 'gym');
+  assert.equal(day.changed, true); assert.deepEqual(plain(day.items.map(x => x.m)), plain(list.map(x => x.m)), 'the day follows its own list');
+  const sw = day.items.find(x => x.m === opts[0]); assert.equal(sw.stands, press.m, 'the stand-in remembers what it stands for'); assert.equal(sw.sets, press.sets, 'and keeps the sets of the plan'); assert.equal(sw.kind, GYM.CAT[opts[0]].kind);
+  assert.equal(JSON.stringify(plain(items)), before, 'the plan itself is untouched');
+  assert.deepEqual(plain(GYM.dayList(day.items)), plain(list), 'changing the day twice keeps what each movement stands for');
+  /* a list that does not fit the session is ignored: wrong count, a movement twice, one that cannot be done here */
+  for (const bad of [list.slice(1), list.map(x => ({ ...x, m: list[0].m })), list.map((x, i) => (i ? x : { ...x, m: 'nothing' })), null, 'x'])
+    assert.equal(GYM.dayItems(items, bad, P, 'gym').changed, false, 'a list that does not fit leaves the plan’s session');
+  { const home = GYM.planFor({ ...P, gear: ['db'] }, 'home').sessions[0].items, l = GYM.dayList(home).map((x, i) => (i ? x : { ...x, m: 'chestpress' })); assert.equal(GYM.dayItems(home, l, { ...P, gear: ['db'] }, 'home').changed, false, 'a machine is no stand-in at home'); }
+});
+
+test('a session under way can change, and the page has the controls for it', () => {
+  for (const a of ['glater', 'gswap', 'gswapSet', 'tdEdit', 'tdMove', 'tdSwap', 'tdSwapSet', 'tdReset', 'peek', 'peekFav', 'vol']) assert.ok(new RegExp(`\\n\\s+${a}\\(`).test(APP), `the action ${a} exists`);
+  assert.ok(/<button class="gnext" data-act="peek"/.test(APP), 'the next-movement card of a rest is a button that opens the movement');
+  assert.ok(/class="fv-see" data-act="peek"/.test(APP) && /class="fv-tog" data-act="wpick"/.test(APP), 'an own-movement card opens the details from its picture and ticks from the rest');
+  const css = fs.readFileSync(path.join(root, 'src', 'style.css'), 'utf8'), pk = css.match(/\.fv-tog \.pk \{([^}]*)\}/);
+  assert.ok(pk && /top: 50%/.test(pk[1]) && /margin-top: -11px/.test(pk[1]) && /height: 22px/.test(pk[1]), 'the tick of an own-movement card sits in the middle of the card’s height');
+  /* later: the sets that are left of a movement go behind everything else, in the order the app does it */
+  const steps = plain(GYM.steps([{ sets: 2 }, { sets: 2 }, { sets: 1 }], 'sets', [])), k = 0, s = steps[k], rest = steps.slice(k), moved = [...steps.slice(0, k), ...rest.filter(x => x.i !== s.i), ...rest.filter(x => x.i === s.i)];
+  assert.deepEqual(moved.map(x => x.i), [1, 1, 2, 0, 0]);
+});
+
+test('sound: the voice has a volume, a timed movement ticks each second, and both can be set', () => {
+  assert.ok(/vol: 1, tick: 1/.test(APP), 'a new player starts with the voice at full volume and the tick on');
+  assert.ok(/u\.volume = volPct\(\) \/ 100/.test(APP), 'the voice speaks at the chosen volume');
+  assert.ok(/v\.st === 'run' && c\.timed && M\.tick/.test(APP) && /if \(secs > 3\) secTick\(\)/.test(APP), 'a movement done by the clock ticks once a second, until the last three seconds take over');
+  assert.ok(/sw\('tick', M\.tick/.test(APP) && /data-act="vol" data-arg="-1"/.test(APP) && /data-act="vol" data-arg="1"/.test(APP), 'both have a control');
+});
+
+test('the overhead press comes down to ear height, and the chest press machine is a press', () => {
+  const FLR = RIG.FLOOR, at = (id, name) => { const mv = MOVES[id]; let t = 0; for (const seg of mv.tl) { t += seg.d; if (seg.to === name) return t - .001; } throw new Error(name); };
+  /* overhead press: at the bottom the dumbbell is level with the head, the forearm is upright and the elbow is out to the side */
+  { const t = at('ohp', 'low'), J = RIG.solve(RIG.at(MOVES.ohp, t).pose), S = BODY3D.pose3('ohp', t);
+    assert.ok(Math.abs(J.hand[1] - J.head[1]) < 8, `the hand is level with the head (hand ${J.hand[1].toFixed(0)}, head ${J.head[1].toFixed(0)})`); assert.ok(J.hand[1] < J.sh[1] - 8, 'and clearly above the shoulder');
+    for (const a of S.arm) { const up = (a.W[1] - a.E[1]) / RIG.LEN.farm; assert.ok(up > .9, `the forearm is upright (${up.toFixed(2)})`); assert.ok(Math.abs(a.E[2]) > Math.abs(a.S[2]) + 12, 'the elbow is out to the side of the shoulder'); }
+    const top = BODY3D.pose3('ohp', at('ohp', 'high')); for (const a of top.arm) assert.ok(Math.abs(a.H[2]) < Math.abs(S.arm[0].H[2]) - 10, 'overhead the hands come in over the shoulders'); }
+  /* chest press: wide handles pushed straight forward, the forearm pointing ahead, the elbow out and back at the start */
+  { const t0 = at('chestpress', 'back'), t1 = at('chestpress', 'out'), A = BODY3D.pose3('chestpress', t0), B2 = BODY3D.pose3('chestpress', t1), J = RIG.solve(RIG.at(MOVES.chestpress, t0).pose), g = MOVES.chestpress.gear(J, RIG.at(MOVES.chestpress, t0));
+    for (const [i, a] of A.arm.entries()) { const fwd = (a.W[0] - a.E[0]) / RIG.LEN.farm; assert.ok(fwd > .85, `the forearm points ahead (${fwd.toFixed(2)})`); assert.ok(Math.abs(a.E[2]) > Math.abs(a.S[2]) + 8 && a.E[0] < a.S[0], 'the elbow is out and back');
+      assert.ok(Math.abs(a.H[2]) > Math.abs(a.S[2]) + 10, 'the handles are wider than the shoulders'); assert.ok(Math.abs(Math.abs(a.H[2]) - Math.abs(B2.arm[i].H[2])) < .5, 'and stay that wide: they are fixed to the press arm');
+      assert.ok(B2.arm[i].H[0] - a.H[0] > 25 && Math.abs(B2.arm[i].H[1] - a.H[1]) < 6, 'the hands travel forward, not up or down'); }
+    assert.ok(/M148\.8 188L/.test(g.front), 'the press arm is drawn from its hinge low in front of the seat to the hand'); assert.ok(!/rg-wheel[^>]*cy="60"/.test(g.back + g.front), 'no arm hangs from overhead'); }
 });

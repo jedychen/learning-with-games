@@ -331,3 +331,19 @@ test('story page: the way on is drawn, keeps its own names, and nothing else wri
   const styled = new Set((css.match(/\.stn[a-z]*/g) || []).map(c => c.slice(1))); for (const c of used) assert.ok(styled.has(c), 'no style for ' + c); for (const c of styled) assert.ok(used.has(c), 'a style for a name the page does not use: ' + c);
   for (const k of ['stnPrev', 'stnPos', 'storyNoIn', 'stnEndUnread', 'stnAllRead', 'stnAgain', 'stnLabel', 'stnKeys', 'nextStory']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], k); assert.ok(!TEXT.ui.bookEnd);
 });
+
+test('top bar: the game\'s own mark and name on every screen; the other games are reached from the end of the home page', () => {
+  const app = src('app.js'), css = src('style.css'), a = app.indexOf('function header()'), b = app.indexOf('/* ---------- ', a + 10); assert.ok(a > 0 && b > a); const bar = app.slice(a, b);
+  assert.ok(/let view = 'home'/.test(app), 'home is the screen the game opens on');
+  const m = bar.match(/const lead = view === 'home' \? `([^`]*)` : `([^`]*)`;/); assert.ok(m, 'the top left, on home and away from it'); const [, onHome, inner] = m;
+  assert.strictEqual(onHome, '<span class="logo">${mark}</span>', 'on home the mark and name are not a control'); assert.ok(/^<button class="logo" data-go="home" title="\$\{t\('homeT'\)\}" aria-label="\$\{t\('homeT'\)\}">\$\{mark\}<\/button>$/.test(inner), 'away from home they lead to the game\'s home');
+  assert.ok(/const mark = `<span class="mark">[\s\S]*?<b>\$\{t\('title'\)\}<\/b>`/.test(bar) && /\$\('#app > header'\)\.innerHTML = `\$\{lead\}<nav>/.test(bar), 'mark and name, first in the bar');
+  assert.ok(!/hub|\.\.\/index\.html/.test(bar), 'no link to all the games in the bar');
+  /* the one link to the other games: the last thing the home page draws, with two lines and an arrow */
+  const h0 = app.indexOf('SCREENS.home = '), h1 = app.indexOf('/* ---------- ', h0), homePage = app.slice(h0, h1); assert.strictEqual((app.match(/class="hub"/g) || []).length, 1); assert.strictEqual((app.match(/\.\.\/index\.html/g) || []).length, 1);
+  assert.ok(/<a class="hub" href="\.\.\/index\.html\?lang=\$\{M\.lang \? 'zh' : 'en'\}" title="\$\{t\('hubT'\)\}"><span class="hubw"><b>\$\{t\('hub'\)\}<\/b><small>\$\{t\('hubSub'\)\}<\/small><\/span><i aria-hidden="true">→<\/i><\/a>`;\n/.test(homePage), 'the home page ends with More games');
+  const rule = css.match(/(?:^|\n)\.hub \{([^}]*)\}/); assert.ok(rule && /min-height: (\d+)px/.test(rule[1]) && +rule[1].match(/min-height: (\d+)px/)[1] >= 48 && /display: flex/.test(rule[1]), 'a card at least 48 px tall');
+  for (const r of css.match(/\.hub[^{]*\{[^}]*\}/g)) { assert.ok(!/display: none/.test(r), 'More games is never hidden'); const h = r.match(/min-height: (\d+)px/); if (h) assert.ok(+h[1] >= 48); }
+  assert.ok(!/\.logo b \{ display: none/.test(css), 'the game\'s name stays beside its mark at every width');
+  for (const k of ['hub', 'hubSub', 'hubT', 'homeT']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], k); assert.deepStrictEqual(TEXT.ui.hub, ['More games', '更多游戏']); assert.deepStrictEqual(TEXT.ui.hubSub, ['All learning games', '全部学习游戏']);
+});

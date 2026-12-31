@@ -307,7 +307,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 /* header */
 header{display:flex;align-items:center;gap:20px;padding:0 20px;min-height:58px;border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:20}
-.hub{display:flex;align-items:center;gap:4px;min-height:32px;padding:0 12px 0 6px;border:2px solid var(--ink);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;margin-right:-6px}.hub:hover{background:var(--ink);color:var(--paper)}.hub svg{width:15px;height:15px}
+/* the way to the other games: one wide button at the end of the home page */
+.hub{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:96px;padding:20px 24px;margin:56px 0 40px;border:2px solid var(--ink);color:var(--ink);text-decoration:none}.hub b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.2}.hub small{display:block;margin-top:4px;font-size:14px;color:var(--mut)}.hub svg{flex:none;width:32px;height:32px}.hub:hover{background:var(--ink);color:var(--paper)}.hub:hover small{color:inherit}
 .brand{display:flex;align-items:center;gap:12px;border:0;background:none;font-weight:800;font-size:19px;letter-spacing:-.03em;padding:0;white-space:nowrap}
 .mark{display:flex;gap:3px;align-items:center}
 .mark i{width:14px;height:14px;display:block;background:var(--red);border-radius:50%}
@@ -847,9 +848,8 @@ h1,h2,h3{text-wrap:balance}
 p{text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
-/* a phone: the All games button keeps its name; the rank shrinks, and below 400 the game's name gives way to its three shapes */
-@media (max-width:480px){.runbar .dots{gap:3px;flex-wrap:nowrap}.runbar .dots i{width:9px;height:9px;border-width:1px}header{gap:0 8px;padding:0 12px}.hub{padding:0 8px 0 4px;margin-right:0}.brand{gap:8px}.rank{min-width:56px}.rank b{font-size:11px}}
-@media (max-width:400px){.brand{font-size:0;gap:0}}
+/* a phone: the game keeps its name; the rank shrinks */
+@media (max-width:480px){.runbar .dots{gap:3px;flex-wrap:nowrap}.runbar .dots i{width:9px;height:9px;border-width:1px}header{gap:0 8px;padding:0 12px}.hub{min-height:80px;padding:16px;margin:40px 0 24px}.brand{gap:8px}.rank{min-width:56px}.rank b{font-size:11px}}
 @media (max-width:350px){nav button{padding-left:8px;padding-right:8px}.runbar{gap:8px;padding:8px 12px}.rbr{gap:8px}.runbar .dots{gap:2px}.runbar .dots i{width:7px;height:7px}.runbar .btn.sm{padding-left:8px;padding-right:8px}}
 </style></head><body><div id="app"><header></header><main></main><footer></footer></div><dialog></dialog>
 <script>/* Progress code: carries saved progress to another browser, phone or computer as one piece of text.
@@ -1880,7 +1880,7 @@ root.TERMS = D; if (typeof module !== 'undefined') module.exports = D;
 const T = {}, f = (s, a) => s.replace(/\{(\d)\}/g, (_, i) => a[i] == null ? '' : a[i]);
 
 T.ui = {
- title: ['Good Eye', '好眼力'], hub: ['All games', '全部游戏'], hubT: ['Back to the Learning with Games home page', '回到“边玩边学”首页'], settings: ['Settings', '设置'], close: ['Close', '关闭'], back: ['Back', '返回'], next: ['Next', '下一题'], seeResult: ['See the result', '查看结果'], again: ['Again', '再来一次'], start: ['Start', '开始'], check: ['Check', '检查'], checkN: ['Check ({0} of {1})', '检查（第{0}次，共{1}次）'], done: ['Done', '已完成'],
+ title: ['Good Eye', '好眼力'], hub: ['More games', '更多游戏'], hubT: ['All learning games', '全部学习游戏'], homeT: ['Good Eye home page', '好眼力首页'], settings: ['Settings', '设置'], close: ['Close', '关闭'], back: ['Back', '返回'], next: ['Next', '下一题'], seeResult: ['See the result', '查看结果'], again: ['Again', '再来一次'], start: ['Start', '开始'], check: ['Check', '检查'], checkN: ['Check ({0} of {1})', '检查（第{0}次，共{1}次）'], done: ['Done', '已完成'],
  navJobs: ['Jobs', '任务'], navGym: ['Practice', '练习'], navLib: ['Library', '资料室'], navPort: ['My work', '我的作品'],
  xp: ['{0} points', '{0}分'], xpGain: ['+{0} points', '+{0}分'], rankUp: ['New rank: {0}', '新职级：{0}'], topRank: ['You have reached the top rank.', '你已达到最高职级。'], toNext: ['{0} points to {1}', '距离“{1}”还差{0}分'],
  kick: ['Learn graphic design by doing it', '在动手中学习平面设计'], heroH: ['Train your eye.', '练就设计好眼力。'], heroP: ['Nine real jobs, from a flyer nobody reads to a Swiss poster on a grid. See what is wrong, train the skill, then fix the piece yourself. Every judgement here is measured, and you can always read the rule behind it.', '九个真实的任务，从一张没人看的传单，到一张建立在网格上的瑞士风格海报。先看出问题，再训练技能，然后亲手修改作品。这里的每一个判断都经过测量，你随时可以查看它背后的规则。'],
@@ -16246,7 +16246,7 @@ function handIn() { const R = S.R, must = S.job.must, fail = must.filter(k => !R
 addEventListener('keydown', e => { if (c.view() !== 'studio' || !S || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); return undo(); }
   if (S.free && S.sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); return add('del'); }
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || !S.sel) return; e.preventDefault(); const o = el(S.sel), k = e.shiftKey ? 8 : 1, y0 = o.y; snapshot(); o.x = r1(o.x + d[0] * k); o.y = r1(o.y + d[1] * k); if (S.chain && d[1]) for (const q of S.doc.els) if (q !== o && q.y > y0) q.y = r1(q.y + d[1] * k); S.msg = ''; draw(); });
-return { open, openFree, get S() { return S; }, apply, draw, TPL };
+return { keep: () => { if (S && !S.free) keep(); }, open, openFree, get S() { return S; }, apply, draw, TPL };
 };
 })(globalThis);
 </script>
@@ -16492,9 +16492,10 @@ SCREENS.result = () => { const o = RES; if (!o) return go('home'); const fresh =
 
 /* ---------- header ---------- */
 const NAV = [['home', 'navJobs'], ['gym', 'navGym'], ['lib', 'navLib'], ['port', 'navPort']];
-function header() { const r = G.rank(M.xp), on = view === 'job' ? 'home' : view, s = streak();
-  $('header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.500 3L4.500 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${t('hub')}</span></a><button class="brand" data-go="home"><span class="mark"><i></i><i></i><i></i></span>${L(TX.ui.title)}</button><nav>${NAV.map(([v, k]) => `<button data-go="${v}" aria-current="${on === v ? 'page' : 'false'}">${t(k)}</button>`).join('')}</nav><div class="hud">${s ? `<span class="streak" title="${t('streakT', s)}"><i></i>${s}</span>` : ''}<button class="rank" data-go="port" title="${t('xp', M.xp)}"><b>${L(r.n)}</b><span class="bar"><i style="width:${Math.round(r.part * 100)}%"></i></span></button><button class="btn sm setb" id="set">${ic('gear')}<span>${t('settings')}</span></button></div>`;
-  $$('header [data-go]').forEach(b => b.onclick = () => go(b.dataset.go)); $('#set').onclick = settings; }
+function header() { const r = G.rank(M.xp), on = view === 'job' ? 'home' : view, s = streak(),
+    name = `<span class="mark"><i></i><i></i><i></i></span>${L(TX.ui.title)}`, brand = view === 'home' ? `<span class="brand">${name}</span>` : `<button class="brand" data-go="home" title="${t('homeT')}" aria-label="${t('homeT')}">${name}</button>`;   /* the top left is always this game: away from its home page it leads there */
+  $('header').innerHTML = `${brand}<nav>${NAV.map(([v, k]) => `<button data-go="${v}" aria-current="${on === v ? 'page' : 'false'}">${t(k)}</button>`).join('')}</nav><div class="hud">${s ? `<span class="streak" title="${t('streakT', s)}"><i></i>${s}</span>` : ''}<button class="rank" data-go="port" title="${t('xp', M.xp)}"><b>${L(r.n)}</b><span class="bar"><i style="width:${Math.round(r.part * 100)}%"></i></span></button><button class="btn sm setb" id="set">${ic('gear')}<span>${t('settings')}</span></button></div>`;
+  $$('header [data-go]').forEach(b => b.onclick = () => { if (view === 'studio') ST.keep(); go(b.dataset.go); }); $('#set').onclick = settings; }
 
 /* ---------- home ---------- */
 const thumb = (box, doc, w) => { box.innerHTML = ''; box.append(V.page(doc, M.lang, w || box.clientWidth || 200)); };
@@ -16530,7 +16531,8 @@ SCREENS.home = () => { const next = JOBS.find(j => !jobDone(j)) || JOBS[JOBS.len
   <section class="wrap homew"><div class="shead"><h2>${t('lsH')}</h2><p>${t('homeLs', LS.ORDER.length, chs.length)}</p><span class="scount">${t('lsCount', nRead(LS.ORDER), LS.ORDER.length)}</span></div>
   <div class="hchs noterm">${chs.map(({ c, ids }, i) => `<button class="hch" data-hch="${c.id}"><b>${two(i + 1)}</b><span class="hcn">${L(c.n)}</span><span class="hcs">${L(c.sum)}</span><span class="hcc">${nRead(ids)}/${ids.length}</span><i class="hcb"><i style="width:${nRead(ids) / ids.length * 100}%"></i></i></button>`).join('')}</div>
   <div class="shead"><h2>${t('jobsH')}</h2><p>${t('jobsP')}</p><span class="scount">${JOBS.filter(jobDone).length}/${JOBS.length}</span></div><div class="jobs">${JOBS.map((j, i) => `<button class="job" data-job="${j.id}"><div class="jposter"><div class="jthumb" data-th="${j.id}"></div>${jobDone(j) ? `<span class="done">✓ ${t('done')}</span>` : ''}</div><div class="jmeta"><p class="jk"><b>${two(i + 1)}</b><span>${L(j.skill)}</span></p><h3>${L(j.n)}</h3><p>${L(j.q)}</p><div class="pipsr">${j.steps.map((_, k) => stars(jobState(j)[k] || 0)).join('')}</div></div></button>`).join('')}</div>
-  <div class="shead"><h2>${t('navGym')}</h2><p>${t('homeGym')}</p></div><div class="plays">${tiles(['daily', 'sprint', 'free'])}</div></section>`;
+  <div class="shead"><h2>${t('navGym')}</h2><p>${t('homeGym')}</p></div><div class="plays">${tiles(['daily', 'sprint', 'free'])}</div>
+  <a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}"><span><b>${t('hub')}</b><small>${t('hubT')}</small></span>${ic('arrow')}</a></section>`;
   $('#cont').onclick = () => openJob(next.id); $$('[data-play]').forEach(b => b.onclick = () => play(b.dataset.play)); $$('[data-job]').forEach(b => b.onclick = () => openJob(b.dataset.job));
   $$('[data-hch]').forEach(b => b.onclick = () => { openLib('lessons'); const s = document.getElementById('ch-' + b.dataset.hch); if (s) s.scrollIntoView({ block: 'start' }); });
   $$('[data-th]').forEach(n => { const j = JOBS.find(x => x.id === n.dataset.th), d = jobDoc(j), h = n.parentElement.clientHeight - 56, w = n.parentElement.clientWidth - 56; thumb(n, d, Math.min(w, h * d.w / d.h)); });

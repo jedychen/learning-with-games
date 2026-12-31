@@ -98,16 +98,21 @@ window.__walk = async function (opt = {}) {
     try {
       for (const lg of opt.langs || [0, 1]) { fresh(); A.M.lang = lg; A.save(); A.go('home');
         if (P0) {
-        const hub = $('header a.hub'); if (!hub || hub.getAttribute('href') !== `../index.html?lang=${lg ? 'zh' : 'en'}`) err('the All games link is missing or points to ' + (hub && hub.getAttribute('href')));
+        /* the way out to the other games: one card, the last thing in the content of the home page, and nowhere else. The top left holds the game's own mark: words at home, a button to the home page on every other screen */
+        const hubs = $$('a.hub'), hub = hubs[0]; if (hubs.length !== 1 || !main().contains(hub) || hub.getAttribute('href') !== `../index.html?lang=${lg ? 'zh' : 'en'}`) err('the More games card is missing on the home page, stands twice or points to ' + (hub && hub.getAttribute('href')));
+        else { const b = hub.getBoundingClientRect(); if (ctrls().pop() !== hub) err('More games is not the last thing on the home page'); if (b.height < 48 || b.width < main().clientWidth * .8 - 60) err(`More games is only ${Math.round(b.width)} by ${Math.round(b.height)} px`); }
+        const first = () => ctrls($('header'))[0]; if ($('header .tb-home') || !$('header .tb-brand') || !$('header .tb-brand b').getBoundingClientRect().width) err('the top left of the home page is not the plain name of the game');
+        for (const [v, a] of [['lib'], ['book'], ['sheet', { id: 'kinds' }], ['lesson', { id: 'good', i: 1 }]]) { tidy(); A.go('home'); if (a) A.jump(v, a); else A.go(v); if ($('a.hub')) err(`More games is shown on ${v}, away from the home page`); const h = first(); if (!h || !h.matches('.tb-home')) { err(`the first control on ${v} is not the game's home button`); continue; } h.click(); await 0; if (A.view() !== 'home') err(`the home button on ${v} led to ${sig()}`); }
+        tidy(); A.go('home');
         if (document.documentElement.lang !== (lg ? 'zh-CN' : 'en')) err('the page language is ' + document.documentElement.lang);
         /* the top bar and the three top screens */
         /* the top bar, pressed from a deeper screen so that every one of its buttons has somewhere to go */
-        for (let i = 0; i < 12; i++) { tidy(); A.go('home'); A.jump('sheet', { id: 'kinds' }); const b = ctrls($('header'))[i]; if (!b) break; if (b.matches('a.hub')) continue; const s0 = snap(); b.click(); await 0; rep.presses++; if (snap() === s0) err(`[${lang()}] top bar: a dead control: ${name(b)}`); if (A.trail.length && !(dlg() && dlg().open)) err(`[${lang()}] top bar: ${name(b)} left a trail behind on a top screen`); }
+        for (let i = 0; i < 12; i++) { tidy(); A.go('home'); A.jump('sheet', { id: 'kinds' }); const b = ctrls($('header'))[i]; if (!b) break; const s0 = snap(); b.click(); await 0; rep.presses++; if (snap() === s0) err(`[${lang()}] top bar: a dead control: ${name(b)}`); if (A.trail.length && !(dlg() && dlg().open)) err(`[${lang()}] top bar: ${name(b)} left a trail behind on a top screen`); }
         tidy(); for (const [v, sel] of [['home', '[data-go="home"]'], ['lib', '[data-go="lib"]'], ['book', '[data-go="book"]']]) { A.go(v === 'home' ? 'lib' : 'home'); $('header ' + sel).click(); await 0; if (A.view() !== v) err(`top bar: ${sel} led to ${sig()}`); }
-        A.go('home'); layout('home, new'); cover('home'); await sweep('home, new', () => { tidy(); fresh(); A.M.lang = lg; A.go('home'); });
+        A.go('home'); layout('home, new'); cover('home'); await sweep('home, new', () => { tidy(); fresh(); A.M.lang = lg; A.go('home'); }, b => b.matches('a.hub'));
         /* the lesson stands before the proof: Take the job opens the lesson, Skip leads to the proof */
         fresh(); A.M.lang = lg; A.go('home'); $('main [data-proof="good/fix"]').click(); await 0; if (A.view() !== 'lesson' || !$('[data-then]')) err('Take the job did not open the lesson first'); else { $('.lz-skip').click(); await 0; if (A.view() !== 'proof') err('Skip the lesson did not lead to the proof'); if (!A.M.skip.good) err('skipping the lesson was not remembered'); }
-        readAll(); A.go('home'); layout('home, job done'); await sweep('home, job done', () => { tidy(); A.go('home'); });
+        readAll(); A.go('home'); layout('home, job done'); await sweep('home, job done', () => { tidy(); A.go('home'); }, b => b.matches('a.hub'));
         }
         /* each sheet and its lesson */
         readAll(); for (const c of LZ.CH.filter((x, i) => mine(i))) { const z = LZ.T[c.id]; if (!z) { err('no lesson for sheet ' + c.id); continue; }

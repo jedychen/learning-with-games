@@ -16,10 +16,11 @@ const loadVoices = () => { try { VOICES = SP ? SP.getVoices() || [] : []; } catc
 if (SP) { loadVoices(); try { SP.addEventListener('voiceschanged', loadVoices); } catch (e) { /* an old engine has no such event */ } }
 const voiceOn = () => !!(M.snd && M.voice && SP);
 /* o.cut: stop what is being said first. o.q: wait in line (reading the key points). Otherwise a line is dropped when one is already waiting, so the voice never falls behind the count. */
+const secTick = () => beep(1500, .035, .13);      /* the sound of one second passing in a timed movement */
 function say(text, o = {}) { text = String(text || '').trim(); if (!text) return; SAID.push(text); if (SAID.length > 80) SAID.shift(); if (!SP || FAST > 1 || !(o.force || voiceOn())) return;
   try { if (o.cut) SP.cancel(); else if (!o.q && SP.pending) return; const u = new SpeechSynthesisUtterance(text), want = M.lang ? 'zh' : 'en', nav = (navigator.language || '').replace('_', '-'), pref = M.lang ? 'zh-CN' : /^en/i.test(nav) ? nav : 'en-US';
     const norm = x => (x.lang || '').replace('_', '-').toLowerCase(), list = VOICES.filter(x => norm(x).startsWith(want)), v = list.find(x => norm(x) === pref.toLowerCase() && x.localService) || list.find(x => norm(x) === pref.toLowerCase()) || list.find(x => x.localService) || list[0];
-    u.lang = v ? v.lang.replace('_', '-') : pref; if (v) u.voice = v; u.rate = 1; u.volume = 1; if (o.end) u.onend = o.end; SP.speak(u); } catch (e) { /* no voice here */ } }
+    u.lang = v ? v.lang.replace('_', '-') : pref; if (v) u.voice = v; u.rate = 1; u.volume = volPct() / 100; if (o.end) u.onend = o.end; SP.speak(u); } catch (e) { /* no voice here */ } }
 const hush = () => { try { if (SP) SP.cancel(); } catch (e) { /* nothing to stop */ } };
 
 /* ---------- the session ---------- */
@@ -54,10 +55,11 @@ function sayIntro(full, lead = '') { const c = liveStep(); if (!c) return; say(l
 function startRun() { const v = M.live, c = liveStep(); v.rp = c.timed ? 0 : 1; setTimer(runSecs(c), 'run'); say(T('sayGo')); beep(1175, .2); buzz(120); }
 function begin(lead) { const v = M.live; v.plus = 0; if (lead > 0) { v.lead = lead; setTimer(lead, 'count'); } else startRun(); save(); render(); }
 /* o.rested: the step follows a rest, where the voice has already said what comes. o.hold: wait for a press (after Back). */
-function toStep(i, o = {}) { const v = M.live; v.i = i; v.st = 'ready'; v.end = 0; v.pz = 0; v.rp = 0; v.fix = 0; if (i >= v.steps.length) return finishSession(true);
+function toStep(i, o = {}) { const v = M.live; { const d = $('dialog.dlg'); if (d.open && d.dataset.peek) shut(); }      /* the session moves on: a movement being read about gives way to it */
+  v.i = i; v.st = 'ready'; v.end = 0; v.pz = 0; v.rp = 0; v.fix = 0; if (i >= v.steps.length) return finishSession(true);
   if (AUTO() && !o.hold) { if (o.rested) return begin(0); sayIntro(true); return begin(liveStep().warm ? 6 : 14); }
   if (!o.hold) { if (o.rested) say(cueOf(liveStep().m, liveStep().s.set - 1), { cut: 1 }); else sayIntro(true); } save(); render(); }
-const weightFor = t => { const v = M.live, p = profNow(); let w = t.load ? (t.w != null ? t.w : GYM.CAT[t.m].need.includes('db') && p.db.length ? p.db[0] : 0) : 0; const prev = [...v.sets].reverse().find(x => x.m === t.m && x.k !== v.i); if (prev && t.load) w = prev.w || w; return w; };
+const weightFor = t => { const v = M.live, p = profNow(); let w = t.load ? (t.w != null ? t.w : GYM.CAT[t.m].need.includes('db') && p.db.length ? (p.place === 'gym' ? GYM.GYMSTART : p.db[0]) : 0) : 0; const prev = [...v.sets].reverse().find(x => x.m === t.m && x.k !== v.i); if (prev && t.load) w = prev.w || w; return w; };
 function enterLog(done) { const v = M.live, t = liveStep().t; hush(); v.st = 'log'; v.r = Math.max(1, done != null ? done : t.aim); v.w = weightFor(t); save(); render(); }
 function logSet(e, auto) { const v = M.live, c = liveStep(), t = c.t, set = { m: t.m, e, k: v.i }, keep = v.fix || 0; v.fix = 0; if (t.kind === 'reps') set.r = v.r; else set.s = v.r; if (t.load && v.w) set.w = v.w; if (auto) set.auto = 1; v.sets = v.sets.filter(x => x.k !== v.i); v.sets.push(set);
   if (v.i >= v.steps.length - 1) return finishSession(true);
@@ -84,13 +86,28 @@ setInterval(() => { const v = M.live; if (!v || VIEW.name !== 'go' || !['count',
   const rg = $('#gring'); if (rg) rg.style.strokeDashoffset = (+rg.dataset.c * (1 - Math.max(0, left) / (+rg.dataset.total * 1000 / FAST))).toFixed(1);
   if (v.st === 'run' && v.rp && !c.warm && !c.timed) return paceTick(el);
   if (el && el.textContent !== String(secs)) { el.textContent = secs; const live = $('#glive'); if (live && secs % 10 === 0) live.textContent = secs; }
+  /* a movement done by the clock ticks once a second, so the time can be followed without looking; the last three seconds have their own higher beeps */
+  if (v.st === 'run' && c.timed && M.tick) { if (COACH.tk === undefined) COACH.tk = secs; else if (COACH.tk !== secs) { COACH.tk = secs; if (secs > 3) secTick(); } }
   if (secs <= 3 && v.bp !== secs) { v.bp = secs; beep(v.st === 'count' ? 660 : 587, .09); }
   if (v.st === 'run') { if (c.secs >= 20 && !COACH.half && secs <= c.secs / 2) { COACH.half = 1; say(T('sayHalf')); } if (c.secs >= 30 && !COACH.ten && secs <= 10) { COACH.ten = 1; say(T('sayTen')); } }
   if (v.st === 'rest' && !COACH.ready && secs <= 10 && c.t.rest >= 20) { COACH.ready = 1; const s = v.steps[v.i + 1], nx = s && v.targets[s.i]; if (nx) say(`${T('sayReady', mname(nx.m))} ${setWord(s)}`); } }, 100);
 
+/* ---------- a session under way can change too: a machine is taken, a bar is busy ----------
+   The change is about the movement that is waiting (before its set starts) or, during a rest, the one that comes next.
+   Later: every set of it that is left goes to the end of the session. Swap: a similar movement does the sets that are left. */
+const liveAt = () => (M.live.st === 'rest' ? M.live.i + 1 : M.live.i);
+const liveCan = () => { const v = M.live, k = liveAt(), s = v.steps[k]; if (!s || s.phase !== 'work' || !['ready', 'count', 'rest'].includes(v.st)) return { later: false, swap: false };
+  const t = v.targets[s.i]; return { later: v.steps.slice(k).some(x => x.phase === 'work' && x.i !== s.i), swap: GYM.similar(M.prof, v.place, t.slot, t.m, v.targets.map(x => x.m)).length > 0, m: t.m }; };
+/* during a rest before another set of the same movement the player is on the equipment already: nothing to offer */
+const busyRow = () => { const v = M.live, nx = v.steps[v.i + 1], c = v.st === 'rest' && nx && nx.i === v.steps[v.i].i ? {} : liveCan(); return c.later || c.swap ? `<div class="g-busy"><span>${T('gBusy')}</span>${c.later ? `<button class="chip" data-act="glater">${T('gLater')}</button>` : ''}${c.swap ? `<button class="chip" data-act="gswap">${ic('swap')}${T('gSwap')}</button>` : ''}</div>` : ''; };
+function liveMoved(k) { const v = M.live; if (v.st === 'rest') { save(); render(); } else { hush(); v.sets = v.sets.filter(x => x.k !== k); toStep(k); } }
+/* the window that offers similar movements for one day or one session: used on Today and in the player */
+function swapAsk(ids, actOf, extra, cur) { const sep = M.lang ? '、' : ', ';
+  ask(`<h2>${T('tdSwapH')}</h2><p>${T(ids.length ? 'tdSwapP' : 'tdSwapNo', mmid(cur))}</p><ul class="sw-list">${ids.map(id => `<li><button class="sw-opt" data-act="${actOf(id)}"><span class="mthumb">${thumb(id)}</span><span class="sw-txt"><b>${esc(mname(id))}</b><i>${GYM.CAT[id].need.length ? listOf(GYM.CAT[id].need.map(n => T('gear.' + n))) : T('gear.none')}</i></span></button></li>`).join('')}</ul>
+    <div class="dbtn col">${extra || ''}<button class="btn" data-act="shut">${T('cancel')}</button></div>`); }
 function vGo() { const v = M.live; if (!v) return vEmpty('goNo'); if (v.st === 'done') return vDone(); const c = liveStep(), work = v.steps.filter(x => x.phase === 'work'), wi = c.warm ? 0 : work.indexOf(c.s) + 1, pct = (v.i + (v.st === 'rest' ? 1 : 0)) / v.steps.length, mt = MOVE_TEXT[c.m];
   const where = c.warm ? T('gWarm', c.n, c.of) : `${T('gMove', [...new Set(work.slice(0, wi).map(x => x.i))].length, v.targets.length)} · ${c.s.rounds ? T('gRound', c.s.round, c.s.rounds) : T('gSet', c.s.set, c.s.of)}`;
-  const top = `<div class="gotop"><button class="rnd" data-act="gend" aria-label="${T('gEnd')}">${ic('x')}</button><div class="gprog"><div class="gbar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div><span>${where}</span></div><button class="rnd co-snd${M.snd ? ' on' : ''}" data-act="gsnd" aria-label="${T(M.snd ? 'gMute' : 'gUnmute')}" aria-pressed="${!!M.snd}">${ic(M.snd ? 'sound' : 'mute')}</button></div>`;
+  const top = `<div class="gotop"><button class="rnd" data-act="gend" aria-label="${T('gEnd')}">${ic('x')}</button><div class="gprog"><div class="gbar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div><span>${where}</span></div><button class="rnd co-snd${M.snd ? ' on' : ''}" data-act="gsnd" aria-label="${T('gSound')}" title="${T('gSound')}">${ic(M.snd ? 'sound' : 'mute')}</button></div>`;
   const timing = ['count', 'run', 'rest'].includes(v.st), left = timing ? (v.pz ? v.left : v.end - Date.now()) : 0, pace = v.st === 'run' && !!v.rp && !c.warm && !c.timed, q = pace ? paceAt(c.t, elapsed()) : null, total = v.st === 'rest' ? c.t.rest + (v.plus || 0) : v.st === 'count' ? v.lead || LEAD : runSecs(c), C = 2 * Math.PI * 54;
   const clock = `<div class="gclock"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" class="gcbg"/><circle cx="60" cy="60" r="54" class="gcfg" id="gring" data-c="${C.toFixed(1)}" data-total="${total}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - Math.max(0, left) / (total * 1000 / FAST))).toFixed(1)}" transform="rotate(-90 60 60)"/></svg><b id="gnum">${pace ? (q.sw ? '⇄' : q.rep) : secsOf(left)}</b></div><span class="sr" id="glive" aria-live="polite"></span>`;
   const nav = (main, o = {}) => `<div class="gobtns"><button class="gside" data-act="gprev"${v.i === 0 && v.st === 'ready' ? ' disabled' : ''}>${ic('prev')}<span>${T('gBack')}</span></button>${main}${o.noSkip ? '<span class="gside ghost"></span>' : `<button class="gside" data-act="gskip">${ic('skip')}<span>${T('gSkip')}</span></button>`}</div>`;
@@ -99,7 +116,7 @@ function vGo() { const v = M.live; if (!v) return vEmpty('goNo'); if (v.st === '
   if (v.st === 'rest') { const nx = (() => { const s = v.steps[v.i + 1]; if (!s) return null; const t = v.targets[s.i]; return { t, s }; })(), ls = v.sets.find(x => x.k === v.i);
     const logged = ls && ls.auto ? `<div class="co-logged"><span>${T('gLogged')} <b>${c.t.kind === 'reps' ? T(c.t.side ? 'repsSide' : 'reps', ls.r) : T('secs', ls.s)}${ls.w ? ' × ' + fmtW(ls.w) : ''}</b> · ${T('eff' + ls.e)}</span><button class="chip" data-act="gfix">${T('gFix')}</button></div>` : '';
     body = `<div class="gorest"><p class="eyebrow">${T('gRest')}</p>${clock}<div class="grow3"><button class="chip" data-act="gplus">+15 ${T('sShort')}</button><button class="chip" data-act="gpause" aria-pressed="${!!v.pz}">${ic(v.pz ? 'play' : 'pause')}${T(v.pz ? 'gResume' : 'gPause')}</button></div>${logged}
-      ${nx ? `<div class="gnext"><span class="mthumb">${thumb(nx.t.m)}</span><span><i>${T('gNext')}</i><b>${esc(mname(nx.t.m))}</b><em>${nx.s.rounds ? T('gRound', nx.s.round, nx.s.rounds) : T('gSet', nx.s.set, nx.s.of)} · ${fmtAim(nx.t)}${nx.t.w ? ' · ' + fmtW(nx.t.w) : ''}</em></span></div>` : ''}</div>${nav(`<button class="gmain" data-act="gskip">${T('gReady')}</button>`, { noSkip: 1 })}`; }
+      ${nx ? `<button class="gnext" data-act="peek" data-arg="${nx.t.m}" aria-label="${T('peekA', mname(nx.t.m))}"><span class="mthumb">${thumb(nx.t.m)}</span><span class="gnext-t"><i>${T('gNext')}</i><b>${esc(mname(nx.t.m))}</b><em>${nx.s.rounds ? T('gRound', nx.s.round, nx.s.rounds) : T('gSet', nx.s.set, nx.s.of)} · ${fmtAim(nx.t)}${nx.t.w ? ' · ' + fmtW(nx.t.w) : ''}</em></span><span class="gnext-how">${ic('info')}${T('gNextHow')}</span></button>${busyRow()}` : ''}</div>${nav(`<button class="gmain" data-act="gskip">${T('gReady')}</button>`, { noSkip: 1 })}`; }
   else if (v.st === 'log') { const t = c.t;
     body = `<div class="golog"><h1>${esc(mname(c.m))}</h1><p class="eyebrow">${T(t.kind === 'reps' ? 'gHowMany' : 'gHowLong')}</p>
       <div class="stepper"><button class="rnd xl" data-act="gr" data-arg="-1" aria-label="${T('less')}">${ic('minus')}</button><div><b id="grv">${v.r}</b><i>${t.kind === 'reps' ? (t.side ? T('eachSide') : T('repsWord')) : T('secWord')}</i></div><button class="rnd xl" data-act="gr" data-arg="1" aria-label="${T('more')}">${ic('plus')}</button></div>
@@ -110,7 +127,7 @@ function vGo() { const v = M.live; if (!v) return vEmpty('goNo'); if (v.st === '
     const main = v.st === 'ready' ? (c.timed || counted ? `<button class="gmain" data-act="gstart">${ic('play')}${T(counted ? 'gStartCount' : 'gStart')}</button>` : `<button class="gmain" data-act="gdone">${ic('check')}${T('gDone')}</button>`) : `<button class="gmain alt" data-act="gpause" aria-pressed="${!!v.pz}">${ic(v.pz ? 'play' : 'pause')}${T(v.pz ? 'gResume' : 'gPause')}</button>`;
     body = `<div class="gowork"><div class="gostage"><div class="stage${has3() ? ' b3-stage' : ''}">${moveFig(c.m, { clock: 1 })}</div>${timing ? `<div class="gover ${v.st}${pace ? ' pace' : ''}">${v.st === 'count' ? `<i>${T('gGetReady')}</i>` : pace ? `<i id="gof">${repLabel(t, q)}</i>` : ''}${clock}</div>` : ''}</div>
       <div class="goinfo"><h1>${esc(mname(c.m))}</h1><p class="gtarget">${num}</p><p class="gtag">${c.warm ? T('gWarmTag') : tagOf(t)}</p><p class="gcue">${esc(L(cue))}</p>
-      <div class="grow3"><button class="chip" data-act="go" data-arg="move/${c.m}" data-keep="1">${ic('info')}${T('how')}</button>${c.warm ? `<button class="chip" data-act="gskipwarm">${T('gSkipWarm')}</button>` : ''}${v.st === 'run' && !c.warm ? `<button class="chip" data-act="gstop">${T('gStop')}</button>` : ''}${v.st === 'ready' && counted ? `<button class="chip" data-act="gdone">${T('gDone')}</button>` : ''}${autoChip}</div></div></div>${nav(main)}`; }
+      <div class="grow3"><button class="chip" data-act="go" data-arg="move/${c.m}" data-keep="1">${ic('info')}${T('how')}</button>${c.warm ? `<button class="chip" data-act="gskipwarm">${T('gSkipWarm')}</button>` : ''}${v.st === 'run' && !c.warm ? `<button class="chip" data-act="gstop">${T('gStop')}</button>` : ''}${v.st === 'ready' && counted ? `<button class="chip" data-act="gdone">${T('gDone')}</button>` : ''}${autoChip}</div>${!c.warm && ['ready', 'count'].includes(v.st) ? busyRow() : ''}</div></div>${nav(main)}`; }
   return `<section class="go st-${v.st}">${top}${body}</section>`; }
 function vDone() { const v = M.live, e = M.log[M.log.length - 1], ids = [...new Set(e.sets.map(s => s.m))], chain = ['inclinepush', 'kneepush', 'pushup'], wk = GYM.thisWeek(M, today()), p = profNow();
   const rows = ids.map(m => { const sets = e.sets.filter(s => s.m === m), c = GYM.CAT[m], it = v.targets.find(t => t.m === m), nx = GYM.target(M, { m, sets: it ? it.sets : sets.length, rest: c.rest }, { sets: 1, load: 1 });
@@ -131,6 +148,23 @@ const stepW = dir => { const v = M.live, t = liveStep().t, p = profNow(); if (GY
 const stepEnds = () => { const v = M.live; if (!v || !$('#grv')) return; const off = (act, dir, on) => { const b = $(`[data-act="${act}"][data-arg="${dir}"]`); if (b) b.disabled = on; };
   off('gr', '-1', v.r <= 0); off('gr', '1', v.r >= 300); if ($('#gwv')) { const w = v.w; stepW(-1); off('gw', '-1', v.w === w); v.w = w; stepW(1); off('gw', '1', v.w === w); v.w = w; } };
 const ACT = {
+  /* a movement at a glance. In the questionnaire's list of own movements it can be ticked from there */
+  peek(a) { const likes = VIEW.name === 'setup' && W && WSTEPS[W.step] === 'likes' && GYM.likable().includes(a); peek(a, likes ? `<button class="btn" data-act="peekFav" data-arg="${a}">${ic('check')}${T(W.prof.fav.includes(a) ? 'peekUntick' : 'peekTick')}</button>` : ''); },
+  peekFav(a) { shut(); ACT.wpick('fav:' + a); },
+  glater() { const v = M.live, k = liveAt(), s = v.steps[k]; if (!liveCan().later) return; const rest = v.steps.slice(k), mine = rest.filter(x => x.i === s.i).map(({ round, rounds, ...x }) => x), others = rest.filter(x => x.i !== s.i);
+    v.steps = [...v.steps.slice(0, k), ...others, ...mine]; toast(T('gLaterDone', mmid(v.targets[s.i].m))); liveMoved(k); },
+  gswap() { const v = M.live, s = v.steps[liveAt()]; if (!s || s.phase !== 'work') return; const t = v.targets[s.i]; swapAsk(GYM.similar(M.prof, v.place, t.slot, t.m, v.targets.map(x => x.m)), id => `gswapSet" data-arg="${id}`, '', t.m); },
+  gswapSet(id) { const v = M.live, k = liveAt(), s = v.steps[k]; if (!s || s.phase !== 'work' || !GYM.CAT[id]) return; const t = v.targets[s.i], left = v.steps.slice(k).filter(x => x.i === s.i), begun = v.steps.slice(0, k).some(x => x.i === s.i);
+    const nt = GYM.target(M, GYM.itemFor({ m: t.m, slot: t.slot, sets: left.length, rest: t.rest }, id, M.prof), { ...todayPlan().f, sets: 1 }, GYM.at(M.prof, v.place)); nt.sets = left.length;
+    /* sets of the first movement already done stay its own; the new one takes the sets that are left, counted from one */
+    if (begun) { t.sets -= left.length; v.targets.push(nt); left.forEach((x, n) => { x.i = v.targets.length - 1; x.set = n + 1; x.of = left.length; delete x.round; delete x.rounds; }); for (const x of v.steps.slice(0, k)) if (x.i === s.i) x.of = t.sets; } else v.targets[s.i] = nt;
+    shut(); toast(T('tdSwapDone', mmid(id))); liveMoved(k); },
+  /* today's session, changed for the day: order and stand-ins */
+  tdEdit() { TDE = !TDE; render(); },
+  tdMove(a) { const [i, dir] = a.split(':').map(Number), items = [...todayPlan().items], j = i + dir; if (j < 0 || j >= items.length) return; [items[i], items[j]] = [items[j], items[i]]; setDay(items); render(); },
+  tdReset() { M.day = null; save(); render(); toast(T('tdResetDone')); },
+  tdSwap(a) { const td = todayPlan(), it = td.items[+a]; if (!it) return; swapAsk(GYM.similar(M.prof, placeNow(), it.slot, it.m, td.items.map(x => x.m)), id => `tdSwapSet" data-arg="${a}:${id}`, it.stands ? `<button class="btn ghost" data-act="tdSwapSet" data-arg="${a}:${it.stands}">${T('tdBackTo', mmid(it.stands))}</button>` : '', it.m); },
+  tdSwapSet(a) { const [i, id] = a.split(':'), td = todayPlan(), items = [...td.items], it = items[+i]; if (!it || !GYM.CAT[id]) return; const from = td.sess.items.find(x => x.m === (it.stands || it.m)); items[+i] = id === from.m ? from : GYM.itemFor(from, id, M.prof); setDay(items); shut(); render(); toast(T('tdSwapDone', mmid(id))); },
   logMonth(a) { LOGV = { ym: a, day: '' }; render(); }, logDay(a) { LOGV.day = LOGV.day === a ? '' : a; render(); },
   go(a, el) { if (a === 'log') LOGV = { ym: '', day: '' }; if (el.dataset.replace) { LS = { id: '', i: 0, pick: {} }; location.replace(location.pathname + location.search + '#/' + a); return; } go(a, { keep: el.dataset.keep === '1' }); },
   back() { back(); }, lang() { M.lang = M.lang ? 0 : 1; save(); render(); }, setup(a) { openSetup(a); }, nqno() { M.asked = QV; save(); render(); },
@@ -154,7 +188,7 @@ const ACT = {
   bodydel(a) { M.body = (M.body || []).filter((_, i) => i !== +a); save(); render(); },
   bodyheight() { M.height = 0; save(); render(); const f = $('#bheight'); if (f) f.focus(); },
   kg(a) { M.kg = Math.max(35, Math.min(160, (M.kg || 70) + +a)); save(); render(); },
-  set(a) { if (a === 'size') M.size = (M.size + 1) % 3; else if (a === 'unit') M.unit = M.unit === 'kg' ? 'lb' : 'kg'; else M[a] = M[a] ? 0 : 1; save(); if ((a === 'snd' || a === 'voice') && !M[a]) hush(); if (a === 'voice' && M.voice) say(T('sayOn'), { cut: 1 }); if (a === 'snd' && M.snd) beep(880, .1); if (a === 'vib' && M.vib) buzz(80); render(); },
+  set(a) { if (a === 'size') M.size = (M.size + 1) % 3; else if (a === 'unit') M.unit = M.unit === 'kg' ? 'lb' : 'kg'; else M[a] = M[a] ? 0 : 1; save(); if ((a === 'snd' || a === 'voice') && !M[a]) hush(); if (a === 'voice' && M.voice) say(T('sayOn'), { cut: 1 }); if (a === 'snd' && M.snd) beep(880, .1); if (a === 'vib' && M.vib) buzz(80); if (a === 'tick' && M.tick) setTimeout(secTick, 120); const open = $('dialog.dlg').dataset.snd; render(); if (open) sndAsk(); },
   code() { if (typeof LWG_CODE === 'undefined' || !LWG_CODE.GAMES['learning-gym']) return toast(T('codeNo')); LWG_CODE.open({ folder: 'learning-gym', lang: M.lang, accent: '#16181D' }); },
   reset() { ask(`<h2>${T('resetH')}</h2><p>${T('resetP')}</p><div class="dbtn"><button class="btn ghost" data-act="shut">${T('cancel')}</button><button class="btn danger" data-act="resetYes">${T('resetYes')}</button></div>`); },
   resetYes() { const lang = M.lang; try { localStorage.removeItem(KEY); localStorage.removeItem(HUB); } catch (e) { /* private mode */ } M = fresh(); M.lang = lang; save(); shut(); NAV = []; W = null; if (VIEW.name === 'today') render(); else location.hash = '#/today'; toast(T('resetDone')); },
@@ -178,7 +212,9 @@ const ACT = {
   gstop() { const v = M.live, c = liveStep(); if (v.rp && !c.timed) { const q = paceAt(c.t, elapsed()); return enterLog(q.sw ? q.n : Math.max(1, q.rep - 1)); } const done = Math.max(1, Math.round(c.secs - Math.max(0, (v.pz ? v.left : v.end - Date.now())) / 1000 * FAST)); enterLog(done); },
   gpause() { const v = M.live; if (v.pz) { v.end = Date.now() + v.left; v.pz = 0; } else { v.left = Math.max(0, v.end - Date.now()); v.pz = 1; hush(); } save(); render(); },
   covoice() { const on = !(M.voice && M.snd); M.voice = on ? 1 : 0; if (on) M.snd = 1; save(); if (on) say(T('sayOn'), { cut: 1 }); else hush(); render(); },
-  gsnd() { M.snd = M.snd ? 0 : 1; save(); if (M.snd) { beep(880, .1); say(T('sayOn'), { cut: 1 }); } else hush(); render(); },
+  /* the sound button of the player opens the sound settings, so the voice can be made louder or quieter without leaving the session */
+  gsnd() { sndAsk(); },
+  vol(a) { M.vol = Math.max(.2, Math.min(1, Math.round((volPct() / 100 + a * .2) * 5) / 5)); save(); say(T('sayVol'), { cut: 1, force: !!M.snd }); const open = $('dialog.dlg').dataset.snd; render(); if (open) sndAsk(); },
   gauto() { M.auto = M.auto ? 0 : 1; save(); toast(T(M.auto ? 'autoOn' : 'autoOff')); render(); },
   gfix() { const v = M.live, set = v.sets.find(x => x.k === v.i), t = liveStep().t; if (!set) return; v.fix = Math.max(1000, v.pz ? v.left : v.end - Date.now()); v.st = 'log'; v.pz = 0; v.r = t.kind === 'reps' ? set.r : set.s; v.w = set.w || weightFor(t); hush(); save(); render(); },
   briefsay() { if (READING) { READING = false; hush(); render(); return; } const td = todayPlan(), n = td.targets.length; READING = true; hush(); td.targets.forEach((t, i) => { const mt = MOVE_TEXT[t.m], lines = [`${i + 1}${dot()} ${mname(t.m)}${dot()} ${T('saySets', t.sets)} ${aimWord(t)}${dot()}`, ...mt.cues.slice(0, 3).map(L), L(mt.breath)]; lines.forEach((x, j) => say(x, { q: 1, force: 1, end: i === n - 1 && j === lines.length - 1 ? () => { READING = false; if (VIEW.name === 'brief') render(); } : null })); }); render(); },

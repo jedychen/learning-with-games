@@ -2,7 +2,7 @@
 const TEXT = { ui: {
   title: ['Think Again', '三思'], foot: ['Think Again · 57 thinkers, 114 stories, 66 ideas · everything stays on this device', '三思 · 57 位思想家、114 个故事、66 个概念 · 所有记录只保存在本机'],
   nav_home: ['Home', '首页'], nav_gym: ['Practice', '练习'], nav_labs: ['Thought Lab', '思想实验'], nav_lib: ['Library', '图书馆'], nav_me: ['Me', '我'],
-  hub: ['All games', '全部游戏'], hubT: ['Back to the Learning with Games home page', '回到“边玩边学”首页'],
+  hub: ['More games', '更多游戏'], hubSub: ['All learning games', '全部学习游戏'], hubT: ['To the Learning with Games home page', '去“边玩边学”首页'], homeT: ['Think Again: home page', '回到《三思》首页'],
   settings: ['Settings', '设置'], language: ['Language', '语言'], appearance: ['Appearance', '外观'], auto: ['Auto', '跟随系统'], light: ['Light', '浅色'], dark: ['Dark', '深色'], sound: ['Sound', '声音'], on: ['On', '开'], off: ['Off', '关'],
   carry: ['Move progress to another device', '把进度带到另一台设备'], carryTip: ['Copy a progress code here, or enter one from another device.', '在这里复制进度码，或输入另一台设备上的进度码。'], carryBtn: ['Progress code', '进度码'],
   reset: ['Reset progress', '重置进度'], resetTip: ['Clears points, stars, stands and badges on this device.', '清除本机上的积分、星星、立场记录和徽章。'], resetSure: ['Tap again to confirm', '再点一次确认'], resetDone: ['Progress cleared. Starting fresh.', '进度已清除，从头开始。'],

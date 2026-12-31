@@ -23,8 +23,11 @@ mark { color: inherit; background: linear-gradient(transparent 56%, var(--cy) 56
 header { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 2px solid var(--ink); }
 /* the row runs the full width of the window, so the way back to all games is always in the top left corner */
 .hin { padding: 8px 20px; display: flex; align-items: center; gap: 14px; min-height: 58px; }
-.hub { flex: none; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px 0 8px; border: 1.5px solid var(--line); border-radius: 10px; color: var(--mut); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; background: var(--paper); }
-.hub:hover { color: var(--ink); border-color: var(--ink); }
+/* the way to all games: one card at the end of the home page of the game, never in the top bar */
+.hub { display: flex; align-items: center; gap: 14px; min-height: 68px; margin: -26px 0 64px; padding: 12px 20px 12px 18px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; color: var(--ink); text-decoration: none; box-shadow: 0 4px 0 var(--cy); transition: transform .12s, box-shadow .12s; }
+.hub:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--cy); } .hub:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--cy); }
+.hub > .ic:first-child { width: 26px; height: 26px; color: var(--cu); } .hub > .ic:last-child { width: 20px; height: 20px; margin-left: auto; } .hub span { display: grid; gap: 1px; min-width: 0; } .hub b { font-size: 18.5px; line-height: 1.25; } .hub small { font-size: 14.5px; color: var(--mut); }
+.logo { border-radius: 10px; } .logo:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .logo { display: flex; align-items: center; gap: 9px; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; } .mark { width: 32px; height: 32px; flex: none; }
 nav { display: flex; gap: 2px; margin-left: 10px; flex: 1; min-width: 0; }
 nav button { padding: 8px 12px; border-radius: 8px; color: var(--mut); font-weight: 600; font-size: 15.5px; white-space: nowrap; } nav button:hover { color: var(--ink); background: var(--soft); }
@@ -193,14 +196,13 @@ dialog { border: 2px solid var(--ink); border-radius: 18px; padding: 0; backgrou
 .shrow small { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; } .shrow.earned { border-left: 6px solid var(--good); } .shrow.earned small { color: var(--good); } .shrow:not(.earned) b { color: var(--mut); }
 @media (max-width: 1080px) { .tiles3 { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .tiles3 { grid-template-columns: 1fr; } .tr { grid-template-columns: 36px 1fr auto; gap: 10px; padding: 10px 12px 10px 10px; } .tn { width: 36px; height: 36px; font-size: 16px; } .trail::before { left: 27px; } .tx b { font-size: 17.5px; } .story > .cthumb { display: none; } .story > .kick, .story h1 { padding-right: 0; } }
-/* on a phone the name of the way back stays; the rank moves out of the top row (it is on the Me page) and the title may shrink */
+/* the top row on a phone: the name of the game, the rank and Settings in one row; the title may shrink */
 @media (max-width: 640px) { .hin { gap: 8px; } .gear { flex: none; } .logo { min-width: 0; gap: 7px; } .logo b { overflow: hidden; text-overflow: ellipsis; } nav button { padding: 8px 8px; font-size: 14.5px; } :lang(zh) nav button { padding: 8px 12px; font-size: 15.5px; } }
-@media (max-width: 430px) { .rank { display: none; } }
 /* the bar of a step on a phone: the way back to the chapter and the stars in one row, the six steps below, so nothing is squeezed or pushed off the screen */
 @media (max-width: 480px) { .stopbar .wrap { flex-wrap: wrap; gap: 0 10px; padding-top: 3px; padding-bottom: 7px; } .stopbar .lk { white-space: nowrap; min-height: 36px; } .stopbar .pips { order: 3; flex: 1 0 100%; } }
-/* all five tabs stay in view on a small phone: with the rank out of the top row, the Me tab is the way to that page */
+/* all five tabs stay in view on a small phone */
 @media (max-width: 370px) { nav { gap: 0; } nav button { padding: 8px 5px; font-size: 14px; } :lang(zh) nav button { padding: 8px 10px; font-size: 15.5px; } }
-@media (max-width: 350px) { .hin { padding: 8px 12px; } .hub { padding: 0 9px 0 6px; } .logo b { font-size: 16px; } }
+@media (max-width: 350px) { .hin { padding: 8px 12px; } .logo b { font-size: 17px; } .hub { gap: 11px; padding: 12px 14px; } }
 
 /* ---------- a real use: the moving picture beside the text, one beat for each paragraph ---------- */
 [hidden] { display: none !important; }
@@ -3559,7 +3561,7 @@ T.add(
 </script>
 <script>/* Every label on the screens, as a pair [English, 中文]. {0}, {1} are filled in by the code. */
 const TEXT = { ui: {
-  title: ['Square One', '从一格开始'], hub: ['All games', '全部游戏'], hubT: ['Back to the Learning with Games home page', '回到“边玩边学”首页'], points: ['points', '分'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
+  title: ['Square One', '从一格开始'], hub: ['More games', '更多游戏'], hubT: ['All learning games', '全部学习游戏'], homeT: ['Square One home page', '回到《从一格开始》首页'], topT: ['Square One: back to the top of this page', '《从一格开始》：回到本页顶部'], points: ['points', '分'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
   navPath: ['Path', '路线'], navPractice: ['Practice', '练习'], navPlay: ['Playground', '试验场'], navBook: ['Notebook', '笔记本'], navMe: ['Me', '我'],
   /* what the home page of all games shows */
   pSteps: ['steps solved', '已完成步骤'], pStars: ['stars', '星'], pStories: ['real uses seen', '看过的实际用处'],
@@ -3895,7 +3897,7 @@ const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const fast = url.has('fast') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seedN = 0; const seed = () => url.has('seed') ? +url.get('seed') + 1000 * seedN++ : Math.floor(Math.random() * 2 ** 31);
 const today = () => url.has('day') ? +url.get('day') : +new Date().toLocaleDateString('sv').replace(/-/g, '');
-const IC = { arrow: 'M3 8h9M8.5 4l4 4-4 4', back: 'M9.5 3L4.5 8l5 5', x: 'M4 4l8 8M12 4l-8 8', check: 'M3 8.500l3.200 3.200L13 4.700', bulb: 'M6 13h4M5.500 10.500C4 9.500 3.500 8 3.500 6.500a4.500 4.500 0 019 0c0 1.500-.5 3-2 4z', play: 'M5 3.500v9l7.500-4.500z', gear: 'M8 5.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2M3.400 3.400l1.400 1.400M11.200 11.200l1.400 1.400M3.400 12.600l1.400-1.400M11.200 4.800l1.400-1.400', book: 'M2.500 3.500c2-.8 3.800-.6 5.500.5 1.700-1.100 3.500-1.300 5.500-.5v9c-2-.8-3.800-.6-5.500.5-1.700-1.100-3.500-1.300-5.500-.5zM8 4v9', star: 'M8 1.800l1.900 4 4.300.5-3.200 3 .9 4.300L8 11.400l-3.900 2.200.9-4.300-3.200-3 4.300-.5z', clock: 'M8 2a6 6 0 100 12A6 6 0 008 2zM8 4.500V8l2.500 1.500' };
+const IC = { arrow: 'M3 8h9M8.5 4l4 4-4 4', back: 'M9.5 3L4.5 8l5 5', x: 'M4 4l8 8M12 4l-8 8', check: 'M3 8.500l3.200 3.200L13 4.700', bulb: 'M6 13h4M5.500 10.500C4 9.500 3.500 8 3.500 6.500a4.500 4.500 0 019 0c0 1.500-.5 3-2 4z', play: 'M5 3.500v9l7.500-4.500z', gear: 'M8 5.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2M3.400 3.400l1.400 1.400M11.200 11.200l1.400 1.400M3.400 12.600l1.400-1.400M11.200 4.800l1.400-1.400', book: 'M2.500 3.500c2-.8 3.800-.6 5.500.5 1.700-1.100 3.500-1.300 5.500-.5v9c-2-.8-3.800-.6-5.500.5-1.700-1.100-3.500-1.300-5.500-.5zM8 4v9', star: 'M8 1.800l1.900 4 4.300.5-3.200 3 .9 4.300L8 11.400l-3.900 2.200.9-4.300-3.200-3 4.300-.5z', clock: 'M8 2a6 6 0 100 12A6 6 0 008 2zM8 4.500V8l2.500 1.500', grid: 'M2.500 2.500h4v4h-4zM9.500 2.500h4v4h-4zM2.500 9.500h4v4h-4zM9.500 9.500h4v4h-4z' };
 const ic = k => `<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="${IC[k]}" fill="${k === 'star' || k === 'play' ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const stars = (n, of = 3) => `<span class="stars" aria-label="${n}/${of}">${Array.from({ length: of }, (_, i) => `<i class="${i < n ? 'on' : ''}">${ic('star')}</i>`).join('')}</span>`;
 
@@ -3929,8 +3931,10 @@ let view = 'home', arg = '', quizState = null, bookTab = 'stories', scene = null
 function go(v, a = '') { quizState = null; const h = `#${v}${a ? '/' + a : ''}`; if (location.hash === h || (v === 'home' && !location.hash)) { view = v; arg = a; refresh(); scrollTo(0, 0); } else location.hash = h; }
 function route() { const [v, a] = location.hash.slice(1).split('/'); view = SCREENS[v] && v !== 'quiz' && v !== 'result' ? v : 'home'; arg = a || ''; if ((view === 'chapter' && !CH.some(c => c.id === arg)) || (view === 'stop' && !stopOf(arg)) || (view === 'story' && !STORIES.some(s => s.id === arg))) { view = 'home'; arg = ''; } quizState = null; if (view !== 'story') beatAt = { id: '', n: 0 }; refresh(); scrollTo(0, 0); }
 const LOGO = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.500" y="1.500" width="29" height="29" rx="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><path d="M9 23L13 11L25 9L21 21z" fill="var(--cy)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 23L21 21" stroke="var(--ci)" stroke-width="2.6" stroke-linecap="round"/><path d="M9 23L13 11" stroke="var(--cj)" stroke-width="2.6" stroke-linecap="round"/></svg>`;
-function header() { const r = LA.rank(M.xp), tab = TABOF[view] || view;
-  $('header').innerHTML = `<div class="hin"><a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}">${ic('back')}<span>${t('hub')}</span></a><button class="logo" data-go="home">${LOGO}<b>${t('title')}</b></button>
+/* The top left of every screen is the mark and the name of the game. Away from the home page they lead to it; on the home page they go to the top of the page.
+   The way to all games is not in this bar: it is one card at the end of the home page (class hub). */
+function header() { const r = LA.rank(M.xp), tab = TABOF[view] || view, home = view === 'home';
+  $('header').innerHTML = `<div class="hin"><button class="logo" data-go="home" title="${t(home ? 'topT' : 'homeT')}" aria-label="${t(home ? 'topT' : 'homeT')}">${LOGO}<b>${t('title')}</b></button>
     <nav>${TABS.map(([v, w]) => `<button data-go="${v}" ${tab === v ? 'aria-current="page"' : ''}>${t(w)}</button>`).join('')}</nav>
     <button class="rank" data-go="me" title="${M.xp} ${t('points')}"><span>${L(r.n)}</span><i><b style="width:${Math.round(r.part * 100)}%"></b></i></button><button class="gear" id="set" aria-label="${t('settings')}">${ic('gear')}<span>${t('settings')}</span></button></div>`; }
 function refresh() { document.documentElement.lang = M.lang ? 'zh-CN' : 'en'; document.documentElement.dataset.theme = M.theme; document.title = t('title'); header(); const main = $('main'); main.className = 'v-' + view; main.onclick = null; if (scene) { scene.stop(); scene = null; } if (view !== 'quiz') CTX.live = null; DR.stop(); SCREENS[view](main); stills(); TH.sync(); }
@@ -3968,7 +3972,7 @@ SCREENS.home = main => { const p = prog(), nx = nextUp(), nxCh = nx && nx.ch, de
       <div class="today">${M.streak > 1 ? `<button class="pill" data-go="me">${t('streakN', M.streak)}</button>` : ''}<button class="pill ${M.daily === d ? 'ok' : ''}" data-drill="daily">${M.daily === d ? ic('check') : ''}${t('dailyH')}${M.daily === d ? '' : ' · +30'}</button>${M.miss.length ? `<button class="pill warn" data-drill="miss">${t('missH')} · ${M.miss.length}</button>` : ''}<button class="pill" data-theory="">${ic('book')}${t('thCards')} · ${T.CARDS.length}</button></div></div>
     <div class="herodemo"><div class="stage" id="demo"></div><div class="democap"><div id="demoMx"></div><p id="demoTx"></p></div></div></div></section>
     <div class="wrap"><div class="shead"><h2>${t('pathH')}</h2><p>${t('pathP')}</p></div><ol class="path">${CH.map((c, i) => { const done = chDone(c), cur = nxCh === c; return `<li class="${done ? 'done' : ''} ${cur ? 'cur' : ''}"><button class="chap" data-ch="${c.id}"><span class="cn">${i + 1}</span><div class="cthumb">${PLANE.svg(c.pic, { small: true })}</div><div class="cbody"><small>${esc(L(c.q))}</small><h3>${esc(L(c.n))}</h3>
-      <div class="dots">${trail(c).map(it => it.k === 'story' ? `<i class="sd ${M.read[it.id] ? 'on' : ''}"></i>` : it.k === 'stop' ? `<i class="s${M.st[it.id] || 0}"></i>` : `<span class="medal ${isDone(it) ? 'on' : ''}" title="${t('bossH')}">${ic('check')}</span>`).join('')}</div><div class="cmeta">${cur ? `<em>${t('youAreHere')}</em>` : ''}<span>${ic('star')}${chStars(c)}/18</span></div></div></button></li>`; }).join('')}</ol></div>`;
+      <div class="dots">${trail(c).map(it => it.k === 'story' ? `<i class="sd ${M.read[it.id] ? 'on' : ''}"></i>` : it.k === 'stop' ? `<i class="s${M.st[it.id] || 0}"></i>` : `<span class="medal ${isDone(it) ? 'on' : ''}" title="${t('bossH')}">${ic('check')}</span>`).join('')}</div><div class="cmeta">${cur ? `<em>${t('youAreHere')}</em>` : ''}<span>${ic('star')}${chStars(c)}/18</span></div></div></button></li>`; }).join('')}</ol><a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}">${ic('grid')}<span><b>${t('hub')}</b><small>${t('hubT')}</small></span>${ic('arrow')}</a></div>`;
   $('#cont').onclick = () => nx ? goItem(nx) : go('practice');
   /* a small challenge right on the first screen: fit the F into the outline, and a matrix is written */
   const goal = () => LA.MOVES[TRY[tryI % TRY.length]], mx = () => { $('#demoMx').innerHTML = ST.matrix(LA.M(demo.i, demo.j)); }, say = () => { $('#demoTx').innerHTML = won ? `<b class="yes">${ic('check')}${t('demoWon', esc(L(goal().n)), LA.ms(goal().m))}</b>` : `<b>${t('demoTry', esc(L(goal().n)))}</b> ${t('demoCap')}`; };

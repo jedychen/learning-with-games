@@ -172,11 +172,16 @@ test('rounds: only one runs, a page change stops it, and a redraw goes on where 
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'walk-rounds.browser.js')));
 });
 
-test('header: the way back to all games is first, in the top left corner, with its name at every width', () => {
-  const app = src('app.js'), css = src('style.css');
-  assert.ok(app.includes('innerHTML = `<div class="hin"><a class="hub" href="../index.html?lang='), 'the button is the first thing in the top row');
-  /* the row is as wide as the window: a centred row would move the button away from the corner on a wide screen */
+test('header: the name of the game is first on every screen, and all games is one card at the end of the home page', () => {
+  const app = src('app.js'), css = src('style.css'), bar = app.slice(app.indexOf('function header()'), app.indexOf('function refresh()')), homePage = app.slice(app.indexOf('SCREENS.home ='), app.indexOf('SCREENS.chapter ='));
+  /* the top bar starts with the mark and name of the game and holds no way to all games */
+  assert.ok(bar.includes('innerHTML = `<div class="hin"><button class="logo" data-go="home"') && !bar.includes('hub') && !bar.includes('../index.html'), 'the bar starts with the name of the game and has no link to all games');
+  assert.ok(app.includes("t(home ? 'topT' : 'homeT')"), 'the name of the game says where it leads');
+  /* the way to all games is written once, on the home page, as the last thing of its content */
+  assert.strictEqual(app.split('class="hub"').length, 2); assert.ok(/<\/ol><a class="hub" href="\.\.\/index\.html\?lang=\$\{M\.lang \? 'zh' : 'en'\}">[^\n]*<\/a><\/div>`;/.test(homePage), 'More games ends the home page');
+  assert.deepStrictEqual(TEXT.ui.hub, ['More games', '更多游戏']); assert.deepStrictEqual(TEXT.ui.hubT, ['All learning games', '全部学习游戏']);
+  assert.ok(/\.hub \{[^}]*min-height: (4[8-9]|[5-9]\d)px/.test(css), 'the card is at least 48 px tall');
+  /* the row is as wide as the window, so the name of the game is in the corner on a wide screen too */
   const hin = css.match(/^\.hin \{[^}]*\}/m)[0]; assert.ok(!/max-width|margin/.test(hin), 'the top row is not centred');
-  assert.ok(!/\.hub span \{ display: none/.test(css) && !/\.hub \{[^}]*display: none/.test(css), 'the name of the button is never hidden');
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'walk-header.browser.js')));
 });

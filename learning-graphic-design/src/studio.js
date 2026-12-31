@@ -105,6 +105,6 @@ function handIn() { const R = S.R, must = S.job.must, fail = must.filter(k => !R
 addEventListener('keydown', e => { if (c.view() !== 'studio' || !S || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || document.querySelector('dialog[open]')) return; if ((e.metaKey || e.ctrlKey) && e.key === 'z') { e.preventDefault(); return undo(); }
   if (S.free && S.sel && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); return add('del'); }
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d || !S.sel) return; e.preventDefault(); const o = el(S.sel), k = e.shiftKey ? 8 : 1, y0 = o.y; snapshot(); o.x = r1(o.x + d[0] * k); o.y = r1(o.y + d[1] * k); if (S.chain && d[1]) for (const q of S.doc.els) if (q !== o && q.y > y0) q.y = r1(q.y + d[1] * k); S.msg = ''; draw(); });
-return { open, openFree, get S() { return S; }, apply, draw, TPL };
+return { keep: () => { if (S && !S.free) keep(); }, open, openFree, get S() { return S; }, apply, draw, TPL };
 };
 })(globalThis);

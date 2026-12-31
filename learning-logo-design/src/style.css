@@ -52,10 +52,10 @@ input[type=range] { appearance: none; -webkit-appearance: none; background: none
 .ty-drag { touch-action: none; cursor: grab; }
 
 /* top bar */
-/* the bar runs the full width of the window, so All games sits in its top left corner at every width */
+/* the bar runs the full width of the window. Its top left corner holds the game's own mark and name, a button to the home page on every other screen */
 .tb-bar { display: flex; align-items: center; gap: 12px; padding: 12px 20px 10px; }
-.hub { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px 0 8px; border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); font: 500 14px/1 var(--sans); text-decoration: none; white-space: nowrap; } .hub:hover { border-color: var(--ink); }
-.tb-brand { display: inline-flex; align-items: center; gap: 9px; font: 600 19px/1 var(--disp); letter-spacing: -.01em; white-space: nowrap; } .tb-brand svg { width: 28px; height: 28px; flex: none; }
+.hub { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 84px; margin: 6px 0 30px; padding: 16px 26px; border-radius: var(--r); background: var(--ink); color: var(--card); text-decoration: none; } .hub b { display: block; font: 600 24px/1.2 var(--disp); } .hub small { display: block; margin-top: 4px; font: 400 14.5px/1.35 var(--sans); } .hub .u-ic { flex: none; font-size: 24px; } .hub:hover { background: var(--mag); color: #FFF; }
+.tb-brand { display: inline-flex; align-items: center; gap: 9px; font: 600 19px/1 var(--disp); letter-spacing: -.01em; white-space: nowrap; } .tb-brand svg { width: 28px; height: 28px; flex: none; } .tb-home { min-height: 38px; padding: 0 12px 0 4px; border: 1px solid var(--line); border-radius: var(--r); } .tb-home:hover { border-color: var(--ink); }
 .tb-nav { display: flex; gap: 2px; margin-left: auto; }
 .tb-nav button { min-height: 38px; padding: 0 13px; border-radius: var(--r); font: 500 15px/1 var(--sans); color: var(--mut); position: relative; } .tb-nav button:hover { color: var(--ink); } .tb-nav button[aria-current='page'] { color: var(--ink); font-weight: 600; } .tb-nav button[aria-current='page']::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 3px; height: 2px; background: var(--mag); }
 .tb-rank { display: grid; gap: 4px; min-width: 96px; padding: 4px 2px; } .tb-rank b { font: 500 13px/1.2 var(--sans); white-space: nowrap; } .tb-xp, .bk-xp { display: block; height: 4px; background: var(--line); } .tb-xp i, .bk-xp i { display: block; height: 100%; background: var(--mag); }
@@ -159,8 +159,7 @@ dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); widt
 }
 @media (max-width: 640px) {
   body { font-size: 16px; } .u-wrap { padding: 16px 16px 56px; } h1 { font-size: 28px; }
-  /* on a phone the name of All games is shown where it fits on the first row: in Chinese. In English the title is too long, so the arrow stands alone */
-  .tb-bar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px 8px; } .hub { padding: 0 9px; } .hub span { display: none; } html[lang='zh-CN'] .hub { padding: 0 10px 0 7px; } html[lang='zh-CN'] .hub span { display: inline; } .tb-brand b { font-size: 16px; } .tb-rank { margin-left: auto; min-width: 0; max-width: 34vw; } .tb-rank b { overflow: hidden; text-overflow: ellipsis; }
+  .tb-bar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px 8px; } .hub { min-height: 76px; margin: 0 0 20px; padding: 14px 18px; } .hub b { font-size: 21px; } .tb-brand b { font-size: 16px; } .tb-rank { margin-left: auto; min-width: 0; max-width: 34vw; } .tb-rank b { overflow: hidden; text-overflow: ellipsis; }
   .tb-nav { order: 9; width: 100%; margin: 0; } .tb-nav button { flex: 1; padding: 0 6px; text-align: center; } .tb-strip { padding: 0 16px; }
   .bb-bar { margin: -16px -16px 14px; padding: 7px 16px; gap: 8px; } .bb-t { font-size: 11px; }
   .hm-copy h1 { font-size: 40px; } html[lang='zh-CN'] .hm-copy h1 { font-size: 32px; } .hm-fig { margin: 12px 4px; padding: 6px; } .hm-grid { grid-template-columns: 1fr; gap: 24px; } .u-sheet::before { inset: -11px; } .tb-strip { gap: 1px; } .tb-strip i.gap { margin-left: 4px; }
@@ -172,7 +171,7 @@ dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); widt
   .bk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } .bk-wall { grid-template-columns: 1fr; } .lb-rules article { grid-template-columns: 1fr; gap: 6px; }
   .ty-r { grid-template-columns: 1fr 4.2em; } .ty-r span { grid-column: 1 / -1; } footer p { padding: 12px 16px 24px; }
 }
-@media (max-width: 350px) { .tb-brand b { display: none; } .hm-copy h1 { font-size: 32px; } .u-btn { padding: 8px 14px; } .bk-ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 350px) { .tb-rank { max-width: 24vw; } .hm-copy h1 { font-size: 32px; } .u-btn { padding: 8px 14px; } .bk-ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* the brand book: its strip on the home screen, its cards in the studio, and one page */
 .bp-strip { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 18px; align-items: center; margin: 14px 0 34px; padding: 14px 18px; } .bp-mark { display: block; background: #FFFFFF; border: 1px solid var(--line); } .bp-strip b { display: block; font: 600 20px/1.25 var(--disp); margin: 2px 0; } .bp-strip p { font-size: 15px; color: var(--mut); }
 .bp-lead { max-width: 46em; margin-bottom: 16px; } .bp-cover { max-width: 620px; margin: 9px 9px 22px; background: #FFFFFF; } .bp-stale { margin: 0 0 16px; padding: 10px 14px; border-left: 4px solid var(--no); background: var(--noT); font-size: 15px; }

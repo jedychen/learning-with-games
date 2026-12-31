@@ -295,7 +295,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 /* header */
 header{display:flex;align-items:center;gap:20px;padding:0 20px;min-height:58px;border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:20}
-.hub{display:flex;align-items:center;gap:4px;min-height:32px;padding:0 12px 0 6px;border:2px solid var(--ink);color:var(--ink);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;margin-right:-6px}.hub:hover{background:var(--ink);color:var(--paper)}.hub svg{width:15px;height:15px}
+/* the way to the other games: one wide button at the end of the home page */
+.hub{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:96px;padding:20px 24px;margin:56px 0 40px;border:2px solid var(--ink);color:var(--ink);text-decoration:none}.hub b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.2}.hub small{display:block;margin-top:4px;font-size:14px;color:var(--mut)}.hub svg{flex:none;width:32px;height:32px}.hub:hover{background:var(--ink);color:var(--paper)}.hub:hover small{color:inherit}
 .brand{display:flex;align-items:center;gap:12px;border:0;background:none;font-weight:800;font-size:19px;letter-spacing:-.03em;padding:0;white-space:nowrap}
 .mark{display:flex;gap:3px;align-items:center}
 .mark i{width:14px;height:14px;display:block;background:var(--red);border-radius:50%}
@@ -835,7 +836,6 @@ h1,h2,h3{text-wrap:balance}
 p{text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 
-/* a phone: the All games button keeps its name; the rank shrinks, and below 400 the game's name gives way to its three shapes */
-@media (max-width:480px){.runbar .dots{gap:3px;flex-wrap:nowrap}.runbar .dots i{width:9px;height:9px;border-width:1px}header{gap:0 8px;padding:0 12px}.hub{padding:0 8px 0 4px;margin-right:0}.brand{gap:8px}.rank{min-width:56px}.rank b{font-size:11px}}
-@media (max-width:400px){.brand{font-size:0;gap:0}}
+/* a phone: the game keeps its name; the rank shrinks */
+@media (max-width:480px){.runbar .dots{gap:3px;flex-wrap:nowrap}.runbar .dots i{width:9px;height:9px;border-width:1px}header{gap:0 8px;padding:0 12px}.hub{min-height:80px;padding:16px;margin:40px 0 24px}.brand{gap:8px}.rank{min-width:56px}.rank b{font-size:11px}}
 @media (max-width:350px){nav button{padding-left:8px;padding-right:8px}.runbar{gap:8px;padding:8px 12px}.rbr{gap:8px}.runbar .dots{gap:2px}.runbar .dots i{width:7px;height:7px}.runbar .btn.sm{padding-left:8px;padding-right:8px}}

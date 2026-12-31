@@ -64,10 +64,10 @@ input[type=range] { appearance: none; -webkit-appearance: none; background: none
 .ty-drag { touch-action: none; cursor: grab; }
 
 /* top bar */
-/* the bar runs the full width of the window, so All games sits in its top left corner at every width */
+/* the bar runs the full width of the window. Its top left corner holds the game's own mark and name, a button to the home page on every other screen */
 .tb-bar { display: flex; align-items: center; gap: 12px; padding: 12px 20px 10px; }
-.hub { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px 0 8px; border: 1px solid var(--line); border-radius: var(--r); color: var(--ink); font: 500 14px/1 var(--sans); text-decoration: none; white-space: nowrap; } .hub:hover { border-color: var(--ink); }
-.tb-brand { display: inline-flex; align-items: center; gap: 9px; font: 600 19px/1 var(--disp); letter-spacing: -.01em; white-space: nowrap; } .tb-brand svg { width: 28px; height: 28px; flex: none; }
+.hub { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 84px; margin: 6px 0 30px; padding: 16px 26px; border-radius: var(--r); background: var(--ink); color: var(--card); text-decoration: none; } .hub b { display: block; font: 600 24px/1.2 var(--disp); } .hub small { display: block; margin-top: 4px; font: 400 14.5px/1.35 var(--sans); } .hub .u-ic { flex: none; font-size: 24px; } .hub:hover { background: var(--mag); color: #FFF; }
+.tb-brand { display: inline-flex; align-items: center; gap: 9px; font: 600 19px/1 var(--disp); letter-spacing: -.01em; white-space: nowrap; } .tb-brand svg { width: 28px; height: 28px; flex: none; } .tb-home { min-height: 38px; padding: 0 12px 0 4px; border: 1px solid var(--line); border-radius: var(--r); } .tb-home:hover { border-color: var(--ink); }
 .tb-nav { display: flex; gap: 2px; margin-left: auto; }
 .tb-nav button { min-height: 38px; padding: 0 13px; border-radius: var(--r); font: 500 15px/1 var(--sans); color: var(--mut); position: relative; } .tb-nav button:hover { color: var(--ink); } .tb-nav button[aria-current='page'] { color: var(--ink); font-weight: 600; } .tb-nav button[aria-current='page']::after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 3px; height: 2px; background: var(--mag); }
 .tb-rank { display: grid; gap: 4px; min-width: 96px; padding: 4px 2px; } .tb-rank b { font: 500 13px/1.2 var(--sans); white-space: nowrap; } .tb-xp, .bk-xp { display: block; height: 4px; background: var(--line); } .tb-xp i, .bk-xp i { display: block; height: 100%; background: var(--mag); }
@@ -171,8 +171,7 @@ dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); widt
 }
 @media (max-width: 640px) {
   body { font-size: 16px; } .u-wrap { padding: 16px 16px 56px; } h1 { font-size: 28px; }
-  /* on a phone the name of All games is shown where it fits on the first row: in Chinese. In English the title is too long, so the arrow stands alone */
-  .tb-bar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px 8px; } .hub { padding: 0 9px; } .hub span { display: none; } html[lang='zh-CN'] .hub { padding: 0 10px 0 7px; } html[lang='zh-CN'] .hub span { display: inline; } .tb-brand b { font-size: 16px; } .tb-rank { margin-left: auto; min-width: 0; max-width: 34vw; } .tb-rank b { overflow: hidden; text-overflow: ellipsis; }
+  .tb-bar { flex-wrap: wrap; gap: 8px 10px; padding: 10px 14px 8px; } .hub { min-height: 76px; margin: 0 0 20px; padding: 14px 18px; } .hub b { font-size: 21px; } .tb-brand b { font-size: 16px; } .tb-rank { margin-left: auto; min-width: 0; max-width: 34vw; } .tb-rank b { overflow: hidden; text-overflow: ellipsis; }
   .tb-nav { order: 9; width: 100%; margin: 0; } .tb-nav button { flex: 1; padding: 0 6px; text-align: center; } .tb-strip { padding: 0 16px; }
   .bb-bar { margin: -16px -16px 14px; padding: 7px 16px; gap: 8px; } .bb-t { font-size: 11px; }
   .hm-copy h1 { font-size: 40px; } html[lang='zh-CN'] .hm-copy h1 { font-size: 32px; } .hm-fig { margin: 12px 4px; padding: 6px; } .hm-grid { grid-template-columns: 1fr; gap: 24px; } .u-sheet::before { inset: -11px; } .tb-strip { gap: 1px; } .tb-strip i.gap { margin-left: 4px; }
@@ -184,7 +183,7 @@ dialog { border: 0; padding: 0; background: var(--card); color: var(--ink); widt
   .bk-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } .bk-wall { grid-template-columns: 1fr; } .lb-rules article { grid-template-columns: 1fr; gap: 6px; }
   .ty-r { grid-template-columns: 1fr 4.2em; } .ty-r span { grid-column: 1 / -1; } footer p { padding: 12px 16px 24px; }
 }
-@media (max-width: 350px) { .tb-brand b { display: none; } .hm-copy h1 { font-size: 32px; } .u-btn { padding: 8px 14px; } .bk-ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 350px) { .tb-rank { max-width: 24vw; } .hm-copy h1 { font-size: 32px; } .u-btn { padding: 8px 14px; } .bk-ranks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* the brand book: its strip on the home screen, its cards in the studio, and one page */
 .bp-strip { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 18px; align-items: center; margin: 14px 0 34px; padding: 14px 18px; } .bp-mark { display: block; background: #FFFFFF; border: 1px solid var(--line); } .bp-strip b { display: block; font: 600 20px/1.25 var(--disp); margin: 2px 0; } .bp-strip p { font-size: 15px; color: var(--mut); }
 .bp-lead { max-width: 46em; margin-bottom: 16px; } .bp-cover { max-width: 620px; margin: 9px 9px 22px; background: #FFFFFF; } .bp-stale { margin: 0 0 16px; padding: 10px 14px; border-left: 4px solid var(--no); background: var(--noT); font-size: 15px; }
@@ -2349,7 +2348,7 @@ if (REAL.M.aa1967 && REAL.M.aa1967.art) { const m = REAL.M.aa1967, a = REAL.ART.
 (function (root) {
 'use strict';
 const TEXT = { ui: {
-  title: ['Make Your Mark', '金字招牌'], hub: ['All games', '全部游戏'], hubT: ['Back to all games', '回到全部游戏'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
+  title: ['Make Your Mark', '金字招牌'], hub: ['More games', '更多游戏'], hubT: ['All learning games', '全部学习游戏'], homeT: ['Make Your Mark: home page', '金字招牌首页'], settings: ['Settings', '设置'], close: ['Close', '关闭'],
   nav_home: ['Jobs', '工作台'], nav_lib: ['Library', '资料室'], nav_book: ['My studio', '我的工作室'],
   xp: ['{0} points', '{0} 分'], points: ['points', '积分'], stripT: ['{0} of {1} sheets finished', '已完成 {0}/{1} 张图纸'], starsSum: ['{0} of {1} marks', '已获得 {0}/{1} 个记号'], starsOf: ['{0} of 3 marks', '已获得 {0}/3 个记号'],
   sLessons: ['Lessons read', '已读课程'], sProofs: ['Proofs passed', '已通过的校样'], sStars: ['Marks earned', '已获记号'], sBook: ['Brand book pages', '品牌手册页数'],
@@ -13772,10 +13771,12 @@ LZ.CH.forEach((c, i) => { c.no = String(i + 1).padStart(2, '0'); });
 /* the sheets whose lesson is there */
 const LIVE = () => LZ.CH.filter(c => LZ.T[c.id]);
 /* ---------- top bar ---------- */
+/* top left: the game's own mark and name. On every screen but the home page it is a button to the home page; the way out to the other games is moreGames, at the end of the home page */
+const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#14161A"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFF" stroke-width="2"/><path d="M16 4.500v23M4.500 16h23" stroke="#FFF" stroke-width="2"/><circle cx="16" cy="16" r="3.400" fill="#F0148A"/></svg>`;
 const NAV = [['home', 'nav_home'], ['lib', 'nav_lib'], ['book', 'nav_book']];
 function header() { const r = C.rank(M.xp), on = TOP.includes(view) ? view : (trail[0] || {}).view, done = LIVE().map(c => sheetPct(c.id));
-  $('header').innerHTML = `<div class="tb-bar"><a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}">${IC.back}<span>${t('hub')}</span></a>
-    <button class="tb-brand" data-go="home" aria-label="${t('title')}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#14161A"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFF" stroke-width="2"/><path d="M16 4.500v23M4.500 16h23" stroke="#FFF" stroke-width="2"/><circle cx="16" cy="16" r="3.400" fill="#F0148A"/></svg><b>${t('title')}</b></button>
+  $('header').innerHTML = `<div class="tb-bar">${view === 'home' ? `<span class="tb-brand">${MARK}<b>${t('title')}</b></span>`
+    : `<button class="tb-brand tb-home" data-go="home" aria-label="${t('homeT')}" title="${t('homeT')}">${MARK}<b>${t('title')}</b></button>`}
     <nav class="tb-nav">${NAV.map(([v, k]) => `<button data-go="${v}" aria-current="${on === v ? 'page' : 'false'}">${t(k)}</button>`).join('')}</nav>
     <button class="tb-rank" data-go="book" title="${t('xp', M.xp)}"><b>${L(r.n)}</b><span class="tb-xp"><i style="width:${Math.round(r.part * 100)}%"></i></span></button>
     <button class="tb-set" id="set" aria-label="${t('settings')}" title="${t('settings')}">${IC.gear}</button></div>
@@ -13795,7 +13796,8 @@ function home() { const B = LZ.B, done = heroDone(), sp = done ? B.leaf : B.leaf
       ${more && done ? `<p class="hm-next">${t('nextIs')} <b>${LZ.ch(nx.ch).no} ${L(LZ.ch(nx.ch).n)}</b> · ${stepName(nx)}</p>` : `<p class="hm-next">${t('heroNote')}</p>`}</div>
     <figure class="hm-fig u-sheet">${wall}</figure></section>
     ${window.BOOK && done ? BOOK.strip(M, L) : ''}
-    ${LZ.PARTN.map((_, part) => { const cs = LIVE().filter(c => c.part === part), dn = cs.filter(c => sheetPct(c.id) >= 1).length; return cs.length ? `<section class="hm-part"><header class="hm-side"><b aria-hidden="true">${LZ.PARTL[part]}</b><h2>${L(LZ.PARTN[part])}</h2><p>${L(LZ.PARTS_SUB[part])}</p><p>${t('partN', dn, cs.length)}</p></header><div class="hm-grid">${cs.map(c => sheetCard(c)).join('')}</div></section>` : ''; }).join('')}`; }
+    ${LZ.PARTN.map((_, part) => { const cs = LIVE().filter(c => c.part === part), dn = cs.filter(c => sheetPct(c.id) >= 1).length; return cs.length ? `<section class="hm-part"><header class="hm-side"><b aria-hidden="true">${LZ.PARTL[part]}</b><h2>${L(LZ.PARTN[part])}</h2><p>${L(LZ.PARTS_SUB[part])}</p><p>${t('partN', dn, cs.length)}</p></header><div class="hm-grid">${cs.map(c => sheetCard(c)).join('')}</div></section>` : ''; }).join('')}${moreGames()}`; }
+const moreGames = () => `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}"><span><b>${t('hub')}</b><small>${t('hubT')}</small></span>${IC.next}</a>`;
 function sheetCard(c) { const z = LZ.T[c.id], ps = TK.P[c.id] || [], pct = sheetPct(c.id), k = z ? z.plates.filter(p => isSeen(c.id, p.id)).length : 0;
   if (!z) return '';
   return `<button class="hm-card${pct >= 1 ? ' done' : ''}" data-sheet="${c.id}"><span class="hm-pic" data-cover="${c.id}"></span><span class="hm-tt"><span class="hm-no">${c.no}</span><b>${L(c.n)}</b><small>${L(c.sub)}</small>

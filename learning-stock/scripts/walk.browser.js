@@ -14,6 +14,10 @@
    4. A wrong answer links to the part of the lesson that explains it, and the lesson's return button leads back to the same
       question or result, with the answer still shown.
    5. A lesson opened from a question never uses the stock of that question in its examples.
+   6. The top left. Every bar starts with the game's mark and name. Away from the game's home page (Explore, the screen it opens on)
+      it is a button that lands on the home page; on the home page it is not a button. No bar holds a link to all games.
+      The home page, and only it, ends its content with one "More games" link (class hub) to ../index.html: two lines of words,
+      at least 48 pixels tall, nearly as wide as the page, and clear of the bottom tab bar at the end of the page.
 
    Not pressed, by name: #ry (erases all progress) and #pc (the progress code of shared/transfer.js, which has its own page).
    `still` lists presses after which nothing on the page changed. It is a list to read, not a failure: a selected tab or an
@@ -47,6 +51,17 @@ window.__walk = async function (opt = {}) {
     for (let i = 0; i < n; i++) { reset(v); const b = ctl()[i]; if (!b) break; const name = `${v}: ${(b.id ? '#' + b.id + ' ' : '') + (b.innerText || b.getAttribute('aria-label') || '').trim().slice(0, 30).replace(/\s+/g, ' ')}`, s0 = sig(); press(b); await sleep(0); if (sig() === s0 && b.getAttribute('aria-pressed') !== 'true') rep.still.push(name);
       /* one level into a dialog the press opened */
       if ($('dialog').open) { const m = Math.min(ctl().filter(x => x.closest('dialog')).length, 12); for (let j = 0; j < m; j++) { reset(v); const b2 = ctl()[i]; if (!b2) break; b2.click(); await sleep(0); const c2 = ctl().filter(x => x.closest('dialog'))[j]; if (!c2) break; press(c2); await sleep(0); } } } }
+  /* 6. the top left */
+  for (const v of ['map', 'hunt', 'class', 'bench', 'atlas', 'words', 'me', 'method', 'lab', 'live', 'etf']) { reset(v); const f = $('header').firstElementChild, hubs = $$('.hub'), name = f && $('.bn', f);
+    if ($('header .hub') || $$('header a').some(a => /index\.html/.test(a.getAttribute('href') || ''))) bad(v + ': the bar holds a link to all games');
+    if (!f || !f.matches('.brand') || !name || name.getBoundingClientRect().width < 20) bad(v + ': the bar does not start with the game mark and name');
+    if (v === 'map') { if (f && f.matches('button, a')) bad('home page: the game mark is a button that goes nowhere');
+      const m = hubs[0]; if (hubs.length !== 1 || !m.matches('main a') || !/^\.\.\/index\.html\?lang=(en|zh)$/.test(m.getAttribute('href'))) { bad('home page: its content does not hold exactly one More games link to ../index.html'); continue; }
+      if (m.compareDocumentPosition($$('main button, main a').pop()) & Node.DOCUMENT_POSITION_FOLLOWING) bad('home page: More games is not the last control of the content');
+      if (!$('b', m) || !$('small', m) || !$('b', m).innerText.trim() || !$('small', m).innerText.trim()) bad('home page: More games does not show its two lines');
+      scrollTo(0, document.documentElement.scrollHeight); /* the end of the page, where a reader meets it */ await sleep(0); const r = m.getBoundingClientRect(), tb = $('.tabs'), top = tb && getComputedStyle(tb).position === 'fixed' ? tb.getBoundingClientRect().top : innerHeight;
+      if (r.height < 48) bad('home page: More games is under 48 pixels tall'); if (r.width < Math.min(innerWidth, 1200) * .8) bad('home page: More games is not full width'); if (r.bottom > top + 1 || r.top < 0) bad('home page: More games is hidden behind the tab bar'); scrollTo(0, 0); }
+    else { if (hubs.length) bad(v + ': More games shows away from the home page'); if (f && (!f.matches('button.brand') || !f.getAttribute('aria-label'))) bad(v + ': the top left is not a way to the game home page'); else if (f) { press(f); await sleep(0); if (X.view !== 'map') bad(v + ': the top left went to', X.view, 'not to the home page'); } } }
   reset('map');
 
   /* ---------- 2. what each question shows ---------- */

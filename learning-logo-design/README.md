@@ -195,6 +195,8 @@ Invented marks are kept away from famous ones too, because a game that teaches "
 
 ## How one screen leads to the next
 
+The top left corner and the way out. The home page of the game is Jobs, the screen it opens on. The first thing in the top bar is the game's own mark and name on every screen: on the home page it is not a button, on every other screen it is a button that leads to Jobs. The way to the other games is one wide card, More games, at the end of the home page and nowhere else. The Back button under the bar is a separate thing and still goes back one step.
+
 A sheet is a run of steps: its lesson, its proofs in order, and its page of the brand book if it has one. One rule in `src/flow.js` names the step that comes next, and every screen that ends uses it.
 
 | Where you are | The button that leads on |

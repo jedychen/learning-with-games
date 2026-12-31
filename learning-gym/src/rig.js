@@ -43,7 +43,10 @@ function solve(pose) {
   for (const s of ['', 'B']) { J['elb' + s] = add(J.sh, dir(p['uarm' + s]), LEN.uarm); J['wri' + s] = add(J['elb' + s], dir(p['farm' + s]), LEN.farm); }
   const pinAt = J[p.pin === 'ankle' ? 'ank' : p.pin] || J.hip, t = sub(p.at, pinAt); for (const k in J) J[k] = add(J[k], t);
   for (const s of ['', 'B']) {
-    const h = p['hand' + s] === undefined ? p.hand : p['hand' + s]; if (h) { const r = ik(J.sh, h, LEN.uarm, LEN.farm, p['eb' + s] ?? p.eb ?? 1); J['elb' + s] = r.mid; J['wri' + s] = r.end; p['uarm' + s] = r.a1; p['farm' + s] = r.a2; }
+    const h = p['hand' + s] === undefined ? p.hand : p['hand' + s]; if (h) { const r = ik(J.sh, h, LEN.uarm, LEN.farm, p['eb' + s] ?? p.eb ?? 1); J['elb' + s] = r.mid; J['wri' + s] = r.end; p['uarm' + s] = r.a1; p['farm' + s] = r.a2;
+      /* fore: a press with the elbows out to the side. The forearm keeps this direction and the upper arm, which points partly at the
+         viewer, shows shorter than it is. Where the hand is too far away for that, the arm stays a plain reach of two full bones. */
+      if (p.fore != null) { const E = add(h, dir(p.fore), -LEN.farm); if (len(sub(E, J.sh)) <= LEN.uarm) { J['elb' + s] = E; J['wri' + s] = h; p['uarm' + s] = angOf(sub(E, J.sh)); p['farm' + s] = p.fore; } } }
     const a = s && p.ankB === undefined && p.ank && p.pair ? p.ank : p['ank' + s]; if (a && a.length) { const r = ik(J.hip, a, LEN.thigh, LEN.shin, p['kb' + s] ?? p.kb ?? -1); J['knee' + s] = r.mid; J['ank' + s] = r.end; p['thigh' + s] = r.a1; p['shin' + s] = r.a2; foot(s); }
     /* a far hand that is left out copies the near one while the two forearms point the same way */
     const near = s && p.handA != null && Math.abs(((p.farmB - p.farm) % 360 + 540) % 360 - 180) < 25 ? p.handA : null, ha = p['handA' + s] ?? near ?? p['farm' + s]; J['hand' + s] = add(J['wri' + s], dir(ha), LEN.hand * .55); p['handA' + s] = ha;

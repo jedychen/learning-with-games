@@ -95,10 +95,12 @@ LZ.CH.forEach((c, i) => { c.no = String(i + 1).padStart(2, '0'); });
 /* the sheets whose lesson is there */
 const LIVE = () => LZ.CH.filter(c => LZ.T[c.id]);
 /* ---------- top bar ---------- */
+/* top left: the game's own mark and name. On every screen but the home page it is a button to the home page; the way out to the other games is moreGames, at the end of the home page */
+const MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#14161A"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFF" stroke-width="2"/><path d="M16 4.500v23M4.500 16h23" stroke="#FFF" stroke-width="2"/><circle cx="16" cy="16" r="3.400" fill="#F0148A"/></svg>`;
 const NAV = [['home', 'nav_home'], ['lib', 'nav_lib'], ['book', 'nav_book']];
 function header() { const r = C.rank(M.xp), on = TOP.includes(view) ? view : (trail[0] || {}).view, done = LIVE().map(c => sheetPct(c.id));
-  $('header').innerHTML = `<div class="tb-bar"><a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}" aria-label="${t('hubT')}">${IC.back}<span>${t('hub')}</span></a>
-    <button class="tb-brand" data-go="home" aria-label="${t('title')}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#14161A"/><circle cx="16" cy="16" r="7" fill="none" stroke="#FFF" stroke-width="2"/><path d="M16 4.500v23M4.500 16h23" stroke="#FFF" stroke-width="2"/><circle cx="16" cy="16" r="3.400" fill="#F0148A"/></svg><b>${t('title')}</b></button>
+  $('header').innerHTML = `<div class="tb-bar">${view === 'home' ? `<span class="tb-brand">${MARK}<b>${t('title')}</b></span>`
+    : `<button class="tb-brand tb-home" data-go="home" aria-label="${t('homeT')}" title="${t('homeT')}">${MARK}<b>${t('title')}</b></button>`}
     <nav class="tb-nav">${NAV.map(([v, k]) => `<button data-go="${v}" aria-current="${on === v ? 'page' : 'false'}">${t(k)}</button>`).join('')}</nav>
     <button class="tb-rank" data-go="book" title="${t('xp', M.xp)}"><b>${L(r.n)}</b><span class="tb-xp"><i style="width:${Math.round(r.part * 100)}%"></i></span></button>
     <button class="tb-set" id="set" aria-label="${t('settings')}" title="${t('settings')}">${IC.gear}</button></div>
@@ -118,7 +120,8 @@ function home() { const B = LZ.B, done = heroDone(), sp = done ? B.leaf : B.leaf
       ${more && done ? `<p class="hm-next">${t('nextIs')} <b>${LZ.ch(nx.ch).no} ${L(LZ.ch(nx.ch).n)}</b> · ${stepName(nx)}</p>` : `<p class="hm-next">${t('heroNote')}</p>`}</div>
     <figure class="hm-fig u-sheet">${wall}</figure></section>
     ${window.BOOK && done ? BOOK.strip(M, L) : ''}
-    ${LZ.PARTN.map((_, part) => { const cs = LIVE().filter(c => c.part === part), dn = cs.filter(c => sheetPct(c.id) >= 1).length; return cs.length ? `<section class="hm-part"><header class="hm-side"><b aria-hidden="true">${LZ.PARTL[part]}</b><h2>${L(LZ.PARTN[part])}</h2><p>${L(LZ.PARTS_SUB[part])}</p><p>${t('partN', dn, cs.length)}</p></header><div class="hm-grid">${cs.map(c => sheetCard(c)).join('')}</div></section>` : ''; }).join('')}`; }
+    ${LZ.PARTN.map((_, part) => { const cs = LIVE().filter(c => c.part === part), dn = cs.filter(c => sheetPct(c.id) >= 1).length; return cs.length ? `<section class="hm-part"><header class="hm-side"><b aria-hidden="true">${LZ.PARTL[part]}</b><h2>${L(LZ.PARTN[part])}</h2><p>${L(LZ.PARTS_SUB[part])}</p><p>${t('partN', dn, cs.length)}</p></header><div class="hm-grid">${cs.map(c => sheetCard(c)).join('')}</div></section>` : ''; }).join('')}${moreGames()}`; }
+const moreGames = () => `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}"><span><b>${t('hub')}</b><small>${t('hubT')}</small></span>${IC.next}</a>`;
 function sheetCard(c) { const z = LZ.T[c.id], ps = TK.P[c.id] || [], pct = sheetPct(c.id), k = z ? z.plates.filter(p => isSeen(c.id, p.id)).length : 0;
   if (!z) return '';
   return `<button class="hm-card${pct >= 1 ? ' done' : ''}" data-sheet="${c.id}"><span class="hm-pic" data-cover="${c.id}"></span><span class="hm-tt"><span class="hm-no">${c.no}</span><b>${L(c.n)}</b><small>${L(c.sub)}</small>

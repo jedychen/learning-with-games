@@ -74,9 +74,13 @@ window.__walk = async function (opt = {}) {
   const textOk = where => { const t = main().innerText + '\n' + (dlg().open ? dlg().innerText : ''); const m = t.match(BROKEN) || (G.M().lang === 0 && t.match(/\b[a-z]+[A-Z][a-z]+[A-Za-z]*\b/)); if (m) log.push(`broken text "${m[0]}" at ${where}`); };
   const name = el => (el.getAttribute('aria-label') || el.textContent || el.id || el.className).trim().replace(/\s+/g, ' ').slice(0, 40);
   const TOPV = { home: 1, guide: 1, try: 1, saved: 1, her: 1 }; const SKIP = el => el.hasAttribute('data-drop') || (el.getAttribute('aria-current') && TOPV[G.view()]) || el.getAttribute('aria-pressed') === 'true' || (el.classList.contains('logo') && G.view() === 'home') || el.id === 'reset' || el.id === 'forget' || el.classList.contains('hub') || (el.tagName === 'A' && el.target === '_blank');
-  /* "All games" is the first thing in the header, at the left edge of the window, on top, on every screen */
-  const hubOk = where => { const h = $('header .hub'), r = h && h.getBoundingClientRect(); if (!h || $('header').firstElementChild !== h) { log.push(`${where}: "All games" is not first in the header`); return; }
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (r.left > 23 || r.top > 14 || r.width < 35 || r.height < 35 || !h.contains(hit) || !/^\.\.\/index\.html\?lang=(en|zh)$/.test(h.getAttribute('href'))) log.push(`${where}: "All games" is not at the top left (${Math.round(r.left)}, ${Math.round(r.top)}, ${Math.round(r.width)} wide)`); if (document.documentElement.scrollWidth > innerWidth) log.push(`${where}: the page scrolls sideways`); };
+  /* The top left, on every screen: the game's mark and name; a button that goes home everywhere but on the home screen, where it is plain text.
+     No way to the other games in the bar. The home screen, and only it, ends with the "More games" card. */
+  const hubOk = where => { const f = $('header').firstElementChild, r = f.getBoundingClientRect(), home = G.view() === 'home', hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), hubs = $$('.hub');
+    if (!f.classList.contains('logo') || (home ? f.tagName === 'BUTTON' : f.dataset.go !== 'home') || $('header .hub')) log.push(`${where}: the top left is not the game's mark and name${home ? '' : ' as the way home'}, or the bar links to the other games`);
+    else if (r.left > 23 || r.top > 14 || r.width < 35 || r.height < 35 || !f.contains(hit)) log.push(`${where}: the mark is not at the top left (${Math.round(r.left)}, ${Math.round(r.top)}, ${Math.round(r.width)} wide)`);
+    if (home ? !(hubs.length === 1 && hubs[0].closest('main') && /^\.\.\/index\.html\?lang=(en|zh)$/.test(hubs[0].getAttribute('href')) && hubs[0].getBoundingClientRect().height >= 48) : hubs.length) log.push(`${where}: ${home ? 'the "More games" card is missing, too small or has the wrong link' : 'a link to the other games shows away from the home screen'}`);
+    if (document.documentElement.scrollWidth > innerWidth) log.push(`${where}: the page scrolls sideways`); };
   let pressed = 0, jumps = 0, sheetsSeen = 0, codeSeen = 0;
   async function pressAll(v, a, prep) { const where = v + (a ? '/' + a : '');
     const open = async () => { await goto(v, a); if (prep) await prep(); await W(5); };

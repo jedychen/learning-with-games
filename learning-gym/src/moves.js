@@ -114,20 +114,25 @@ MOVE('dbbench', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] },
   tl: [T('down', 2.2, 'down', 'in'), T('down', .4, 'hold', 'hold'), T('up', 1.4, 'up', 'out'), T('up', .7, 'rest', 'free')],
   faults: [{ id: 'arch', mark: 'mid', base: { pelvis: 250, chest: 284 } }, { id: 'drift', mark: 'hand', poses: { up: { uarm: -30, farm: -32 }, down: { uarm: 116, farm: -22 } } }] });
 
-MOVE('ohp', { group: 'push', mus: { p: ['delts', 'triceps'], s: ['upback', 'abs'] }, trace: 'hand', ang: ['elbow', 'shoulder'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
+/* the dumbbells come down to about ear height, beside the head: elbows out to the sides and a little forward, forearms upright */
+MOVE('ohp', { group: 'push', mus: { p: ['delts', 'triceps'], s: ['upback', 'abs'] }, trace: 'hand', bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,
   gear: J => ({ front: db(J), mid: db(J, 'B') }),
-  base: { pin: 'ankle', at: [160, ANK], thigh: 179, shin: 181, pelvis: 0, chest: -2, neck: 4 },
-  poses: { low: { hand: [172, 84], handA: 0 }, high: { hand: [161.5, 31], handA: 0 } },
+  base: { pin: 'ankle', at: [160, ANK], thigh: 179, shin: 181, pelvis: 0, chest: -2, neck: 4, fore: 0 },
+  poses: { low: { hand: [168, 66], handA: 0 }, high: { hand: [161.5, 31], handA: 0 } },
   tl: [T('high', 1.4, 'up', 'out'), T('high', .5, 'hold', 'hold'), T('low', 2.2, 'down', 'in'), T('low', .7, 'rest', 'free')],
-  faults: [{ id: 'arch', mark: 'mid', base: { pelvis: -7, chest: -24, neck: -8 }, poses: { low: { hand: [160, 86], handA: 0 }, high: { hand: [158, 38], handA: 350 } } },
+  faults: [{ id: 'arch', mark: 'mid', base: { pelvis: -7, chest: -24, neck: -8 }, poses: { low: { hand: [158, 70], handA: 0 }, high: { hand: [158, 38], handA: 350 } } },
     { id: 'front', mark: 'hand', poses: { high: { hand: [184, 40], handA: 20 } } }] });
 
-MOVE('chestpress', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] }, trace: 'hand', ang: ['elbow'], touch: [['toe', FL], ['heel', FL]], view: MID,
-  gear: J => { const h = J.hand, lift = (h[0] - 134) * .5; return { back: P.stack(62, 196, lift) + P.line([[96, FL], [96, 60], [122, 60]]) + P.box(104, 42, 34) + P.pad(106, 130, 9, 64, -4) + P.line([[122, 60], [h[0] + 3, 76], [h[0], h[1]]]) + P.line([[122, 60], [73, 60], [73, 124 - lift]], 'rg-thin') + P.wheel([122, 60]), front: P.db(h, 'end', 0, .5) }; },
-  base: { pin: 'ankle', at: [160, ANK], thigh: 90, shin: 180, pelvis: -4, chest: -4, neck: 0 },
-  poses: { back: { hand: [134, 122] }, out: { hand: [166, 120] } },
-  tl: [T('out', 1.4, 'up', 'out'), T('out', .4, 'hold', 'hold'), T('back', 2.2, 'down', 'in'), T('back', .6, 'rest', 'free')],
-  faults: [{ id: 'lift', mark: 'sh', base: { pelvis: 4, chest: 14, neck: 16 } }, { id: 'lock', mark: 'elb', poses: { out: { hand: [169.6, 118] } } }] });
+/* a press arm hinged low in front of the seat, one lever each side of the body, with handles that lie across the hands at chest height:
+   the hands start beside the chest with the elbows out and back, and go straight forward */
+const CPIV = [148.8, 188], CARC = { hand: [0, -2.2] };      // the hinge, and how far the handle's arc rises between its two ends
+MOVE('chestpress', { group: 'push', mus: { p: ['chest', 'triceps'], s: ['delts'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: MID,
+  gear: J => { const h = J.hand, lift = (h[0] - 132.5) * .5; return { back: P.stack(62, 196, lift) + P.line([[96, FL], [96, 86]]) + P.line([[96, FL - 2], [CPIV[0], FL - 2]]) + P.box(104, 42, 34) + P.pad(106, 130, 9, 64, -4),
+    front: P.line([CPIV, [h[0], h[1]]]) + P.wheel(CPIV) + P.db(h, 'end', 0, .5) }; },
+  base: { pin: 'ankle', at: [160, ANK], thigh: 90, shin: 180, pelvis: -4, chest: -4, neck: 0, fore: 90 },
+  poses: { back: { hand: [128.4, 128] }, out: { hand: [161, 128] } },
+  tl: [T('out', 1.4, 'up', 'out', { arc: CARC }), T('out', .4, 'hold', 'hold'), T('back', 2.2, 'down', 'in', { arc: CARC }), T('back', .6, 'rest', 'free')],
+  faults: [{ id: 'lift', mark: 'sh', base: { pelvis: 4, chest: 14, neck: 16 } }, { id: 'lock', mark: 'elb', poses: { out: { hand: [166, 126] } } }] });
 
 /* ================= pull ================= */
 MOVE('row', { group: 'pull', mus: { p: ['lats', 'upback'], s: ['biceps', 'lowback', 'hams', 'forearms'] }, trace: 'hand', ang: ['elbow', 'hip'], bal: true, touch: [['toe', FL], ['heel', FL]], view: TALL,

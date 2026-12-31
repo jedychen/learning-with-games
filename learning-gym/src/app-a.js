@@ -1,7 +1,7 @@
 /* Show Up: the screens, part one. What is saved, small helpers, the moving figure on a page, the top bar and the way around.
    app-b.js holds the screens, app-c.js the session player and the start. They share this file's names. */
 const KEY = 'show-up', HUB = 'lwg:learning-gym', URLQ = new URLSearchParams(location.search), FAST = URLQ.has('fast') ? 25 : 1;
-const fresh = () => ({ v: 1, lang: 0, size: 0, snd: 1, vib: 1, unit: 'kg', intro: 0, screen: null, prof: null, planAt: 0, log: [], seen: {}, lessons: {}, xp: 0, ramp: null, tier: {}, kg: 0, easy: 0, live: null, voice: 1, auto: 1, place: '' });
+const fresh = () => ({ v: 1, lang: 0, size: 0, snd: 1, vib: 1, unit: 'kg', intro: 0, screen: null, prof: null, planAt: 0, log: [], seen: {}, lessons: {}, xp: 0, ramp: null, tier: {}, kg: 0, easy: 0, live: null, voice: 1, auto: 1, place: '', vol: 1, tick: 1 });
 function load() { let m = null; try { m = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { m = null; } const M = { ...fresh(), ...(m && m.v === 1 ? m : {}) };
   if (!Array.isArray(M.log)) M.log = []; for (const k of ['seen', 'lessons', 'tier']) if (!M[k] || typeof M[k] !== 'object') M[k] = {};
   if (!m) M.lang = /^zh/i.test(navigator.language || '') ? 1 : 0; const q = URLQ.get('lang'); if (q === 'zh') M.lang = 1; if (q === 'en') M.lang = 0; return M; }
@@ -22,7 +22,7 @@ function share() { try { const p = GYM.progress(M, counts()); hubRec([[TX.ui.pSe
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(M)); } catch (e) { /* private mode */ } share(); };
 
 /* ---------- small pictures ---------- */
-const IC = { swap: '<path d="M6 8h12l-3-3M18 16H6l3 3"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor" stroke="none"/>', check: '<path d="M4.5 12.5l5 5 10-11"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+const IC = { up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>', swap: '<path d="M6 8h12l-3-3M18 16H6l3 3"/>', back: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor" stroke="none"/>', check: '<path d="M4.5 12.5l5 5 10-11"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
   skip: '<path d="M5 5l9 7-9 7zM18 5v14"/>', prev: '<path d="M19 5l-9 7 9 7zM6 5v14"/>', sound: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/>', mute: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>', home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
   today: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>', plan: '<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>', moves: '<path d="M3.5 9.5v5M6.5 7v10M17.5 7v10M20.5 9.5v5M6.5 12h11"/>', learn: '<path d="M4 6.5c3-1.5 5.5-1.5 8 0v12c-2.5-1.5-5-1.5-8 0zM20 6.5c-3-1.5-5.5-1.5-8 0v12c2.5-1.5 5-1.5 8 0z"/>', me: '<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/>',
   walk: '<circle cx="13" cy="4.500" r="2"/><path d="M13 8l-3 4.500 3 3-1 5M11 9.500l-3.500 2M13.500 10l3.500 2.500M10 15.500l-2.500 4.500"/>', info: '<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.3"/>', link: '<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>', warn: '<path d="M12 4l9 15.500H3zM12 10v4.500M12 17v.3"/>',
@@ -67,7 +67,10 @@ const favLines = (prof, act) => { const rep = GYM.favReport(prof, { tier: M.tier
     return `<li class="fv-r-${kind}"><span class="mthumb">${thumb(r.m)}</span><div class="fv-txt"><div class="fv-head"><b>${esc(mname(r.m))}</b><span class="fv-tag">${kind === 'in' ? ic('check') : ''}${tag}</span></div>${line ? `<p>${line}</p>` : ''}${btn ? `<div class="fv-acts">${btn}</div>` : ''}</div></li>`; }).join('')}</ul>${rep.some(r => r.why === 'room' && !Object.keys(r.swap).length) ? `<div class="fv-more"><p class="note">${ic('info')}<span>${T('favMore')}</span></p>${act ? `<button class="chip ghost" data-act="setup" data-arg="days">${T('favMoreGo')}</button>` : ''}</div>` : ''}${!act && rep.some(r => Object.keys(r.swap).length) ? `<p class="note">${ic('info')}<span>${T('favPickHint')}</span></p>` : ''}`; };
 /* what today asks for: the next session, eased if the player is coming back from a break or asked for a lighter day */
 function todayPlan() { const pl = thePlan(), sess = GYM.nextSession(M, pl), back = GYM.resume(M, today()), f0 = back.f || { sets: 1, load: 1 }, f = M.easy ? { ...f0, sets: Math.min(f0.sets, .7), hold: 1 } : f0;
-  const targets = sess.items.map(it => GYM.target(M, it, f, pl.prof)); return { pl, sess, back, f, targets, mins: Math.max(8, Math.round((300 + targets.reduce((a, t, i) => a + t.sets * GYM.setTime(sess.items[i]), 0)) / 60)) }; }
+  /* the day's own order and stand-ins, when the player made any today for this session at this place */
+  const mine = M.day && M.day.d === today() && M.day.sess === sess.id && M.day.place === placeNow() ? M.day.list : null, day = GYM.dayItems(sess.items, mine, M.prof, placeNow()), items = day.items;
+  const targets = items.map(it => GYM.target(M, it, f, pl.prof)); return { pl, sess, back, f, items, changed: day.changed, targets, mins: Math.max(8, Math.round((300 + targets.reduce((a, t, i) => a + t.sets * GYM.setTime(items[i]), 0)) / 60)) }; }
+const setDay = items => { const td = todayPlan(); M.day = { d: today(), sess: td.sess.id, place: placeNow(), list: GYM.dayList(items) }; save(); };
 
 /* ---------- the moving figure ----------
    One frame of a movement as an <svg>. o: muscles, path, angles, bal (the toggles), variant (a mistake), plain (no floor label). */
@@ -133,17 +136,19 @@ function route() { VIEW = parse(location.hash); if (M.live && VIEW.name !== 'go'
 
 /* ---------- the top bar and the tabs ---------- */
 function header() { const tab = TABS.includes(VIEW.name) ? VIEW.name : PARENT[VIEW.name] || 'today';
-  $('header').innerHTML = `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${T('hubT')}" aria-label="${T('hubT')}">${ic('back')}<span>${T('hub')}</span></a>
-    ${tab === 'today' && VIEW.name === 'today' ? `<span class="brand">${LOGO}<b>${T('title')}</b></span>` : `<button class="brand" data-act="go" data-arg="today" aria-label="${T('title')}">${LOGO}<b>${T('title')}</b></button>`}
+  /* top left: the game's own mark and name. Away from the home page (Today) it goes there; on the home page it is not a control */
+  $('header').innerHTML = `${tab === 'today' && VIEW.name === 'today' ? `<span class="brand">${LOGO}<b>${T('title')}</b></span>` : `<button class="brand" data-act="go" data-arg="today" aria-label="${T('title')}">${LOGO}<b>${T('title')}</b></button>`}
     <nav class="tabs" aria-label="${T('tabsT')}">${TABS.map(t => `<button data-act="go" data-arg="${t}" class="${t === tab ? 'on' : ''}"${t === tab ? ' aria-current="page"' : ''}>${ic(t)}<span>${T('tab_' + t)}</span></button>`).join('')}</nav>
     <button class="langb" data-act="lang" aria-label="${T('langT')}">${M.lang ? 'EN' : '中文'}</button>`;
   document.documentElement.lang = M.lang ? 'zh-Hans' : 'en'; document.documentElement.dataset.size = ['m', 'l', 'xl'][M.size] || 'm'; document.title = L(TX.ui.title) + ' · ' + L(TX.ui.tag);
   document.body.classList.toggle('playing', VIEW.name === 'go'); }
+/* the way to the other games: only on the home page, at the end of its content, never in the top bar */
+const moreGames = () => `<a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}"><span class="hub-t"><b>${T('hub')}</b><i>${T('hubSub')}</i></span>${ic('next')}</a>`;
 const backBar = (label) => `<div class="backbar"><button class="backb" data-act="back">${ic('back')}<span>${label || (NAV.length ? T('backTo', T('tab_' + (TABS.includes(parse(NAV[NAV.length - 1].hash).name) ? parse(NAV[NAV.length - 1].hash).name : PARENT[parse(NAV[NAV.length - 1].hash).name] || 'today'))) : T('backTo', T('tab_' + (PARENT[VIEW.name] || 'today'))))}</span></button></div>`;
 /* a session in progress shows on every other screen, so it can never be lost */
 const liveBar = () => (M.live && VIEW.name !== 'go' ? `<button class="livebar" data-act="go" data-arg="go">${ic('play')}<span>${T('liveOn')}</span><b>${T('liveBack')}</b></button>` : '');
 
 /* ---------- a small window for questions ---------- */
-function ask(html, onOpen) { const d = $('dialog.dlg'); d.innerHTML = html; if (!d.open) d.showModal(); if (onOpen) onOpen(d); }
+function ask(html, onOpen) { const d = $('dialog.dlg'); d.innerHTML = html; delete d.dataset.peek; delete d.dataset.snd; if (!d.open) d.showModal(); if (onOpen) onOpen(d); }
 const shut = () => { const d = $('dialog.dlg'); if (d.open) d.close(); d.innerHTML = ''; };
 let TOAST = 0; function toast(s) { let el = $('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = s; el.classList.add('on'); clearTimeout(TOAST); TOAST = setTimeout(() => el.classList.remove('on'), 2600); }
