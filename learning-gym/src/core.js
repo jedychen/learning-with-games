@@ -55,7 +55,21 @@ const CAT = {
   legraise: { slot: 'core', need: [], lvl: 2, kind: 'reps', lo: 8, hi: 12, rest: 45, no: ['back'] },
   mountain: { slot: 'core', need: [], lvl: 3, kind: 'hold', lo: 20, hi: 40, rest: 45, no: ['wrist', 'knee', 'back'] },
   walk: { slot: 'cardio', need: [], lvl: 1, kind: 'time', lo: 10, hi: 45, rest: 0, no: [] },
-  march: { slot: 'cardio', need: [], lvl: 1, kind: 'hold', lo: 60, hi: 120, rest: 30, no: [] }
+  march: { slot: 'cardio', need: [], lvl: 1, kind: 'hold', lo: 60, hi: 120, rest: 30, no: [] },
+  /* cables and machines: all of them need a gym. The sore areas that rule one out are this tool's own caution where the text of the movement says so */
+  pushdown: { slot: 'triceps', need: ['gym'], lvl: 1, kind: 'reps', lo: 10, hi: 15, rest: 60, no: [], load: 1 },
+  bardip: { slot: 'triceps', need: ['gym'], lvl: 3, kind: 'reps', lo: 5, hi: 10, rest: 90, no: ['shoulder', 'wrist'] },
+  cablecurl: { slot: 'biceps', need: ['gym'], lvl: 1, kind: 'reps', lo: 10, hi: 15, rest: 60, no: [], load: 1 },
+  shoulderpress: { slot: 'vpush', need: ['gym'], lvl: 1, kind: 'reps', lo: 8, hi: 12, rest: 90, no: ['shoulder'], big: 1, load: 1 },
+  straightpull: { slot: 'vpull', need: ['gym'], lvl: 2, kind: 'reps', lo: 10, hi: 15, rest: 60, no: [], load: 1 },
+  cablecrunch: { slot: 'core', need: ['gym'], lvl: 3, kind: 'reps', lo: 10, hi: 15, rest: 45, no: ['back'], load: 1 },
+  machinefly: { slot: 'fly', need: ['gym'], lvl: 1, kind: 'reps', lo: 10, hi: 15, rest: 60, no: ['shoulder'], load: 1 },
+  cablefly: { slot: 'fly', need: ['gym'], lvl: 2, kind: 'reps', lo: 10, hi: 15, rest: 60, no: ['shoulder'], load: 1 },
+  reversefly: { slot: 'reardelt', need: ['gym'], lvl: 1, kind: 'reps', lo: 12, hi: 15, rest: 60, no: [], load: 1 },
+  facepull: { slot: 'reardelt', need: ['gym'], lvl: 1, kind: 'reps', lo: 12, hi: 15, rest: 60, no: [], load: 1 },
+  cablelat: { slot: 'sidedelt', need: ['gym'], lvl: 1, kind: 'reps', lo: 10, hi: 15, rest: 45, no: ['shoulder'], load: 1, side: 1 },
+  legext: { slot: 'quadiso', need: ['gym'], lvl: 1, kind: 'reps', lo: 10, hi: 15, rest: 60, no: ['knee'], load: 1 },
+  legcurl: { slot: 'hamiso', need: ['gym'], lvl: 1, kind: 'reps', lo: 10, hi: 15, rest: 60, no: [], load: 1 }
 };
 /* which muscles a movement counts for when weekly sets are added up (main muscles a whole set, helpers half) */
 const AREA = { chest: ['chest'], arms: ['biceps', 'triceps'], core: ['abs', 'obliques'], back: ['lats', 'upback'], legs: ['quads', 'hams'], glutes: ['glutes'], shoulders: ['delts'] };
@@ -132,7 +146,9 @@ const has = (p, id) => CAT[id].need.every(n => p.gear.includes(n)) && !CAT[id].n
 const top = p => p.exp === 'new' ? 2 : 3;      // the hardest level offered at the start: someone new does not start on full push-ups or pull-ups
 /* the order each slot is tried in: loaded and supported first when the equipment is there */
 const PICK = { squat: ['goblet', 'legpress', 'bbsquat', 'squat'], lunge: ['lunge'], bridge: ['bridge'], hinge: ['rdl', 'bbrdl', 'hinge'], press: ['dbbench', 'bbbench', 'floorpress', 'chestpress'], push: ['pushup', 'kneepush', 'inclinepush'],
-  vpush: ['ohp', 'bbohp'], row: ['onearmrow', 'row', 'bbrow', 'cablerow', 'bandrow', 'superman'], vpull: ['pulldown', 'pullup'], biceps: ['curl'], triceps: ['triext', 'dip'], brace: ['plank'], core: ['birddog', 'deadbug', 'curlup', 'legraise', 'mountain'] };
+  vpush: ['ohp', 'bbohp', 'shoulderpress'], row: ['onearmrow', 'row', 'bbrow', 'cablerow', 'bandrow', 'superman'], vpull: ['pulldown', 'pullup', 'straightpull'], biceps: ['curl', 'cablecurl'], triceps: ['triext', 'dip', 'pushdown', 'bardip'], brace: ['plank'], core: ['birddog', 'deadbug', 'curlup', 'legraise', 'mountain', 'cablecrunch'],
+  /* one-joint work on a cable or a machine: it never leads a session. It comes after everything else (see `more` in TEMPLATE), or earlier when the player already does it */
+  fly: ['machinefly', 'cablefly'], reardelt: ['reversefly', 'facepull'], sidedelt: ['cablelat'], quadiso: ['legext'], hamiso: ['legcurl'] };
 /* when a slot has nothing left (a limit or no equipment), the nearest job that does */
 const FALL = { squat: ['bridge', 'hinge'], lunge: ['bridge'], hinge: ['bridge'], press: ['push'], push: ['press'], vpush: ['press', 'push'], vpull: ['row'], row: ['vpull'], biceps: ['row'], triceps: ['push', 'press'], core: ['brace'], brace: ['core'], bridge: [] };
 /* what the player reaches for first goes to the front of each list: the barbell lifts, the dumbbell ones or the machines */
@@ -160,9 +176,9 @@ function choose(p, slot, taken = [], tier = {}, tried = []) { if (tried.includes
    2 to 3 days a week for novices, 3 to 4 for intermediates; AHA 2023: planned rest days). Sets and reps: 1 to 3 sets of 8 to 12
    (AHA 2023; ACSM 2009 gives 8 to 12 for novices). Rest: a little over a minute (Singer 2024), up to two minutes on the heaviest. */
 const TEMPLATE = {
-  full: [{ id: 'A', slots: ['squat', 'push', 'row', 'brace', 'hinge', 'vpush', 'core', 'biceps', 'bridge', 'triceps', 'lunge'] }, { id: 'B', slots: ['hinge', 'press', 'vpull', 'core', 'lunge', 'triceps', 'brace', 'bridge', 'squat', 'biceps', 'vpush'] }],
-  split: [{ id: 'U1', slots: ['press', 'row', 'vpush', 'vpull', 'biceps', 'triceps', 'brace', 'push'] }, { id: 'L1', slots: ['squat', 'hinge', 'lunge', 'bridge', 'core', 'brace'] },
-    { id: 'U2', slots: ['push', 'vpull', 'press', 'row', 'triceps', 'biceps', 'core', 'vpush'] }, { id: 'L2', slots: ['hinge', 'squat', 'bridge', 'lunge', 'brace', 'core'] }]
+  full: [{ id: 'A', slots: ['squat', 'push', 'row', 'brace', 'hinge', 'vpush', 'core', 'biceps', 'bridge', 'triceps', 'lunge'], more: ['fly', 'hamiso', 'reardelt'] }, { id: 'B', slots: ['hinge', 'press', 'vpull', 'core', 'lunge', 'triceps', 'brace', 'bridge', 'squat', 'biceps', 'vpush'], more: ['quadiso', 'sidedelt', 'fly'] }],
+  split: [{ id: 'U1', slots: ['press', 'row', 'vpush', 'vpull', 'biceps', 'triceps', 'brace', 'push'], more: ['fly', 'reardelt', 'sidedelt'] }, { id: 'L1', slots: ['squat', 'hinge', 'lunge', 'bridge', 'core', 'brace'], more: ['quadiso', 'hamiso'] },
+    { id: 'U2', slots: ['push', 'vpull', 'press', 'row', 'triceps', 'biceps', 'core', 'vpush'], more: ['reardelt', 'fly', 'sidedelt'] }, { id: 'L2', slots: ['hinge', 'squat', 'bridge', 'lunge', 'brace', 'core'], more: ['hamiso', 'quadiso'] }]
 };
 const COUNT = { 20: 4, 30: 5, 45: 6, 60: 8 };
 /* the part of the body a job belongs to: a session wants one of each before anything else */
@@ -178,15 +194,16 @@ function plan(prof, opt = {}) { const p = tidy(prof), days = p.wdays.length, tie
        those that have no place in an earlier session first, so that the week holds as many of them as it can. Only then anything new:
        the frame's own job where the player has nothing for a part, the areas they asked for (each session starting from a different one
        of the two jobs of an area: curls on one day, triceps on the other), and the rest of the list. One movement for a job in a session. */
-    const mine = kind === 'full' ? null : upper(t.id) ? ['press', 'push', 'biceps', 'triceps', 'row', 'vpull', 'vpush', 'brace', 'core'] : ['squat', 'lunge', 'hinge', 'bridge', 'brace', 'core'];
+    const mine = kind === 'full' ? null : upper(t.id) ? ['press', 'push', 'biceps', 'triceps', 'row', 'vpull', 'vpush', 'brace', 'core', 'fly', 'reardelt', 'sidedelt'] : ['squat', 'lunge', 'hinge', 'bridge', 'brace', 'core', 'quadiso', 'hamiso'];
     const frame = t.slots.slice(0, 4), extra = [], pf = { ...p, turns }, own = p.fav.filter(id => has(p, id) && (!mine || mine.includes(CAT[id].slot))), fresh = s => own.some(id => CAT[id].slot === s && !placed.has(id));
     const liked = [...new Set(own.map(id => CAT[id].slot))].sort((a, b) => fresh(b) - fresh(a)), lead = [], moved = [];
     for (const part of kind === 'full' ? ['legs', 'push', 'pull', 'trunk'] : upper(t.id) ? ['push', 'pull'] : ['legs']) { const fs = frame.find(s => PART[s] === part), c = liked.filter(s => PART[s] === part && !lead.includes(s));
       const best = c.find(s => s === fs && fresh(s)) || c.find(fresh) || (c.includes(fs) ? fs : c[0]) || fs; if (!best) continue; lead.push(best); if (fs && best !== fs) moved.push(fs); }
     for (const turn of [0, 1]) for (const f of p.focus) { const list = SLOT_FOR[f], s = list[(turn + ti) % list.length]; if (list.length < 2 && turn) continue; if (!mine || mine.includes(s)) extra.push(s); }
     /* at a gym, the jobs the tool adds by itself are the ones it has equipment for first; those done with the body alone come after */
-    const kit = s => (PICK[s] || []).some(id => CAT[id].need.length && has(p, id) && CAT[id].lvl <= top(p)), rest = t.slots.slice(4), tail = p.place === 'gym' ? [...rest.filter(kit), ...rest.filter(s => !kit(s))] : rest;
-    const order = [...lead, ...liked, ...frame.filter(s => !moved.includes(s)), ...extra, ...tail, ...moved];
+    const kit = s => { const id = listFor(p, s).find(id => has(p, id) && CAT[id].lvl <= top(p)); return !!id && CAT[id].need.length > 0; },      // the movement the tool would take for this job is done with equipment
+      rest = t.slots.slice(4), tail = p.place === 'gym' ? [...rest.filter(kit), ...rest.filter(s => !kit(s))] : rest;
+    const order = [...lead, ...liked, ...frame.filter(s => !moved.includes(s)), ...extra, ...tail, ...moved, ...(p.place === 'gym' ? t.more || [] : [])];
     const add = s => { if (used.includes(s)) return; const id = choose(pf, s, taken, tier); if (!id || used.includes(CAT[id].slot)) return; used.push(s); if (!used.includes(CAT[id].slot)) used.push(CAT[id].slot); taken.push(id); if (p.fav.includes(id)) { placed.add(id); turns[CAT[id].slot] = (turns[CAT[id].slot] || 0) + 1; }      // the next session takes the next of the player's own movements for this job
       const c = CAT[id], focus = p.focus.some(f => SLOT_FOR[f].includes(c.slot)), fav = p.fav.includes(id), sets = Math.max(1, baseSets + (focus && c.big && p.exp !== 'new' ? 1 : 0));
       items.push({ m: id, slot: s, sets, kind: c.kind, lo: c.lo, hi: c.hi, rest: p.order === 'rounds' ? Math.min(c.rest, 40) : c.rest, side: !!c.side, load: !!c.load, focus, fav, pick: (p.picked || p.pick.home)[s] === id }); };
@@ -265,7 +282,7 @@ function afterSession(M, today) { const last = lastDay(M), g = last ? gap(last, 
    statement) raises the weight 2 to 10 percent after two extra reps in two sessions running. This tool's rule: every set at the top of the range, and the
    last set not all out, then the next weight you own, or the harder version. */
 const HARDER = { inclinepush: 'kneepush', kneepush: 'pushup', squat: 'goblet', hinge: 'rdl', floorpress: 'dbbench', bandrow: 'row', superman: 'bandrow', plank: 'mountain', curlup: 'legraise', deadbug: 'legraise' };
-const EASIER = { pushup: 'kneepush', kneepush: 'inclinepush', goblet: 'squat', rdl: 'hinge', dbbench: 'floorpress', lunge: 'squat', pullup: 'pulldown', dip: 'kneepush', legraise: 'curlup', mountain: 'plank', row: 'onearmrow' };
+const EASIER = { pushup: 'kneepush', kneepush: 'inclinepush', goblet: 'squat', rdl: 'hinge', dbbench: 'floorpress', lunge: 'squat', pullup: 'pulldown', dip: 'kneepush', bardip: 'pushdown', legraise: 'curlup', mountain: 'plank', row: 'onearmrow' };
 /* the last time a movement was done; with a place given, the last time it was done there (the weights of one place say little about the other), else anywhere */
 const lastSets = (M, m, place) => { const s = sessionsOf(M), find = ok => { for (let i = s.length - 1; i >= 0; i--) { if (!ok(s[i])) continue; const x = (s[i].sets || []).filter(q => q.m === m); if (x.length) return { sets: x, d: s[i].d, ramp: !!s[i].ramp }; } return null; }; return (place && find(l => l.place === place)) || find(() => true); };
 const nextUp = (p, w) => p.db.find(x => x > w + 1e-9) ?? null, nextDown = (p, w) => [...p.db].reverse().find(x => x < w - 1e-9) ?? null;

@@ -36,6 +36,12 @@ const mname = id => L(MOVE_TEXT[id].n), plural = (n, k) => T(n === 1 ? k + '1' :
 const fmtAim = t => t.kind === 'reps' ? T(t.side ? 'repsSide' : 'reps', t.aim) : T('secs', t.aim), fmtRange = it => T(it.kind === 'reps' ? (it.side ? 'repsSide' : 'reps') : 'secs', it.lo === it.hi ? it.lo : `${it.lo}${T('to')}${it.hi}`);
 const fmtDate = d => { const dt = new Date(GYM.noon(d)); return M.lang ? `${dt.getMonth() + 1}月${dt.getDate()}日` : dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 const dayName = (i, long) => L((long ? TX.dayL : TX.day)[i]);
+/* choices stand side by side with the chosen one marked: a setting never hides what else it could be */
+const seg = (act, list, cur, label, cls = '') => `<div class="st-seg${cls ? ' ' + cls : ''}" role="group" aria-label="${label}">${list.map(([v, t]) => `<button data-act="${act}" data-arg="${v}" class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${t}</button>`).join('')}</div>`;
+/* what is not the key point is folded away: one tap opens it */
+const fold = (html, label, open) => `<details class="fold"${open ? ' open' : ''}><summary><span>${label || T('foldMore')}</span>${ic('down', 'chev')}</summary><div class="fold-in">${html}</div></details>`;
+/* the first sentence of a text, and the rest of it */
+const firstOf = s => { const m = /^(.*?(?:[.!?](?=\s)|[。！？]))\s*(\S.*)$/s.exec(s); return m ? [m[1], m[2]] : [s, '']; };
 const srcList = ids => { const list = [...new Set(ids || [])].filter(id => SOURCES[id]); if (!list.length) return ''; return `<details class="srcs"><summary>${ic('link')}${T('sources')} · ${list.length}</summary><ul>${list.map(id => { const s = SOURCES[id]; return `<li><a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.org)}</b>${s.y ? ' ' + s.y : ''} · ${esc(L(s.n))}</a>${s.note ? `<i>${esc(L(s.note))}</i>` : ''}</li>`; }).join('')}</ul></details>`; };
 
 /* ---------- the plan as it stands now ---------- */
@@ -89,19 +95,33 @@ function addPlayer(p) { PLAYERS.push({ t: 0, speed: 1, on: true, ...p }); if (!R
 const has3 = () => typeof BODY3D !== 'undefined' && M.fig3 !== 0 && BODY3D.ok();
 let B3 = null; const V3 = { name: 'angle', yaw: 40, pitch: 12, cur: [40, 12] };
 const view3 = name => { V3.name = BODY3D.VIEWS[name] ? name : 'side'; };
-const dirty3 = () => { for (const p of PLAYERS) if (p.b3) p.dirty = true; };
-function body3() { if (B3) return B3; const cv = document.createElement('canvas'); cv.className = 'b3-cv'; const h = BODY3D.mount(cv); if (!h) throw new Error('no 3D here'); h.tight(true); let drag = null;
-  /* a sideways drag turns the body; an up-and-down drag still scrolls the page */
+const dirty3 = () => { for (const p of PLAYERS) if (p.b3 || p.b3s) p.dirty = true; };
+/* a sideways drag on a 3D figure turns every 3D figure on the page; an up-and-down drag still scrolls the page */
+function turn3(cv) { let drag = null;
   cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, yaw: V3.cur[0], pitch: V3.cur[1], id: e.pointerId, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* no capture here */ } });
-  cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x; if (Math.abs(dx) < 4 && !drag.moved) return; drag.moved = true; V3.yaw = drag.yaw - dx * .7; V3.pitch = drag.pitch; V3.name = ''; dirty3(); for (const b of $$('.b3-views button')) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } });
-  for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { drag = null; });
+  cv.addEventListener('pointermove', e => { if (!drag || drag.id !== e.pointerId) return; const dx = e.clientX - drag.x; if (Math.abs(dx) < 4 && !drag.moved) return; drag.moved = true; V3.yaw = drag.yaw - dx * .7; V3.pitch = drag.pitch; V3.name = ''; V3.cur = [V3.yaw, V3.pitch]; dirty3(); for (const b of $$('.b3-views button')) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } });
+  for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { drag = null; }); }
+function body3() { if (B3) return B3; const cv = document.createElement('canvas'); cv.className = 'b3-cv'; const h = BODY3D.mount(cv); if (!h) throw new Error('no 3D here'); h.tight(true); turn3(cv);
   return (B3 = { cv, h, w: 0, hh: 0 }); }
+/* Small 3D figures that stand with the main one (the mistakes of a movement). The main canvas can only be in one place, so a second
+   drawing context, kept off the page, draws each small figure in turn and the picture is copied into that figure's own canvas.
+   They use the camera of the main figure (V3), so the angle buttons and a drag turn all of them together. */
+let B3S = null;
+function small3() { if (B3S) return B3S; const cv = document.createElement('canvas'); cv.className = 'b3-off'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); const h = BODY3D.mount(cv); if (!h) { cv.remove(); throw new Error('no 3D here'); } h.tight(true); return (B3S = { cv, h, w: 0, hh: 0 }); }
+/* a figure that moves in step with the main figure of the page: it takes the main figure's time whenever that has changed, and otherwise rests */
+const followClock = () => { let lt = null; return () => { if (!MAIN || MAIN.t === lt) return null; lt = MAIN.t; return lt; }; };
+/* one mistake of a movement as a small figure: the 3D body when it can be drawn, else the drawing */
+const miniFig = (id, fault) => (has3() ? `<canvas class="b3-mini" data-move="${id}:${fault}" role="img" aria-label="${esc(L(MOVE_TEXT[id].faults[fault].n))}"></canvas>` : moveSvg(id, { fault, follow: 1 }));
 /* put the canvas into a slot; false when the 3D body cannot be shown there */
 function attach3(slot) { if (!has3()) return null; try { const b = body3(); slot.appendChild(b.cv); return b; } catch (e) { return null; } }
 const views3 = () => `<div class="b3-views" role="group" aria-label="${T('v3T')}">${Object.keys(BODY3D.VIEWS).map(k => `<button data-act="v3" data-arg="${k}" class="${V3.name === k ? 'on' : ''}" aria-pressed="${V3.name === k}">${T('v3_' + k)}</button>`).join('')}</div>`;
 /* the figure of a movement on a stage: the 3D body when it can be drawn, else the drawing */
 const moveFig = (id, o = {}) => (has3() ? `<div class="b3-slot" data-move="${id}${o.fault ? ':' + o.fault : ''}"${o.id ? ` id="${o.id}"` : ''}${o.clock ? ' data-clock' : ''} style="aspect-ratio:${(MOVES[id].view || [40, 20, 240, 180]).slice(2).join('/')}" role="img" aria-label="${esc(mname(id))}"></div>${views3()}` : moveSvg(id, o));
 function drawPlayer(p) { if (!p.el || !p.el.isConnected) return; if (p.fig) { p.el.innerHTML = p.fig(p.t, L, p.ctx ? p.ctx() : {}); return; }
+  if (p.b3s) { const dur = RIG.duration(MOVES[p.id]), time = ((p.t % dur) + dur) % dur, o = p.opt ? p.opt() : {}, b = p.b3s, w = p.el.clientWidth, hh = p.el.clientHeight; if (!w || !hh) return;
+    if (w !== b.w || hh !== b.hh) { b.cv.style.width = w + 'px'; b.cv.style.height = hh + 'px'; b.w = w; b.hh = hh; b.h.resize(); } if (p.el.width !== b.cv.width || p.el.height !== b.cv.height) { p.el.width = b.cv.width; p.el.height = b.cv.height; }
+    const v = V3.name ? BODY3D.viewOf(p.id, V3.name) : [V3.yaw, V3.pitch]; V3.cur = v; b.h.setView(v[0], v[1]); b.h.draw(p.id, time, o); const g = p.g2 || (p.g2 = p.el.getContext('2d')); g.clearRect(0, 0, p.el.width, p.el.height); g.drawImage(b.cv, 0, 0);
+    p.el.dataset.t = time.toFixed(2); p.el.dataset.v = `${Math.round(v[0])},${Math.round(v[1])}${o.variant ? ',' + o.variant.id : ''}${o.muscles === false ? ',plain' : ''}`; return; }
   if (p.b3) { const dur = RIG.duration(MOVES[p.id]), time = ((p.t % dur) + dur) % dur, o = p.opt ? p.opt() : {}, b = p.b3, w = p.el.clientWidth, hh = p.el.clientHeight; if (b.cv.parentNode !== p.el) p.el.appendChild(b.cv);
     if (w !== b.w || hh !== b.hh) { b.w = w; b.hh = hh; b.h.resize(); } V3.cur = V3.name ? BODY3D.viewOf(p.id, V3.name) : [V3.yaw, V3.pitch]; b.h.setView(V3.cur[0], V3.cur[1]); b.h.draw(p.id, time, o); p.el.dataset.t = time.toFixed(2); p.el.dataset.v = `${Math.round(V3.cur[0])},${Math.round(V3.cur[1])}${o.variant ? ',' + o.variant.id : ''}${o.muscles === false ? ',plain' : ''}`;
     if (p.onFrame) p.onFrame(time, RIG.at(MOVES[p.id], time, o.variant || null), dur); return; }
@@ -111,13 +131,16 @@ function tick(ts) { RAF = 0; PLAYERS = PLAYERS.filter(p => p.el && p.el.isConnec
   RAF = requestAnimationFrame(tick); }
 /* set up every <svg data-move> and <svg data-fig> that a screen has just drawn */
 function wire(root = document) {
-  for (const el of $$('svg[data-move]', root)) { if (el._p) continue; const [id, fault] = el.dataset.move.split(':'), v = fault ? (MOVES[id].faults || []).find(f => f.id === fault) : null, plain = el.dataset.plain != null;
-    el._p = addPlayer({ el, id, t: +(el.dataset.t || 0), speed: +(el.dataset.speed || 1), opt: () => ({ variant: v, muscles: !plain, path: false }), clock: el.dataset.clock != null ? stageClock : null }); drawPlayer(el._p); }
+  /* small 3D figures first: one that cannot be drawn becomes the drawing, which the next loop sets up */
+  for (const el of $$('canvas.b3-mini[data-move]', root)) { if (el._p) continue; const [id, fault] = el.dataset.move.split(':'), v = (MOVES[id].faults || []).find(f => f.id === fault) || null; let b = null; try { b = small3(); } catch (e) { b = null; }
+    if (!b) { el.outerHTML = moveSvg(id, { fault, follow: 1 }); continue; } turn3(el); el._p = addPlayer({ el, id, b3s: b, on: false, follow: true, opt: () => ({ variant: v, muscles: MP.muscles }), clock: followClock() }); drawPlayer(el._p); }
+  for (const el of $$('svg[data-move]', root)) { if (el._p) continue; const [id, fault] = el.dataset.move.split(':'), v = fault ? (MOVES[id].faults || []).find(f => f.id === fault) : null, plain = el.dataset.plain != null, follow = el.dataset.follow != null;
+    el._p = addPlayer({ el, id, t: +(el.dataset.t || 0), speed: +(el.dataset.speed || 1), on: !follow, follow, opt: () => ({ variant: v, muscles: follow ? MP.muscles : !plain, path: false }), clock: follow ? followClock() : el.dataset.clock != null ? stageClock : null }); drawPlayer(el._p); }
   for (const el of $$('.b3-slot[data-move]', root)) { if (el._p || el.id === 'mainfig') continue; const b3 = attach3(el); if (!b3) continue; const [id, fault] = el.dataset.move.split(':'), v = fault ? (MOVES[id].faults || []).find(f => f.id === fault) : null;
     el._p = addPlayer({ el, id, b3, opt: () => ({ variant: v, muscles: true }), clock: el.dataset.clock != null ? stageClock : null }); drawPlayer(el._p); }
   for (const el of $$('svg[data-fig]', root)) { if (el._p) continue; const fn = FIGS[el.dataset.fig]; if (!fn) continue; el._p = addPlayer({ el, fig: fn, ctx: figCtx }); drawPlayer(el._p); } }
 const figCtx = () => { const c = { kg: M.kg || 70 }; if (M.prof) { const pl = thePlan(), ws = GYM.weeklySets(pl, MOVES), top = Object.values(ws).sort((a, b) => b - a)[0]; c.wdays = GYM.tidy(M.prof).wdays; c.sets = top ? Math.round(top) : 0; } return c; };
-const moveSvg = (id, o = {}) => `<svg class="rg ${o.cls || ''}" viewBox="${(MOVES[id].view || [40, 20, 240, 180]).join(' ')}" data-move="${id}${o.fault ? ':' + o.fault : ''}"${o.plain ? ' data-plain' : ''}${o.speed ? ` data-speed="${o.speed}"` : ''}${o.clock ? ' data-clock' : ''} role="img" aria-label="${esc(mname(id))}"></svg>`;
+const moveSvg = (id, o = {}) => `<svg class="rg ${o.cls || ''}" viewBox="${(MOVES[id].view || [40, 20, 240, 180]).join(' ')}" data-move="${id}${o.fault ? ':' + o.fault : ''}"${o.plain ? ' data-plain' : ''}${o.speed ? ` data-speed="${o.speed}"` : ''}${o.clock ? ' data-clock' : ''}${o.follow ? ' data-follow' : ''} role="img" aria-label="${esc(mname(id))}"></svg>`;
 const figSvg = name => { if (name.startsWith('move:')) return `<div class="stage">${moveSvg(name.slice(5))}</div>`; if (name.startsWith('pair:')) { const [, id, fault] = name.split(':'), t = MOVE_TEXT[id].faults[fault]; return `<div class="pair"><figure class="stage bad">${moveSvg(id, { fault })}<figcaption>${ic('x')}${esc(L(t.n))}</figcaption></figure><figure class="stage good">${moveSvg(id)}<figcaption>${ic('check')}${T('rightForm')}</figcaption></figure></div>`; }
   return `<div class="figbox"><svg class="fg" viewBox="0 0 320 180" data-fig="${name}" role="img"></svg></div>`; };
 
@@ -139,7 +162,7 @@ function header() { const tab = TABS.includes(VIEW.name) ? VIEW.name : PARENT[VI
   /* top left: the game's own mark and name. Away from the home page (Today) it goes there; on the home page it is not a control */
   $('header').innerHTML = `${tab === 'today' && VIEW.name === 'today' ? `<span class="brand">${LOGO}<b>${T('title')}</b></span>` : `<button class="brand" data-act="go" data-arg="today" aria-label="${T('title')}">${LOGO}<b>${T('title')}</b></button>`}
     <nav class="tabs" aria-label="${T('tabsT')}">${TABS.map(t => `<button data-act="go" data-arg="${t}" class="${t === tab ? 'on' : ''}"${t === tab ? ' aria-current="page"' : ''}>${ic(t)}<span>${T('tab_' + t)}</span></button>`).join('')}</nav>
-    <button class="langb" data-act="lang" aria-label="${T('langT')}">${M.lang ? 'EN' : '中文'}</button>`;
+    <button class="langb" data-act="lang" aria-label="${T('langT')}">${M.lang ? '<i>EN</i><b>中</b>' : '<b>EN</b><i>中</i>'}</button>`;      // both languages, the one in use marked
   document.documentElement.lang = M.lang ? 'zh-Hans' : 'en'; document.documentElement.dataset.size = ['m', 'l', 'xl'][M.size] || 'm'; document.title = L(TX.ui.title) + ' · ' + L(TX.ui.tag);
   document.body.classList.toggle('playing', VIEW.name === 'go'); }
 /* the way to the other games: only on the home page, at the end of its content, never in the top bar */

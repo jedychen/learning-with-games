@@ -88,7 +88,7 @@ const IN_PAGE = `window.__W = (() => {
     const mark = $('header .brand'), mr = mark && mark.getBoundingClientRect(), home = (location.hash || '#/today') === '#/today';
     return { hash: location.hash, sw: document.documentElement.scrollWidth, iw: innerWidth, home, barHub: !!$('header a.hub, header a[href*="index.html"]'),
       /* More games: on the home page only, at the end of its content, tall enough, wide, and clear of the tab bar once scrolled to */
-      hub: hub ? (seen(hub) ? (hr.height >= 48 && hr.width >= innerWidth * .7 ? hub.getAttribute('href') : 'too small: ' + Math.round(hr.width) + 'x' + Math.round(hr.height)) : 'hidden') : 'missing',
+      hub: hub ? (seen(hub) ? (hr.height >= 48 && hr.width >= Math.min(innerWidth, hub.parentElement.clientWidth) * .7 ? hub.getAttribute('href') : 'too small: ' + Math.round(hr.width) + 'x' + Math.round(hr.height)) : 'hidden') : 'missing',
       hubClear: !hub || !tr || hr.bottom + scrollY <= document.documentElement.scrollHeight - tr.height, hubWords: hub ? hub.textContent.trim().length : 0,
       first: mark ? (seen(mark) && mr.left < 40 && mr.top < 30 && mark === [...$('header').children][0] ? (mark.tagName === 'BUTTON' ? 'go:' + mark.dataset.arg : 'plain') : 'not at the top left') : 'missing', record: ok,
       wide: [...document.querySelectorAll('main *, header *, dialog[open] *')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('.scroll') && !e.closest('svg') && seen(e); }).slice(0, 4).map(e => say(e) + ' to ' + Math.round(e.getBoundingClientRect().right)),
@@ -136,6 +136,7 @@ async function walk(dev, lang, press, names) { const [w, h, mobile] = DIM[dev], 
       else { if (v.hub !== 'missing') bad.push(`${tag} ${name}: More games shows away from the home page`); if (v.first !== 'go:today') bad.push(`${tag} ${name}: the mark at the top left is ${v.first}, not the way home`); } }
     if (!v.record) bad.push(`${tag} ${name}: no record for the home page in storage`);
     for (const o of v.odd) bad.push(`${tag} ${name}: ${o}`); for (const o of v.words) bad.push(`${tag} ${name}: ${o}`);
+    if (process.env.WALK_SHOT) await c.shot(path.join(process.env.WALK_SHOT, `${tag}-${name}.png`.replace(/ /g, '-')), true);      // a picture of the whole screen, for looking at it
     if (process.env.WALK_TEXT) { require('fs').writeFileSync(path.join(process.env.WALK_TEXT, `${tag}-${name}.txt`.replace(/ /g, '-')), await c.run('return (document.querySelector("dialog[open]") || document.querySelector("main") || document.body).innerText')); continue; }
     if (mobile && v.small.length) notes.push(`${tag} ${name}: small to tap: ${v.small.join('; ')}`);
     if (!press) continue;

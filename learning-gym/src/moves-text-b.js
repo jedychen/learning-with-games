@@ -278,3 +278,148 @@ WORDS('bbrow', { n: ['Barbell bent-over row', '杠铃俯身划船'],
   swap: ['No barbell: the bent-over row with dumbbells. Tired lower back: the one-arm row on a bench or the seated cable row.', '没有杠铃：哑铃俯身划船。下背累了：凳上单臂划船或坐姿绳索划船。'],
   care: ['This row asks a lot of the lower back: in a study of three rows it put the largest load on the lower spine. With a sore back, choose a supported row.', '这个动作对下背要求高：在一项比较三种划船的研究里，它对腰椎的负荷最大。后背不舒服时，选有支撑的划船。'],
   src: ['aceRow', 'nscaTsac', 'aceBarWorkout', 'aceBackStudy', 'fenwick09', 'harvSix'] });
+
+/* ---------- cables and machines (pages read 1 January 2027) ----------
+   Where a page says little (the sheets of a university sports centre and of a hospital fitness centre), the words say little too.
+   What no opened page says is named as this tool's own in the text. */
+const PLATE = { easier: ['One plate lighter on the stack.', '配重减一片。'], harder: ['One plate heavier once every set reaches the top of the range.', '每组都做到范围上限后，加一片配重。'] };
+const RULE = (en, zh) => [en + ' This is the general rule for lifting.', zh + '这是力量训练的通用规则。'];
+
+WORDS('pushdown', { n: ['Rope triceps pushdown', '绳索下压'],
+  one: ['Stand at a cable tower and press a rope down by straightening the elbows. Only the forearms move, so the back of the upper arm does the work.', '站在绳索器械前，靠伸直手肘把绳索压下去。只有前臂在动，所以发力的是上臂后侧。'],
+  setup: [['Set the pulley above head height and clip on the rope.', '把滑轮调到高过头顶的位置，挂上绳索。'], ['Face the tower, feet hip width apart or one a little ahead of the other, torso upright, stomach braced.', '面对器械站好，双脚与髋同宽，或者一前一后，上身挺直，收紧腹部。'], ['Grip with the thumbs wrapped. Press down until the elbows sit at your sides, wrists in line with the forearms. That is the start.', '拇指扣住绳索握好。先下压到手肘贴在身体两侧，手腕与前臂成一条线。这就是起始位置。']],
+  steps: [{ at: 0, t: ['Start with the elbows at your sides and the hands at about upper chest height.', '起始时手肘贴在身体两侧，双手大约在上胸的高度。'] }, { at: .7, t: ['Straighten the elbows slowly and press toward the floor. Nothing else moves. Breathe out.', '慢慢伸直手肘，向地面方向下压。其他部位都不动。呼气。'] }, { at: 1.5, t: ['Go to straight but do not lock the elbows. At the bottom let the two ends of the rope turn out beside your thighs, and pause.', '伸直但不要锁死手肘。到底时让绳索两端向大腿两侧分开，稍作停顿。'] }, { at: 2.9, t: ['Let the elbows bend under control. Stop where they would start to drift forward.', '有控制地让手肘弯回来。在手肘快要向前移的位置停下。'] }],
+  cues: [['Upper arms stay pinned to your sides.', '上臂一直贴在身体两侧。'], ['Shoulder blades back and down the whole time.', '肩胛骨全程向后向下收。']],
+  faults: { elbows: { n: ['The elbows drift forward and up', '手肘向前、向上移'], fix: ['Keep the upper arms still at your sides. ACE says drifting elbows bring the big back muscles in and take work off the triceps.', '让上臂贴在身体两侧不动。ACE 指出，手肘前移会让背阔肌来帮忙，肱三头肌的负担就少了。'] }, lean: { n: ['The body hunches over the rope to push it down', '整个人压在绳索上往下推'], fix: ['Stand upright and use less weight. An ACE study notes that pushdowns are easy to cheat with momentum.', '站直，减轻重量。ACE 的一项研究提到，绳索下压很容易借惯性偷力。'] } },
+  breath: ['Out as you press down, in as you return.', '下压呼气，回来吸气。'], ...PLATE,
+  swap: ['At home: the overhead triceps extension with a dumbbell.', '在家：哑铃颈后臂屈伸。'],
+  src: ['acePushdown', 'hkuArms', 'hkuArms2', 'aceTriNews'] });
+
+WORDS('cablecurl', { n: ['Cable biceps curl', '绳索弯举'],
+  one: ['Stand at a cable tower with the pulley at the bottom and curl a bar up with both hands. It trains the front of the upper arm.', '站在绳索器械前，把滑轮调到最低，双手把横杆弯举上来。练的是上臂前侧。'],
+  setup: [['Lower the pulley to its lowest position and clip on the bar made for two hands.', '把滑轮降到最低，挂上双手用的横杆。'], ['Stand in front of the machine with your arms straight down, holding the bar with your palms up.', '站在器械前，手臂自然下垂，掌心朝上握住横杆。'], ['Upper arms tight against your body.', '上臂贴紧身体。']],
+  steps: [{ at: 0, t: ['Start with the arms straight down.', '起始时手臂伸直下垂。'] }, { at: .7, t: ['Curl the bar up with both arms. The upper arms do not move. Breathe out.', '双臂把横杆弯举上来。上臂不动。呼气。'] }, { at: 1.6, t: ['Pause with the hands near your shoulders.', '双手接近肩膀时稍作停顿。'] }, { at: 3, t: ['Lower slowly until the arms are straight again.', '慢慢放下，直到手臂重新伸直。'] }],
+  cues: [['Elbows stay close to your sides.', '手肘一直贴近身体两侧。'], ['Only the forearms move.', '只有前臂在动。']],
+  faults: { swing: { n: ['The body leans back and swings the bar up', '身体后仰，把横杆甩上来'], fix: ['Stand still and use less weight. ACE researchers note that people tend to swing the arm and shoulder forward to get a curl started.', '站稳，减轻重量。ACE 的研究者提到，人们常常靠手臂和肩膀向前甩来启动弯举。'] }, elbow: { n: ['The elbows travel forward', '手肘向前移'], fix: ['Keep the upper arms fixed against your body.', '让上臂贴紧身体固定不动。'] } },
+  breath: RULE('Out as you curl up, in as you lower.', '弯举时呼气，放下时吸气。'), ...PLATE,
+  swap: ['At home: the dumbbell biceps curl.', '在家：哑铃弯举。'],
+  src: ['hkuArms', 'aceStandCurl', 'aceBicepsStudy', 'harvSix'] });
+
+WORDS('facepull', { n: ['Face pull', '面拉'],
+  one: ['Pull a rope toward your face with the elbows high. It works the back of the shoulders and the muscles between the shoulder blades.', '手肘抬高，把绳索拉向面部。练的是肩膀后侧和两块肩胛骨之间的肌肉。'],
+  setup: [['Set the pulley at about eye height, or just above your head, and clip on the rope.', '把滑轮调到大约眼睛的高度，或者略高过头顶，挂上绳索。'], ['Hold one end in each hand with the palms facing in. Step back until the cable is tight.', '双手各握一端，掌心相对。向后退到绳索绷紧。'], ['Feet hip width apart with the knees slightly bent, or one foot ahead of the other. Stomach tight, shoulders back and down.', '双脚与髋同宽、膝盖微屈，或者一前一后站。收紧腹部，肩膀向后向下。']],
+  steps: [{ at: 0, t: ['Start with the arms reaching forward.', '起始时双臂前伸。'] }, { at: .7, t: ['Pull the rope toward your forehead with the elbows high, and bring the ends toward your ears. Breathe out.', '手肘抬高，把绳索拉向额头，让绳索两端靠向耳朵。呼气。'] }, { at: 1.6, t: ['Pause and squeeze the shoulder blades together.', '停一下，把两块肩胛骨夹紧。'] }, { at: 3.1, t: ['Straighten the arms slowly.', '慢慢把手臂伸直。'] }],
+  cues: [['Elbows stay high.', '手肘保持抬高。'], ['Shoulders stay down, away from your ears.', '肩膀下沉，不要耸向耳朵。']],
+  faults: { rock: { n: ['The body rocks back to jerk the rope', '身体向后一晃，把绳索拽过来'], fix: ['Use less weight and move smoothly. NASM lists too much weight and jerky movement among the common mistakes.', '减轻重量，平稳地拉。NASM 把重量过大和动作一顿一顿列为常见错误。'] }, low: { n: ['The elbows drop and the rope comes to the chest', '手肘掉下来，绳索拉到了胸口'], fix: ['Keep the elbows high and pull toward the forehead, so the back of the shoulders does the work and not the arms.', '保持手肘抬高，拉向额头，让肩膀后侧发力，而不是手臂。'] } },
+  breath: RULE('Out as you pull, in as you return.', '拉的时候呼气，回去时吸气。'), ...PLATE,
+  swap: ['At the gym: the reverse machine fly. At home: the seated band row for the upper back.', '在健身房：器械反向飞鸟。在家：用弹力带做坐姿划船，练上背。'],
+  src: ['unmcFacePull', 'nasmFacePull', 'harvSix'] });
+
+WORDS('cablefly', { n: ['Standing cable chest fly', '站姿绳索夹胸'],
+  one: ['Stand between two cable towers and bring the handles together in front of you with the arms long. In an ACE study a bent-forward version of it worked the chest almost as hard as the barbell bench press.', '站在两个绳索器械之间，手臂伸长，把两个把手在身前合拢。ACE 的一项研究里，它的前倾版本对胸肌的刺激接近杠铃卧推。'],
+  setup: [['Set both pulleys slightly above shoulder height and take a handle in each hand.', '把两边的滑轮都调到略高于肩膀，双手各握一个把手。'], ['Step forward so your arms are out to the sides. Feet side by side at hip width, or one foot ahead of the other.', '向前走一步，让双臂向两侧打开。双脚与髋同宽并排，或者一前一后。'], ['Elbows slightly bent.', '手肘微屈。']],
+  steps: [{ at: 0, t: ['Start with the arms out to the sides, hands no further back than your body.', '起始时双臂向两侧打开，双手不要落到身体后面。'] }, { at: .8, t: ['Bring both hands together slowly in a wide arc. Breathe out.', '双手沿着一条大弧线慢慢合拢。呼气。'] }, { at: 1.7, t: ['Pause for a second when the hands meet in front of you.', '双手在身前相遇时停一秒。'] }, { at: 3.2, t: ['Return slowly along the same arc.', '沿原来的弧线慢慢回去。'] }],
+  cues: [['The bend in the elbows stays the same.', '手肘弯曲的角度保持不变。'], ['The torso stays still and does not move toward the hands.', '上身保持不动，不要朝双手的方向凑过去。']],
+  faults: { press: { n: ['The elbows bend and it turns into a press', '手肘弯下去，变成了推的动作'], fix: ['Keep the elbows only slightly bent and move from the shoulders.', '手肘只保持微屈，从肩膀发力。'] }, back: { n: ['The hands start behind the body', '起始时双手在身体后面'], fix: ['Start with the arms out to the sides and no further. The ACE study says starting behind the torso adds little for the chest and puts the shoulder at risk.', '双臂向两侧打开就够了，不要再往后。ACE 的研究说，从身体后面开始对胸肌帮助不大，还会让肩膀有受伤的风险。'] } },
+  breath: RULE('Out as the hands come together, in as they open.', '合拢时呼气，打开时吸气。'), ...PLATE,
+  swap: ['At the gym: the machine fly. At home: push-ups or the dumbbell floor press.', '在健身房：器械夹胸。在家：俯卧撑或哑铃地板卧推。'],
+  care: ['Do not cross the handles past the middle of your body. The ACE study says it adds little and risks the shoulders and the hands. With a sore shoulder the plan leaves this movement out; that is this tool’s own caution.', '不要让把手交叉越过身体中线。ACE 的研究说，这样做没什么额外好处，还可能伤到肩膀和手。肩膀不舒服时，计划不会安排这个动作；这是这个工具自己的谨慎做法。'],
+  src: ['aceStandFly', 'aceChestStudy', 'hkuChest', 'harvSix'] });
+
+WORDS('straightpull', { n: ['Straight-arm pulldown', '直臂下压'],
+  one: ['Stand tall at a cable tower and bring the bar down to the front of your waist with the arms kept straight. ACE lists it as a back exercise.', '在绳索器械前站直，手臂保持伸直，把横杆压到腰部前方。ACE 把它列为背部练习。'],
+  setup: [['Set the pulley at its highest position. Use a straight bar or a rope.', '把滑轮调到最高。用直杆或绳索都可以。'], ['Feet hip width apart, knees slightly bent, hips straight, back tall.', '双脚与髋同宽，膝盖微屈，髋部伸直，后背挺直。']],
+  steps: [{ at: 0, t: ['Start with the arms straight and the hands up in front of you.', '起始时手臂伸直，双手在身前高处。'] }, { at: .8, t: ['Keep the arms straight and bring the hands down. Breathe out.', '手臂保持伸直，把双手压下来。呼气。'] }, { at: 1.7, t: ['Stop at the front of your waist and pause.', '到腰部前方停下，稍作停顿。'] }, { at: 3.2, t: ['Raise the hands slowly back to the start.', '慢慢把双手抬回起始位置。'] }],
+  cues: [['Arms stay straight.', '手臂保持伸直。'], ['Back stays tall.', '后背保持挺直。']],
+  faults: { bend: { n: ['The elbows bend and the arms do the work', '手肘弯曲，变成手臂在发力'], fix: ['Keep the arms straight from start to finish. Use less weight if they bend.', '从头到尾保持手臂伸直。伸不直就减重。'] }, rock: { n: ['The body folds forward to push the bar down', '身体向前折，把横杆压下去'], fix: ['Hips straight and back tall. Only the arms move.', '髋部伸直，后背挺直。只有手臂在动。'] } },
+  breath: RULE('Out as the hands come down, in as they rise.', '下压呼气，抬起吸气。'), ...PLATE,
+  swap: ['At the gym: the lat pulldown. At home: the bent-over dumbbell row.', '在健身房：高位下拉。在家：哑铃俯身划船。'],
+  src: ['aceStraightArm', 'harvSix'] });
+
+WORDS('cablelat', { n: ['Cable lateral raise', '绳索侧平举'],
+  one: ['Stand side on to a cable tower and lift one arm out to the side until it is level with the floor. It trains the shoulder.', '侧身站在绳索器械旁，把一只手臂向侧面抬到与地面平行。练的是肩膀。'],
+  setup: [['Set the pulley at about waist height and clip on a single handle.', '把滑轮调到大约腰部的高度，挂上单个把手。'], ['Stand with one side of your body next to the machine and hold the handle in the far hand, so the cable passes in front of you.', '身体一侧靠近器械，用远离器械的那只手握住把手，让绳索从身前经过。'], ['Chest tall, hips straight, feet pressed into the floor.', '挺胸，髋部伸直，双脚踩实地面。']],
+  steps: [{ at: 0, t: ['Start with the hand in front of your hip.', '起始时手在髋部前方。'] }, { at: .7, t: ['Lift the hand straight out to the side. Breathe out.', '把手向正侧面抬起。呼气。'] }, { at: 1.6, t: ['Stop when the arm is level with the floor, and pause for a second.', '手臂与地面平行时停下，停一秒。'] }, { at: 3, t: ['Lower slowly. Finish the repetitions on this side, then turn round for the other arm.', '慢慢放下。做完这一侧的次数，再转身换另一只手。'] }],
+  cues: [['The torso stays still, with no swinging.', '上身保持不动，不要晃。'], ['Stop at shoulder height.', '抬到肩膀的高度就停。']],
+  faults: { high: { n: ['The hand goes above the shoulder', '手抬得高过了肩膀'], fix: ['Stop when the arm is level with the floor.', '手臂与地面平行时就停。'] }, swing: { n: ['The body leans back and swings the weight up', '身体后仰，把重量甩上来'], fix: ['Keep the torso still and use less weight.', '上身保持不动，减轻重量。'] } },
+  breath: ['Out as you lift, in as you lower.', '抬起呼气，放下吸气。'], ...PLATE,
+  swap: ['At home: the standing overhead press with dumbbells trains the same muscle.', '在家：站姿哑铃过头推举练的是同一块肌肉。'],
+  care: ['With a sore shoulder the plan leaves this movement out. That is this tool’s own caution.', '肩膀不舒服时，计划不会安排这个动作。这是这个工具自己的谨慎做法。'],
+  src: ['aceLatRaise', 'hkuShoulders'] });
+
+WORDS('cablecrunch', { n: ['Kneeling cable crunch', '跪姿绳索卷腹'],
+  one: ['Kneel in front of a cable tower, hold the rope beside your head and roll your ribs down toward the floor against the pull of the cable.', '跪在绳索器械前，把绳索握在头两侧，顶着绳索的拉力把肋骨向地面方向卷下去。'],
+  setup: [['Set the pulley at its highest position and clip on the rope.', '把滑轮调到最高，挂上绳索。'], ['Kneel on a mat facing the tower and hold the ends of the rope beside your ears, elbows tucked in front of your body.', '面对器械跪在垫子上，把绳索两端握在耳朵两侧，手肘收在身体前面。']],
+  steps: [{ at: 0, t: ['Start tall on your knees, hands beside your ears.', '起始时跪直，双手在耳朵两侧。'] }, { at: .8, t: ['Draw your navel in and roll your rib cage down toward the floor. Breathe out.', '收紧肚脐，把胸廓向地面方向卷下去。呼气。'] }, { at: 1.8, t: ['Pause when your spine is rounded.', '脊柱卷起来后稍作停顿。'] }, { at: 3.2, t: ['Return slowly to the top.', '慢慢回到起始位置。'] }],
+  cues: [['The hands stay beside your ears.', '双手一直在耳朵两侧。'], ['The hips stay where they are.', '臀部保持在原位。']],
+  faults: { hips: { n: ['The hips sit back toward the heels', '臀部向脚跟坐下去'], fix: ['Keep the hips still and bend at the spine, rolling the ribs down.', '臀部不动，从脊柱弯下去，把肋骨向下卷。'] }, arms: { n: ['The arms pull the rope down', '用手臂把绳索拉下来'], fix: ['Keep the hands beside your ears. The rib cage does the moving.', '双手留在耳朵两侧。动的是胸廓。'] } },
+  breath: RULE('Out as you roll down, in as you return.', '卷下去呼气，回来吸气。'), ...PLATE,
+  swap: ['Without a cable: the crunch on the floor.', '没有绳索：在地上做卷腹。'],
+  care: ['No page for the kneeling version could be opened. The words here follow ACE’s standing crunch, which uses the same rope and the same rolling of the ribs. Kneeling, facing the tower, keeping the hips still and the two mistakes are this tool’s own description. With a sore back the plan leaves it out, which is also this tool’s own caution.', '没能打开讲解跪姿做法的页面。这里的文字依据 ACE 的站姿卷腹：同样的绳索，同样的卷肋骨。跪姿、面对器械、臀部不动，以及两个错误动作，都是这个工具自己的描述。腰背不舒服时，计划不会安排它，这也是这个工具自己的谨慎做法。'],
+  src: ['aceStandCrunch', 'harvSix'] });
+
+WORDS('machinefly', { n: ['Machine fly', '器械夹胸'],
+  one: ['Sit against the pad and bring the two arms of the machine together in front of your chest. In an ACE study it worked the chest about as hard as the barbell bench press.', '背靠靠垫坐好，把器械的两个臂在胸前合拢。ACE 的一项研究里，它对胸肌的刺激和杠铃卧推差不多。'],
+  setup: [['Set the seat so your arms are at shoulder height or a little below when you hold the handles.', '调好座椅，握住把手时手臂与肩同高或略低。'], ['Set the range adjustment of the machine. ACE warns that the open position is where the front of the shoulder is vulnerable, so this tool starts with the arms out to the sides and no further back.', '调好器械的活动范围。ACE 提醒，打开的位置是肩膀前侧最容易受伤的位置，所以这个工具让手臂从身体两侧开始，不再往后。'], ['Back pressed firmly against the pad, feet flat on the floor at shoulder width or wider.', '后背紧贴靠垫，双脚平放在地上，与肩同宽或更宽。']],
+  steps: [{ at: 0, t: ['Start with the arms out to your sides, long, with the elbows slightly bent.', '起始时双臂向两侧打开、伸长，手肘微屈。'] }, { at: .8, t: ['Bring the arms forward and together slowly. Breathe out.', '双臂慢慢向前合拢。呼气。'] }, { at: 1.7, t: ['Stop when the handles are just about to meet, and pause.', '把手快要碰到一起时停下，稍作停顿。'] }, { at: 3.2, t: ['Reverse slowly to the start.', '慢慢原路回到起始位置。'] }],
+  cues: [['Upper back stays on the pad.', '上背一直贴着靠垫。'], ['Use the full range, slowly.', '慢慢做完整个幅度。']],
+  faults: { back: { n: ['The arms start far behind the shoulders', '起始时手臂落在肩膀后面很远'], fix: ['Set the range so the start is out to your sides. Do not let the weight pull your arms further back.', '把活动范围调到从身体两侧开始。不要让重量把手臂再往后拉。'] }, round: { n: ['The upper back lifts off the pad and the shoulders roll forward', '上背离开靠垫，肩膀向前卷'], fix: ['Keep your back pressed against the pad. ACE names lifting the upper back off the pad and too much weight as common mistakes.', '让后背紧贴靠垫。ACE 把上背离开靠垫和重量过大列为常见错误。'] } },
+  breath: RULE('Out as the arms come together, in as they open.', '合拢时呼气，打开时吸气。'), ...PLATE,
+  swap: ['At the gym: the standing cable chest fly. At home: push-ups or the dumbbell floor press.', '在健身房：站姿绳索夹胸。在家：俯卧撑或哑铃地板卧推。'],
+  care: ['ACE says trainers should avoid this machine with people who have a history of shoulder trouble. With a sore shoulder the plan leaves it out.', 'ACE 认为，有肩部问题史的人不适合用这台器械。肩膀不舒服时，计划不会安排它。'],
+  src: ['aceChestStudy', 'hkuChest', 'munsonMachines', 'harvSix'] });
+
+WORDS('reversefly', { n: ['Reverse machine fly', '器械反向飞鸟'],
+  one: ['Sit facing the machine and swing the arms out to the sides and back. It works the back of the shoulders. A study of 19 trained men, read here as its summary only, found more activity there with the palms facing each other than with the palms down.', '面向器械坐好，把手臂向两侧、向后打开。练的是肩膀后侧。一项针对 19 名有训练基础男性的研究（这里只读到摘要）发现，掌心相对比掌心朝下时，这个部位的活动更多。'],
+  setup: [['Set the seat so your arms are at shoulder height or a little below, and set the range adjustment for this exercise.', '调好座椅，让手臂与肩同高或略低，并把活动范围调到这个练习的位置。'], ['Sit facing the machine and hold the handles in front of you at shoulder level, palms facing each other.', '面向器械坐好，在身前与肩同高的位置握住把手，掌心相对。'], ['Arms slightly bent.', '手臂微屈。']],
+  steps: [{ at: 0, t: ['Start with the arms in front of you.', '起始时双臂在身前。'] }, { at: .8, t: ['Pull the hands out to the sides and back in a half circle. Breathe out.', '双手沿半圆向两侧、向后拉开。呼气。'] }, { at: 1.8, t: ['Pause when the back of the shoulders and the shoulder blades are fully tightened.', '肩膀后侧和肩胛骨完全收紧时，停一下。'] }, { at: 3.3, t: ['Return the weight slowly.', '慢慢把重量送回去。'] }],
+  cues: [['All the movement is at the shoulder.', '所有的动作都发生在肩关节。'], ['The bend in the arms stays the same.', '手臂弯曲的角度保持不变。']],
+  faults: { lean: { n: ['The body swings back off the pad', '身体向后甩，离开了靠垫'], fix: ['Stay against the pad and use less weight. All the movement belongs to the shoulder.', '贴住靠垫，减轻重量。动的只应该是肩关节。'] }, bend: { n: ['The elbows bend and it turns into a row', '手肘弯曲，变成了划船'], fix: ['Keep the arms only slightly bent the whole time.', '全程只保持手臂微屈。'] } },
+  breath: RULE('Out as the arms open, in as they return.', '打开时呼气，回去时吸气。'), ...PLATE,
+  swap: ['At the gym: the face pull. At home: the bent-over dumbbell row for the upper back.', '在健身房：面拉。在家：哑铃俯身划船，练上背。'],
+  src: ['hkuShoulders', 'munsonMachines', 'schoenfeld13', 'harvSix'] });
+
+WORDS('legext', { n: ['Leg extension', '坐姿腿屈伸'],
+  one: ['Sit on the machine and straighten your knees against a pad on your shins. It works the front of the thigh on its own.', '坐在器械上，顶着小腿前面的滚垫把膝盖伸直。单独练大腿前侧。'],
+  setup: [['Adjust the back pad so your knees line up with the pivot of the machine.', '调整靠背，让膝盖对准器械的转轴。'], ['Adjust the leg pad so it sits just above your ankles.', '调整腿垫，让它正好在脚踝上方。'], ['Sit with your legs under the pad, feet pointing forward, hands on the side bars.', '坐好，双腿放在腿垫下面，脚尖朝前，双手握住两侧的扶手。']],
+  steps: [{ at: 0, t: ['Start with the knees bent to about a right angle.', '起始时膝盖弯到大约直角。'] }, { at: .7, t: ['Straighten the legs. Breathe out.', '把腿伸直。呼气。'] }, { at: 1.7, t: ['Pause for one second with the legs straight.', '腿伸直后停一秒。'] }, { at: 3.1, t: ['Lower slowly. Breathe in, and stop at a right angle.', '慢慢放下。吸气，回到直角就停。'] }],
+  cues: [['Hips and back stay on the pads.', '臀部和后背一直贴着垫子。'], ['The way down is slow.', '放下的过程要慢。']],
+  faults: { lift: { n: ['The hips lift off the seat as the legs kick up', '踢腿时臀部离开了座位'], fix: ['Hold the side bars and stay seated. Use less weight if you have to kick.', '握住扶手，坐稳。要靠踢才能起来，就减重。'] }, deep: { n: ['The knees bend far past a right angle on the way back', '回来时膝盖弯得远远超过直角'], fix: ['Stop the return at about a right angle. The university sheet used here says not to let the knees bend past the 90 degree limit.', '回到大约直角就停。这里依据的大学说明写道，膝盖不要弯过 90 度的限位。'] } },
+  breath: ['Out as you straighten, in as you lower.', '伸直呼气，放下吸气。'], ...PLATE,
+  swap: ['At the gym: the seated leg press. At home: the bodyweight squat or the goblet squat.', '在健身房：坐姿腿举。在家：徒手深蹲或高脚杯深蹲。'],
+  care: ['For people with pain around the kneecap, the athletic trainers’ association of the United States advises keeping this movement between 45 and 90 degrees of knee bend, because the stress on the joint behind the kneecap rises as the knee nears straight. An ACE article also prefers squats, because here the load sits far from the knee. With a sore knee the plan leaves it out.', '对髌骨周围疼痛的人，美国运动防护师协会建议把这个动作限制在膝盖弯曲 45 到 90 度之间，因为膝盖越接近伸直，髌骨后面的关节受到的压力越大。ACE 的一篇文章也更推荐深蹲，因为这个动作的负重离膝盖很远。膝盖不舒服时，计划不会安排它。'],
+  src: ['hkuQuads', 'munsonMachines', 'nataPfp18', 'aceLegSwap'] });
+
+WORDS('legcurl', { n: ['Seated leg curl', '坐姿腿弯举'],
+  one: ['Sit on the machine and bend your knees against a pad behind your lower legs. It works the back of the thigh. In a 12 week study the seated curl grew these muscles more than the lying curl.', '坐在器械上，顶着小腿后面的滚垫弯曲膝盖。练的是大腿后侧。一项 12 周的研究里，坐姿腿弯举让这些肌肉增长得比俯卧腿弯举更多。'],
+  setup: [['Adjust the back pad so your knees line up with the pivot of the machine.', '调整靠背，让膝盖对准器械的转轴。'], ['Set the leg pad so the back of your lower legs rests on it, a little below the calves.', '调整腿垫，让小腿后侧搭在上面，位置在小腿肚稍下方。'], ['Bring the thigh pad down so it rests on your thighs just above the knees and holds you in place. Hold the handles.', '把大腿压垫放下来，压在膝盖稍上方的大腿上，把你固定住。握住扶手。']],
+  steps: [{ at: 0, t: ['Start with the legs straight out.', '起始时双腿伸直。'] }, { at: .7, t: ['Bend the knees and pull the pad back under you. Breathe out.', '弯曲膝盖，把滚垫向身下拉。呼气。'] }, { at: 1.7, t: ['Bend as far as you can and hold for a second.', '尽量弯到底，停一秒。'] }, { at: 3.1, t: ['Return slowly to the start. Breathe in.', '慢慢回到起始位置。吸气。'] }],
+  cues: [['The torso stays still throughout.', '上身全程保持不动。'], ['The way back is slow.', '回去的过程要慢。']],
+  faults: { lift: { n: ['The body rocks forward off the back pad', '身体向前晃，离开了靠背'], fix: ['Keep the torso still against the pad. Use less weight if it moves.', '上身贴着靠背保持不动。会晃就减重。'] }, short: { n: ['The knees bend only half way', '膝盖只弯了一半'], fix: ['Bend the knees as far as they go, then return all the way.', '把膝盖弯到底，再完全回去。'] } },
+  breath: ['Out as you bend the knees, in as you return.', '弯膝呼气，回去吸气。'], ...PLATE,
+  swap: ['At home: the Romanian deadlift with dumbbells or the glute bridge trains the back of the thigh.', '在家：哑铃罗马尼亚硬拉或臀桥，都练大腿后侧。'],
+  src: ['hkuHams', 'munsonMachines', 'maeo21'] });
+
+WORDS('bardip', { n: ['Triceps dip on parallel bars', '双杠臂屈伸'],
+  one: ['Hold yourself up between two bars, lower your body by bending the elbows and push back up. It works the back of the upper arms, the chest and the front of the shoulders with your whole body weight.', '在两根杠之间把自己撑起来，弯曲手肘让身体下降，再推起来。用整个体重来练上臂后侧、胸和肩膀前侧。'],
+  setup: [['Use the step and the handles to get up. Hold the handles firmly and push up so your arms carry your whole weight.', '借助踏板和把手上去。握紧把手撑起来，让手臂承担全部体重。'], ['Cross your legs and bend them to a right angle.', '双腿交叉，弯成直角。']],
+  steps: [{ at: 0, t: ['Start with the arms straight.', '起始时手臂伸直。'] }, { at: 1.1, t: ['Bend your elbows and lower your body. Breathe in.', '弯曲手肘，让身体下降。吸气。'] }, { at: 2.4, t: ['Stop when your elbows reach a right angle. No deeper.', '手肘弯到直角时停下。不要更深。'] }, { at: 3.3, t: ['Push back up until the arms are straight. Breathe out.', '推起来，直到手臂伸直。呼气。'] }],
+  cues: [['Elbows go back and a little out, about 45 degrees from your sides.', '手肘向后并略向外，与身体两侧成大约 45 度。'], ['Stop each set with a repetition or two to spare.', '每组留一两次的余力就停。']],
+  faults: { deep: { n: ['The shoulders sink below the elbows', '肩膀沉到了手肘以下'], fix: ['Stop at a right angle at the elbow. A study of the bar dip points to the deep position as the one that may strain the front of the shoulder.', '手肘弯到直角就停。一项关于双杠臂屈伸的研究指出，过深的位置可能拉伤肩膀前侧。'] }, round: { n: ['The shoulders roll forward and the chest caves in', '肩膀向前卷，胸口塌下去'], fix: ['Keep the chest open. ACE notes that shoulders rounding forward in a dip make the shoulder blades less stable. Its note was written about bench dips.', '保持胸口打开。ACE 提到，臂屈伸时肩膀前卷会让肩胛骨不够稳定。它的这段话说的是凳上臂屈伸。'] } },
+  breath: RULE('In as you lower, out as you push up.', '下降吸气，推起呼气。'),
+  easier: ['The assisted dip machine: kneel on its pad and choose how much help you want. More weight on its stack makes the dip easier.', '辅助臂屈伸器械：跪在垫子上，选择需要多少助力。它的配重越大，动作越轻松。'], harder: ['A study lists weight hung from the waist as the next step. Only once sets with your own weight are easy.', '一项研究把在腰间挂重物列为下一步。只有在自重做起来很轻松之后才考虑。'],
+  swap: ['Kinder to the shoulders: the rope triceps pushdown, or push-ups with the hands close together.', '对肩膀更友好的选择：绳索下压，或者双手靠近的俯卧撑。'],
+  care: ['Any shoulder trouble: skip this one. The plan only offers it to people with training behind them. The researchers also warn about falling when the arms give out: choose bars low enough to step down from. No page that could be opened says how far to lean or where the shoulder blades should be.', '肩膀有任何问题：跳过这个动作。计划只会把它安排给有训练基础的人。研究者还提醒，手臂力竭时有摔下来的风险：选一副矮一些、能直接踩下来的杠。能打开的页面里，没有一个说明身体该前倾多少、肩胛骨该放在哪里。'],
+  src: ['hkuArms2', 'hkuArms', 'munsonMachines', 'mckenzie22', 'mckenzie22b', 'aceDipQa', 'hssDips', 'harvSix'] });
+
+WORDS('shoulderpress', { n: ['Shoulder press machine', '坐姿器械推肩'],
+  one: ['Sit against the pad and press the handles up overhead. ACE rates it a beginner’s movement for the shoulders and arms.', '背靠靠垫坐好，把把手向上推过头顶。ACE 把它列为适合新手的肩臂动作。'],
+  setup: [['Set the seat so the handles are level with your shoulders or slightly higher.', '调好座椅，让把手与肩同高或略高。'], ['Back firmly against the pad, feet firmly on the floor. Keep the natural curve of your lower back: do not flatten it and do not arch it.', '后背紧贴靠垫，双脚踩实地面。保持下背自然的弧度：不要压平，也不要拱起。'], ['Thumbs wrapped, wrists straight, elbows pointing a little in front of straight out to the sides. Shoulder blades back and down.', '拇指扣住把手，手腕伸直，手肘指向正侧面稍微靠前的方向。肩胛骨向后向下收。']],
+  steps: [{ at: 0, t: ['Start with the handles beside your shoulders.', '起始时把手在肩膀两侧。'] }, { at: .8, t: ['Press up slowly. Breathe out.', '慢慢向上推。呼气。'] }, { at: 1.7, t: ['Stop when the elbows are straight but not locked, and pause.', '手肘伸直但不锁死时停下，稍作停顿。'] }, { at: 3, t: ['Pull the handles down under control, back to the start.', '有控制地把把手拉下来，回到起始位置。'] }],
+  cues: [['Head in line with your spine.', '头和脊柱成一条线。'], ['Start the way down by pulling with the muscles of the back, not by letting the handles drop.', '下放时先用背部肌肉把把手拉下来，而不是任它掉下来。']],
+  faults: { arch: { n: ['The lower back arches away from the pad', '下背拱起，离开靠垫'], fix: ['Brace your stomach and keep the natural curve. Use less weight if the back arches.', '收紧腹部，保持自然的弧度。后背会拱就减重。'] }, lock: { n: ['The elbows snap locked at the top', '推到顶时手肘猛地锁死'], fix: ['Stop when the elbows are straight but not locked.', '手肘伸直但不锁死时就停。'] } },
+  breath: ['Out as you press, in as you lower.', '推起呼气，放下吸气。'],
+  easier: PLATE.easier, harder: ['One arm at a time, or sitting upright away from the back pad, which asks more of the trunk. Both are ACE’s suggestions.', '一次推一只手；或者离开靠背坐直，这样对躯干的要求更高。这两种都是 ACE 的建议。'],
+  swap: ['At home: the standing overhead press with dumbbells.', '在家：站姿哑铃过头推举。'],
+  care: ['ACE notes that the shoulder is less stable with the arms overhead. With a sore shoulder the plan leaves this movement out.', 'ACE 提到，手臂举过头顶时肩关节不那么稳定。肩膀不舒服时，计划不会安排这个动作。'],
+  src: ['aceSeatShoulder', 'hkuShoulders', 'munsonMachines'] });

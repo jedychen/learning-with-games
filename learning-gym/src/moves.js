@@ -313,5 +313,135 @@ MOVE('bbrow', { group: 'pull', mus: { p: ['lats', 'upback'], s: ['biceps', 'lowb
   poses: { hang: { uarm: 182, farm: 180 }, top: { uarm: 250, farm: 168 } },
   tl: [T('top', 1.3, 'up', 'out'), T('top', .6, 'hold', 'hold'), T('hang', 2.2, 'down', 'in'), T('hang', .6, 'rest', 'free')],
   faults: [{ id: 'round', mark: 'mid', base: { pelvis: 50, chest: 92, neck: 94 } }, { id: 'jerk', mark: 'sh', poses: { top: { pelvis: 36, chest: 32, neck: 24, uarm: 246, farm: 158 } } }] });
+
+/* ================= cables and machines =================
+   A cable tower stands in front of the lifter: a post, a pulley on an arm at the height the movement asks for, and a weight stack behind
+   the post. The stack rises by half of what the hand pulls out of the pulley. Arms that open out to the side (the flies, the raise to
+   the side) are drawn with elb, the elbow as seen from the side, and hz, half the distance between the hands, which the 3D body reads. */
+const TWX = 232, PUL = py => [TWX - 18, py], pulled = (h, py, least) => Math.max(0, Math.min(20, (R.len(R.sub(h, PUL(py))) - least) * .5));
+const tower = (h, py, lift, top = 24) => P.stack(TWX + 6, 196, lift) + P.line([[TWX, FL], [TWX, top], [TWX + 24, top]]) + P.line([[TWX, py], PUL(py)]) + P.line([h, PUL(py)], 'rg-thin') + P.line([[TWX + 17, top + 2], [TWX + 17, 122 - lift]], 'rg-thin') + P.wheel(PUL(py)) + P.wheel([TWX + 17, top + 2], 3.2);
+/* a rope: the two ends hang from the cable's clip to the hand */
+const rope = (h, py) => { const d = R.unit(R.sub(PUL(py), h)); return P.band(R.add(h, d, -3), R.add(h, d, 9)); };
+const STANDC = { pin: 'ankle', at: [148, ANK], thigh: 176, shin: 184 };
+
+MOVE('pushdown', { group: 'arms', mus: { p: ['triceps'], s: ['forearms', 'abs'] }, trace: 'hand', ang: ['elbow'], touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => ({ back: tower(J.hand, 40, pulled(J.hand, 40, 50), 34), front: rope(J.hand, 40) }),
+  base: { ...STANDC, pelvis: 2, chest: 4, neck: 4 },
+  poses: { top: { uarm: 173, farm: 36, handA: 36 }, bottom: { uarm: 176, farm: 171, handA: 171 } },
+  tl: [T('bottom', 1.3, 'up', 'out'), T('bottom', .5, 'hold', 'hold'), T('top', 2.2, 'down', 'in'), T('top', .6, 'rest', 'free')],
+  faults: [{ id: 'elbows', mark: 'elb', poses: { top: { uarm: 128, farm: 28, handA: 28 }, bottom: { uarm: 166, farm: 164, handA: 164 } } },
+    { id: 'lean', mark: 'sh', base: { pelvis: 14, chest: 40, neck: 38 }, poses: { top: { uarm: 186, farm: 56, handA: 56 }, bottom: { uarm: 196, farm: 184, handA: 184 } } }] });
+
+MOVE('cablecurl', { group: 'arms', mus: { p: ['biceps'], s: ['forearms'] }, trace: 'hand', ang: ['elbow'], touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => ({ back: tower(J.hand, 188, pulled(J.hand, 188, 72), 110), front: P.db(J.hand, 'end', 0, .5) }),
+  base: { ...STANDC, at: [140, ANK], thigh: 178, shin: 182, pelvis: 0, chest: 0 },
+  poses: { down: { uarm: 178, farm: 168, handA: 168 }, up: { uarm: 175, farm: 24, handA: 12 } },
+  tl: [T('up', 1.4, 'up', 'out'), T('up', .5, 'hold', 'hold'), T('down', 2.2, 'down', 'in'), T('down', .6, 'rest', 'free')],
+  faults: [{ id: 'swing', mark: 'mid', poses: { down: { pelvis: 8, chest: 12, uarm: 186, farm: 176, handA: 176 }, up: { pelvis: -8, chest: -16, neck: -8, uarm: 150, farm: 40, handA: 30 } } },
+    { id: 'elbow', mark: 'elb', poses: { up: { uarm: 130, farm: 0, handA: -8 } } }] });
+
+MOVE('facepull', { group: 'pull', mus: { p: ['upback', 'delts'], s: ['biceps', 'forearms'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => ({ back: tower(J.hand, 62, pulled(J.hand, 62, 30)), front: rope(J.hand, 62) }),
+  base: { ...STANDC, at: [136, ANK], pelvis: -3, chest: -4, neck: 0 },
+  poses: { reach: { hand: [178, 70], elb: [24.5, 2], hz: 7 }, pull: { hand: [143, 64], elb: [-5, 0], hz: 25 } },
+  tl: [T('pull', 1.3, 'up', 'out'), T('pull', .7, 'hold', 'hold'), T('reach', 2.2, 'down', 'in'), T('reach', .6, 'rest', 'free')],
+  faults: [{ id: 'rock', mark: 'mid', poses: { pull: { pelvis: -15, chest: -22, neck: -14, hand: [128, 66], elb: [-5, 0], hz: 25 } } },
+    { id: 'low', mark: 'elb', poses: { pull: { hand: [145, 92], elb: [-13, 19], hz: 15 } } }] });
+
+/* one foot in front of the other, a slight lean; the two towers stand to the sides, so from the side they are one post behind the lifter.
+   The pulleys sit a little above the shoulders and the hands meet in front of the chest */
+const FLYARC = { hand: [13.4, 3.6], elb: [11.5, -1.4], hz: 9 }, FLYP = [150, 64];
+MOVE('cablefly', { group: 'push', mus: { p: ['chest'], s: ['delts', 'abs'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => { const lift = Math.max(0, Math.min(20, (R.len(R.sub(J.hand, FLYP)) - 24) * .5)); return { back: P.stack(100, 196, lift) + P.line([[150, FL], [150, 36]]) + P.line([[128, 36], [172, 36]]) + P.wheel(FLYP) + P.line([J.hand, FLYP], 'rg-thin'), front: P.db(J.hand, 'end', 0, .45) }; },
+  base: { pin: 'ankle', at: [160, ANK], thigh: 172, shin: 186, ankB: [135, FL - 10], footB: 112, pelvis: 10, chest: 14, neck: 8 },
+  poses: { open: { hand: [172, 77], elb: [-3, 3], hz: 62 }, close: { hand: [208, 94], elb: [22, 11], hz: 7 } },
+  tl: [T('close', 1.5, 'up', 'out', { arc: FLYARC }), T('close', .5, 'hold', 'hold'), T('open', 2.4, 'down', 'in', { arc: FLYARC }), T('open', .6, 'rest', 'free')],
+  faults: [{ id: 'press', mark: 'elb', poses: { open: { hand: [176, 84], elb: [-6, 16], hz: 42 }, close: { hand: [196, 92], elb: [8, 22], hz: 6 } } },
+    { id: 'back', mark: 'sh', poses: { open: { hand: [150, 78], elb: [-15, 4], hz: 57 } } }] });
+
+MOVE('straightpull', { group: 'pull', mus: { p: ['lats'], s: ['triceps', 'abs', 'upback'] }, trace: 'hand', ang: ['shoulder'], touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => ({ back: tower(J.hand, 40, pulled(J.hand, 40, 38), 34), front: P.db(J.hand, 'end', 0, .5) }),
+  base: { ...STANDC, at: [138, ANK], pelvis: 3, chest: 5, neck: 4 },
+  poses: { high: { uarm: 58, farm: 51, handA: 51 }, low: { uarm: 157, farm: 149, handA: 149 } },
+  tl: [T('low', 1.5, 'up', 'out'), T('low', .5, 'hold', 'hold'), T('high', 2.4, 'down', 'in'), T('high', .6, 'rest', 'free')],
+  faults: [{ id: 'bend', mark: 'elb', poses: { high: { uarm: 80, farm: 22, handA: 22 }, low: { uarm: 174, farm: 100, handA: 100 } } },
+    { id: 'rock', mark: 'mid', poses: { low: { pelvis: 26, chest: 40, neck: 34, uarm: 172, farm: 166, handA: 166 } } }] });
+
+/* the tower stands at the lifter's far side, a little ahead of the toes, with its pulley at about waist height: the cable crosses in front
+   of the body to the near hand, which rises out to the side */
+const LATARC = { hand: [4.8, 11.7], elb: [2.6, 6], hz: 8 }, LATP = [182, 120];
+MOVE('cablelat', { group: 'push', mus: { p: ['delts'], s: ['upback'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: TALL,
+  gear: J => { const lift = Math.max(0, Math.min(20, (R.len(R.sub(J.hand, LATP)) - 16) * .5)); return { back: P.stack(194, 196, lift) + P.line([[188, FL], [188, 104]]) + P.line([[188, 120], LATP]) + P.wheel(LATP) + P.line([J.hand, LATP], 'rg-thin'), front: P.db(J.hand, 'end', 0, .45) }; },
+  base: { pin: 'ankle', at: [156, ANK], thigh: 179, shin: 181, pelvis: 0, chest: 0, neck: 3, handB: [151, 125], hzB: 21 },
+  poses: { down: { hand: [166, 123], elb: [5, 25.5], hz: 8 }, up: { hand: [173, 79], elb: [9, 3], hz: 60 } },
+  tl: [T('up', 1.4, 'up', 'out', { arc: LATARC }), T('up', .5, 'hold', 'hold'), T('down', 2.3, 'down', 'in', { arc: LATARC }), T('down', .6, 'rest', 'free')],
+  faults: [{ id: 'high', mark: 'sh', poses: { up: { hand: [170, 57], elb: [8, -11], hz: 56 } } },
+    { id: 'swing', mark: 'mid', poses: { down: { pelvis: 5, chest: 8 }, up: { pelvis: -8, chest: -15, neck: -8, hand: [162, 76], elb: [9, 3], hz: 60 } } }] });
+
+/* kneeling in front of the tower with the rope held beside the head: the hands stay where they are on the head and the spine curls */
+const CR = q => ({ ...q, uarm: q.chest + 75, farm: q.chest - 70, handA: q.chest - 70 });
+MOVE('cablecrunch', { group: 'core', mus: { p: ['abs'], s: ['obliques'] }, trace: 'sh', ang: ['back'], touch: [['knee', FL - 5.5]], view: TALL,
+  gear: J => ({ back: P.mat(84, 196) + tower(J.hand, 40, pulled(J.hand, 40, 84), 34), front: rope(J.hand, 40) }),
+  base: { pin: 'knee', at: [138, FL - 5.5], shin: 272, foot: 262, thigh: 177 },
+  poses: { tall: CR({ pelvis: 22, chest: 30, neck: 28 }), curl: CR({ pelvis: 40, chest: 88, neck: 100 }) },
+  tl: [T('curl', 1.5, 'up', 'out'), T('curl', .6, 'hold', 'hold'), T('tall', 2.3, 'down', 'in'), T('tall', .6, 'rest', 'free')],
+  faults: [{ id: 'hips', mark: 'hip', poses: { curl: CR({ thigh: 146, pelvis: 52, chest: 62, neck: 58 }) } },
+    { id: 'arms', mark: 'hand', poses: { curl: { pelvis: 28, chest: 42, neck: 40, uarm: 168, farm: 78, handA: 78 } } }] });
+
+/* seated machines: a seat, a back pad and the stack behind it */
+const SEAT = { pin: 'ankle', at: [160, ANK], thigh: 90, shin: 180, pelvis: -4, chest: -4, neck: 0 };
+const seat = (sx, lift) => P.stack(sx, 196, lift) + P.box(104, 42, 34) + P.pad(106, 130, 9, 64, -4);
+/* the fly machine: an arm each side swings about an upright axle above the shoulder, with an upright handle */
+const MFARC = { hand: [12.4, 0], elb: [7, 0], hz: 8.7 }, flyArm = (h, px) => P.line([[px, 62], [h[0], 62], [h[0], h[1] - 10]]) + P.wheel([px, 62], 3.4) + P.pad(h[0], h[1], 3.6, 20);
+MOVE('machinefly', { group: 'push', mus: { p: ['chest'], s: ['delts'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: MID,
+  gear: J => ({ back: seat(56, (J.hand[0] - 124) * .5) + P.line([[92, FL], [92, 62], [121, 62]]), front: flyArm(J.hand, 121) }),
+  base: { ...SEAT },
+  poses: { open: { hand: [124, 120], elb: [-2, 6], hz: 58 }, close: { hand: [160, 120], elb: [21, 7], hz: 5 } },
+  tl: [T('close', 1.5, 'up', 'out', { arc: MFARC }), T('close', .5, 'hold', 'hold'), T('open', 2.4, 'down', 'in', { arc: MFARC }), T('open', .6, 'rest', 'free')],
+  faults: [{ id: 'back', mark: 'sh', poses: { open: { hand: [108, 120], elb: [-15, 6], hz: 53 } } }, { id: 'round', mark: 'sh', base: { pelvis: 4, chest: 15, neck: 17 } }] });
+
+/* the same machine the other way round: the chest rests on the pad, and the arms open backward */
+MOVE('reversefly', { group: 'pull', mus: { p: ['delts'], s: ['upback'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: MID,
+  gear: J => ({ back: P.stack(236, 196, (167 - J.hand[0]) * .5) + P.box(104, 42, 34) + P.line([[186, FL], [186, 62], [128, 62]]) + P.line([[186, 150], [146, 150]]) + P.pad(142, 132, 8, 52, 2), front: flyArm(J.hand, 128) }),
+  base: { ...SEAT, pelvis: 4, chest: 6, neck: 2 },
+  poses: { close: { hand: [167, 119], elb: [21, 6], hz: 13 }, open: { hand: [131, 119], elb: [-2, 5], hz: 58 } },
+  tl: [T('open', 1.5, 'up', 'out', { arc: MFARC }), T('open', .6, 'hold', 'hold'), T('close', 2.4, 'down', 'in', { arc: MFARC }), T('close', .6, 'rest', 'free')],
+  faults: [{ id: 'lean', mark: 'mid', poses: { open: { pelvis: -8, chest: -13, neck: -9, hand: [119, 117], elb: [-2, 5], hz: 58 } } },
+    { id: 'bend', mark: 'elb', poses: { open: { hand: [127, 123], elb: [-17, 10], hz: 29 } } }] });
+
+/* leg machines: a high seat so the feet hang, a lever hinged at the knee, a roller on the shin */
+const HIGH = { pin: 'hip', at: [118, 141], hand: [125, 151] }, roll = (J, front) => R.add(R.add(J.ank, R.dir(J.p.shin + (front ? -90 : 90)), 7), R.dir(J.p.shin), front ? -3 : -9);
+const legMachine = (J, lift, front) => ({ back: P.stack(56, 196, lift) + P.box(98, 30, 44) + P.pad(124, 152, 56, 7) + P.pad(103, 122, 9, 60, J.p.pelvis), front: P.line([J.knee, roll(J, front)]) + P.wheel(J.knee, 3.2) + P.wheel(roll(J, front), 5.4) });
+MOVE('legext', { group: 'legs', mus: { p: ['quads'], s: [] }, trace: 'ank', ang: ['knee'], touch: [], view: MID,
+  gear: J => legMachine(J, Math.max(0, 182 - J.p.shin) * .2, true),
+  base: { ...HIGH, thigh: 94, pelvis: -14, chest: -14, neck: -8 },
+  poses: { down: { shin: 182, foot: 94 }, up: { shin: 100, foot: 14 } },
+  tl: [T('up', 1.4, 'up', 'out'), T('up', .6, 'hold', 'hold'), T('down', 2.3, 'down', 'in'), T('down', .6, 'rest', 'free')],
+  faults: [{ id: 'lift', mark: 'hip', poses: { up: { at: [122, 135], pelvis: -30, chest: -30, neck: -20, shin: 96, foot: 10 } } }, { id: 'deep', mark: 'knee', poses: { down: { shin: 212, foot: 124 } } }] });
+
+MOVE('legcurl', { group: 'legs', mus: { p: ['hams'], s: ['calves'] }, trace: 'ank', ang: ['knee'], touch: [], view: MID,
+  gear: J => { const g = legMachine(J, (J.p.shin - 102) * .18, false); g.front += P.pad(147, 131.5, 20, 6.5, 2); return g; },
+  base: { ...HIGH, thigh: 92, pelvis: -10, chest: -10, neck: -4 },
+  poses: { out: { shin: 102, foot: 18 }, in: { shin: 200, foot: 108 } },
+  tl: [T('in', 1.4, 'up', 'out'), T('in', .6, 'hold', 'hold'), T('out', 2.3, 'down', 'in'), T('out', .6, 'rest', 'free')],
+  faults: [{ id: 'lift', mark: 'mid', poses: { in: { pelvis: 6, chest: 18, neck: 16, shin: 200, foot: 108 } } }, { id: 'short', mark: 'knee', poses: { in: { shin: 152, foot: 62 } } }] });
+
+/* two bars, one each side of the body: the hands stay on them and the body goes down and up between them */
+MOVE('bardip', { group: 'arms', mus: { p: ['triceps', 'chest'], s: ['delts'] }, trace: 'sh', ang: ['elbow'], touch: [], view: TALL,
+  gear: () => ({ back: P.line([[126, 124], [126, FL]]) + P.line([[178, 124], [178, FL]]) + P.line([[118, FL], [186, FL]]), front: P.line([[116, 124], [188, 124]]) }),
+  base: { pin: 'wri', at: [150, 120], handA: 180, foot: 250 },
+  poses: { top: { uarm: 180, farm: 180, pelvis: 4, chest: 6, neck: 6, thigh: 172, shin: 262 }, bottom: { uarm: 250, farm: 150, pelvis: 8, chest: 16, neck: 14, thigh: 170, shin: 262 } },
+  tl: [T('bottom', 2.2, 'down', 'in'), T('bottom', .4, 'hold', 'hold'), T('top', 1.4, 'up', 'out'), T('top', .7, 'rest', 'free')],
+  faults: [{ id: 'deep', mark: 'sh', poses: { bottom: { uarm: 284, farm: 144, pelvis: 12, chest: 24, neck: 20 } } },
+    { id: 'round', mark: 'sh', poses: { bottom: { uarm: 252, farm: 152, pelvis: 16, chest: 44, neck: 46 } } }] });
+
+/* a press arm hinged behind the seat back: the handles start beside the shoulders at about ear height and rise overhead on its arc */
+const SPV = [80.5, 94.7], SPARC = { hand: [4.25, -.64] };
+MOVE('shoulderpress', { group: 'push', mus: { p: ['delts'], s: ['triceps', 'upback'] }, trace: 'hand', touch: [['toe', FL], ['heel', FL]], view: MID,
+  gear: J => ({ back: seat(50, (108 - J.hand[1]) * .45) + P.line([[SPV[0], FL], SPV]), front: P.line([SPV, J.hand]) + P.wheel(SPV) + P.db(J.hand, 'end', 0, .5) }),
+  base: { ...SEAT, fore: 0 },
+  poses: { low: { hand: [128, 108], handA: 0 }, high: { hand: [122, 68], handA: 0 } },
+  tl: [T('high', 1.5, 'up', 'out', { arc: SPARC }), T('high', .4, 'hold', 'hold'), T('low', 2.3, 'down', 'in', { arc: SPARC }), T('low', .6, 'rest', 'free')],
+  faults: [{ id: 'arch', mark: 'mid', base: { pelvis: 10, chest: -20, neck: -10 } }, { id: 'lock', mark: 'elb', poses: { high: { hand: [118, 58], handA: 0, neck: -6 } } }] });
 })();
 if (typeof module !== 'undefined') module.exports = { MOVES, MOVE };

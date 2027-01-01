@@ -46,7 +46,11 @@ function solve(pose) {
     const h = p['hand' + s] === undefined ? p.hand : p['hand' + s]; if (h) { const r = ik(J.sh, h, LEN.uarm, LEN.farm, p['eb' + s] ?? p.eb ?? 1); J['elb' + s] = r.mid; J['wri' + s] = r.end; p['uarm' + s] = r.a1; p['farm' + s] = r.a2;
       /* fore: a press with the elbows out to the side. The forearm keeps this direction and the upper arm, which points partly at the
          viewer, shows shorter than it is. Where the hand is too far away for that, the arm stays a plain reach of two full bones. */
-      if (p.fore != null) { const E = add(h, dir(p.fore), -LEN.farm); if (len(sub(E, J.sh)) <= LEN.uarm) { J['elb' + s] = E; J['wri' + s] = h; p['uarm' + s] = angOf(sub(E, J.sh)); p['farm' + s] = p.fore; } } }
+      if (p.fore != null) { const E = add(h, dir(p.fore), -LEN.farm); if (len(sub(E, J.sh)) <= LEN.uarm) { J['elb' + s] = E; J['wri' + s] = h; p['uarm' + s] = angOf(sub(E, J.sh)); p['farm' + s] = p.fore; } }
+      /* elb: an arm that opens out to the side (a fly, a raise to the side). Both of its bones point partly at the viewer, so both show
+         shorter than they are: the elbow is given, as [forward, down] from the shoulder. The far arm takes it when it has no hand of its own. */
+      const eo = p['elb' + s] !== undefined ? p['elb' + s] : p['hand' + s] === undefined ? p.elb : null;
+      if (eo && eo.length) { const E = add(J.sh, eo); J['elb' + s] = E; J['wri' + s] = h; p['uarm' + s] = angOf(sub(E, J.sh)); p['farm' + s] = len(sub(h, E)) > .5 ? angOf(sub(h, E)) : p['uarm' + s]; } }
     const a = s && p.ankB === undefined && p.ank && p.pair ? p.ank : p['ank' + s]; if (a && a.length) { const r = ik(J.hip, a, LEN.thigh, LEN.shin, p['kb' + s] ?? p.kb ?? -1); J['knee' + s] = r.mid; J['ank' + s] = r.end; p['thigh' + s] = r.a1; p['shin' + s] = r.a2; foot(s); }
     /* a far hand that is left out copies the near one while the two forearms point the same way */
     const near = s && p.handA != null && Math.abs(((p.farmB - p.farm) % 360 + 540) % 360 - 180) < 25 ? p.handA : null, ha = p['handA' + s] ?? near ?? p['farm' + s]; J['hand' + s] = add(J['wri' + s], dir(ha), LEN.hand * .55); p['handA' + s] = ha;

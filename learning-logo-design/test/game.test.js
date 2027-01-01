@@ -97,7 +97,9 @@ test('no text holds a dash, a web address or anything private', () => {
 test('the built page is one self-contained file and is up to date', () => {
   const before = fs.readFileSync(R('index.html'), 'utf8'); execFileSync('node', [R('scripts', 'build.js')], { stdio: 'pipe' }); const html = fs.readFileSync(R('index.html'), 'utf8');
   assert.strictEqual(before, html, 'index.html was stale: run node scripts/build.js'); assert.ok(!/<script[^>]+src=|<link[^>]+href="(?!data:)|@import|url\(\s*['"]?https?:|<img[^>]+src="(?!data:)/.test(html), 'the page loads nothing from outside');
-  assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(html), 'the page makes no network requests'); assert.match(html, /LWG_CODE/); assert.match(html, /learning-logo-design/); assert.match(html, /make-your-mark/);
+  /* the game itself asks the network for nothing; the one part that can is the shared account code (shared/transfer.js), and only on a signed-in device */
+  const own = html.replace(/\/\* Progress code:[\s\S]*?\}\)\(typeof globalThis !== 'undefined' \? globalThis : this\);/, ''); assert.ok(own.length < html.length, 'the shared progress code is in the page');
+  assert.ok(!/\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/.test(own), 'the game makes no network requests'); assert.match(html, /LWG_CODE/); assert.match(html, /learning-logo-design/); assert.match(html, /make-your-mark/);
   assert.match(html, /<html lang=/); assert.match(html, /name="viewport"/);
 });
 test('the packed page loads every lesson where there is no require, as in a browser', () => {

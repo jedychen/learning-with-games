@@ -12,7 +12,7 @@ test('every text is a pair in plain words: both languages, no dashes, no straigh
   assert.deepEqual(plain(out), []);
 });
 test('the counts the report gives are the counts in the files', () => {
-  assert.equal(Object.keys(MOVES).length, 37); assert.equal(LESSONS.length, 14); assert.ok(Object.keys(SOURCES).length >= 120);
+  assert.equal(Object.keys(MOVES).length, 50); assert.equal(LESSONS.length, 14); assert.ok(Object.keys(SOURCES).length >= 120);
   for (const id in MOVES) assert.ok(MOVE_TEXT[id], `${id} has words`);
 });
 test('every source is used, and everything that names a source names one that exists', () => {
@@ -591,3 +591,88 @@ test('the overhead press comes down to ear height, and the chest press machine i
       assert.ok(B2.arm[i].H[0] - a.H[0] > 25 && Math.abs(B2.arm[i].H[1] - a.H[1]) < 6, 'the hands travel forward, not up or down'); }
     assert.ok(/M148\.8 188L/.test(g.front), 'the press arm is drawn from its hinge low in front of the seat to the hand'); assert.ok(!/rg-wheel[^>]*cy="60"/.test(g.back + g.front), 'no arm hangs from overhead'); }
 });
+
+test('a movement page shows its mistakes under the main figure, and they follow that figure', () => {
+  const A = APP, page = A.slice(A.indexOf('function vMove('), A.indexOf('function wireMove('));
+  assert.ok(!/b3-forms|form3|MP\.fault/.test(A), 'no separate tags that switch the main figure to a mistake');
+  assert.ok(!/class="card faults"/.test(A), 'no second card of mistakes lower on the page');
+  assert.ok(page.indexOf('${mistakes}') > page.indexOf('class="mvstage"') && page.indexOf('${mistakes}') < page.indexOf("T('setupH')"), 'the mistakes come right after the main figure, before the set-up');
+  assert.ok(/mv\.faults\.map\(f => `<div class="mk-row"><figure class="stage mk-fig">\$\{miniFig\(id, f\.id\)\}/.test(page), 'one figure for each mistake, with its name and fix');
+  /* the small figures take the main figure's time and its camera */
+  assert.ok(/const followClock = \(\) => \{ let lt = null; return \(\) => \{ if \(!MAIN \|\| MAIN\.t === lt\) return null;/.test(A), 'a following figure takes the main figure’s time when it has changed');
+  assert.ok(/b3s: b, on: false, follow: true/.test(A) && /follow \? followClock\(\)/.test(A), 'both the 3D and the drawn mistake follow');
+  assert.ok(/if \(p\.b3 \|\| p\.b3s\) p\.dirty = true/.test(A), 'turning the main body redraws the small ones');
+  assert.ok(/const v = V3\.name \? BODY3D\.viewOf\(p\.id, V3\.name\) : \[V3\.yaw, V3\.pitch\]; V3\.cur = v; b\.h\.setView\(v\[0\], v\[1\]\)/.test(A), 'a small 3D figure is drawn from the main camera');
+  for (const id in MOVES) assert.equal(MOVES[id].faults.length, 2, `${id} has two mistakes to show`);
+});
+
+/* ---------- twelfth round: cables and machines, and angle buttons beside the mistakes ---------- */
+const CABLES = ['pushdown', 'cablecurl', 'facepull', 'cablefly', 'straightpull', 'cablelat', 'cablecrunch', 'machinefly', 'reversefly', 'legext', 'legcurl', 'bardip', 'shoulderpress'];
+test('the cable and machine movements are whole: words, two mistakes, sources, and a gym to do them in', () => {
+  for (const id of CABLES) { const mv = MOVES[id], t = MOVE_TEXT[id], c = GYM.CAT[id]; assert.ok(mv && t && c, id);
+    assert.deepEqual(plain(c.need), ['gym'], `${id} needs a gym`); assert.equal(mv.faults.length, 2, id);
+    for (const f of mv.faults) assert.ok(t.faults[f.id] && t.faults[f.id].n[0] && t.faults[f.id].fix[1], `${id}/${f.id} has its words`);
+    assert.ok(t.src.length && t.src.every(s => SOURCES[s]), `${id}: every source exists`); assert.ok(GYM.likable().includes(id), `${id} can be ticked as a movement the player already does`); }
+  assert.ok(MOVES.dip && GYM.CAT.dip.need.length === 0, 'the bench dip stays, and needs nothing');
+  /* the texts that are this tool's own say so */
+  assert.match(MOVE_TEXT.cablecrunch.care[0], /this tool’s own description/); assert.match(MOVE_TEXT.bardip.care[0], /No page that could be opened/);
+});
+test('cables and machines appear on gym days only, and never by themselves in place of a first movement', () => {
+  const p = { exp: 'some', goals: ['muscle'], focus: [], wdays: [0, 2, 4], mins: 45, gear: ['db', 'gym'], db: [5, 8], limits: [], order: 'sets', fav: [], tool: 'any' };
+  const ids = (q, place) => GYM.planFor(q, place).sessions.flatMap(s => s.items.map(i => i.m));
+  for (const wdays of [[0, 2, 4], [0, 1, 3, 4]]) for (const mins of [20, 30, 45, 60]) for (const tool of ['any', 'db', 'bb', 'machine']) { const q = { ...p, wdays, mins, tool };
+    assert.ok(!ids(q, 'home').some(m => CABLES.includes(m)), `none at home (${wdays.length} days, ${mins} min, ${tool})`);
+    for (const s of GYM.planFor(q, 'gym').sessions) assert.ok(!CABLES.includes(s.items[0].m) || GYM.CAT[s.items[0].m].big, `a gym session opens with a big lift, not ${s.items[0].m}`); }
+  /* someone who reaches for the machines gets the cable and machine version of a job */
+  const mach = ids({ ...p, tool: 'machine', mins: 60, wdays: [0, 1, 3, 4] }, 'gym'); for (const m of ['pushdown', 'cablecurl', 'shoulderpress']) assert.ok(mach.includes(m), `${m} for someone who likes machines: ${mach}`);
+  /* a movement the player says they already do is in the gym plan, and not in the home plan */
+  const own = { ...p, fav: ['machinefly', 'legext', 'facepull', 'bardip'], wdays: [0, 1, 3, 4], mins: 60 }, g = ids(own, 'gym'); for (const m of own.fav) assert.ok(g.includes(m), `${m} is in the gym plan of someone who does it: ${g}`);
+  assert.ok(!ids(own, 'home').some(m => CABLES.includes(m)));
+  /* the dip on bars is never the tool's own first choice, and a sore shoulder rules it out */
+  for (const tool of ['any', 'db', 'bb', 'machine']) for (const exp of ['new', 'some', 'steady']) assert.ok(!ids({ ...p, exp, tool, mins: 60, wdays: [0, 1, 3, 4] }, 'gym').includes('bardip'), `no bar dip unasked (${exp}, ${tool})`);
+  assert.ok(!ids({ ...own, limits: ['shoulder'] }, 'gym').includes('bardip'));
+  /* swap choices: the pushdown and the bar dip stand beside the other triceps work at a gym; at home they need a gym */
+  const at = place => plain(GYM.options(own, place, 'triceps', 'triext')).filter(o => ['pushdown', 'bardip'].includes(o.m));
+  assert.equal(at('gym').length, 2); assert.ok(at('gym').every(o => o.ok)); assert.ok(at('home').every(o => !o.ok && o.need.includes('gym')));
+});
+test('a fly opens and closes: the hands are wide apart at one end and close together at the other', () => {
+  for (const id of ['machinefly', 'reversefly', 'cablefly', 'facepull']) { const dur = RIG.duration(MOVES[id]); let lo = 1e9, hi = 0;
+    for (let i = 0; i < 24; i++) { const S = BODY3D.pose3(id, dur * i / 24), d = Math.abs(S.arm[0].H[2] - S.arm[1].H[2]); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    assert.ok(hi - lo > 30, `${id}: the hands go from ${lo.toFixed(0)} to ${hi.toFixed(0)} apart`); }
+});
+test('the angle buttons stand a second time beside the mistakes, and a drag on a mistake turns every figure', () => {
+  const A = APP, css = fs.readFileSync(path.join(root, 'src', 'style.css'), 'utf8');
+  assert.ok(/\$\{d3 \? `<div class="mk-views">\$\{views3\(\)\}<\/div>` : ''\}/.test(A), 'the same buttons, only with the 3D body on');
+  assert.match(css, /\.mk-views \{ position: sticky;/, 'they stay in view while the mistakes scroll');
+  assert.ok(/for \(const b of \$\$\('\.b3-views button'\)\)/.test(A), 'pressing one lights the same choice in both sets');
+  assert.ok(/turn3\(el\)/.test(A) && /function turn3\(cv\)/.test(A), 'a mistake figure can be dragged like the main one');
+});
+
+/* ---------- thirteenth round: easier on a phone ---------- */
+test('a setting shows all its choices side by side, with the one in use marked', () => {
+  const A = APP, css = fs.readFileSync(path.join(root, 'src', 'style.css'), 'utf8');
+  assert.ok(/const seg = \(act, list, cur, label/.test(A), 'one helper draws the choices');
+  assert.ok(/seg\('lang', \[\['0', 'English'\], \['1', '中文'\]\]/.test(A), 'both languages stand in the settings');
+  assert.ok(/seg\('pickset', \[0, 1, 2\]\.map\(i => \['size:' \+ i, T\('size' \+ i\)\]\)/.test(A) && /seg\('pickset', \[\['unit:kg', 'kg'\], \['unit:lb', 'lb'\]\]/.test(A), 'text size and unit show every choice');
+  assert.ok(/seg\('speed', \[\['1', '1×'\], \['0\.5', '½×'\], \['0\.25', '¼×'\]\]/.test(A), 'the three speeds stand side by side');
+  assert.ok(!/data-act="set" data-arg="(size|unit)"/.test(A) && !/id="spdb"/.test(A), 'no control that shows one value and changes to the next on a tap');
+  assert.ok(/M\.lang \? '<i>EN<\/i><b>中<\/b>' : '<b>EN<\/b><i>中<\/i>'/.test(A), 'the top bar names both languages');
+  assert.match(css, /\.st-seg button \{ min-height: 38px; min-width: 44px;/, 'the choices are large enough to tap');
+  assert.ok(/T\(M\.auto \? 'coAutoOn' : 'coAutoOff'\)/.test(A) && /T\(M\.voice && M\.snd \? 'coVoiceOn' : 'coVoiceOff'\)/.test(A), 'the voice and hands-free buttons say whether they are on');
+});
+test('the key point comes first and the rest is folded', () => {
+  const A = APP;
+  assert.ok(/const fold = \(html, label, open\) => `<details class="fold"/.test(A));
+  assert.ok(/<p class="lead">\$\{esc\(firstOf\(L\(t\.one\)\)\[0\]\)\}<\/p>/.test(A), 'a movement page leads with one sentence');
+  assert.ok(/fold\(`<ul class="whys">/.test(A), 'the reasons for the plan are folded');
+  assert.ok(/fold\(`<p class="fine">\$\{T\('back\.own'\)\}<\/p>/.test(A), 'the note on the come-back rule is folded, not removed');
+  assert.ok(/fold\(grid\(cannot\), T\('likeOther', cannot\.length\)/.test(A), 'movements the player has no equipment for are folded in the questions');
+  /* the first sentence is found the same way in both languages, and never cuts a number in two */
+  const firstOf = s => { const m = /^(.*?(?:[.!?](?=\s)|[。！？]))\s*(\S.*)$/s.exec(s); return m ? [m[1], m[2]] : [s, '']; };
+  for (const id in MOVE_TEXT) { const [e, z] = MOVE_TEXT[id].one, a = firstOf(e), b = firstOf(z); assert.equal(!!a[1], !!b[1], `${id}: both languages fold, or neither`); assert.ok(a[0].length >= 15, `${id}: the first sentence is a sentence`); if (a[1]) assert.equal(a[0] + ' ' + a[1], e, `${id}: nothing is lost between the lead and the fold`); }
+  /* the session comes before the note about new questions on Today */
+  const today = A.slice(A.indexOf('function vToday('), A.indexOf('function vPlan(')); assert.ok(today.indexOf('class="card session"') < today.indexOf('class="card nq-card"'), 'the session stands above the note');
+  /* the screens say less: no long paragraph is left among the short texts of the screens */
+  for (const k in TX.ui) { const v = TX.ui[k]; if (Array.isArray(v) && typeof v[0] === 'string') assert.ok(v[0].length <= 135, `${k} is ${v[0].length} characters long`); }
+});
+

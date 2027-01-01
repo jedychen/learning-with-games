@@ -26,7 +26,7 @@ localStorage['lwg:<folder>'] = { v: 1, pct: 0.42, parts: [[['Label', '标签'], 
 
 ## Progress code
 
-Progress lives in one browser. A progress code carries it to another browser, phone or computer, with no account and no server. The window offers it three ways, simplest first:
+Without an account, progress lives in one browser. A progress code carries it to another browser, phone or computer, with no account and no server. The window offers it three ways, simplest first:
 
 - **A QR picture** to scan with the other device's camera. It holds a link to the same page with the code after the `#` of the address, the part a browser never sends to a server. A picture holds up to 1952 characters; past that the window says to use the link.
 - **A link** ("Copy link", and "Send link" where the device has a share sheet). Opening it shows the window by itself, which says what the link holds and asks before anything is replaced. The code is taken out of the address at once.
@@ -44,6 +44,23 @@ node shared/pack.js
 ```
 
 After changing `shared/transfer.js`, run that and rebuild every game (`node scripts/build.js` in each folder, which `deploy.sh` also does). The table `GAMES` at the top of `shared/transfer.js` lists, for each game, the storage keys its progress lives under: a code can only ever write those keys.
+
+## Accounts and sync
+
+Signing in is optional. Someone who does not sign in plays exactly as before: progress stays in that browser and nothing is sent anywhere. Someone who signs in on the home page stays signed in on that device (for a year, renewed on use), and every signed-in device keeps the same progress in all games.
+
+- **In the pages:** the second half of `shared/transfer.js` (`LWG_SYNC`). It is packed into every page with the progress code, so a game needs no code of its own: listing its saved keys in `GAMES` there is enough. When a game opens it takes the account's copy if another device saved a newer one, and it sends its own a few seconds after each change. If both changed, the person chooses, and the other copy is kept. Signing out gives the device back the progress it had before signing in.
+- **On the server:** `server/sync.py`, one Python file with no packages to install, keeping one SQLite file. It answers at `/learning/api/` through Nginx and listens on the server's own address only. There is no sign-up: accounts are made on the server. Passwords are stored as salted hashes, sign-in tries are limited, the last 10 copies of each game are kept, and the data file is copied every night.
+
+```bash
+python3 server/test_sync.py          # the server program's tests
+node server/walk.js                  # two devices and one account, in real browsers, against a copy running on this computer
+./server/remote.sh install           # put it on the server (or update it); what it changes there is listed in server/setup.sh
+./server/remote.sh adduser NAME      # make an account
+./server/remote.sh backup            # fetch the nightly copies into server-backups/ (git ignores it)
+```
+
+Set the server up before uploading pages that show the sign-in button. After changing `shared/transfer.js`, run `node shared/pack.js` and rebuild every game.
 
 ## Deploy
 

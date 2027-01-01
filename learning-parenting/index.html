@@ -3451,6 +3451,7 @@ root.TOYS_UI = TOYS_UI; root.GROW = GROW; if (typeof module !== 'undefined') mod
    The same file is packed into every game of Learning with Games and into the home page.
    Nothing is stored on a server: the code is made and read in the browser, and the person carries it across,
    as a QR picture to scan, as a link to open (the code sits after the # of the address), or as the bare code.
+   (The second half of this file is the other way to share progress: an account that keeps signed-in devices in step. See LWG_SYNC below.)
    A code holds one game or several; reading it never runs anything, and nothing is replaced without a yes.
 
    LWG_CODE.make(['learning-parenting'])  ->  Promise of 'LWG1-....-ab12'
@@ -3633,8 +3634,177 @@ function arrive() { const loc = root.location, doc = root.document; if (!loc || 
   if (doc.readyState === 'complete') show(); else root.addEventListener('load', show); }
 
 const LWG_CODE = { GAMES, BACKUP, HASH, make, read, apply, mark, open, T, link, qr, qrSvg, name: (f, lang) => (GAMES[f] ? GAMES[f].n[lang ? 1 : 0] : f) };
-root.LWG_CODE = LWG_CODE; if (typeof module !== 'undefined') module.exports = LWG_CODE;
+/* ---------- the account: the same progress on every signed-in device ----------
+   Someone who never signs in is not touched by any of this: the games keep their progress in the browser as before and ask the network for nothing.
+   Signing in (on the home page) is remembered on that device for a year. From then on each game, when it opens, asks the account's server
+   whether another device saved newer progress, takes it if so, and sends its own a few seconds after every change.
+   The server is the small program in server/sync.py, reached at api/ beside the home page. There is no sign-up here: accounts are made on the server.
+
+   What sits in the browser for this:   lwg:acct   { name }            this device is signed in
+                                        lwg:sync   { folder: { ver, dirty } }   which copy of each game this device has, and whether it has changes not sent yet
+                                        lwg:guest  { folder: { key: text } }    what the device held before signing in; it comes back on signing out
+   LWG_SYNC.open({ lang, accent })   the sign-in window, or the account window when signed in
+   LWG_SYNC.state()                  { can, name, ended, at }   can: this page can reach an account server at all
+   The page hears 'lwg-sync' on window whenever any of that changes. */
+const ACCT = 'lwg:acct', SYNCM = 'lwg:sync', GUEST = 'lwg:guest', KEPT = 'lwg:before-sync', NONE = 'lwg:none';
+const ST = {
+  inH: ['Sign in', '登录'], inP: ['Sign in to keep the same progress on all your devices. Without signing in, the games work as before and progress stays on this device.', '登录后，你的所有设备会保持同一份进度。不登录也可以照常玩，进度只保存在这台设备上。'],
+  name: ['Name', '用户名'], pw: ['Password', '密码'], go: ['Sign in', '登录'], wait: ['Signing in…', '正在登录…'], getting: ['Signed in. Getting your progress…', '已登录。正在取回你的进度…'],
+  e401: ['The name or the password is not right.', '用户名或密码不对。'], e429: ['Too many tries. Wait 15 minutes, then try again.', '尝试次数太多。请等 15 分钟再试。'], e0: ['The account service cannot be reached. Check your connection and try again.', '连不上账号服务。请检查网络后再试。'], eFill: ['Type your name and your password.', '请填写用户名和密码。'], eRoom: ['This browser has no room left to sign in safely. Nothing was changed.', '这个浏览器的存储空间不够，无法安全登录。没有做任何改动。'],
+  meH: ['Your account', '我的账号'], meP: ['Signed in as {0}. Progress is saved to your account and shared with your other signed-in devices.', '已登录：{0}。进度会保存到你的账号，并同步到你其他已登录的设备。'], meAt: ['Last checked {0}.', '上次同步：{0}。'], meNever: ['Not checked yet.', '还没有同步过。'],
+  now: ['Sync now', '立即同步'], syncing: ['Checking…', '正在同步…'], synced: ['Everything is up to date.', '都已是最新。'], syncFail: ['The account service cannot be reached. Your progress is safe on this device and is sent when the connection is back.', '连不上账号服务。进度仍保存在这台设备上，网络恢复后会自动上传。'],
+  out: ['Sign out', '退出登录'], outAll: ['Sign out on every device', '在所有设备上退出'], outP: ['After signing out, this device shows the progress it had before you signed in. Your account keeps its progress.', '退出后，这台设备会回到登录之前的进度。账号里的进度仍然保留。'],
+  outWarn: ['Some progress on this device has not reached your account yet. If you sign out now, it is lost. Sign out anyway?', '这台设备上有些进度还没有传到账号。现在退出，这些进度会丢失。仍然退出吗？'], outYes: ['Sign out anyway', '仍然退出'],
+  more: ['Password and other devices', '密码和其他设备'], pwH: ['Change password', '修改密码'], pwOld: ['Current password', '当前密码'], pwNew: ['New password (6 or more characters)', '新密码（至少 6 位）'], pwGo: ['Change password', '修改密码'], pwOk: ['Password changed. Your other devices are signed out.', '密码已修改。其他设备已退出登录。'], pwBad: ['The current password is not right.', '当前密码不对。'], pwShort: ['The new password needs 6 or more characters.', '新密码至少需要 6 位。'],
+  endH: ['Sign in again', '请重新登录'], endP: ['This device was signed out of {0}. Its progress is still here. Sign in again to keep syncing.', '这台设备已退出账号 {0}。进度还在这里。重新登录后继续同步。'],
+  askH: ['Which progress do you keep?', '保留哪一份进度？'], askFirst: ['This device and your account both have progress in these games. Choose one for each. The other one is kept as a backup.', '这台设备和你的账号在这些游戏里都有进度。请为每个游戏选一份，另一份会留作备份。'],
+  askLater: ['This device has progress that was not sent, and your account has newer progress from another device. Choose one for each game. The other one is kept as a backup.', '这台设备上有还没上传的进度，而账号里有来自另一台设备的更新进度。请为每个游戏选一份，另一份会留作备份。'],
+  mine: ['This device', '这台设备'], theirs: ['Your account', '你的账号'], pct: ['{0}% done', '完成 {0}%'], played: ['last played {0}', '上次游玩 {0}'], noDate: ['no date', '没有日期'], use: ['Use these', '就用这些'], later: ['Decide later', '以后再说'],
+  got: ['Progress updated from your account.', '已从账号更新进度。'], loading: ['Getting your progress…', '正在取回你的进度…'], ended: ['You were signed out on this device. Progress is saved here only. Sign in again on the home page.', '这台设备已退出登录。进度只保存在这里。请到首页重新登录。'],
+  big: ['This game has more progress than the account can hold. It stays on this device.', '这个游戏的进度超出了账号可保存的大小，只能留在这台设备上。'], close: ['Close', '关闭']
+};
+const SCSS = `.lwgx-f{display:grid;gap:4px;font-size:14px;font-weight:600}.lwgx-f input{width:100%;box-sizing:border-box;border:1px solid #CFC6BA;border-radius:10px;padding:11px 12px;margin:0;font:inherit;font-size:16px;font-weight:400;color:#2B2622;background:#fff;min-height:0;box-shadow:none}
+.lwgx-pick{display:grid;gap:8px;border:1px solid #E6DFD6;border-radius:14px;padding:12px;background:#FBF9F6}.lwgx-pick b{font-size:15px}.lwgx-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lwgx-opt{display:grid;gap:2px;border:1.5px solid #CFC6BA;border-radius:12px;padding:9px 11px;background:#fff;cursor:pointer;font-size:14px;line-height:1.4}.lwgx-opt input{position:absolute;opacity:0;pointer-events:none}.lwgx-opt span{color:#5A5148;font-size:13px}.lwgx-opt.on{border-color:var(--lwgx,#3F6FB5);box-shadow:inset 0 0 0 1.5px var(--lwgx,#3F6FB5)}
+.lwgx-toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483000;max-width:min(440px,calc(100vw - 32px));background:#2B2622;color:#fff;border-radius:12px;padding:10px 16px;font:500 14px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}
+.lwgx-veil{position:fixed;inset:0;z-index:2147483000;background:rgba(255,255,255,.86);display:grid;place-items:center;font:600 16px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2B2622}@media (max-width:420px){.lwgx-opts{grid-template-columns:1fr}}`;
+const SYNC = (() => {
+  const doc = root.document, loc = root.location, store = store0(), SP = typeof Storage !== 'undefined' ? Storage.prototype : null, set0 = SP && SP.setItem, del0 = SP && SP.removeItem;
+  const can = !!(doc && loc && store && SP && /^https?:$/.test(loc.protocol) && typeof root.fetch === 'function');
+  const here = loc ? (/\/(learning-[a-z-]+)\/[^/]*$/.exec(loc.pathname) || [])[1] : null, folder = GAMES[here] ? here : null;
+  const api = can ? new URL((folder ? '../' : '') + 'api/', loc.href).href : '';
+  const get = k => { try { return store.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { set0.call(store, k, v); return true; } catch (e) { return false; } }, del = k => { try { del0.call(store, k); } catch (e) { /* closed */ } };
+  const obj = k => { try { const o = JSON.parse(get(k) || 'null'); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } };
+  const acct = () => obj(ACCT), meta = () => obj(SYNCM) || {}, setM = (f, patch) => { const m = meta(); m[f] = Object.assign({}, m[f], patch); put(SYNCM, JSON.stringify(m)); return m[f]; };
+  const snap = f => { const o = {}; for (const k of keysOf(f)) { const v = get(k); if (v != null) o[k] = v; } return GAMES[f].keys.some(k => o[k] != null) ? o : null; };
+  const text = f => JSON.stringify(snap(f) || { [NONE]: '1' });
+  /* what the home page would show for a copy: how far, and when it was last played */
+  const facts = (f, data) => { try { const r = JSON.parse((data && data['lwg:' + f]) || 'null'); return r && typeof r === 'object' ? { pct: isFinite(r.pct) ? +r.pct : 0, at: +r.at || 0, xp: +r.xp || 0 } : {}; } catch (e) { return {}; } };
+  const writeLocal = (f, data) => { let ok = true; for (const k of keysOf(f)) { const v = data[k]; let good = typeof v === 'string'; if (good) { try { const x = JSON.parse(v); good = !!x && typeof x === 'object'; } catch (e) { good = false; } } if (good) ok = put(k, v) && ok; else del(k); } return ok; };
+  const call = async (method, path, body, keep) => { try { const r = await root.fetch(api + path, { method, credentials: 'same-origin', cache: 'no-store', keepalive: !!keep, headers: { 'Content-Type': 'application/json', 'X-LWG': '1' }, body: method === 'GET' ? undefined : JSON.stringify(body || {}) });
+      let j = null; try { j = await r.json(); } catch (e) { j = null; } return j && typeof j === 'object' ? { s: r.status, j } : { s: 0 }; } catch (e) { return { s: 0 }; } };
+  const fire = () => { try { root.dispatchEvent(new root.CustomEvent('lwg-sync')); } catch (e) { /* no events here */ } };
+  const li = () => (/^zh/i.test((doc && doc.documentElement.lang) || '') ? 1 : 0), t = (k, l, ...a) => ST[k][l].replace(/\{(\d)\}/g, (_, i) => a[+i]), esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const css = () => { if (!doc.getElementById('lwgx-css')) { const st = doc.createElement('style'); st.id = 'lwgx-css'; st.textContent = CSS; doc.head.appendChild(st); } if (!doc.getElementById('lwgs-css')) { const st = doc.createElement('style'); st.id = 'lwgs-css'; st.textContent = SCSS; doc.head.appendChild(st); } };
+  const toast = msg => { if (!doc || !doc.body) return; css(); const el = doc.createElement('div'); el.className = 'lwgx-toast'; el.setAttribute('role', 'status'); el.textContent = msg; doc.body.appendChild(el); setTimeout(() => el.remove(), 5200); };
+  const ready = fn => { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', fn); else fn(); };
+
+  let touched = false, watching = false, halted = false, snooze = {}, checking = false, lastCheck = 0; const wrote = {}, frozen = {}, timers = {}, busy = {}, sent = {}, fails = {}, owner = {};
+  for (const f in GAMES) for (const k of GAMES[f].keys) owner[k] = f;
+  const live = () => { const a = acct(); return can && !halted && a && !a.ended ? a : null; };
+  /* a game saved something. Saves made before the first tap or key on a page are the game tidying itself on opening, not progress: they are not sent,
+     so a device that only opens a game never overwrites what another device did. */
+  function noticed(k) { const f = owner[k]; if (!f || !touched || !live()) return; wrote[f] = true; const m = meta()[f] || {}; if (!m.dirty) setM(f, { dirty: true }); soon(f); }
+  const soon = (f, ms) => { if (timers[f]) return; timers[f] = setTimeout(() => { timers[f] = 0; push(f); }, ms || 2500); };
+  function watch() { if (watching || !can) return; watching = true;
+    SP.setItem = function (k) { if (this === store && frozen[owner[k]]) return undefined; const r = set0.apply(this, arguments); if (this === store) noticed(String(k)); return r; };
+    SP.removeItem = function (k) { if (this === store && frozen[owner[k]]) return undefined; const r = del0.apply(this, arguments); if (this === store) noticed(String(k)); return r; };
+    const touch = () => { touched = true; }; for (const ev of ['pointerdown', 'keydown', 'touchstart']) root.addEventListener(ev, touch, { capture: true, passive: true });
+    doc.addEventListener('visibilitychange', () => { if (doc.hidden) flush(true); else if (Date.now() - lastCheck > 60000) check(); });
+    root.addEventListener('pagehide', () => flush(true)); }
+  const dirtyOnes = () => { const m = meta(); return Object.keys(GAMES).filter(f => m[f] && m[f].dirty); };
+  function flush(keep) { if (!live()) return; for (const f of dirtyOnes()) { if (timers[f]) { clearTimeout(timers[f]); timers[f] = 0; } push(f, { keep }); } }
+  function end() { const a = acct(); if (a && !a.ended) { a.ended = true; put(ACCT, JSON.stringify(a)); if (folder) ready(() => toast(t('ended', li()))); } fire(); }
+
+  /* send this device's copy of one game. The server refuses it (409) if another device saved since this one last looked. */
+  async function push(f, opt = {}) { if (!live()) return 'off'; if (busy[f]) { busy[f] = 2; return 'busy'; } busy[f] = 1;
+    const m = meta()[f] || {}, body = text(f), data = JSON.parse(body);
+    const r = await call('PUT', 'state/' + f, { base: m.ver || null, force: !!opt.force, data, meta: facts(f, data) }, opt.keep && body.length < 60000);
+    const again = busy[f] === 2; busy[f] = 0;
+    if (r.s === 200) { sent[f] = body; fails[f] = 0; const stale = text(f) !== body; setM(f, { ver: r.j.ver, dirty: stale, big: false }); stamp(); if (stale || again) soon(f); return 'ok'; }
+    if (r.s === 409) { if (!snooze[f]) ready(() => ask([{ f, server: r.j }], false)); return 'ask'; }
+    if (r.s === 401) { end(); return 'off'; }
+    if (r.s === 413) { if (!m.big) { setM(f, { big: true }); ready(() => toast(t('big', li()))); } return 'big'; }
+    fails[f] = (fails[f] || 0) + 1; if (fails[f] < 6 && !doc.hidden) soon(f, 30000); return 'fail'; }
+  const stamp = () => { const a = acct(); if (a) { a.at = Date.now(); put(ACCT, JSON.stringify(a)); } lastCheck = Date.now(); fire(); };
+  /* take the account's copy of one game */
+  async function take(f) { const r = await call('GET', 'state/' + f); if (r.s !== 200 || !r.j.data || typeof r.j.data !== 'object') return false; if (!writeLocal(f, r.j.data)) return false; sent[f] = text(f); setM(f, { ver: r.j.ver, dirty: false, big: false }); return true; }
+  const keepCopy = f => { const s = snap(f); if (!s) return; const k = obj(KEPT) || {}; k[f] = { at: Date.now(), data: s }; put(KEPT, JSON.stringify(k)); };
+  /* the page is loaded again so that the game reads what was just written; from here to then the game cannot write over it */
+  function reload(fs) { if (!folder) return fire();
+    /* loading again is what keeps a game from saving its older picture over the newer one; a page that had to do it five times in a minute stops syncing instead of looping */
+    let times = []; try { times = JSON.parse(root.sessionStorage.getItem('lwg:reloads') || '[]').filter(x => Date.now() - x < 60000); } catch (e) { times = []; }
+    if (times.length >= 5) { halted = true; ready(() => toast(t('syncFail', li()))); return fire(); }
+    for (const f of fs) frozen[f] = true;
+    try { root.sessionStorage.setItem('lwg:reloads', JSON.stringify(times.concat(Date.now()))); root.sessionStorage.setItem('lwg:note', 'got'); } catch (e) { /* private mode */ }
+    ready(() => { css(); const v = doc.createElement('div'); v.className = 'lwgx-veil'; v.textContent = t('loading', li()); doc.body.appendChild(v); }); setTimeout(() => loc.reload(), 60); }
+
+  /* look at the account: for each game, take what is newer there, send what is newer here, and ask when both changed.
+     first: this is the check right after signing in, where the device's own earlier progress counts as a change of its own. */
+  async function check(first) { if (!live() || checking) return 'off'; checking = true;
+    try { const r = await call('GET', 'state'); if (r.s === 401) { end(); return 'off'; } if (r.s !== 200 || !r.j.games) return 'fail';
+      const fs = first || !folder ? Object.keys(GAMES) : [folder], m0 = meta(), todo = [], asks = [], sends = [];
+      for (const f of fs) { const sv = r.j.games[f], m = m0[f] || {}, mine = m.dirty || wrote[f];
+        if (!sv) { if (mine || (m.ver && snap(f))) sends.push(f); continue; }
+        if (sv.ver === m.ver) { if (m.dirty) sends.push(f); continue; }
+        if (!mine) { todo.push(f); continue; }
+        /* both changed. If one of the two has no progress to speak of, the other is taken without asking. */
+        const a = facts(f, snap(f)), b = sv.meta || {};
+        if (!(a.pct > 0) && !a.at) todo.push(f); else if (!(b.pct > 0) && !b.at && first) sends.push(f); else if (!snooze[f]) asks.push({ f, server: sv }); }
+      const got = []; for (const f of todo) { if (first || (m0[f] || {}).dirty) keepCopy(f); if (await take(f)) got.push(f); }
+      for (const f of sends) await push(f, { force: !!first || !(m0[f] || {}).ver });
+      stamp(); if (asks.length) ready(() => ask(asks, !!first, got)); else if (got.length) reload(got); return 'ok'; } finally { checking = false; } }
+
+  /* ---------- windows ---------- */
+  function box(l, accent, inner, onShut) { css(); const old = doc.querySelector('dialog.lwgx'); if (old) old.remove(); const d = doc.createElement('dialog'); d.className = 'lwgx'; d.lang = l ? 'zh-CN' : 'en'; if (accent) d.style.setProperty('--lwgx', accent); d.setAttribute('aria-labelledby', 'lwgs-h');
+    d.innerHTML = `<div class="lwgx-in">${inner}</div>`; doc.body.appendChild(d); const shut = () => { if (d.open) d.close(); d.remove(); if (onShut) onShut(); };
+    d.addEventListener('keydown', e => e.stopPropagation()); d.addEventListener('cancel', e => { e.preventDefault(); shut(); }); d.addEventListener('click', e => { if (e.target === d) shut(); });
+    const x = d.querySelector('#lwgs-x'); if (x) x.onclick = shut; d.showModal(); return { d, $: id => d.querySelector('#' + id), shut }; }
+  const head = (l, h) => `<div class="lwgx-top"><h2 id="lwgs-h">${h}</h2><button class="lwgx-x" id="lwgs-x" aria-label="${t('close', l)}">×</button></div>`;
+  const day = (at, l) => (at ? new Date(at).toLocaleDateString(l ? 'zh-CN' : 'en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : t('noDate', l));
+  const clock = (at, l) => new Date(at).toLocaleString(l ? 'zh-CN' : 'en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  /* both this device and the account changed a game: the person chooses, game by game */
+  let asking = false;
+  function ask(list, first, got = []) { if (asking || !doc.body) return; asking = true; const l = li(), rows = list.map(x => { const a = facts(x.f, snap(x.f)), b = x.server.meta || {}, pick = (b.pct || 0) > (a.pct || 0) || ((b.pct || 0) === (a.pct || 0) && (b.at || 0) > (a.at || 0)) ? 'theirs' : 'mine';
+      const opt = (who, o, at) => `<label class="lwgx-opt${pick === who ? ' on' : ''}"><input type="radio" name="lwgs-${x.f}" value="${who}"${pick === who ? ' checked' : ''}><b>${t(who, l)}</b><span>${t('pct', l, Math.floor(100 * Math.min(1, Math.max(0, o.pct || 0)) + 1e-9))} · ${t('played', l, day(at, l))}</span></label>`;
+      return `<div class="lwgx-pick"><b>${esc(LWG_CODE.name(x.f, l))}</b><div class="lwgx-opts">${opt('mine', a, a.at)}${opt('theirs', b, b.at || x.server.at * 1000)}</div></div>`; }).join('');
+    const b = box(l, null, `${head(l, t('askH', l))}<p>${t(first ? 'askFirst' : 'askLater', l)}</p>${rows}<div class="lwgx-row"><button class="lwgx-b" id="lwgs-use">${t('use', l)}</button><button class="lwgx-b g" id="lwgs-later">${t('later', l)}</button><span class="lwgx-msg" id="lwgs-msg" role="status"></span></div>`,
+      () => { asking = false; for (const x of list) snooze[x.f] = true; if (got.length) reload(got); });
+    b.d.addEventListener('change', () => b.d.querySelectorAll('.lwgx-opt').forEach(o => o.classList.toggle('on', o.querySelector('input').checked)));
+    b.$('lwgs-later').onclick = b.shut;
+    b.$('lwgs-use').onclick = async () => { b.$('lwgs-use').disabled = true; b.$('lwgs-msg').textContent = t('syncing', l); const done = got.slice(); let bad = false;
+      for (const x of list) { const v = (b.d.querySelector(`input[name="lwgs-${x.f}"]:checked`) || {}).value;
+        if (v === 'theirs') { keepCopy(x.f); if (await take(x.f)) done.push(x.f); else bad = true; } else if ((await push(x.f, { force: true })) !== 'ok') bad = true; }
+      if (bad) { b.$('lwgs-use').disabled = false; b.$('lwgs-msg').className = 'lwgx-msg bad'; b.$('lwgs-msg').textContent = t('e0', l); return; }
+      got = []; b.shut(); for (const x of list) snooze[x.f] = false; stamp(); if (done.length) reload(done); }; }
+
+  const restoreGuest = () => { const g = obj(GUEST) || {}; for (const f in GAMES) { for (const k of keysOf(f)) del(k); if (g[f]) for (const k of keysOf(f)) if (typeof g[f][k] === 'string') put(k, g[f][k]); } del(ACCT); del(SYNCM); del(GUEST); };
+  async function signIn(name, pw) { const r = await call('POST', 'login', { name, password: pw }); if (r.s !== 200 || !r.j.user) return r.s === 401 || r.s === 400 ? 'e401' : r.s === 429 ? 'e429' : 'e0';
+    const old = acct(); if (old && old.name !== r.j.user) restoreGuest();
+    if (!old || old.name !== r.j.user) { /* the device's own progress is put aside first, so that signing out can bring it back */
+      const g = {}, m = {}; for (const f in GAMES) { const s = snap(f); if (s) { g[f] = s; m[f] = { dirty: true }; } }
+      if (!put(GUEST, JSON.stringify(g)) || !put(SYNCM, JSON.stringify(m))) { del(GUEST); del(SYNCM); await call('POST', 'logout'); return 'eRoom'; } }
+    put(ACCT, JSON.stringify({ name: r.j.user, at: 0 })); watch(); fire(); await check(!old || old.name !== r.j.user); return 'ok'; }
+  async function signOut(all, sure) { const left = []; if (live()) for (const f of dirtyOnes()) { const x = await push(f); if (x !== 'ok') left.push(f); }
+    if (left.length && !sure) return 'warn'; await call('POST', all ? 'logout-all' : 'logout'); restoreGuest(); fire(); if (folder) loc.reload(); return 'ok'; }
+
+  function open(opt = {}) { if (!can) return null; const l = opt.lang != null ? (opt.lang ? 1 : 0) : li(), a = acct();
+    if (!a || a.ended) { const b = box(l, opt.accent, `${head(l, t(a ? 'endH' : 'inH', l))}<p>${a ? t('endP', l, esc(a.name)) : t('inP', l)}</p>
+        <form id="lwgs-form" class="lwgx-box" autocomplete="on"><label class="lwgx-f">${t('name', l)}<input id="lwgs-name" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="${a ? esc(a.name) : ''}"></label><label class="lwgx-f">${t('pw', l)}<input id="lwgs-pw" name="password" type="password" autocomplete="current-password"></label>
+        <div class="lwgx-row"><button class="lwgx-b" id="lwgs-go" type="submit">${t('go', l)}</button><span class="lwgx-msg" id="lwgs-msg" role="status"></span></div></form>`);
+      b.$('lwgs-form').onsubmit = async e => { e.preventDefault(); const n = b.$('lwgs-name').value.trim(), p = b.$('lwgs-pw').value, msg = b.$('lwgs-msg'), say = (k, cls) => { msg.className = 'lwgx-msg ' + (cls || ''); msg.textContent = t(k, l); };
+        if (!n || !p) return say('eFill', 'bad'); b.$('lwgs-go').disabled = true; say('wait'); const r = await signIn(n, p);
+        if (r !== 'ok') { b.$('lwgs-go').disabled = false; return say(r, 'bad'); } if (!asking) b.shut(); };
+      setTimeout(() => b.$(a ? 'lwgs-pw' : 'lwgs-name').focus(), 50); return b.d; }
+    const b = box(l, opt.accent, `${head(l, t('meH', l))}<p>${t('meP', l, `<b>${esc(a.name)}</b>`)}</p><div class="lwgx-box"><p class="lwgx-msg" id="lwgs-at">${a.at ? t('meAt', l, clock(a.at, l)) : t('meNever', l)}</p><div class="lwgx-row"><button class="lwgx-b" id="lwgs-now">${t('now', l)}</button><button class="lwgx-b g" id="lwgs-out">${t('out', l)}</button></div><p class="lwgx-msg" id="lwgs-msg" role="status">${t('outP', l)}</p></div>
+      <details class="lwgx-more"><summary>${t('more', l)}</summary><div class="lwgx-box"><form id="lwgs-pwf" style="display:grid;gap:10px"><label class="lwgx-f">${t('pwOld', l)}<input id="lwgs-old" type="password" autocomplete="current-password"></label><label class="lwgx-f">${t('pwNew', l)}<input id="lwgs-new" type="password" autocomplete="new-password"></label><div class="lwgx-row"><button class="lwgx-b g" type="submit">${t('pwGo', l)}</button><span class="lwgx-msg" id="lwgs-pmsg" role="status"></span></div></form><div class="lwgx-row"><button class="lwgx-b g" id="lwgs-all">${t('outAll', l)}</button></div></div></details>`);
+    const msg = b.$('lwgs-msg'), say = (k, cls) => { msg.className = 'lwgx-msg ' + (cls || ''); msg.textContent = t(k, l); };
+    b.$('lwgs-now').onclick = async () => { say('syncing'); for (const f of dirtyOnes()) await push(f); const r = await check(); const x = acct(); if (!x || x.ended) return b.shut(); say(r === 'ok' ? 'synced' : 'syncFail', r === 'ok' ? 'ok' : 'bad'); if (x.at) b.$('lwgs-at').textContent = t('meAt', l, clock(x.at, l)); };
+    const out = async (all, btn) => { btn.disabled = true; const r = await signOut(all, btn.dataset.sure === '1'); if (r === 'warn') { btn.disabled = false; btn.dataset.sure = '1'; btn.textContent = t('outYes', l); return say('outWarn', 'bad'); } b.shut(); };
+    b.$('lwgs-out').onclick = e => out(false, e.currentTarget); b.$('lwgs-all').onclick = e => out(true, e.currentTarget);
+    b.$('lwgs-pwf').onsubmit = async e => { e.preventDefault(); const pm = b.$('lwgs-pmsg'), tell = (k, cls) => { pm.className = 'lwgx-msg ' + (cls || ''); pm.textContent = t(k, l); }, o = b.$('lwgs-old').value, n = b.$('lwgs-new').value;
+      if (n.length < 6) return tell('pwShort', 'bad'); const r = await call('POST', 'password', { old: o, new: n });
+      if (r.s === 200) { b.$('lwgs-old').value = b.$('lwgs-new').value = ''; return tell('pwOk', 'ok'); } tell(r.s === 401 ? 'pwBad' : r.s === 400 ? 'pwShort' : r.s === 429 ? 'e429' : 'e0', 'bad'); };
+    return b.d; }
+
+  /* a page of a signed-in device: watch for saves, and look at the account once now */
+  function start() { if (!live()) return; watch(); try { if (root.sessionStorage.getItem('lwg:note') === 'got') { root.sessionStorage.removeItem('lwg:note'); ready(() => toast(t('got', li()))); } } catch (e) { /* private mode */ } check(); }
+  return { can, open, start, check, state: () => { const a = acct(); return { can, name: a ? a.name : null, ended: !!(a && a.ended), at: a ? a.at || 0 : 0 }; }, T: ST };
+})();
+
+root.LWG_CODE = LWG_CODE; root.LWG_SYNC = SYNC; if (typeof module !== 'undefined') module.exports = LWG_CODE;
 try { arrive(); } catch (e) { /* no page here, or one that will not let its address be changed */ }
+try { SYNC.start(); } catch (e) { /* no page here, or no account on this device */ }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 /* app.js */

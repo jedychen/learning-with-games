@@ -70,7 +70,21 @@ const LAT = {
   mountain: { hand: 19, flare: 6, feet: 7, toe: 0 },
   legraise: { arm: 'out', feet: 5, toe: 0 },                                        // arms out to the sides, palms down
   walk: { hand: 21, flare: 6, feet: 6, toe: 6 },
-  march: { hand: 21, flare: 8, feet: 7, toe: 5 }
+  march: { hand: 21, flare: 8, feet: 7, toe: 5 },
+  /* cables and machines. Where the arms open and close, the width comes from hz in the pose (moves.js) */
+  pushdown: { hand: [11, 6], flare: 0, feet: 9 },                                   // the rope's two ends: together at the top, pulled apart beside the thighs at the bottom
+  cablecurl: { grip: 'under', hand: 15, flare: 4, feet: 9 },                        // a short bar, palms up, elbows at the ribs
+  facepull: { flare: 72, feet: 10 },                                                // elbows high and wide, hands to the sides of the head
+  cablefly: { flare: 18, feet: 8, toe: 4 },
+  straightpull: { grip: 'over', hand: 17, flare: 0, feet: 10 },
+  cablelat: { grip: 'over', flare: 40, flareB: 6, feet: 9 },
+  cablecrunch: { hand: 8, flare: 38, feet: 8, toe: 0 },
+  machinefly: { flare: 18, feet: 12, toe: 6 },
+  reversefly: { flare: 18, feet: 12, toe: 6 },
+  legext: { hand: 19.5, flare: 10, feet: 8, toe: 0 },
+  legcurl: { hand: 19.5, flare: 10, feet: 8, toe: 0 },
+  bardip: { hand: 24, flare: 38, feet: 5, toe: 0 },                                 // a bar under each hand, elbows back and a little out
+  shoulderpress: { grip: 'over', hand: 30, flare: 50, feet: 12, toe: 6 }            // fixed handles beside the shoulders, elbows out under them
 };
 const lat = (q, k, s) => q[k + s] != null ? q[k + s] : q[k] != null ? q[k] : DEF[k];
 
@@ -92,7 +106,9 @@ let GC = null, TOE = null; const FLATG = -.22;
 /* what the hands close around, and which way its handle runs: the same directions the equipment below is drawn with */
 const HOLD = { bbsquat: { ax: () => Z }, bbrdl: { ax: () => Z }, bbbench: { ax: () => Z }, bbohp: { ax: () => Z }, bbrow: { ax: () => Z }, goblet: { g: .5 }, triext: { g: .55 }, bandrow: {}, rdl: { ax: () => Z }, ohp: { ax: () => Z }, pullup: { ax: () => Z }, pulldown: { ax: () => Z }, cablerow: { ax: () => Z },
   curl: { ax: (d, fa) => unit(cross(d, fa), Z) }, floorpress: { ax: d => unit(perp(Z, d), Z) }, dbbench: { ax: d => unit(perp(Z, d), Z) },
-  row: { ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, onearmrow: { one: 1, ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, chestpress: { ax: () => Z }, legpress: { ax: () => UP } };
+  row: { ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, onearmrow: { one: 1, ax: (d, fa) => unit(perp([1, 0, 0], fa), [1, 0, 0]) }, chestpress: { ax: () => Z }, legpress: { ax: () => UP },
+  pushdown: { ax: () => unit([.5, .86, 0]) }, cablecrunch: { ax: () => unit([.45, .9, 0]) }, facepull: { ax: () => [1, 0, 0] }, cablecurl: { ax: () => Z }, straightpull: { ax: () => Z }, cablefly: {}, cablelat: { one: 1 },
+  machinefly: { ax: () => UP }, reversefly: { ax: () => UP }, legext: { ax: () => [1, 0, 0] }, legcurl: { ax: () => [1, 0, 0] }, bardip: { ax: () => [1, 0, 0] }, shoulderpress: { ax: () => Z } };
 /* the side-view joints J, in space */
 function lift(id, J, ref) {
   const p = J.p, q = LAT[id] || {}, hip = P3(J.hip), mid = P3(J.mid), sh = P3(J.sh), head = P3(J.head);
@@ -102,7 +118,8 @@ function lift(id, J, ref) {
   [['', 1], ['B', -1]].forEach(([s, side], i) => {
     /* the arm */
     const S0 = add(sh, Z, side * SW), E2 = P3(J['elb' + s]), W2 = P3(J['wri' + s]), w = clamp((180 - angle(sub(sh, E2), sub(W2, E2))) / 100);
-    const hw = lat(q, 'hand', s), hz = Array.isArray(hw) ? hw[0] + (hw[1] - hw[0]) * w : hw; let T;
+    /* hz in the pose: the half-distance between the hands at this moment, for arms that open and close (a fly, a raise to the side) */
+    const pz = p['hz' + s] != null ? p['hz' + s] : p['hand' + s] === undefined || !s ? p.hz : null, hw = pz != null ? pz : lat(q, 'hand', s), hz = Array.isArray(hw) ? hw[0] + (hw[1] - hw[0]) * w : hw; let T;
     if (q.arm === 'out') T = [S0[0] - upC[0] * 12, W2[1], side * (SW + 44)];
     else { T = add(W2, upC, -dot(sub(W2, sh), upC) * lat(q, 'slide', s) * w); T[2] = side * hz; }
     const ka = two(S0, T, L.uarm, L.farm, add(bend2(sh, E2, W2), sideOf(sh, W2), ref.arm[i] * 1.5), [0, 0, side], lat(q, 'flare', s));
@@ -289,6 +306,21 @@ const wheel = (x, y, r = 4, z = 0) => cyl(q3(x, y, z - 1.3), q3(x, y, z + 1.3), 
 /* a pad: a box centred at (x, y), w thick and h long, turned by rot degrees the way rig.js turns it */
 function pad(x, y, w, h, rot, hz, col = PAD) { const c = Math.cos(rad(rot)), s = Math.sin(rad(rot)); return box(q3(x, y), [c * w / 2, -s * w / 2, 0], [s * h / 2, c * h / 2, 0], [0, 0, hz], col); }
 const hands2 = S => mix(S.arm[0].H, S.arm[1].H, .5);
+/* a cable tower in front of the lifter, as rig.js draws it: the post, the pulley arm at height py, the stack behind, and the cable from c */
+const TW = 232, lf3 = (J, py, least) => Math.max(0, Math.min(20, (R.len(R.sub(J.hand, [TW - 18, py])) - least) * .5));
+function tower3(c, py, lf, top = 24) { stack(TW + 6, 196, lf); line([[TW, FL], [TW, top], [TW + 24, top]]); line([[TW, py], [TW - 18, py]]); rod(c, q3(TW - 18, py), .7, GEAR); line([[TW + 17, top + 2], [TW + 17, 122 - lf]], 0, .7); wheel(TW - 18, py); wheel(TW + 17, top + 2, 3.2); }
+/* a rope on the cable: an end in each hand, joined at the clip; returns the clip */
+function rope3(S, py) { const c = hands2(S), d = unit(sub(q3(TW - 18, py), c)), k = add(c, d, 10); for (const A of S.arm) { rod(add(A.H, d, -4), k, 1, PALE); cyl(add(A.H, d, -5.2), add(A.H, d, -3.8), 1.8, 1.8, VOLT); } return k; }
+/* a short straight bar held in both hands */
+function bar3(S, half = 21) { const c = hands2(S); cyl([c[0], c[1], -half], [c[0], c[1], half], 1.2, 1.2, INK); for (const s of [1, -1]) cyl([c[0], c[1], s * (half - 3)], [c[0], c[1], s * half], 1.7, 1.7, VOLT); return [c[0], c[1], 0]; }
+const seat3 = () => { slab(104, 166, 146, 200, -12, 12, PALE); pad(106, 130, 9, 64, -4, 11); };
+/* the two arms of a fly machine: each swings about an upright axle above the shoulder, at side-view x = px, and ends in an upright handle */
+function flyArms(S, px) { rod(q3(px, 62, -SW), q3(px, 62, SW), 1.6, GEAR); for (const A of S.arm) { const top = [A.H[0], FL - 62, A.H[2]]; rod(q3(px, 62, A.side * SW), top, 1.5, GEAR); rod(top, add(A.H, UP, 9), 1.4, GEAR); cyl(add(A.H, UP, -7), add(A.H, UP, 8), 1.6, 1.6, VOLT); } }
+/* a leg machine: the seat on its pedestal, the back pad, a lever each side hinged at the knees, and a roller across the shins */
+function legMachine3(S, J, lf, front) { const r = R.add(R.add(J.ank, R.dir(J.p.shin + (front ? -90 : 90)), 7), R.dir(J.p.shin), front ? -3 : -9), k = J.knee;
+  stack(56, 196, lf); slab(98, 156, 128, 200, -13, 13, PALE); pad(124, 152, 56, 7, 0, 15); pad(103, 122, 9, 60, J.p.pelvis, 12);
+  rod(q3(k[0], k[1], -17), q3(k[0], k[1], 17), 1.5, GEAR); for (const s of [1, -1]) rod(q3(k[0], k[1], s * 17), q3(r[0], r[1], s * 17), 1.5, GEAR); cyl(q3(r[0], r[1], -16), q3(r[0], r[1], 16), 3.6, 3.6, PAD);
+  for (const A of S.arm) cyl(add(A.H, [1, 0, 0], -4), add(A.H, [1, 0, 0], 5), 1.3, 1.3, INK); shade(124, 0, 40, 20, .2); }
 const GEAR3 = {
   goblet: S => { const c = add(hands2(S), UP, 3); dumb([c[0] + 1, c[1], 0], UP, .92); },
   bridge: () => mat(90, 236), pushup: () => mat(46, 220), kneepush: () => mat(60, 222), plank: () => mat(46, 236), superman: () => mat(50, 232), deadbug: () => mat(72, 246), curlup: () => mat(80, 250), birddog: () => mat(60, 240), mountain: () => mat(56, 226),
@@ -316,6 +348,26 @@ const GEAR3 = {
   cablerow: (S, J) => { const h = J.hand, lf = (158 - h[0]) * .5, c = hands2(S); slab(82, 178, 132, 200, -12, 12, PALE); stack(232, 196, lf); line([[220, FL], [220, 168]]); pad(196, 176, 7, 30, 14, 16, GEAR); line([[196, 190], [196, FL]]);
     cyl([c[0], c[1], -14], [c[0], c[1], 14], 1.2, 1.2, INK); for (const s of [1, -1]) cyl([c[0], c[1], s * 11.5], [c[0], c[1], s * 14.5], 1.7, 1.7, VOLT);
     rod([c[0], c[1], 0], q3(220, 168), .7, GEAR); line([[220, 168], [243, 110], [243, 122 - lf]], 0, .7); wheel(220, 168); wheel(243, 110, 3.4); shade(107, 0, 28, 15, .2); },
+  pushdown: (S, J) => tower3(rope3(S, 40), 40, lf3(J, 40, 50), 34),
+  cablecurl: (S, J) => tower3(bar3(S), 188, lf3(J, 188, 72), 110),
+  facepull: (S, J) => tower3(rope3(S, 62), 62, lf3(J, 62, 30)),
+  straightpull: (S, J) => tower3(bar3(S), 40, lf3(J, 40, 38), 34),
+  cablecrunch: (S, J) => { mat(84, 196); tower3(rope3(S, 40), 40, lf3(J, 40, 84), 34); },
+  /* a tower each side of the lifter with its pulley a little above the shoulders, joined by a beam across the top */
+  cablefly: (S, J) => { const lf = Math.max(0, Math.min(20, (R.len(R.sub(J.hand, [150, 64])) - 24) * .5)); rod(q3(150, 36, -70), q3(150, 36, 70), 1.6, GEAR);
+    for (const A of S.arm) { const z = A.side * 70, pu = q3(150, 64, z - A.side * 4), d = unit(sub(pu, A.H)); line([[150, FL], [150, 36]], z); stack(139, 196, lf, z + A.side * 12); wheel(150, 64, 4, z - A.side * 4); rod(add(A.H, d, 4), pu, .7, GEAR); cyl(add(A.H, d, 1.5), add(A.H, d, 4.5), 1.7, 1.7, VOLT); } },
+  /* one tower at the lifter's far side, a little ahead of the toes, with its pulley at about waist height: the cable crosses in front of the body to the near hand */
+  cablelat: (S, J) => { const lf = Math.max(0, Math.min(20, (R.len(R.sub(J.hand, [182, 120])) - 16) * .5)), A = S.arm[0], pu = q3(182, 120, -58), d = unit(sub(pu, A.H)); stack(194, 196, lf, -66); line([[188, FL], [188, 104]], -66); rod(q3(188, 120, -66), pu, 1.4, GEAR); wheel(182, 120, 4, -58);
+    rod(add(A.H, d, 4), pu, .7, GEAR); cyl(add(A.H, d, 1.5), add(A.H, d, 4.5), 1.7, 1.7, VOLT); },
+  machinefly: (S, J) => { stack(56, 196, (J.hand[0] - 124) * .5); line([[92, FL], [92, 62], [121, 62]]); seat3(); flyArms(S, 121); shade(124, 0, 30, 26, .2); },
+  reversefly: (S, J) => { stack(236, 196, (167 - J.hand[0]) * .5); slab(104, 166, 146, 200, -12, 12, PALE); line([[186, FL], [186, 62], [128, 62]]); line([[186, 150], [146, 150]]); pad(142, 132, 8, 52, 2, 8); flyArms(S, 128); shade(140, 0, 44, 26, .2); },
+  legext: (S, J) => legMachine3(S, J, Math.max(0, 182 - J.p.shin) * .2, true),
+  legcurl: (S, J) => { legMachine3(S, J, (J.p.shin - 102) * .18, false); pad(147, 131.5, 20, 6.5, 2, 14); },
+  /* a bar under each hand, each on its own two posts, joined along the floor at the back */
+  bardip: S => { const y = 200 - S.arm[0].H[1] + 1.2; for (const A of S.arm) { const z = A.H[2]; line([[116, y], [188, y]], z, 1.5); line([[126, y], [126, FL]], z); line([[178, y], [178, FL]], z); rod(q3(118, FL - 1.4, z), q3(186, FL - 1.4, z), 1.5, GEAR); shade(152, z, 36, 5, .2); } rod(q3(126, FL - 1.4, -S.arm[0].H[2]), q3(126, FL - 1.4, S.arm[0].H[2]), 1.5, GEAR); },
+  /* the press arm hinged behind the seat back: an axle across, a lever forward each side outside the shoulder, a handle lying across each hand */
+  shoulderpress: (S, J) => { const PV = [80.5, 94.7], zl = Math.abs(S.arm[0].H[2]) + 5.5; stack(50, 196, (108 - J.hand[1]) * .45); line([[PV[0], FL], PV]); seat3(); rod(q3(PV[0], PV[1], -zl), q3(PV[0], PV[1], zl), 1.7, GEAR);
+    for (const A of S.arm) { const sd = A.side, top = [A.H[0], A.H[1], sd * zl]; rod(q3(PV[0], PV[1], sd * zl), top, 1.6, GEAR); rod(top, add(A.H, Z, -sd * 5), 1.4, GEAR); cyl(add(A.H, Z, -4.4), add(A.H, Z, 4.4), 1.6, 1.6, VOLT); } shade(118, 0, 40, 30, .2); },
   /* the weight stack and its post stand to the far side, clear of the body in the back view; the top beam reaches over to them */
   pulldown: (S, J) => { const h = J.hand, lf = (h[1] - 62) * .5, c = hands2(S), hz = Math.abs(S.arm[0].H[2]) + 7, sz = -50; stack(44, 196, lf, sz); line([[38, FL], [38, 14]], sz); rod(q3(38, 14, sz), q3(38, 14, 0), 1.6, GEAR); line([[38, 14], [122, 14]]); slab(96, 166, 136, 200, -12, 12, PALE);
     line([[150, 150], [150, FL]]); pad(140, 146, 24, 7, 0, 15); cyl([c[0], c[1] + 1, -hz], [c[0], c[1] + 1, hz], 1.3, 1.3, INK); for (const s of [1, -1]) cyl([c[0], c[1] + 1, s * (hz - 3)], [c[0], c[1] + 1, s * hz], 1.8, 1.8, VOLT);

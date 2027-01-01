@@ -24,7 +24,8 @@ header::before { content: ""; position: absolute; inset: 0; z-index: -1; backgro
 .brand .logo { width: 30px; height: 30px; flex: none; }
 .brand b { font: 400 1.5rem/1 var(--disp); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
 :lang(zh) .brand b { font: 800 1.05rem/1 var(--body); letter-spacing: .04em; }
-.langb { margin-left: auto; height: 36px; min-width: 44px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line2); background: var(--paper); font-size: .82rem; font-weight: 700; flex: none; }
+.langb { margin-left: auto; height: 38px; padding: 3px; border-radius: 99px; border: 1px solid var(--line2); background: var(--paper); font-size: .8rem; font-weight: 750; flex: none; display: inline-flex; align-items: center; gap: 2px; }
+.langb b, .langb i { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; } .langb b { background: var(--ink); color: #fff; } .langb i { color: var(--ink3); }
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; height: calc(var(--tabh) + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom); background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
 .tabs button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: .7rem; font-weight: 600; color: var(--ink3); position: relative; }
 .tabs button .ic { width: 24px; height: 24px; stroke-width: 2; }
@@ -185,12 +186,21 @@ dialog.dlg h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; } dialo
 .steps button.on { border-color: var(--ink); background: var(--volt2); } .steps button.on b { background: var(--ember); }
 .cues { display: flex; flex-direction: column; gap: 8px; } .cues li { padding: 10px 14px; border-radius: 14px; background: var(--chalk); font-weight: 650; line-height: 1.4; border-left: 4px solid var(--volt); }
 .breath { display: flex; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--blue2); color: #0E3F8C; line-height: 1.45; font-size: .93rem; } .breath .ic { margin-top: 2px; }
-.fault { display: flex; flex-direction: column; gap: 6px; } .fault + .fault { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--line); } .fault h4 { font-size: 1rem; font-weight: 800; margin-top: 4px; } .fault p { color: var(--ink2); line-height: 1.5; font-size: .95rem; }
+/* the mistakes of a movement, under its main figure: each one a small figure that moves and turns with the main one, with its name and how to fix it beside it */
+.mk-list { display: flex; flex-direction: column; margin-top: 12px; } .mk-row { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); gap: 14px; align-items: center; } .mk-row + .mk-row { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.mk-fig { background: #F8EDEA; display: flex; flex-direction: column; } .mk-fig .rg { --rg-stage: #F8EDEA; display: block; width: 100%; } .mk-fig figcaption { display: flex; align-items: center; gap: 4px; padding: 6px 8px 8px; font-size: .78rem; font-weight: 700; color: var(--red); } .mk-fig figcaption .ic { width: 1em; height: 1em; }
+.mk-txt h4 { font-size: 1rem; font-weight: 800; line-height: 1.3; } .mk-txt p { margin-top: 4px; color: var(--ink2); line-height: 1.5; font-size: .95rem; }
+/* the small 3D figure is square: the camera fits the body to the canvas, so a standing body is as large as a lying one */
+.b3-mini { display: block; width: 100%; aspect-ratio: 1 / 1; touch-action: pan-y; cursor: grab; } .b3-mini:active { cursor: grabbing; }
+/* the card's own angle buttons: they stay under the top bar and the back button while the mistakes are in view */
+.mk-views { position: sticky; top: calc(var(--hd) + 58px); z-index: 6; display: flex; justify-content: center; margin: 12px 0 2px; pointer-events: none; } .mk-views .b3-views { margin: 0; pointer-events: auto; box-shadow: 0 6px 18px rgba(22, 24, 29, .14); }
+.livebar ~ * .mk-views { top: calc(var(--hd) + 102px); } .b3-off { position: fixed; left: -4000px; top: 0; width: 2px; height: 2px; visibility: hidden; pointer-events: none; }
 .ladder dl { display: grid; gap: 4px; } .ladder dt { font-size: .72rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--ink3); margin-top: 10px; } .ladder dt:first-child { margin-top: 0; } .ladder dt.care { color: var(--red); } .ladder dd { line-height: 1.5; display: flex; flex-direction: column; gap: 4px; }
 .yours b { font: 400 1.45rem/1.2 var(--disp); letter-spacing: .02em; }
 @media (min-width: 1000px) {
   .wrap.mv { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .mvhead { grid-column: 1 / -1; } .mvstage { position: sticky; top: calc(var(--hd) + 60px); }
+  .mk-views { position: static; }      /* the large figure and its own buttons stay beside the mistakes here */
 }
 
 /* ---------- the lessons ---------- */
@@ -373,8 +383,17 @@ body.typing .wnav { position: static; }
 .b3-stage .phase { position: static; order: -1; padding: 10px 10px 0; }
 .b3-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 99px; background: var(--paper); border: 1.5px solid var(--line2); max-width: 360px; }
 .b3-mode button { min-height: 40px; border-radius: 99px; font-weight: 750; font-size: .9rem; padding: 0 10px; } .b3-mode button.on { background: var(--ink); color: var(--volt); }
-.b3-forms .chip.bad.on { background: var(--ember); border-color: var(--ember); color: #fff; } .b3-forms .chip .ic { width: 1em; height: 1em; }
-/* a mistake's name can be a whole sentence: it wraps inside its chip instead of pushing the page wider than the screen */
-.b3-forms .chip { max-width: 100%; height: auto; min-height: 38px; padding-top: 7px; padding-bottom: 7px; white-space: normal; text-align: left; line-height: 1.25; } .b3-forms .chip .ic { flex: none; }
 @media (max-width: 350px) { .b3-views button { padding: 0 8px; font-size: .74rem; } }
 @media (min-width: 900px) { .st-count .gostage .stage, .st-run .gostage .stage { max-width: min(100%, 56vh); margin: 0 auto; } }
+
+/* ---------- choices side by side, and folded detail (the phone pass) ---------- */
+.st-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 99px; background: var(--chalk); border: 1.5px solid var(--line2); flex: none; max-width: 100%; }
+.st-seg button { min-height: 38px; min-width: 44px; padding: 0 13px; border-radius: 99px; font-weight: 700; font-size: .88rem; white-space: nowrap; color: var(--ink2); } .st-seg button.on { background: var(--ink); color: #fff; }
+.st-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; min-height: 54px; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 650; line-height: 1.3; }
+.spd-seg { margin-left: auto; } .spd-seg button { min-width: 40px; padding: 0 9px; }
+.fold { margin-top: 8px; } .fold > summary { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 6px 0 0; font-weight: 700; font-size: .88rem; color: var(--ink2); cursor: pointer; list-style: none; user-select: none; text-decoration: underline; text-decoration-color: var(--volt); text-decoration-thickness: 2px; text-underline-offset: 4px; } .fold > summary::-webkit-details-marker { display: none; }
+.fold > summary .ic { width: 1.1em; height: 1.1em; transition: transform .15s; } .fold[open] > summary .ic { transform: rotate(180deg); }
+.fold-in { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; } .fold-in > p { line-height: 1.5; color: var(--ink2); }
+.stats.st2 { grid-template-columns: 1fr 1fr; }      /* Me: the count of sessions already stands in the tile above */
+.bd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .bd-two .addrow { min-width: 0; }
+

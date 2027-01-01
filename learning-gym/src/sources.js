@@ -1,4 +1,4 @@
-/* Show Up: every source the game leans on. Each address was opened and read while the game was written (December 2026).
+/* Show Up: every source the game leans on. Each address was opened and read while the game was written (December 2026; cables and machines on 1 January 2027).
    kind: 'guide' a health body or professional body · 'study' a paper in a journal · 'how' a technique page
    note: what could only be confirmed in part, said plainly. */
 const SOURCES = {};
@@ -120,5 +120,35 @@ S('harvSix', 'how', 'Harvard Health', 'Six tips for safe strength training', '�
 S('ipf26', 'guide', 'IPF', 'International Powerlifting Federation: Technical Rulebook 2026', '国际力量举联合会：2026 年技术规则', 'https://www.powerlifting.sport/fileadmin/ipf/data/rules/technical-rules/english/2026_IPF_Technical_Rulebook__effective_01_March_2026__v3.pdf', 2026);
 S('saeter11', 'study', 'J Sports Sci', 'Saeterbakken, van den Tillaar, Fimland. A comparison of muscle activity and 1-RM strength of three chest-press exercises with different stability requirements', 'Saeterbakken 等：三种稳定性要求不同的推胸练习的肌肉活动与最大力量比较', PM + '21225489/', 2011);
 S('fenwick09', 'study', 'J Strength Cond Res', 'Fenwick, Brown, McGill. Comparison of different rowing exercises: trunk muscle activation and lumbar spine motion, load, and stiffness', 'Fenwick 等：不同划船练习的比较：躯干肌肉激活与腰椎的活动、负荷和刚度', PM + '19197209/', 2009);
+
+/* ---------- cables and machines (opened and read on 1 January 2027) ----------
+   The web pages were read through a tool that returns the page as text; the two sets of PDF sheets were read as their own text. */
+const HKU = 'https://www.cse.hku.hk/document/exercises-', HKUN = ['A photo sheet with short captions, written for the machines of that sports centre. No date.', '带简短说明的图片页，是为该体育中心自己的器械写的。没有日期。'];
+S('acePushdown', 'how', 'ACE', 'Triceps pushdowns', '绳索下压', ACE + '185/triceps-pushdowns/');
+S('hkuArms', 'how', 'HKU', 'Centre for Sports and Exercise, exercise sheets: assisted dip, cable bicep curl, cable tricep rope pull down', '香港大学运动中心动作说明：辅助臂屈伸、绳索弯举、绳索下压', HKU + 'Active-BicepsTriceps.pdf', '', HKUN);
+S('hkuArms2', 'how', 'HKU', 'Centre for Sports and Exercise, exercise sheets: dips, cable triceps push down', '香港大学运动中心动作说明：双杠臂屈伸、绳索下压', HKU + 'FHSC-BicepsTriceps.pdf', '', HKUN);
+S('hkuChest', 'how', 'HKU', 'Centre for Sports and Exercise, exercise sheets: pectoral flye, cable chest flye', '香港大学运动中心动作说明：器械夹胸、绳索夹胸', HKU + 'FHSC-Chest.pdf', '', HKUN);
+S('hkuShoulders', 'how', 'HKU', 'Centre for Sports and Exercise, exercise sheets: machine shoulder press, machine rear delt flye, lateral raise', '香港大学运动中心动作说明：器械推肩、器械反向飞鸟、侧平举', HKU + 'FHSC-Shoulders.pdf', '', HKUN);
+S('hkuQuads', 'how', 'HKU', 'Centre for Sports and Exercise, exercise sheets: leg extension', '香港大学运动中心动作说明：坐姿腿屈伸', HKU + 'Active-GlutesQuadsHip.pdf', '', HKUN);
+S('hkuHams', 'how', 'HKU', 'Centre for Sports and Exercise, exercise sheets: seated leg curl', '香港大学运动中心动作说明：坐姿腿弯举', HKU + 'Active-Hamstrings.pdf', '', HKUN);
+S('munsonMachines', 'how', 'Munson Healthcare', 'Manistee Health and Fitness: Cybex weight machine manual', 'Munson Healthcare 健身中心：Cybex 力量器械手册', 'https://www.munsonhealthcare.org/media/file/MHF_Weight_Machine_Guide.pdf', '', ['One or two sentences for each machine: no breathing, no cautions, no muscles. No date.', '每台器械只有一两句话：没有呼吸、注意事项和肌肉名称。没有日期。']);
+S('aceTriNews', 'study', 'ACE', 'ACE study identifies best triceps exercises', 'ACE 研究：最好的肱三头肌练习', 'https://www.acefitness.org/certifiednewsarticle/3008/ace-study-identifies-best-triceps-exercises/', 2011);
+S('aceStandCurl', 'how', 'ACE', 'Standing bicep curl', '站姿弯举', ACE + '322/standing-bicep-curl/', '', ['This page is a curl with a band, not with a low pulley. Only what the two share is used: palms up, elbows at the sides, a slow lowering.', '这个页面讲的是弹力带弯举，不是低位滑轮弯举。这里只用了两者共有的部分：掌心朝上、手肘贴身、慢慢放下。']);
+S('aceBicepsStudy', 'study', 'ACE', 'ACE study reveals best biceps exercises', 'ACE 研究：最好的肱二头肌练习', 'https://acefitness.org/continuing-education/prosource/august-2014/4933/ace-study-reveals-best-biceps-exercises/', 2014, ['The numbers are in a picture and could not be read.', '数据在图片里，没能读到。']);
+S('unmcFacePull', 'how', 'UNMC', 'Center for Healthy Living: cable face pulls (transcript of a video)', '内布拉斯加大学医学中心健康生活中心：绳索面拉（视频文字稿）', 'https://www.unmc.edu/cfhl/_documents/cable_face_pulls_transcript.txt', '', ['A short text file with no title and no date.', '一个没有标题和日期的简短文本文件。']);
+S('nasmFacePull', 'how', 'NASM', 'Face pull', '面拉', 'https://www.nasm.org/resource-center/exercise-library/face-pull');
+S('aceStandFly', 'how', 'ACE', 'Standing chest fly', '站姿夹胸', ACE + '160/standing-chest-fly/');
+S('aceChestStudy', 'study', 'ACE', 'What are the top 3 most effective chest exercises?', '最有效的三个胸部练习是什么？', 'https://www.acefitness.org/certifiednewsarticle/3003/what-are-the-top-3-most-effective-chest-exercises/', 2012);
+S('aceStraightArm', 'how', 'ACE', 'Straight arm pressdown', '直臂下压', ACE + '334/straight-arm-pressdown/', '', ['The only page for this movement that could be opened. It names no muscles and gives no cautions.', '这个动作唯一能打开的页面。它没有写肌肉名称，也没有注意事项。']);
+S('aceLatRaise', 'how', 'ACE', 'Single-arm lateral raise', '单臂侧平举', ACE + '354/single-arm-lateral-raise/');
+S('aceStandCrunch', 'how', 'ACE', 'Standing crunch', '站姿卷腹', ACE + '331/standing-crunch/', '', ['The standing version. No page for the kneeling cable crunch could be opened.', '这是站姿的做法。没能打开讲解跪姿绳索卷腹的页面。']);
+S('schoenfeld13', 'study', 'J Strength Cond Res', 'Schoenfeld, Sonmez, Kolber, Contreras, Harris, Ozen. Effect of hand position on EMG activity of the posterior shoulder musculature during a horizontal abduction exercise', 'Schoenfeld 等：水平外展练习中手的位置对肩后侧肌肉肌电活动的影响', 'https://nsuworks.nova.edu/hpd_pt_facarticles/147', 2013, ['Read as the abstract only.', '只读到了摘要。']);
+S('nataPfp18', 'guide', 'NATA', 'National Athletic Trainers’ Association position statement: management of individuals with patellofemoral pain', '美国运动防护师协会立场声明：髌股疼痛患者的处理', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6208300', 2018, ['The first half of a long page was read; the recommendation used here is in it. It is about people who have pain around the kneecap, and its evidence grade is the lowest of three.', '只读了这个长页面的前半部分，这里用到的建议就在其中。它针对的是髌骨周围疼痛的人，证据等级是三级中最低的一级。']);
+S('aceLegSwap', 'how', 'ACE', 'Train this, not that: the leg edition', '练这个，不练那个：腿部篇', 'https://www.acefitness.org/education-and-resources/professional/expert-articles/5351/train-this-not-that-the-leg-edition/', 2015, ['An opinion article. It gives no numbers.', '一篇观点文章，没有给出数据。']);
+S('maeo21', 'study', 'Med Sci Sports Exerc', 'Maeo, Huang, Wu and others. Greater hamstrings muscle hypertrophy but similar damage protection after training at long versus short muscle lengths', 'Maeo 等：在较长与较短肌肉长度下训练后，腘绳肌增长更多，而损伤保护相近', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7969179', 2021);
+S('mckenzie22', 'study', 'Int J Environ Res Public Health', 'McKenzie, Crowley-McHattan, Meir, Whitting, Volschenk. Bench, bar, and ring dips: do kinematics and muscle activity differ?', 'McKenzie 等：凳上、双杠和吊环臂屈伸：动作和肌肉活动有区别吗？', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/', 2022, ['Thirteen experienced men. The authors say the evidence on injury is limited.', '受试者是 13 名有经验的男性。作者说明，关于受伤的证据有限。']);
+S('mckenzie22b', 'study', 'Int J Environ Res Public Health', 'McKenzie and others. Fatigue increases muscle activations but does not change maximal joint angles during the bar dip', 'McKenzie 等：疲劳会提高双杠臂屈伸中的肌肉激活，但不改变最大关节角度', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9659300', 2022);
+S('hssDips', 'how', 'HSS', 'Pain with triceps dips? Here’s what your body is trying to tell you', '做臂屈伸时疼？这是身体想告诉你的事', 'https://news.hss.edu/pain-with-triceps-dips-heres-what-your-body-is-trying-to-tell-you/', 2021, ['A news page that passes on a magazine article quoting one of the hospital’s physical therapists.', '一个新闻页面，转述了一篇引用该医院物理治疗师的杂志文章。']);
+S('aceSeatShoulder', 'how', 'ACE', 'Seated shoulder press', '坐姿推肩', ACE + '186/seated-shoulder-press/');
 
 if (typeof module !== 'undefined') module.exports = { SOURCES };
