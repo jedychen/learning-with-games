@@ -65,7 +65,8 @@ function thinkerHTML(id, compact) { const x = P.t(id), h = V.hueOf(x), s = P.sch
     <div class="ideas3">${x.ideas.map((i, k) => `<details class="acc" ${k === 0 && !sts.length ? 'open' : ''}><summary><em>${k + 1}</em>${esc(L(i.h))}</summary><p class="gl">${esc(L(i.t))}</p>${refHTML(i)}</details>`).join('')}</div>
     <p class="row"><button class="chip" data-s="${s.id}">${esc(L(s.n))}${x.fuzzy ? ` · ${t('disputed')}` : ''}</button>${P.IDEAS.filter(i => i.by.includes(id)).slice(0, 4).map(i => `<button class="chip" data-i="${i.id}">${esc(L(i.n))}</button>`).join('')}</p>
     ${compact ? `<details class="acc more"><summary>${t('moreAbout')}</summary>${more}</details>` : more}</article>`; }
-/* one story: where and when, the telling, then the thinker's philosophy in short, each idea with the thinker's own words. Nothing else. */
+/* one story: where and when, then the telling. A person's philosophy in short, each idea with their own words, is read once:
+   it follows the last of their stories. An earlier story ends with a line saying which story it comes after. Inside a card the stories stand alone. */
 /* the thinker's own words for an idea, with the place in the book. The original is shown whenever it is Chinese or English. */
 function refHTML(i) { const r = i.ref; if (!r) return ''; const l = M.lang, code = l ? 'zh' : 'en', other = l ? (r.o !== 'zh' ? r.q[0] : '') : (r.o === 'zh' ? r.q[1] : '');
   return `<blockquote class="ref"><p>${esc(r.q[l])}</p>${other ? `<p class="orig" lang="${l ? 'en' : 'zh'}">${esc(other)}</p>` : ''}<cite>${esc(L(r.at))}${r.o !== code ? ` · ${t('trFrom', t('lang_' + r.o))}` : ''}</cite></blockquote>`; }
@@ -73,7 +74,7 @@ function philHTML(x) { return `<section class="stphil"><h4>${t('philOf', V.short
 function storyHTML(st, o = {}) { const x = P.t(st.by);
   return `<div class="story ${o.inline ? 'in' : ''}"><p class="stwhere"><span>${esc(L(st.where))}</span>${o.inline ? '' : `<span class="stk k-${st.kind}">${t('kind_' + st.kind)}</span>`}</p>
     <div class="sttext">${st.s.map(pp => `<p>${esc(L(pp))}</p>`).join('')}</div>
-    ${o.inline ? '' : philHTML(x)}
+    ${o.inline ? '' : o.later ? `<p class="stblater">${t('stbLater', V.short(x, M.lang), esc(L(o.later.t)))}</p>` : philHTML(x)}
     <p class="stsrc">${t('source')} ${esc(L(st.src))}${st.kind === 'legend' ? ` · ${t('legendNote')}` : ''}</p></div>`; }
 function nRead() { return P.STORIES.filter(st => M.read[st.id]).length; }
 /* a story counts as read once its ending has been shown */
@@ -140,28 +141,34 @@ SCREENS.home = main => { const cur = LB.JOURNEYS.find(j => !jDone(j)) || LB.JOUR
     <a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}"><span class="hubw"><b>${t('hub')}</b><small>${t('hubSub')}</small></span><i aria-hidden="true">→</i></a>`;
   $('#cta').onclick = () => (nx ? go('story', nx.id) : go('journey', cur.id)); $('#skyc').onclick = () => go('lib', 'time'); if ($('#allst')) $('#allst').onclick = () => go('lib', 'stories'); $$('[data-j]', main).forEach(b => b.onclick = () => go('journey', b.dataset.j)); $$('[data-play]', main).forEach(b => b.onclick = () => play(b.dataset.play)); };
 /* ---------- the reader: one story to a page ---------- */
-/* a story counts as read once its end (where the philosophy begins) has come into view */
+/* a story counts as read once its end has come into view: where the philosophy begins, or the line that stands in its place on an earlier story */
+/* Before the story comes the person in short (aboutHTML): where they lived, their dynasty or age and years, then a few lines on their life.
+   The place, age and years always show; the lines on the life are open on the person's first story and folded on a later one. */
+const aboutHTML = (x, open) => `<details class="stb" ${open ? 'open' : ''}><summary><span class="stbk">${t('openCardOf', V.short(x, M.lang))}</span><span class="stbf"><i>${t('stbWhere')}</i>${esc(L(x.home))}</span><span class="stbf"><i>${t('stbWhen')}</i>${P.livedText(x, M.lang, undefined, true)} · ${P.years(x, M.lang)}</span></summary><p class="stbl"><b>${esc(L(x.tag))}${M.lang ? '。' : '.'}</b> ${esc(L(x.life))}</p></details>`;
 /* The next and the previous story follow the list the story was opened from. Opened from the Library's story list with a tradition chosen,
    that is the stories of that tradition (stScope names it); opened from anywhere else, it is every story, in the order the home page reads them.
    Turning the page keeps the list, and the way back still leads to the place the first story was opened from. */
 let stIO = null, stScope = '';
 SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), nav = P.storyNav(id, stScope, M.read), at = nav.at, prev = nav.prev, next = nav.next, to = next || nav.unread;
+  /* this person's stories and the place of this one among them */
+  const own = P.storiesOf(x.id), ko = own.indexOf(st), later = own[ko + 1], nth = q => { const l = P.storiesOf(q.by); return t('stbOf', l.indexOf(q) + 1, l.length, V.short(P.t(q.by), M.lang)); };
   const inList = nav.trad ? L(P.TRADS[nav.trad].n) : '', pos = k => `${inList ? inList + ' · ' : ''}<span>${t('stnPos', k + 1, nav.n)}</span>`;
   const no = () => (inList ? t('storyNoIn', at + 1, nav.n, inList) : t('storyNo', at + 1, nav.n)) + (M.read[st.id] ? ` · ✓ ${t('readDone')}` : '');
   const name = q => `${esc(L(q.t))} (${V.short(P.t(q.by), M.lang)})`, step = (q, k, ch) => (q ? `<button class="stnstep" data-st="${q.id}" title="${t(k)}: ${name(q)}" aria-label="${t(k)}: ${name(q)}">${ch}</button>` : '<span class="stnstep stnnone"></span>');
   /* the way on: the next story by title and thinker; on the last one, a story not read yet, or the whole list once all are read */
-  const big = to ? `<button class="stnnext" data-st="${to.id}"><span class="stnk">${next ? `${t('nextStory')} · ${pos(at + 1)}` : t('stnEndUnread')}</span>${V.seal(P.t(to.by), M.lang)}<b>${esc(L(to.t))}</b><small>${V.short(P.t(to.by), M.lang)} · ${esc(L(to.where))}${M.read[to.id] ? ` · ✓ ${t('readDone')}` : ''}</small><i class="stnarr" aria-hidden="true">→</i></button>`
+  const big = to ? `<button class="stnnext" data-st="${to.id}"><span class="stnk">${next ? `${t('nextStory')} · ${pos(at + 1)}` : t('stnEndUnread')}</span>${V.seal(P.t(to.by), M.lang)}<b>${esc(L(to.t))}</b><small>${nth(to)} · ${esc(L(to.where))}${M.read[to.id] ? ` · ✓ ${t('readDone')}` : ''}</small><i class="stnarr" aria-hidden="true">→</i></button>`
     : `<button class="stnnext stnend" id="stnall"><span class="stnk">${t('stnAllRead', P.STORIES.length)}</span><b>${t('allStoriesShort')}</b><small>${t('stnAgain')}</small><i class="stnarr" aria-hidden="true">→</i></button>`;
   main.className = 'run'; main.innerHTML = `<p class="crumbs stntop"><button class="lk" id="stall" data-back>← ${backTo('lib', 'stories')}</button><span class="stnpos">${step(prev, 'stnPrev', '‹')}<span id="stno">${no()}</span>${step(next, 'nextStory', '›')}</span></p>
-    <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('storyOf', `<button class="lk" data-t="${x.id}">${x.n[M.lang]}${V.origText(x, M.lang)}</button>`)} · ${P.years(x, M.lang)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
-      ${storyHTML(st)}
+    <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('stbOf', ko + 1, own.length, `<button class="lk" data-t="${x.id}">${x.n[M.lang]}${V.origText(x, M.lang)}</button>`)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
+      ${aboutHTML(x, ko === 0)}
+      ${storyHTML(st, { later })}
       <footer class="pgfoot"><div class="stn" role="navigation" aria-label="${t('stnLabel')}">${big}
         <p class="stnrow">${prev ? `<button class="stnprev" data-st="${prev.id}"><i aria-hidden="true">←</i> <span>${t('stnPrev')}</span> <b>${esc(L(prev.t))}</b></button>` : '<span></span>'}<button class="lk" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button></p>
         ${prev || next ? `<p class="stnkeys">${t('stnKeys')}</p>` : ''}</div></footer></article>`;
   $('#stall').onclick = () => back('lib', 'stories'); link(main); if ($('#stnall')) $('#stnall').onclick = () => go('lib', 'stories');
   if (stIO) { stIO.disconnect(); stIO = null; }
   if (!M.read[st.id]) { const done = () => { if (readStory(st.id, 0) && $('#stno')) { $('#stno').textContent = no(); FX.play('star'); } };
-    if (!('IntersectionObserver' in window)) done(); else { stIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stIO.disconnect(); stIO = null; if (view === 'story' && arg === id) done(); } }); stIO.observe($('.stphil', main)); } } };
+    if (!('IntersectionObserver' in window)) done(); else { stIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stIO.disconnect(); stIO = null; if (view === 'story' && arg === id) done(); } }); stIO.observe($('.stphil, .stblater', main)); } } };
 /* the arrow keys turn the page on a story: right for the next one, left for the one before */
 function stKey(e) { if (view !== 'story' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return false; const b = $(e.key === 'ArrowRight' ? '.stnnext[data-st]' : '.stnprev'); if (!b) return false; b.click(); return true; }
 function play(k) { if (k === 'daily') { const d = P.daily(TODAY); DR.start({ id: 'daily', title: TX.ui.k_daily, items: [{ k: 'stand', lab: d.lab }, ...d.items] }, { daily: true, from: 'home' }); } else if (k === 'sprint') DR.sprint(); else if (k === 'labs') go('labs'); else if (k === 'time') go('lib', 'time'); else if (k === 'ask') go('ask'); }

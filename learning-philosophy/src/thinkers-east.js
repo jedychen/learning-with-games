@@ -1,6 +1,7 @@
 /* Thinkers: China, India, Japan and the Islamic world. Texts are [English, 中文]. */
 const THINKERS_E = [
   { id: 'laozi', n: ['Laozi', '老子'], y: [-571, -471], approx: true,
+    home: ['By tradition the state of Chu and the Zhou court, China', '相传是楚国人，在周王室任职'],
     trad: 'china', era: 'ancient', school: 'daoist', fuzzy: false,
     tag: ['The old master of the Way', '道家的源头'],
     one: ['Everything follows a natural Way that cannot be put into words, and things go best when we stop forcing them.',
@@ -36,6 +37,7 @@ const THINKERS_E = [
     from: [], vs: ['confucius'] },
 
   { id: 'confucius', n: ['Confucius', '孔子'], y: [-551, -479], approx: false,
+    home: ['State of Lu, today\'s Shandong, China', '鲁国，今山东'],
     trad: 'china', era: 'ancient', school: 'confucian', fuzzy: false,
     tag: ['Teacher of humaneness and ritual', '讲仁与礼的老师'],
     one: ['A good society grows from people who cultivate ren (humaneness) and treat each other with care and respect, starting at home.',
@@ -71,6 +73,7 @@ const THINKERS_E = [
     from: [], vs: ['mozi', 'hanfei'] },
 
   { id: 'mozi', n: ['Mozi', '墨子'], y: [-470, -391], approx: true,
+    home: ['Probably the state of Lu, today\'s Shandong, China', '可能是鲁国人，今山东'],
     trad: 'china', era: 'ancient', school: 'mohist', fuzzy: false,
     tag: ['The champion of impartial care', '主张兼爱的平民思想家'],
     one: ['We should care for all people equally, not family first, and judge every custom by whether it benefits everyone.',
@@ -106,6 +109,7 @@ const THINKERS_E = [
     from: ['confucius'], vs: ['confucius', 'mencius'] },
 
   { id: 'mencius', n: ['Mencius', '孟子'], y: [-372, -289], approx: true,
+    home: ['State of Zou, today\'s Shandong, China', '邹国，今山东'],
     trad: 'china', era: 'ancient', school: 'confucian', fuzzy: false,
     tag: ['The defender of human goodness', '主张人性本善'],
     one: ['Every person is born with the beginnings of goodness, and these grow into full virtue if they are cared for like young plants.',
@@ -141,6 +145,7 @@ const THINKERS_E = [
     from: ['confucius'], vs: ['xunzi', 'mozi'] },
 
   { id: 'zhuangzi', n: ['Zhuangzi', '庄子'], y: [-369, -286], approx: true,
+    home: ['State of Song, around today\'s Henan, China', '宋国，今河南一带'],
     trad: 'china', era: 'ancient', school: 'daoist', fuzzy: false,
     tag: ['The free and playful Daoist', '逍遥自在的道家'],
     one: ['Our judgments of right and wrong, useful and useless, depend on where we stand, and freedom comes from letting go of fixed viewpoints.',
@@ -176,6 +181,7 @@ const THINKERS_E = [
     from: ['laozi'], vs: ['confucius', 'mozi'] },
 
   { id: 'xunzi', n: ['Xunzi', '荀子'], y: [-310, -235], approx: true,
+    home: ['State of Zhao, then Qi and Chu, China', '赵国人，后到齐国、楚国'],
     trad: 'china', era: 'ancient', school: 'confucian', fuzzy: false,
     tag: ['Goodness must be learned', '主张性恶的儒者'],
     one: ['People are born with selfish desires that lead to conflict, and they become good only through teachers, ritual and long deliberate effort.',
@@ -211,6 +217,7 @@ const THINKERS_E = [
     from: ['confucius', 'mencius'], vs: ['mencius'] },
 
   { id: 'hanfei', n: ['Han Feizi', '韩非'], y: [-280, -233], approx: true,
+    home: ['State of Han, around today\'s Henan, China', '战国时的韩国，今河南一带'],
     trad: 'china', era: 'ancient', school: 'legalist', fuzzy: false,
     tag: ['The theorist of rule by law', '法家的集大成者'],
     one: ['A state is kept strong and orderly by clear public laws with sure rewards and punishments. It cannot rely on rulers and subjects being virtuous.',
@@ -246,6 +253,7 @@ const THINKERS_E = [
     from: ['xunzi', 'laozi'], vs: ['confucius', 'mencius'] },
 
   { id: 'huineng', n: ['Huineng', '慧能'], y: [638, 713], approx: false,
+    home: ['Lingnan, today\'s Guangdong, China', '岭南，今广东'],
     trad: 'china', era: 'medieval', school: 'zen', fuzzy: false,
     tag: ['Sixth Patriarch of Chan', '禅宗六祖'],
     one: ['Every mind is already awake by nature, and seeing this directly, in one moment, is enlightenment.',
@@ -281,6 +289,7 @@ const THINKERS_E = [
     from: ['buddha'], vs: ['dogen', 'zhuxi'] },
 
   { id: 'zhuxi', n: ['Zhu Xi', '朱熹'], y: [1130, 1200], approx: false,
+    home: ['Fujian, south-east China', '福建'],
     trad: 'china', era: 'medieval', school: 'neoconfucian', fuzzy: false,
     tag: ['The great synthesiser of principle', '理学的集大成者'],
     one: ['Everything has a principle that makes it what it is, and we become good by patiently studying things and books until those principles are clear.',
@@ -316,6 +325,7 @@ const THINKERS_E = [
     from: ['confucius', 'mencius'], vs: ['wangyangming', 'huineng'] },
 
   { id: 'wangyangming', n: ['Wang Yangming', '王阳明'], y: [1472, 1529], approx: false,
+    home: ['Zhejiang, China, with years of exile in Guizhou', '浙江余姚人，曾被贬到贵州'],
     trad: 'china', era: 'early', school: 'neoconfucian', fuzzy: false,
     tag: ['Knowing and acting are one', '知行合一的心学大师'],
     one: ["The standard of right and wrong is already in every person's mind, and truly knowing what is good is the same as doing it.",
@@ -351,6 +361,7 @@ const THINKERS_E = [
     from: ['mencius', 'zhuxi'], vs: ['zhuxi'] },
 
   { id: 'hushi', n: ['Hu Shi', '胡适'], y: [1891, 1962], approx: false,
+    home: ['China: family from Anhui, taught in Beijing, last years in Taipei', '祖籍安徽绩溪，在北京任教，晚年在台北'],
     trad: 'china', era: 'now', school: 'pragmatist', fuzzy: false,
     tag: ['Evidence before belief', '提倡白话文与实证精神'],
     one: ['Ideas are tools to be tested by their results, so every belief, old or new, should be questioned and backed by evidence.',
@@ -385,6 +396,7 @@ const THINKERS_E = [
     from: [], vs: ['marx', 'fengyoulan'] },
 
   { id: 'fengyoulan', n: ['Feng Youlan', '冯友兰'], y: [1895, 1990], approx: false,
+    home: ['China: born in Henan, taught in Beijing', '河南唐河人，长年在北京任教'],
     trad: 'china', era: 'now', school: 'newconfucian', fuzzy: false,
     tag: ['Historian of Chinese philosophy', '中国哲学史的书写者'],
     one: ["Chinese philosophy can be explained with the tools of modern logic, and its aim is to raise a person's level of understanding of life.",
@@ -419,6 +431,7 @@ const THINKERS_E = [
     from: ['zhuxi'], vs: ['hushi'] },
 
   { id: 'buddha', n: ['The Buddha', '佛陀'], y: [-563, -483], approx: true,
+    home: ['Born near today\'s border of Nepal and India, taught in north India', '生于今尼泊尔、印度边境一带，在印度北部传道'],
     trad: 'india', era: 'ancient', school: 'buddhist', fuzzy: false,
     tag: ['The Awakened One', '觉悟者'],
     one: ['Life involves suffering because we cling to things that do not last, and there is a practical path that ends this clinging.',
@@ -454,6 +467,7 @@ const THINKERS_E = [
     from: [], vs: ['shankara'] },
 
   { id: 'nagarjuna', n: ['Nāgārjuna', '龙树'], y: [150, 250], approx: true,
+    home: ['South India, by tradition', '相传是南印度人'],
     trad: 'india', era: 'ancient', school: 'buddhist', fuzzy: false,
     tag: ['The philosopher of emptiness', '讲“空”的中观论师'],
     one: ['Nothing exists on its own. Everything arises in dependence on other things, and this lack of independent being is what emptiness means.',
@@ -489,6 +503,7 @@ const THINKERS_E = [
     from: ['buddha'], vs: ['shankara'] },
 
   { id: 'shankara', n: ['Śaṅkara', '商羯罗'], y: [788, 820], approx: true,
+    home: ['Kerala, South India', '南印度喀拉拉'],
     trad: 'india', era: 'medieval', school: 'vedanta', fuzzy: false,
     tag: ['The teacher of non-dualism', '不二论的集大成者'],
     one: ['Only one reality exists, Brahman, and your innermost self is that reality. The world of many separate things is an appearance caused by ignorance.',
@@ -523,6 +538,7 @@ const THINKERS_E = [
     from: [], vs: ['buddha', 'nagarjuna'] },
 
   { id: 'gandhi', n: ['Mahatma Gandhi', '甘地'], y: [1869, 1948], approx: false,
+    home: ['Gujarat, India, with about twenty years in South Africa', '印度古吉拉特人，在南非生活约二十年'],
     trad: 'india', era: 'now', school: 'nonviolence', fuzzy: false,
     tag: ['The teacher of non-violent struggle', '非暴力抗争的实践者'],
     one: ['Injustice should be resisted openly and firmly, but without violence, because the means we use shape the result we get.',
@@ -557,6 +573,7 @@ const THINKERS_E = [
     from: [], vs: ['machiavelli', 'marx'] },
 
   { id: 'dogen', n: ['Dōgen', '道元'], y: [1200, 1253], approx: false,
+    home: ['Kyoto, Japan, with four years of training in Song China', '日本京都，曾到宋朝求法四年'],
     trad: 'japan', era: 'medieval', school: 'zen', fuzzy: false,
     tag: ['Just sitting is awakening', '只管打坐的禅师'],
     one: ['Wholehearted sitting meditation is already enlightenment, so there is no separate goal to reach afterwards.',
@@ -592,6 +609,7 @@ const THINKERS_E = [
     from: ['buddha', 'huineng'], vs: ['huineng'] },
 
   { id: 'nishida', n: ['Nishida Kitarō', '西田几多郎'], y: [1870, 1945], approx: false,
+    home: ['Japan: Kanazawa, then Kyoto', '日本：金泽，后在京都'],
     trad: 'japan', era: 'now', school: 'kyoto', fuzzy: false,
     tag: ['Founder of the Kyoto School', '京都学派的创始人'],
     one: ['Before we split the world into a self that knows and things that are known, there is one direct experience, and that is the ground of reality.',
@@ -626,6 +644,7 @@ const THINKERS_E = [
     from: ['james', 'kant', 'hegel'], vs: ['descartes', 'aristotle'] },
 
   { id: 'avicenna', n: ['Avicenna (Ibn Sīnā)', '伊本·西那'], y: [980, 1037], approx: false,
+    home: ['Bukhara (today\'s Uzbekistan), then Persia', '布哈拉（今乌兹别克斯坦），后到波斯'],
     trad: 'islam', era: 'medieval', school: 'islamic', fuzzy: false,
     tag: ['Philosopher and physician of Persia', '波斯的哲学家与医学家'],
     one: ['Everything in the world might not have existed, so there must be one being that exists by necessity and gives existence to all the rest.',
@@ -660,6 +679,7 @@ const THINKERS_E = [
     from: ['aristotle', 'plato'], vs: ['ghazali'] },
 
   { id: 'ghazali', n: ['Al-Ghazālī', '安萨里'], y: [1058, 1111], approx: false,
+    home: ['Tus, Persia (today\'s Iran), and Baghdad', '波斯图斯（今伊朗），曾在巴格达任教'],
     trad: 'islam', era: 'medieval', school: 'islamic', fuzzy: false,
     tag: ['The doubter who turned to Sufism', '由怀疑走向苏非之路'],
     one: ['Reason is useful but limited. It cannot prove all that the philosophers claimed, and certainty about God comes in the end from direct experience.',

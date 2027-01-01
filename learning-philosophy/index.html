@@ -210,6 +210,14 @@ dialog.sheet[open] { display: flex; flex-direction: column; } dialog.sheet .shbo
 .page { border: 1px solid var(--line); background: var(--card); padding: 34px 38px 30px; display: grid; gap: 22px; position: relative; } .page::before { content: ''; position: absolute; inset: 6px; border: 1px solid var(--line2); pointer-events: none; }
 .pghead { display: flex; gap: 22px; align-items: center; } .pghead > div { display: grid; gap: 6px; } .pghead h1 { font-size: clamp(32px, 5vw, 50px); font-style: italic; } :lang(zh) .pghead h1 { font-style: normal; } .pghead .kick .lk { letter-spacing: inherit; font: inherit; text-transform: inherit; } .hook { font-size: 19px; color: var(--mut); font-style: italic; } :lang(zh) .hook { font-style: normal; }
 .pgfoot { border-top: 1px solid var(--line2); padding-top: 18px; display: grid; gap: 4px; }
+/* the person in short, before the story: place, age and years always show, the lines on the life fold away. Every name here starts with stb
+   and is used on the story page alone. */
+.stb { max-width: 38em; border: 1px solid var(--line); background: var(--bg); } .stb summary { display: grid; grid-template-columns: 1fr auto; gap: 3px 14px; align-items: start; padding: 13px 16px 12px; cursor: pointer; list-style: none; } .stb summary::-webkit-details-marker { display: none; }
+.stb summary::after { content: '+'; grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--gold); font: 500 20px/1 var(--serif); } .stb[open] summary::after { content: '\2212'; } .stb summary:hover::after { border-color: var(--gold); }
+.stbk { grid-column: 1; font: 600 12px/1.5 var(--serif); letter-spacing: .24em; text-transform: uppercase; color: var(--gold); padding-bottom: 3px; } :lang(zh) .stbk { font-size: 13.5px; letter-spacing: .3em; }
+.stbf { grid-column: 1; font-size: 16px; line-height: 1.5; } .stbf i { display: inline-block; min-width: 3.4em; margin-right: 8px; font-style: normal; font-size: 13px; letter-spacing: .08em; color: var(--mut); } :lang(zh) .stbf i { min-width: 2.6em; font-size: 14px; }
+.stbl { margin: 0; padding: 12px 16px 14px; border-top: 1px dashed var(--line2); font-size: 16px; line-height: 1.6; color: var(--mut); } .stbl b { font-weight: 600; color: var(--fg); } :lang(zh) .stbl { line-height: 1.8; }
+.stblater { max-width: 38em; margin: 0; padding: 12px 16px; border: 1px dashed var(--line); font-size: 15.5px; line-height: 1.55; color: var(--mut); }
 /* the way on from a story: the next one large, the one before quiet. Every name here starts with stn and is used on the story page alone. */
 .stntop { flex-wrap: wrap; align-items: center; gap: 4px 12px; } .stnpos { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
 .stnstep { flex: none; width: 34px; height: 34px; display: inline-grid; place-items: center; border: 1px solid var(--line); background: var(--card); color: var(--gold); font: 500 20px/1 var(--serif); padding-bottom: 3px; } button.stnstep:hover { border-color: var(--gold); box-shadow: var(--glow); } .stnnone { visibility: hidden; }
@@ -599,6 +607,7 @@ try { SYNC.start(); } catch (e) { /* no page here, or no account on this device 
 <script>/* Thinkers: the West, from the early Greeks to Kant. Texts are [English, 中文]. */
 const THINKERS_W1 = [
   { id: 'heraclitus', n: ['Heraclitus', '赫拉克利特'], y: [-535, -475], approx: true,
+    home: ['Ephesus, a Greek city in today\'s Turkey', '以弗所，希腊城邦，在今土耳其'],
     trad: 'greek', era: 'ancient', school: 'presocratic', fuzzy: false,
     tag: ['The philosopher of change', '探究万物变化的哲学家'],
     one: ['Everything is always changing, and a hidden order, which he called the logos, keeps the changes in balance.',
@@ -639,6 +648,7 @@ const THINKERS_W1 = [
     from: [], vs: ['plato'] },
 
   { id: 'socrates', n: ['Socrates', '苏格拉底'], y: [-470, -399], approx: false,
+    home: ['Athens, Greece', '希腊雅典'],
     trad: 'greek', era: 'ancient', school: 'classical', fuzzy: false,
     tag: ['The questioner of Athens', '雅典街头的提问者'],
     one: ['A good life starts with admitting how little you know and then testing every belief by asking questions.',
@@ -679,6 +689,7 @@ const THINKERS_W1 = [
     from: [], vs: ['nietzsche'] },
 
   { id: 'plato', n: ['Plato', '柏拉图'], y: [-428, -348], approx: true,
+    home: ['Athens, Greece', '希腊雅典'],
     trad: 'greek', era: 'ancient', school: 'classical', fuzzy: false,
     tag: ['The philosopher of the Forms', '提出理念论的哲学家'],
     one: ['The world we see is a changing copy of a perfect, unchanging world of Forms, which only reason can reach.',
@@ -719,6 +730,7 @@ const THINKERS_W1 = [
     from: ['socrates', 'heraclitus'], vs: ['aristotle', 'popper'] },
 
   { id: 'aristotle', n: ['Aristotle', '亚里士多德'], y: [-384, -322], approx: false,
+    home: ['Greece: Stagira, then Athens', '希腊：生于斯塔基拉，后在雅典'],
     trad: 'greek', era: 'ancient', school: 'classical', fuzzy: false,
     tag: ['The great organiser of knowledge', '给知识分门别类的人'],
     one: ['To understand anything, study it closely and ask what it is for, and a good human life is one of reason and well-practised virtue.',
@@ -758,6 +770,7 @@ const THINKERS_W1 = [
     from: ['plato'], vs: ['plato'] },
 
   { id: 'diogenes', n: ['Diogenes of Sinope', '第欧根尼'], y: [-412, -323], approx: true,
+    home: ['Sinope on the Black Sea, then Athens and Corinth', '黑海边的锡诺普，后到雅典、科林斯'],
     trad: 'greek', era: 'ancient', school: 'cynic', fuzzy: false,
     tag: ['The philosopher in a jar', '住在大缸里的哲学家'],
     one: ['Happiness needs almost nothing, so live simply and by nature, and ignore wealth, rank and polite custom.',
@@ -797,6 +810,7 @@ const THINKERS_W1 = [
     from: ['socrates'], vs: ['plato'] },
 
   { id: 'epicurus', n: ['Epicurus', '伊壁鸠鲁'], y: [-341, -270], approx: false,
+    home: ['Greece: Samos, then Athens', '希腊：萨摩斯岛，后到雅典'],
     trad: 'greek', era: 'ancient', school: 'epicurean', fuzzy: false,
     tag: ['The philosopher of calm pleasure', '讲宁静之乐的哲学家'],
     one: ['The good life is a pleasant one, and the surest pleasure is a body without pain and a mind without fear.',
@@ -837,6 +851,7 @@ const THINKERS_W1 = [
     from: [], vs: ['epictetus'] },
 
   { id: 'epictetus', n: ['Epictetus', '爱比克泰德'], y: [50, 135], approx: true,
+    home: ['Roman Empire: Hierapolis in today\'s Turkey, Rome, then Greece', '罗马帝国：生于今土耳其，到罗马，后在希腊'],
     trad: 'greek', era: 'ancient', school: 'stoic', fuzzy: false,
     tag: ['The slave who taught freedom', '教人自由的奴隶'],
     one: ['Some things are up to us and some are not, and peace comes from putting all our effort into the first kind.',
@@ -876,6 +891,7 @@ const THINKERS_W1 = [
     from: ['socrates', 'diogenes'], vs: ['epicurus'] },
 
   { id: 'marcus', n: ['Marcus Aurelius', '马可·奥勒留'], y: [121, 180], approx: false,
+    home: ['Rome, and the frontiers of the Roman Empire', '罗马，以及罗马帝国的边疆'],
     trad: 'greek', era: 'ancient', school: 'stoic', fuzzy: false,
     tag: ['The emperor who wrote to himself', '只为自己写作的皇帝'],
     one: ['Do your duty to others calmly, because everything passes quickly and only your own mind is yours to govern.',
@@ -915,6 +931,7 @@ const THINKERS_W1 = [
     from: ['epictetus', 'heraclitus'], vs: ['epicurus'] },
 
   { id: 'augustine', n: ['Augustine of Hippo', '奥古斯丁'], y: [354, 430], approx: false,
+    home: ['Roman North Africa, today\'s Algeria', '罗马帝国的北非，今阿尔及利亚'],
     trad: 'europe', era: 'ancient', school: 'christian', fuzzy: false,
     tag: ['The saint of the restless heart', '内心不安的寻求者'],
     one: ['Humans are made for God, and our damaged will cannot find its way back without grace, the free help that God gives.',
@@ -955,6 +972,7 @@ const THINKERS_W1 = [
     from: ['plato'], vs: ['rousseau'] },
 
   { id: 'aquinas', n: ['Thomas Aquinas', '托马斯·阿奎那'], y: [1225, 1274], approx: false,
+    home: ['Southern Italy and Paris', '意大利南部、巴黎'],
     trad: 'europe', era: 'medieval', school: 'christian', fuzzy: false,
     tag: ['The reconciler of faith and reason', '调和信仰与理性的人'],
     one: ['Faith and reason both come from God, so they cannot truly conflict, and reason alone can already show that God exists.',
@@ -994,6 +1012,7 @@ const THINKERS_W1 = [
     from: ['aristotle', 'augustine', 'avicenna'], vs: ['hume', 'kant'] },
 
   { id: 'machiavelli', n: ['Niccolò Machiavelli', '马基雅维利'], y: [1469, 1527], approx: false,
+    home: ['Florence, Italy', '意大利佛罗伦萨'],
     trad: 'europe', era: 'early', school: 'renaissance', fuzzy: false,
     tag: ['The realist of power', '看透权力的现实主义者'],
     one: ['Politics has its own rules, and a ruler who wants to keep the state safe must be ready to act against ordinary morality.',
@@ -1035,6 +1054,7 @@ const THINKERS_W1 = [
     from: [], vs: ['plato', 'confucius'] },
 
   { id: 'hobbes', n: ['Thomas Hobbes', '霍布斯'], y: [1588, 1679], approx: false,
+    home: ['England, with years in Paris', '英格兰，曾旅居巴黎'],
     trad: 'europe', era: 'early', school: 'contract', fuzzy: false,
     tag: ['The philosopher of the strong state', '主张强大国家的哲学家'],
     one: ['Without a power strong enough to keep everyone in check, people would live in constant fear, so they agree to obey one absolute ruler.',
@@ -1074,6 +1094,7 @@ const THINKERS_W1 = [
     from: ['aristotle'], vs: ['locke', 'rousseau'] },
 
   { id: 'descartes', n: ['René Descartes', '笛卡尔'], y: [1596, 1650], approx: false,
+    home: ['France, then the Dutch Republic', '法国，后长住荷兰'],
     trad: 'europe', era: 'early', school: 'rationalist', fuzzy: false,
     tag: ['The philosopher who doubted everything', '怀疑一切的哲学家'],
     one: ['Doubt everything you can, and one certainty remains: you are thinking, so you exist, and knowledge can be rebuilt from there by reason.',
@@ -1114,6 +1135,7 @@ const THINKERS_W1 = [
     from: ['aristotle', 'augustine'], vs: ['locke', 'hume'] },
 
   { id: 'spinoza', n: ['Baruch Spinoza', '斯宾诺莎'], y: [1632, 1677], approx: false,
+    home: ['Dutch Republic: Amsterdam, then The Hague', '荷兰：阿姆斯特丹，后住海牙'],
     trad: 'europe', era: 'early', school: 'rationalist', fuzzy: false,
     tag: ['Who saw God and Nature as one', '把神与自然看作一体的人'],
     one: ['There is only one substance, which can be called God or Nature, and everything, including us, is a part of it that follows its laws.',
@@ -1153,6 +1175,7 @@ const THINKERS_W1 = [
     from: ['descartes', 'hobbes'], vs: ['descartes', 'leibniz'] },
 
   { id: 'locke', n: ['John Locke', '洛克'], y: [1632, 1704], approx: false,
+    home: ['England, with years of exile in Holland', '英格兰，曾流亡荷兰'],
     trad: 'europe', era: 'early', school: 'empiricist', fuzzy: false,
     tag: ['The thinker of experience and rights', '讲经验与权利的哲学家'],
     one: ['The mind starts empty and learns everything from experience, and governments exist only to protect the rights people already have.',
@@ -1195,6 +1218,7 @@ const THINKERS_W1 = [
     from: ['descartes'], vs: ['hobbes', 'leibniz'] },
 
   { id: 'leibniz', n: ['Gottfried Wilhelm Leibniz', '莱布尼茨'], y: [1646, 1716], approx: false,
+    home: ['Germany: Leipzig, then Hanover', '德意志：莱比锡，后在汉诺威'],
     trad: 'europe', era: 'early', school: 'rationalist', fuzzy: false,
     tag: ['The thinker of monads and harmony', '讲单子与和谐的哲学家'],
     one: ['The world is made of countless simple, mind-like units called monads, which God set in harmony, and of all possible worlds this is the best.',
@@ -1235,6 +1259,7 @@ const THINKERS_W1 = [
     from: ['descartes', 'spinoza'], vs: ['locke', 'schopenhauer'] },
 
   { id: 'hume', n: ['David Hume', '休谟'], y: [1711, 1776], approx: false,
+    home: ['Edinburgh, Scotland', '苏格兰爱丁堡'],
     trad: 'europe', era: 'early', school: 'empiricist', fuzzy: false,
     tag: ['The gentle sceptic', '温和的怀疑论者'],
     one: ['All our knowledge of the world rests on experience and habit, and reason can prove far less than we assume.',
@@ -1275,6 +1300,7 @@ const THINKERS_W1 = [
     from: ['locke'], vs: ['descartes', 'kant'] },
 
   { id: 'rousseau', n: ['Jean-Jacques Rousseau', '卢梭'], y: [1712, 1778], approx: false,
+    home: ['Geneva, then France', '日内瓦，后到法国'],
     trad: 'europe', era: 'early', school: 'contract', fuzzy: false,
     tag: ['The voice of the general will', '讲公意与自然的思想家'],
     one: ['People are born free and good, society corrupts them, and they can be free again only under laws they make together.',
@@ -1315,6 +1341,7 @@ const THINKERS_W1 = [
     from: ['hobbes', 'locke'], vs: ['hobbes'] },
 
   { id: 'kant', n: ['Immanuel Kant', '康德'], y: [1724, 1804], approx: false,
+    home: ['Königsberg, Prussia (today\'s Kaliningrad, Russia)', '普鲁士柯尼斯堡（今俄罗斯加里宁格勒）'],
     trad: 'europe', era: 'early', school: 'idealist', fuzzy: true,
     tag: ['The philosopher of duty', '讲义务的哲学家'],
     one: ['Morality means acting on rules that everyone could follow, and the mind shapes all experience, so we know things only as they appear to us.',
@@ -1361,6 +1388,7 @@ if (typeof module !== 'undefined') module.exports = THINKERS_W1;
 <script>/* Thinkers: the modern and contemporary West, Hegel to Singer. Texts are [English, 中文]. */
 const THINKERS_W2 = [
   { id: 'hegel', n: ['G. W. F. Hegel', '黑格尔'], y: [1770, 1831], approx: false,
+    home: ['Germany: Stuttgart, Jena, then Berlin', '德意志：斯图加特、耶拿，后在柏林'],
     trad: 'europe', era: 'modern', school: 'idealist', fuzzy: false,
     tag: ['The philosopher of history', '讲历史与辩证的哲学家'],
     one: ['Ideas, societies and history itself grow through conflict: each one-sided view meets its opposite, and something fuller comes out of the clash.',
@@ -1396,6 +1424,7 @@ const THINKERS_W2 = [
     from: ['heraclitus', 'kant'], vs: ['kierkegaard', 'marx'] },
 
   { id: 'schopenhauer', n: ['Arthur Schopenhauer', '叔本华'], y: [1788, 1860], approx: false,
+    home: ['Danzig (today\'s Gdańsk, Poland), then Frankfurt', '但泽（今波兰格但斯克），后住法兰克福'],
     trad: 'europe', era: 'modern', school: 'idealist', fuzzy: true,
     tag: ['The philosopher of pessimism', '悲观主义哲学家'],
     one: ['Beneath everything we see lies a blind, restless striving he called the will, and because wanting never ends, life is mostly suffering.',
@@ -1431,6 +1460,7 @@ const THINKERS_W2 = [
     from: ['plato', 'kant'], vs: ['hegel', 'leibniz'] },
 
   { id: 'mill', n: ['John Stuart Mill', '约翰·斯图尔特·密尔'], y: [1806, 1873], approx: false,
+    home: ['London, England', '英国伦敦'],
     trad: 'europe', era: 'modern', school: 'utilitarian', fuzzy: false,
     tag: ['The champion of liberty', '为自由辩护的人'],
     one: ['Actions are right when they add to the happiness of everyone affected, and people must be left free in whatever harms nobody else.',
@@ -1466,6 +1496,7 @@ const THINKERS_W2 = [
     from: ['locke', 'hume'], vs: ['kant', 'rawls'] },
 
   { id: 'kierkegaard', n: ['Søren Kierkegaard', '克尔凯郭尔'], y: [1813, 1855], approx: false,
+    home: ['Copenhagen, Denmark', '丹麦哥本哈根'],
     trad: 'europe', era: 'modern', school: 'existentialist', fuzzy: false,
     tag: ['The thinker of the leap of faith', '讲信仰之跃的思想家'],
     one: ['The truths that matter most cannot be proved from outside: each person must choose how to live, and faith is a leap made without proof.',
@@ -1501,6 +1532,7 @@ const THINKERS_W2 = [
     from: ['socrates', 'hegel'], vs: ['hegel'] },
 
   { id: 'marx', n: ['Karl Marx', '马克思'], y: [1818, 1883], approx: false,
+    home: ['Germany, then London', '德国，后长住伦敦'],
     trad: 'europe', era: 'modern', school: 'marxist', fuzzy: false,
     tag: ['The critic of capitalism', '资本主义的批判者'],
     one: ['The way a society produces its food and goods shapes its laws, politics and ideas, and history moves through struggles between classes.',
@@ -1536,6 +1568,7 @@ const THINKERS_W2 = [
     from: ['hegel'], vs: ['hegel', 'popper'] },
 
   { id: 'james', n: ['William James', '威廉·詹姆斯'], y: [1842, 1910], approx: false,
+    home: ['United States: New York, then Harvard', '美国：纽约，后在哈佛'],
     trad: 'europe', era: 'modern', school: 'pragmatist', fuzzy: false,
     tag: ['The voice of pragmatism', '实用主义的代言人'],
     one: ['An idea is true to the extent that it works: if believing it helps us deal with experience and find our way in the world, it earns the name of truth.',
@@ -1570,6 +1603,7 @@ const THINKERS_W2 = [
     from: ['hume', 'mill'], vs: ['hegel', 'russell'] },
 
   { id: 'nietzsche', n: ['Friedrich Nietzsche', '尼采'], y: [1844, 1900], approx: false,
+    home: ['Germany, then Switzerland and Italy', '德国，后旅居瑞士、意大利'],
     trad: 'europe', era: 'modern', school: 'existentialist', fuzzy: true,
     tag: ['The critic of morality', '重估一切价值的人'],
     one: ['The old religious foundation for our values has collapsed, so we must question inherited morality and create values that say yes to life.',
@@ -1604,6 +1638,7 @@ const THINKERS_W2 = [
     from: ['heraclitus', 'schopenhauer'], vs: ['plato', 'schopenhauer'] },
 
   { id: 'russell', n: ['Bertrand Russell', '罗素'], y: [1872, 1970], approx: false,
+    home: ['Britain', '英国'],
     trad: 'europe', era: 'now', school: 'analytic', fuzzy: false,
     tag: ['The logician who spoke out', '敢于发声的逻辑学家'],
     one: ['Philosophy should be done the way science is, by breaking hard questions into small clear pieces and using logic to check each step.',
@@ -1638,6 +1673,7 @@ const THINKERS_W2 = [
     from: ['leibniz', 'hume', 'mill'], vs: ['hegel', 'james'] },
 
   { id: 'wittgenstein', n: ['Ludwig Wittgenstein', '维特根斯坦'], y: [1889, 1951], approx: false,
+    home: ['Vienna, Austria, then Cambridge, England', '奥地利维也纳，后到英国剑桥'],
     trad: 'europe', era: 'now', school: 'analytic', fuzzy: false,
     tag: ['The philosopher of language', '语言哲学家'],
     one: ['Many philosophical problems arise when language is misused, and they dissolve once we look at how words are really used in everyday life.',
@@ -1672,6 +1708,7 @@ const THINKERS_W2 = [
     from: ['augustine', 'schopenhauer', 'russell'], vs: ['descartes', 'popper'] },
 
   { id: 'heidegger', n: ['Martin Heidegger', '海德格尔'], y: [1889, 1976], approx: false,
+    home: ['South-west Germany: Freiburg and the Black Forest', '德国西南部：弗赖堡、黑森林'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: true,
     tag: ['The thinker of Being', '追问存在的思想家'],
     one: ['Philosophy has forgotten to ask what it means to be, and the way into that question is our own existence, always in a world and always facing death.',
@@ -1706,6 +1743,7 @@ const THINKERS_W2 = [
     from: ['aristotle', 'kierkegaard', 'nietzsche'], vs: ['descartes', 'sartre'] },
 
   { id: 'popper', n: ['Karl Popper', '波普尔'], y: [1902, 1994], approx: false,
+    home: ['Vienna, Austria, then New Zealand and London', '奥地利维也纳，后到新西兰、伦敦'],
     trad: 'europe', era: 'now', school: 'analytic', fuzzy: true,
     tag: ['The philosopher of falsification', '提出证伪原则的哲学家'],
     one: ['Science advances by bold guesses and hard attempts to prove them wrong, and a theory that no possible observation could refute is not scientific.',
@@ -1740,6 +1778,7 @@ const THINKERS_W2 = [
     from: ['hume', 'kant'], vs: ['plato', 'marx'] },
 
   { id: 'sartre', n: ['Jean-Paul Sartre', '萨特'], y: [1905, 1980], approx: false,
+    home: ['Paris, France', '法国巴黎'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: false,
     tag: ['The philosopher of radical freedom', '讲绝对自由的哲学家'],
     one: ['Humans have no fixed nature given in advance: we exist first, and each of us becomes who we are through our own choices, for which we alone answer.',
@@ -1774,6 +1813,7 @@ const THINKERS_W2 = [
     from: ['descartes', 'hegel', 'heidegger'], vs: ['camus', 'heidegger'] },
 
   { id: 'arendt', n: ['Hannah Arendt', '阿伦特'], y: [1906, 1975], approx: false,
+    home: ['Germany, then Paris and New York', '德国，后流亡巴黎、纽约'],
     trad: 'europe', era: 'now', school: 'political', fuzzy: false,
     tag: ['The thinker of politics and evil', '思考政治与恶的思想家'],
     one: ['Politics is people acting and speaking together in public, and great evil can be done by ordinary people who simply stop thinking about what they do.',
@@ -1808,6 +1848,7 @@ const THINKERS_W2 = [
     from: ['aristotle', 'augustine', 'heidegger'], vs: ['plato', 'marx'] },
 
   { id: 'beauvoir', n: ['Simone de Beauvoir', '波伏瓦'], y: [1908, 1986], approx: false,
+    home: ['Paris, France', '法国巴黎'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: false,
     tag: ['The philosopher of the second sex', '写《第二性》的哲学家'],
     one: ['Nobody is born with a fixed destiny as a woman: society makes women into the Other, defined in relation to men, and this can be changed.',
@@ -1842,6 +1883,7 @@ const THINKERS_W2 = [
     from: ['hegel', 'sartre'], vs: ['aristotle', 'rousseau'] },
 
   { id: 'camus', n: ['Albert Camus', '加缪'], y: [1913, 1960], approx: false,
+    home: ['French Algeria, then Paris', '法属阿尔及利亚，后到巴黎'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: true,
     tag: ['The writer of the absurd', '直面荒诞的作家'],
     one: ['We long for meaning and the universe gives no answer. He called this clash the absurd and said we should face it and live fully anyway.',
@@ -1876,6 +1918,7 @@ const THINKERS_W2 = [
     from: ['kierkegaard', 'nietzsche'], vs: ['kierkegaard', 'sartre'] },
 
   { id: 'rawls', n: ['John Rawls', '罗尔斯'], y: [1921, 2002], approx: false,
+    home: ['United States: Baltimore, then Harvard', '美国：巴尔的摩，后在哈佛'],
     trad: 'europe', era: 'now', school: 'political', fuzzy: false,
     tag: ['The philosopher of fairness', '讲公平正义的哲学家'],
     one: ['A just society is one whose basic rules we would all agree to if we chose them without knowing what place in it we would end up with.',
@@ -1910,6 +1953,7 @@ const THINKERS_W2 = [
     from: ['locke', 'rousseau', 'kant'], vs: ['mill', 'singer'] },
 
   { id: 'foucault', n: ['Michel Foucault', '福柯'], y: [1926, 1984], approx: false,
+    home: ['France: Poitiers, then Paris', '法国：普瓦捷，后在巴黎'],
     trad: 'europe', era: 'now', school: 'poststructural', fuzzy: false,
     tag: ['The analyst of power', '剖析权力的思想家'],
     one: ['Power is not only held by rulers: it runs through schools, hospitals and prisons, and it works by defining what counts as knowledge, as normal and as true.',
@@ -1944,6 +1988,7 @@ const THINKERS_W2 = [
     from: ['nietzsche', 'heidegger'], vs: ['hobbes', 'sartre'] },
 
   { id: 'singer', n: ['Peter Singer', '彼得·辛格'], y: [1946, null], approx: false,
+    home: ['Australia, then Oxford and Princeton', '澳大利亚，后到牛津、普林斯顿'],
     trad: 'europe', era: 'now', school: 'utilitarian', fuzzy: false,
     tag: ['The ethics of animals and giving', '为动物和穷人说话的人'],
     one: ['Suffering matters equally whoever feels it, whether a distant stranger or an animal, so we should do the most good we can with what we have.',
@@ -1982,6 +2027,7 @@ if (typeof module !== 'undefined') module.exports = THINKERS_W2;
 <script>/* Thinkers: China, India, Japan and the Islamic world. Texts are [English, 中文]. */
 const THINKERS_E = [
   { id: 'laozi', n: ['Laozi', '老子'], y: [-571, -471], approx: true,
+    home: ['By tradition the state of Chu and the Zhou court, China', '相传是楚国人，在周王室任职'],
     trad: 'china', era: 'ancient', school: 'daoist', fuzzy: false,
     tag: ['The old master of the Way', '道家的源头'],
     one: ['Everything follows a natural Way that cannot be put into words, and things go best when we stop forcing them.',
@@ -2017,6 +2063,7 @@ const THINKERS_E = [
     from: [], vs: ['confucius'] },
 
   { id: 'confucius', n: ['Confucius', '孔子'], y: [-551, -479], approx: false,
+    home: ['State of Lu, today\'s Shandong, China', '鲁国，今山东'],
     trad: 'china', era: 'ancient', school: 'confucian', fuzzy: false,
     tag: ['Teacher of humaneness and ritual', '讲仁与礼的老师'],
     one: ['A good society grows from people who cultivate ren (humaneness) and treat each other with care and respect, starting at home.',
@@ -2052,6 +2099,7 @@ const THINKERS_E = [
     from: [], vs: ['mozi', 'hanfei'] },
 
   { id: 'mozi', n: ['Mozi', '墨子'], y: [-470, -391], approx: true,
+    home: ['Probably the state of Lu, today\'s Shandong, China', '可能是鲁国人，今山东'],
     trad: 'china', era: 'ancient', school: 'mohist', fuzzy: false,
     tag: ['The champion of impartial care', '主张兼爱的平民思想家'],
     one: ['We should care for all people equally, not family first, and judge every custom by whether it benefits everyone.',
@@ -2087,6 +2135,7 @@ const THINKERS_E = [
     from: ['confucius'], vs: ['confucius', 'mencius'] },
 
   { id: 'mencius', n: ['Mencius', '孟子'], y: [-372, -289], approx: true,
+    home: ['State of Zou, today\'s Shandong, China', '邹国，今山东'],
     trad: 'china', era: 'ancient', school: 'confucian', fuzzy: false,
     tag: ['The defender of human goodness', '主张人性本善'],
     one: ['Every person is born with the beginnings of goodness, and these grow into full virtue if they are cared for like young plants.',
@@ -2122,6 +2171,7 @@ const THINKERS_E = [
     from: ['confucius'], vs: ['xunzi', 'mozi'] },
 
   { id: 'zhuangzi', n: ['Zhuangzi', '庄子'], y: [-369, -286], approx: true,
+    home: ['State of Song, around today\'s Henan, China', '宋国，今河南一带'],
     trad: 'china', era: 'ancient', school: 'daoist', fuzzy: false,
     tag: ['The free and playful Daoist', '逍遥自在的道家'],
     one: ['Our judgments of right and wrong, useful and useless, depend on where we stand, and freedom comes from letting go of fixed viewpoints.',
@@ -2157,6 +2207,7 @@ const THINKERS_E = [
     from: ['laozi'], vs: ['confucius', 'mozi'] },
 
   { id: 'xunzi', n: ['Xunzi', '荀子'], y: [-310, -235], approx: true,
+    home: ['State of Zhao, then Qi and Chu, China', '赵国人，后到齐国、楚国'],
     trad: 'china', era: 'ancient', school: 'confucian', fuzzy: false,
     tag: ['Goodness must be learned', '主张性恶的儒者'],
     one: ['People are born with selfish desires that lead to conflict, and they become good only through teachers, ritual and long deliberate effort.',
@@ -2192,6 +2243,7 @@ const THINKERS_E = [
     from: ['confucius', 'mencius'], vs: ['mencius'] },
 
   { id: 'hanfei', n: ['Han Feizi', '韩非'], y: [-280, -233], approx: true,
+    home: ['State of Han, around today\'s Henan, China', '战国时的韩国，今河南一带'],
     trad: 'china', era: 'ancient', school: 'legalist', fuzzy: false,
     tag: ['The theorist of rule by law', '法家的集大成者'],
     one: ['A state is kept strong and orderly by clear public laws with sure rewards and punishments. It cannot rely on rulers and subjects being virtuous.',
@@ -2227,6 +2279,7 @@ const THINKERS_E = [
     from: ['xunzi', 'laozi'], vs: ['confucius', 'mencius'] },
 
   { id: 'huineng', n: ['Huineng', '慧能'], y: [638, 713], approx: false,
+    home: ['Lingnan, today\'s Guangdong, China', '岭南，今广东'],
     trad: 'china', era: 'medieval', school: 'zen', fuzzy: false,
     tag: ['Sixth Patriarch of Chan', '禅宗六祖'],
     one: ['Every mind is already awake by nature, and seeing this directly, in one moment, is enlightenment.',
@@ -2262,6 +2315,7 @@ const THINKERS_E = [
     from: ['buddha'], vs: ['dogen', 'zhuxi'] },
 
   { id: 'zhuxi', n: ['Zhu Xi', '朱熹'], y: [1130, 1200], approx: false,
+    home: ['Fujian, south-east China', '福建'],
     trad: 'china', era: 'medieval', school: 'neoconfucian', fuzzy: false,
     tag: ['The great synthesiser of principle', '理学的集大成者'],
     one: ['Everything has a principle that makes it what it is, and we become good by patiently studying things and books until those principles are clear.',
@@ -2297,6 +2351,7 @@ const THINKERS_E = [
     from: ['confucius', 'mencius'], vs: ['wangyangming', 'huineng'] },
 
   { id: 'wangyangming', n: ['Wang Yangming', '王阳明'], y: [1472, 1529], approx: false,
+    home: ['Zhejiang, China, with years of exile in Guizhou', '浙江余姚人，曾被贬到贵州'],
     trad: 'china', era: 'early', school: 'neoconfucian', fuzzy: false,
     tag: ['Knowing and acting are one', '知行合一的心学大师'],
     one: ["The standard of right and wrong is already in every person's mind, and truly knowing what is good is the same as doing it.",
@@ -2332,6 +2387,7 @@ const THINKERS_E = [
     from: ['mencius', 'zhuxi'], vs: ['zhuxi'] },
 
   { id: 'hushi', n: ['Hu Shi', '胡适'], y: [1891, 1962], approx: false,
+    home: ['China: family from Anhui, taught in Beijing, last years in Taipei', '祖籍安徽绩溪，在北京任教，晚年在台北'],
     trad: 'china', era: 'now', school: 'pragmatist', fuzzy: false,
     tag: ['Evidence before belief', '提倡白话文与实证精神'],
     one: ['Ideas are tools to be tested by their results, so every belief, old or new, should be questioned and backed by evidence.',
@@ -2366,6 +2422,7 @@ const THINKERS_E = [
     from: [], vs: ['marx', 'fengyoulan'] },
 
   { id: 'fengyoulan', n: ['Feng Youlan', '冯友兰'], y: [1895, 1990], approx: false,
+    home: ['China: born in Henan, taught in Beijing', '河南唐河人，长年在北京任教'],
     trad: 'china', era: 'now', school: 'newconfucian', fuzzy: false,
     tag: ['Historian of Chinese philosophy', '中国哲学史的书写者'],
     one: ["Chinese philosophy can be explained with the tools of modern logic, and its aim is to raise a person's level of understanding of life.",
@@ -2400,6 +2457,7 @@ const THINKERS_E = [
     from: ['zhuxi'], vs: ['hushi'] },
 
   { id: 'buddha', n: ['The Buddha', '佛陀'], y: [-563, -483], approx: true,
+    home: ['Born near today\'s border of Nepal and India, taught in north India', '生于今尼泊尔、印度边境一带，在印度北部传道'],
     trad: 'india', era: 'ancient', school: 'buddhist', fuzzy: false,
     tag: ['The Awakened One', '觉悟者'],
     one: ['Life involves suffering because we cling to things that do not last, and there is a practical path that ends this clinging.',
@@ -2435,6 +2493,7 @@ const THINKERS_E = [
     from: [], vs: ['shankara'] },
 
   { id: 'nagarjuna', n: ['Nāgārjuna', '龙树'], y: [150, 250], approx: true,
+    home: ['South India, by tradition', '相传是南印度人'],
     trad: 'india', era: 'ancient', school: 'buddhist', fuzzy: false,
     tag: ['The philosopher of emptiness', '讲“空”的中观论师'],
     one: ['Nothing exists on its own. Everything arises in dependence on other things, and this lack of independent being is what emptiness means.',
@@ -2470,6 +2529,7 @@ const THINKERS_E = [
     from: ['buddha'], vs: ['shankara'] },
 
   { id: 'shankara', n: ['Śaṅkara', '商羯罗'], y: [788, 820], approx: true,
+    home: ['Kerala, South India', '南印度喀拉拉'],
     trad: 'india', era: 'medieval', school: 'vedanta', fuzzy: false,
     tag: ['The teacher of non-dualism', '不二论的集大成者'],
     one: ['Only one reality exists, Brahman, and your innermost self is that reality. The world of many separate things is an appearance caused by ignorance.',
@@ -2504,6 +2564,7 @@ const THINKERS_E = [
     from: [], vs: ['buddha', 'nagarjuna'] },
 
   { id: 'gandhi', n: ['Mahatma Gandhi', '甘地'], y: [1869, 1948], approx: false,
+    home: ['Gujarat, India, with about twenty years in South Africa', '印度古吉拉特人，在南非生活约二十年'],
     trad: 'india', era: 'now', school: 'nonviolence', fuzzy: false,
     tag: ['The teacher of non-violent struggle', '非暴力抗争的实践者'],
     one: ['Injustice should be resisted openly and firmly, but without violence, because the means we use shape the result we get.',
@@ -2538,6 +2599,7 @@ const THINKERS_E = [
     from: [], vs: ['machiavelli', 'marx'] },
 
   { id: 'dogen', n: ['Dōgen', '道元'], y: [1200, 1253], approx: false,
+    home: ['Kyoto, Japan, with four years of training in Song China', '日本京都，曾到宋朝求法四年'],
     trad: 'japan', era: 'medieval', school: 'zen', fuzzy: false,
     tag: ['Just sitting is awakening', '只管打坐的禅师'],
     one: ['Wholehearted sitting meditation is already enlightenment, so there is no separate goal to reach afterwards.',
@@ -2573,6 +2635,7 @@ const THINKERS_E = [
     from: ['buddha', 'huineng'], vs: ['huineng'] },
 
   { id: 'nishida', n: ['Nishida Kitarō', '西田几多郎'], y: [1870, 1945], approx: false,
+    home: ['Japan: Kanazawa, then Kyoto', '日本：金泽，后在京都'],
     trad: 'japan', era: 'now', school: 'kyoto', fuzzy: false,
     tag: ['Founder of the Kyoto School', '京都学派的创始人'],
     one: ['Before we split the world into a self that knows and things that are known, there is one direct experience, and that is the ground of reality.',
@@ -2607,6 +2670,7 @@ const THINKERS_E = [
     from: ['james', 'kant', 'hegel'], vs: ['descartes', 'aristotle'] },
 
   { id: 'avicenna', n: ['Avicenna (Ibn Sīnā)', '伊本·西那'], y: [980, 1037], approx: false,
+    home: ['Bukhara (today\'s Uzbekistan), then Persia', '布哈拉（今乌兹别克斯坦），后到波斯'],
     trad: 'islam', era: 'medieval', school: 'islamic', fuzzy: false,
     tag: ['Philosopher and physician of Persia', '波斯的哲学家与医学家'],
     one: ['Everything in the world might not have existed, so there must be one being that exists by necessity and gives existence to all the rest.',
@@ -2641,6 +2705,7 @@ const THINKERS_E = [
     from: ['aristotle', 'plato'], vs: ['ghazali'] },
 
   { id: 'ghazali', n: ['Al-Ghazālī', '安萨里'], y: [1058, 1111], approx: false,
+    home: ['Tus, Persia (today\'s Iran), and Baghdad', '波斯图斯（今伊朗），曾在巴格达任教'],
     trad: 'islam', era: 'medieval', school: 'islamic', fuzzy: false,
     tag: ['The doubter who turned to Sufism', '由怀疑走向苏非之路'],
     one: ['Reason is useful but limited. It cannot prove all that the philosophers claimed, and certainty about God comes in the end from direct experience.',
@@ -5599,7 +5664,7 @@ const TEXT = { ui: {
   b_bright10: ['Ten bright stars', '十星闪耀'], bd_bright10: ['Make ten stars shine', '让十颗星闪耀'], b_skyAll: ['The whole sky', '满天星斗'], bd_skyAll: ['Make all 57 stars shine', '让 57 颗星全部闪耀'],
   ctaJourney: ['Go on with:', '继续：'], storyOfDay: ['Story of the day', '今日故事'], readStory: ['Read the story', '读这个故事'], keepReading: ['Keep reading', '接着读'], startHere: ['Start here', '从这里读起'], shelfLead: ['In the order the thinkers were born.', '按思想家出生的先后排列。'], allStories: ['All {0} stories', '全部 {0} 个故事'], alsoPlay: ['Then play with the ideas', '读完故事，再来玩一玩'],
   theirStories: ['Stories', '故事'], theirIdeas: ['The ideas', '思想'], kind_life: ['From life', '生平'], kind_legend: ['Legend', '传说'], kind_parable: ['A story they told', '思想家讲述的故事'], philOf: ['The philosophy of {0}', '{0}的哲学'], trFrom: ['translated from {0}', '译自{0}'], lang_zh: ['Chinese', '中文'], lang_en: ['English', '英文'], lang_grc: ['Greek', '古希腊文'], lang_la: ['Latin', '拉丁文'], lang_de: ['German', '德文'], lang_fr: ['French', '法文'], lang_it: ['Italian', '意大利文'], lang_da: ['Danish', '丹麦文'], lang_nl: ['Dutch', '荷兰文'], lang_sa: ['Sanskrit', '梵文'], lang_pi: ['Pali', '巴利文'], lang_ja: ['Japanese', '日文'], lang_ar: ['Arabic', '阿拉伯文'], lang_fa: ['Persian', '波斯文'], lang_gu: ['Gujarati', '古吉拉特文'], source: ['Source:', '出处：'], legendNote: ['a traditional story that may not have happened this way', '流传下来的说法，未必确有其事'], readDone: ['read', '已读'],
-  allStoriesShort: ['All stories', '全部故事'], storyNo: ['Story {0} of {1}', '第 {0} 个故事，共 {1} 个'], storyOf: ['A story of {0}', '{0}的故事'],
+  allStoriesShort: ['All stories', '全部故事'], storyNo: ['Story {0} of {1}', '第 {0} 个故事，共 {1} 个'], stbOf: ['Story {0} of {1} about {2}', '{2}的故事 · 第 {0} 个，共 {1} 个'], stbWhere: ['Place', '地方'], stbWhen: ['Time', '年代'], stbLater: ['The philosophy of {0} comes after the next story, "{1}".', '{0}的哲学放在下一个故事《{1}》之后。'],
   prevStory: ['Previous', '上一个'], nextStory: ['Next story', '下一个故事'], stnPrev: ['Previous story', '上一个故事'], stnPos: ['{0} of {1}', '第 {0} 个，共 {1} 个'], storyNoIn: ['{2}: story {0} of {1}', '{2}：第 {0} 个故事，共 {1} 个'], stnEndUnread: ['End of this list. A story you have not read yet', '这个列表读完了。还有一个没读过的故事'], stnAllRead: ['You have read all {0} stories', '{0} 个故事都读过了'], stnAgain: ['Pick any one to read again', '挑一个再读一遍'], stnLabel: ['Other stories', '其他故事'], stnKeys: ['On a keyboard, the left and right arrow keys turn to the previous and the next story.', '用键盘时，按左、右方向键可以翻到上一个、下一个故事。'], openCardOf: ['About {0}', '关于{0}'],
   tab_stories: ['Stories', '故事'], storiesLead: ['Two stories for every thinker: something that happened to them, and the story they are remembered for. Read them in any order.', '每位思想家都有两个故事，有的是生平轶事，有的是传说或寓言。挑一个感兴趣的读吧。'], storiesCount: ['{0} of {1} read', '已读 {0}/{1}'], chapter: ['Chapter {0}', '第 {0} 章'], st_read: ['stories read', '已读故事'],
   c_story: ['Stories', '故事'], k_story: ['Whose story?', '这是谁的故事'], d_story: ['One line from a life. Pick the thinker.', '根据一句故事简介，猜猜讲的是哪位思想家。'], q_story: ['Whose story is this?', '这是谁的故事？'], readInCard: ['Read the whole story', '读完整的故事'],
@@ -6143,7 +6208,8 @@ function thinkerHTML(id, compact) { const x = P.t(id), h = V.hueOf(x), s = P.sch
     <div class="ideas3">${x.ideas.map((i, k) => `<details class="acc" ${k === 0 && !sts.length ? 'open' : ''}><summary><em>${k + 1}</em>${esc(L(i.h))}</summary><p class="gl">${esc(L(i.t))}</p>${refHTML(i)}</details>`).join('')}</div>
     <p class="row"><button class="chip" data-s="${s.id}">${esc(L(s.n))}${x.fuzzy ? ` · ${t('disputed')}` : ''}</button>${P.IDEAS.filter(i => i.by.includes(id)).slice(0, 4).map(i => `<button class="chip" data-i="${i.id}">${esc(L(i.n))}</button>`).join('')}</p>
     ${compact ? `<details class="acc more"><summary>${t('moreAbout')}</summary>${more}</details>` : more}</article>`; }
-/* one story: where and when, the telling, then the thinker's philosophy in short, each idea with the thinker's own words. Nothing else. */
+/* one story: where and when, then the telling. A person's philosophy in short, each idea with their own words, is read once:
+   it follows the last of their stories. An earlier story ends with a line saying which story it comes after. Inside a card the stories stand alone. */
 /* the thinker's own words for an idea, with the place in the book. The original is shown whenever it is Chinese or English. */
 function refHTML(i) { const r = i.ref; if (!r) return ''; const l = M.lang, code = l ? 'zh' : 'en', other = l ? (r.o !== 'zh' ? r.q[0] : '') : (r.o === 'zh' ? r.q[1] : '');
   return `<blockquote class="ref"><p>${esc(r.q[l])}</p>${other ? `<p class="orig" lang="${l ? 'en' : 'zh'}">${esc(other)}</p>` : ''}<cite>${esc(L(r.at))}${r.o !== code ? ` · ${t('trFrom', t('lang_' + r.o))}` : ''}</cite></blockquote>`; }
@@ -6151,7 +6217,7 @@ function philHTML(x) { return `<section class="stphil"><h4>${t('philOf', V.short
 function storyHTML(st, o = {}) { const x = P.t(st.by);
   return `<div class="story ${o.inline ? 'in' : ''}"><p class="stwhere"><span>${esc(L(st.where))}</span>${o.inline ? '' : `<span class="stk k-${st.kind}">${t('kind_' + st.kind)}</span>`}</p>
     <div class="sttext">${st.s.map(pp => `<p>${esc(L(pp))}</p>`).join('')}</div>
-    ${o.inline ? '' : philHTML(x)}
+    ${o.inline ? '' : o.later ? `<p class="stblater">${t('stbLater', V.short(x, M.lang), esc(L(o.later.t)))}</p>` : philHTML(x)}
     <p class="stsrc">${t('source')} ${esc(L(st.src))}${st.kind === 'legend' ? ` · ${t('legendNote')}` : ''}</p></div>`; }
 function nRead() { return P.STORIES.filter(st => M.read[st.id]).length; }
 /* a story counts as read once its ending has been shown */
@@ -6218,28 +6284,34 @@ SCREENS.home = main => { const cur = LB.JOURNEYS.find(j => !jDone(j)) || LB.JOUR
     <a class="hub" href="../index.html?lang=${M.lang ? 'zh' : 'en'}" title="${t('hubT')}"><span class="hubw"><b>${t('hub')}</b><small>${t('hubSub')}</small></span><i aria-hidden="true">→</i></a>`;
   $('#cta').onclick = () => (nx ? go('story', nx.id) : go('journey', cur.id)); $('#skyc').onclick = () => go('lib', 'time'); if ($('#allst')) $('#allst').onclick = () => go('lib', 'stories'); $$('[data-j]', main).forEach(b => b.onclick = () => go('journey', b.dataset.j)); $$('[data-play]', main).forEach(b => b.onclick = () => play(b.dataset.play)); };
 /* ---------- the reader: one story to a page ---------- */
-/* a story counts as read once its end (where the philosophy begins) has come into view */
+/* a story counts as read once its end has come into view: where the philosophy begins, or the line that stands in its place on an earlier story */
+/* Before the story comes the person in short (aboutHTML): where they lived, their dynasty or age and years, then a few lines on their life.
+   The place, age and years always show; the lines on the life are open on the person's first story and folded on a later one. */
+const aboutHTML = (x, open) => `<details class="stb" ${open ? 'open' : ''}><summary><span class="stbk">${t('openCardOf', V.short(x, M.lang))}</span><span class="stbf"><i>${t('stbWhere')}</i>${esc(L(x.home))}</span><span class="stbf"><i>${t('stbWhen')}</i>${P.livedText(x, M.lang, undefined, true)} · ${P.years(x, M.lang)}</span></summary><p class="stbl"><b>${esc(L(x.tag))}${M.lang ? '。' : '.'}</b> ${esc(L(x.life))}</p></details>`;
 /* The next and the previous story follow the list the story was opened from. Opened from the Library's story list with a tradition chosen,
    that is the stories of that tradition (stScope names it); opened from anywhere else, it is every story, in the order the home page reads them.
    Turning the page keeps the list, and the way back still leads to the place the first story was opened from. */
 let stIO = null, stScope = '';
 SCREENS.story = (main, id) => { const st = P.story(id); if (!st) return go('lib', 'stories'); const x = P.t(st.by), nav = P.storyNav(id, stScope, M.read), at = nav.at, prev = nav.prev, next = nav.next, to = next || nav.unread;
+  /* this person's stories and the place of this one among them */
+  const own = P.storiesOf(x.id), ko = own.indexOf(st), later = own[ko + 1], nth = q => { const l = P.storiesOf(q.by); return t('stbOf', l.indexOf(q) + 1, l.length, V.short(P.t(q.by), M.lang)); };
   const inList = nav.trad ? L(P.TRADS[nav.trad].n) : '', pos = k => `${inList ? inList + ' · ' : ''}<span>${t('stnPos', k + 1, nav.n)}</span>`;
   const no = () => (inList ? t('storyNoIn', at + 1, nav.n, inList) : t('storyNo', at + 1, nav.n)) + (M.read[st.id] ? ` · ✓ ${t('readDone')}` : '');
   const name = q => `${esc(L(q.t))} (${V.short(P.t(q.by), M.lang)})`, step = (q, k, ch) => (q ? `<button class="stnstep" data-st="${q.id}" title="${t(k)}: ${name(q)}" aria-label="${t(k)}: ${name(q)}">${ch}</button>` : '<span class="stnstep stnnone"></span>');
   /* the way on: the next story by title and thinker; on the last one, a story not read yet, or the whole list once all are read */
-  const big = to ? `<button class="stnnext" data-st="${to.id}"><span class="stnk">${next ? `${t('nextStory')} · ${pos(at + 1)}` : t('stnEndUnread')}</span>${V.seal(P.t(to.by), M.lang)}<b>${esc(L(to.t))}</b><small>${V.short(P.t(to.by), M.lang)} · ${esc(L(to.where))}${M.read[to.id] ? ` · ✓ ${t('readDone')}` : ''}</small><i class="stnarr" aria-hidden="true">→</i></button>`
+  const big = to ? `<button class="stnnext" data-st="${to.id}"><span class="stnk">${next ? `${t('nextStory')} · ${pos(at + 1)}` : t('stnEndUnread')}</span>${V.seal(P.t(to.by), M.lang)}<b>${esc(L(to.t))}</b><small>${nth(to)} · ${esc(L(to.where))}${M.read[to.id] ? ` · ✓ ${t('readDone')}` : ''}</small><i class="stnarr" aria-hidden="true">→</i></button>`
     : `<button class="stnnext stnend" id="stnall"><span class="stnk">${t('stnAllRead', P.STORIES.length)}</span><b>${t('allStoriesShort')}</b><small>${t('stnAgain')}</small><i class="stnarr" aria-hidden="true">→</i></button>`;
   main.className = 'run'; main.innerHTML = `<p class="crumbs stntop"><button class="lk" id="stall" data-back>← ${backTo('lib', 'stories')}</button><span class="stnpos">${step(prev, 'stnPrev', '‹')}<span id="stno">${no()}</span>${step(next, 'nextStory', '›')}</span></p>
-    <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('storyOf', `<button class="lk" data-t="${x.id}">${x.n[M.lang]}${V.origText(x, M.lang)}</button>`)} · ${P.years(x, M.lang)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
-      ${storyHTML(st)}
+    <article class="page"><header class="pghead">${V.seal(x, M.lang, 'xl')}<div><span class="kick">${t('stbOf', ko + 1, own.length, `<button class="lk" data-t="${x.id}">${x.n[M.lang]}${V.origText(x, M.lang)}</button>`)}</span><h1>${esc(L(st.t))}</h1><p class="hook">${esc(L(st.hook))}</p></div></header>
+      ${aboutHTML(x, ko === 0)}
+      ${storyHTML(st, { later })}
       <footer class="pgfoot"><div class="stn" role="navigation" aria-label="${t('stnLabel')}">${big}
         <p class="stnrow">${prev ? `<button class="stnprev" data-st="${prev.id}"><i aria-hidden="true">←</i> <span>${t('stnPrev')}</span> <b>${esc(L(prev.t))}</b></button>` : '<span></span>'}<button class="lk" data-t="${x.id}">${t('openCardOf', V.short(x, M.lang))}</button></p>
         ${prev || next ? `<p class="stnkeys">${t('stnKeys')}</p>` : ''}</div></footer></article>`;
   $('#stall').onclick = () => back('lib', 'stories'); link(main); if ($('#stnall')) $('#stnall').onclick = () => go('lib', 'stories');
   if (stIO) { stIO.disconnect(); stIO = null; }
   if (!M.read[st.id]) { const done = () => { if (readStory(st.id, 0) && $('#stno')) { $('#stno').textContent = no(); FX.play('star'); } };
-    if (!('IntersectionObserver' in window)) done(); else { stIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stIO.disconnect(); stIO = null; if (view === 'story' && arg === id) done(); } }); stIO.observe($('.stphil', main)); } } };
+    if (!('IntersectionObserver' in window)) done(); else { stIO = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stIO.disconnect(); stIO = null; if (view === 'story' && arg === id) done(); } }); stIO.observe($('.stphil, .stblater', main)); } } };
 /* the arrow keys turn the page on a story: right for the next one, left for the one before */
 function stKey(e) { if (view !== 'story' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return false; const b = $(e.key === 'ArrowRight' ? '.stnnext[data-st]' : '.stnprev'); if (!b) return false; b.click(); return true; }
 function play(k) { if (k === 'daily') { const d = P.daily(TODAY); DR.start({ id: 'daily', title: TX.ui.k_daily, items: [{ k: 'stand', lab: d.lab }, ...d.items] }, { daily: true, from: 'home' }); } else if (k === 'sprint') DR.sprint(); else if (k === 'labs') go('labs'); else if (k === 'time') go('lib', 'time'); else if (k === 'ask') go('ask'); }

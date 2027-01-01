@@ -258,6 +258,9 @@ window.__walkSky = function () {
    12. Turning pages never adds to the way back: after any number of turns it leads to the place the first story was opened from.
        Opened from the Library's list with a tradition chosen, the pages stay in that tradition and say so; the way back returns to that list
        with the tradition still chosen. A story opened by turning the page is recorded as read the same way as any other.
+   13. Each story says which of the person's stories it is. Before the story comes the person in short: place, age and years always show,
+       and the lines on their life are open on their first story and folded on a later one. The person's philosophy is on the page of their
+       last story alone; an earlier story ends with a line that names the story it comes after.
    (For a long time the page's bottom line was written into the first footer on the page, which wiped these controls out. The walk now looks for them.) */
 window.__walkStories = async function () {
   const T = window.__TA__, P = T.P, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -273,6 +276,16 @@ window.__walkStories = async function () {
   function look(list, k, where) { const id = list[k].id, w = `${where}, story ${k + 1} (${id})`;
     if (here() !== 'story:' + id) { err(`${w}: the page shown is ${here()}`); return false; }
     if (!$('#app > footer p') || $('#app > footer .stn')) err(w + ': the bottom line of the page is not in its own place');
+    /* rule 13 */
+    const own = P.storiesOf(list[k].by), ko = own.indexOf(list[k]), about = $('main details.stb'), phil = $$('main .stphil'), late = $('main .stblater'), kick = ($('.pghead .kick') || {}).textContent || '';
+    if (!kick.includes(String(ko + 1)) || !kick.includes(String(own.length))) err(`${w}: the page does not say it is story ${ko + 1} of ${own.length} about the person: "${kick}"`);
+    if (!about) err(w + ': nothing about the person before the story'); else { const x = P.t(list[k].by), line = $('summary', about).textContent;
+      if (!line.includes(x.home[lang]) || !line.includes(P.years(x, lang)) || !line.includes(P.livedText(x, lang, undefined, true))) err(w + ': place, age or years of the person are missing');
+      if (about.open !== (ko === 0)) err(`${w}: the lines on the life of the person are ${about.open ? 'open' : 'folded'}`);
+      if (!$('.stbl', about).textContent.includes(x.life[lang].slice(0, 20))) err(w + ': the life in short is missing');
+      if (about.compareDocumentPosition($('main .sttext')) & Node.DOCUMENT_POSITION_PRECEDING) err(w + ': the person in short comes after the story'); }
+    if (ko === own.length - 1) { if (phil.length !== 1 || late) err(w + ': the last story of the person does not carry the philosophy once'); }
+    else if (phil.length || !late || !late.textContent.includes(own[ko + 1].t[lang])) err(w + ': an earlier story shows the philosophy, or does not say which story it comes after');
     const big = $('.pgfoot .stn .stnnext'); if (!big) { err(w + ': no way on at the end of the story'); return false; }
     if (!reach(big)) err(w + ': a finger cannot reach the way on');
     const nx = list[k + 1], pv = list[k - 1], no = $('#stno').textContent;
@@ -290,7 +303,7 @@ window.__walkStories = async function () {
     for (let k = 0; k < N; k++) { const w = 'from home'; if (!look(S, k, w)) break;
       if (T.trail.length !== 1 || T.trail[0].view !== 'home') err(`${w}, story ${k + 1}: the way back remembers ${T.trail.map(p => p.view)}`);
       if (T.scope()) err(w + ': a story opened from home follows the list ' + T.scope());
-      if (k < 3) { $('.stphil').scrollIntoView(); for (let i = 0; i < 60 && !M.read[S[k].id]; i++) await wait(50); if (M.read[S[k].id]) rep.read++; else err(`${w}, story ${k + 1}: reaching the philosophy did not record the story as read`); }
+      if (k < 3) { $('.stphil, .stblater').scrollIntoView(); for (let i = 0; i < 60 && !M.read[S[k].id]; i++) await wait(50); if (M.read[S[k].id]) rep.read++; else err(`${w}, story ${k + 1}: reaching the philosophy did not record the story as read`); }
       if (k === 4 && $('.stnprev')) { $('.stnprev').click(); turned(w + ', one back', S[3].id); $('.stnnext').click(); turned(w + ', forward again', S[4].id);
         key('ArrowLeft'); turned(w + ', left arrow key', S[3].id); key('ArrowRight', { altKey: true }); if (here() !== 'story:' + S[3].id) err('the arrow key turned the page while Alt was held'); key('ArrowRight'); turned(w + ', right arrow key', S[4].id); rep.keys += 2;
         const who = $('.pghead [data-t]'); who.click(); if (!$('dialog').open) err('the thinker of the story did not open as a card'); else { key('ArrowRight'); if (here() !== 'story:' + S[4].id) err('the arrow key turned the page behind an open card'); $('dialog').close(); } }

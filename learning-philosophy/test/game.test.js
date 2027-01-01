@@ -168,10 +168,10 @@ test('stories: the teaser never gives the thinker away, no quotation from the re
 test('stories: a story page is the story and the thinker\'s philosophy with their own words, and nothing else', () => {
   const app = src('app.js');
   for (const s of P.STORIES) { assert.ok(s.s.length >= 6 && s.s.length <= 9, s.id + ' paragraphs'); assert.ok(!('so' in s) && !('take' in s), s.id + ' has no "so" and no "take"'); }
-  assert.ok(/function storyHTML[\s\S]{0,700}class="sttext"[\s\S]{0,200}\$\{o\.inline \? '' : philHTML\(x\)\}/.test(app), 'story, then philosophy');
+  assert.ok(/function storyHTML[\s\S]{0,700}class="sttext"[\s\S]{0,200}\$\{o\.inline \? '' : o\.later \? `<p class="stblater">[^`]*` : philHTML\(x\)\}/.test(app), 'story, then the philosophy, or on an earlier story the line that says where it comes');
   assert.ok(/function philHTML\(x\)[^\n]*x\.one[^\n]*x\.ideas\.map[^\n]*refHTML\(i\)/.test(app), 'the philosophy comes from the thinker record, each idea with its reference');
   assert.ok(!/guess|grewOut|theIdea|stso|sttake|takeHTML/.test(app + src('drills.js') + src('play.js') + src('core.js') + src('style.css')), 'no guess quiz, no explanation boxes and no takeaways around a story');
-  for (const k of ['philOf', 'trFrom']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], 'label ' + k);
+  for (const k of ['philOf', 'trFrom', 'stbOf', 'stbWhere', 'stbWhen', 'stbLater']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], 'label ' + k);
   for (const k of ['grewOut', 'theIdea', 'guessAsk', 'guessSkip', 'takeaways']) assert.ok(!TEXT.ui[k], 'old label ' + k);
 });
 test('names: the original name stands beside the translated one', () => {
@@ -322,7 +322,7 @@ test('story page: the way on is drawn, keeps its own names, and nothing else wri
   assert.ok(app.includes("$('#app > footer').innerHTML") && app.includes("$('#app > header').innerHTML"));
   assert.ok(/<footer class="pgfoot"><div class="stn" role="navigation"/.test(page) && /<button class="stnnext" data-st="\$\{to\.id\}">/.test(page) && /<button class="stnprev" data-st="\$\{prev\.id\}">/.test(page) && /id="stnall"/.test(page) && /class="stnstep" data-st=/.test(page));
   assert.ok(/\$\('#stnall'\)\.onclick = \(\) => go\('lib', 'stories'\)/.test(page), 'once all is read the end leads to the list'); assert.ok(/P\.storyNav\(id, stScope, M\.read\)/.test(page));
-  assert.ok(/esc\(L\(to\.t\)\)/.test(page) && /V\.short\(P\.t\(to\.by\), M\.lang\)/.test(page), 'the way on names the story and its thinker');
+  assert.ok(/esc\(L\(to\.t\)\)/.test(page) && /<small>\$\{nth\(to\)\}/.test(page) && /V\.short\(P\.t\(q\.by\), M\.lang\)/.test(page), 'the way on names the story and its thinker');
   assert.ok(/function stKey\(e\) \{ if \(view !== 'story' \|\| e\.altKey \|\| e\.ctrlKey \|\| e\.metaKey \|\| e\.shiftKey/.test(page) && app.includes('if (DR.key(e) || stKey(e)) e.preventDefault();'));
   assert.ok(app.includes("if (v === 'story' && view !== 'story' && !o.back) stScope = view === 'lib' && PL.tab === 'stories' ? PL.trad : '';"), 'the list is chosen when a story is opened, and kept while pages turn');
   /* names: everything of the way on starts with stn; no other screen uses such a name, and each one used has a style */
@@ -346,4 +346,26 @@ test('top bar: the game\'s own mark and name on every screen; the other games ar
   for (const r of css.match(/\.hub[^{]*\{[^}]*\}/g)) { assert.ok(!/display: none/.test(r), 'More games is never hidden'); const h = r.match(/min-height: (\d+)px/); if (h) assert.ok(+h[1] >= 48); }
   assert.ok(!/\.logo b \{ display: none/.test(css), 'the game\'s name stays beside its mark at every width');
   for (const k of ['hub', 'hubSub', 'hubT', 'homeT']) assert.ok(TEXT.ui[k] && TEXT.ui[k][0] && TEXT.ui[k][1], k); assert.deepStrictEqual(TEXT.ui.hub, ['More games', '更多游戏']); assert.deepStrictEqual(TEXT.ui.hubSub, ['All learning games', '全部学习游戏']);
+});
+
+/* ---------- a person's stories: who they were first, their philosophy once ---------- */
+test('story page: the person in short comes first, the stories are numbered, and the philosophy is read once, after the last', () => {
+  const app = src('app.js'), css = src('style.css'), a = app.indexOf('const aboutHTML = '), b = app.indexOf('function stKey(e)'); assert.ok(a > 0 && b > a); const page = app.slice(a, b);
+  /* every person has a place, in both languages, and their stories stand side by side in the reading order */
+  for (const x of P.T) { assert.ok(Array.isArray(x.home) && x.home[0].length >= 5 && x.home[0].length <= 70 && /[\u4e00-\u9fff]/.test(x.home[1]) && x.home[1].length <= 30, x.id + ' home'); assert.ok(!/[\u2014\u2013]/.test(x.home[0]), x.id + ' dash');
+    const own = P.storiesOf(x.id), at = own.map(s => P.STORIES.indexOf(s)); assert.ok(own.length >= 2, x.id + ' has stories'); at.forEach((k, i) => i && assert.strictEqual(k, at[i - 1] + 1, x.id + ': the stories are neighbours'));
+    assert.ok(P.livedText(x, 0, undefined, true) && P.livedText(x, 1, undefined, true) && x.life[0] && x.tag[0]); }
+  assert.strictEqual(P.t('confucius').home[1], '鲁国，今山东'); assert.ok(/Kaliningrad/.test(P.t('kant').home[0])); assert.ok(!/^韩国/.test(P.t('hanfei').home[1]), 'the old state of Han is not mistaken for Korea');
+  /* the person in short: place, then age and years, always shown; tag and life fold; open on the first story only */
+  const about = page.split('\n')[0], order = ['<details class="stb" ${open ? \'open\' : \'\'}><summary>', "t('stbWhere')", 'esc(L(x.home))', "t('stbWhen')", 'P.livedText(x, M.lang, undefined, true)', 'P.years(x, M.lang)', '</summary><p class="stbl">', 'esc(L(x.tag))', 'esc(L(x.life))', '</p></details>`;'].map(s => about.indexOf(s));
+  assert.ok(about.startsWith('const aboutHTML = (x, open) => `') && order.every((k, i) => k > 0 && (!i || k > order[i - 1])), 'place, age and years in the line that always shows; tag and life folded under it: ' + order);
+  assert.ok(/\$\{aboutHTML\(x, ko === 0\)\}\n\s*\$\{storyHTML\(st, \{ later \}\)\}\n\s*<footer class="pgfoot">/.test(page), 'about the person, the story, then the way on');
+  assert.ok(/const own = P\.storiesOf\(x\.id\), ko = own\.indexOf\(st\), later = own\[ko \+ 1\]/.test(page), 'the philosophy waits for the last of the person\'s stories');
+  assert.ok(/<span class="kick">\$\{t\('stbOf', ko \+ 1, own\.length, /.test(page), 'the story says which of the person\'s stories it is'); assert.ok(/<small>\$\{nth\(to\)\} · /.test(page), 'and so does the way on');
+  assert.ok(/stIO\.observe\(\$\('\.stphil, \.stblater', main\)\)/.test(page), 'a story is read at its end, with or without the philosophy');
+  /* names: everything here starts with stb, is styled, and stays on the story page */
+  const used = new Set(); for (const m of (page + app.slice(app.indexOf('function storyHTML'), app.indexOf('function nRead'))).matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/)) if (/^stb/.test(c)) used.add(c); assert.deepStrictEqual([...used].sort(), ['stb', 'stbf', 'stbk', 'stbl', 'stblater']);
+  const styled = new Set((css.match(/\.stb[a-z]*/g) || []).map(c => c.slice(1))); assert.deepStrictEqual([...styled].sort(), [...used].sort());
+  assert.ok(!/["' .]stb[a-z]*["' ]/.test([src('play.js'), src('drills.js'), src('labs.js'), src('ask.js'), src('view.js')].join('\n')));
+  assert.ok(!TEXT.ui.storyOf, 'the old label is gone');
 });

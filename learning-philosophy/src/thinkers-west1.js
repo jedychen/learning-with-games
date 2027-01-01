@@ -1,6 +1,7 @@
 /* Thinkers: the West, from the early Greeks to Kant. Texts are [English, 中文]. */
 const THINKERS_W1 = [
   { id: 'heraclitus', n: ['Heraclitus', '赫拉克利特'], y: [-535, -475], approx: true,
+    home: ['Ephesus, a Greek city in today\'s Turkey', '以弗所，希腊城邦，在今土耳其'],
     trad: 'greek', era: 'ancient', school: 'presocratic', fuzzy: false,
     tag: ['The philosopher of change', '探究万物变化的哲学家'],
     one: ['Everything is always changing, and a hidden order, which he called the logos, keeps the changes in balance.',
@@ -41,6 +42,7 @@ const THINKERS_W1 = [
     from: [], vs: ['plato'] },
 
   { id: 'socrates', n: ['Socrates', '苏格拉底'], y: [-470, -399], approx: false,
+    home: ['Athens, Greece', '希腊雅典'],
     trad: 'greek', era: 'ancient', school: 'classical', fuzzy: false,
     tag: ['The questioner of Athens', '雅典街头的提问者'],
     one: ['A good life starts with admitting how little you know and then testing every belief by asking questions.',
@@ -81,6 +83,7 @@ const THINKERS_W1 = [
     from: [], vs: ['nietzsche'] },
 
   { id: 'plato', n: ['Plato', '柏拉图'], y: [-428, -348], approx: true,
+    home: ['Athens, Greece', '希腊雅典'],
     trad: 'greek', era: 'ancient', school: 'classical', fuzzy: false,
     tag: ['The philosopher of the Forms', '提出理念论的哲学家'],
     one: ['The world we see is a changing copy of a perfect, unchanging world of Forms, which only reason can reach.',
@@ -121,6 +124,7 @@ const THINKERS_W1 = [
     from: ['socrates', 'heraclitus'], vs: ['aristotle', 'popper'] },
 
   { id: 'aristotle', n: ['Aristotle', '亚里士多德'], y: [-384, -322], approx: false,
+    home: ['Greece: Stagira, then Athens', '希腊：生于斯塔基拉，后在雅典'],
     trad: 'greek', era: 'ancient', school: 'classical', fuzzy: false,
     tag: ['The great organiser of knowledge', '给知识分门别类的人'],
     one: ['To understand anything, study it closely and ask what it is for, and a good human life is one of reason and well-practised virtue.',
@@ -160,6 +164,7 @@ const THINKERS_W1 = [
     from: ['plato'], vs: ['plato'] },
 
   { id: 'diogenes', n: ['Diogenes of Sinope', '第欧根尼'], y: [-412, -323], approx: true,
+    home: ['Sinope on the Black Sea, then Athens and Corinth', '黑海边的锡诺普，后到雅典、科林斯'],
     trad: 'greek', era: 'ancient', school: 'cynic', fuzzy: false,
     tag: ['The philosopher in a jar', '住在大缸里的哲学家'],
     one: ['Happiness needs almost nothing, so live simply and by nature, and ignore wealth, rank and polite custom.',
@@ -199,6 +204,7 @@ const THINKERS_W1 = [
     from: ['socrates'], vs: ['plato'] },
 
   { id: 'epicurus', n: ['Epicurus', '伊壁鸠鲁'], y: [-341, -270], approx: false,
+    home: ['Greece: Samos, then Athens', '希腊：萨摩斯岛，后到雅典'],
     trad: 'greek', era: 'ancient', school: 'epicurean', fuzzy: false,
     tag: ['The philosopher of calm pleasure', '讲宁静之乐的哲学家'],
     one: ['The good life is a pleasant one, and the surest pleasure is a body without pain and a mind without fear.',
@@ -239,6 +245,7 @@ const THINKERS_W1 = [
     from: [], vs: ['epictetus'] },
 
   { id: 'epictetus', n: ['Epictetus', '爱比克泰德'], y: [50, 135], approx: true,
+    home: ['Roman Empire: Hierapolis in today\'s Turkey, Rome, then Greece', '罗马帝国：生于今土耳其，到罗马，后在希腊'],
     trad: 'greek', era: 'ancient', school: 'stoic', fuzzy: false,
     tag: ['The slave who taught freedom', '教人自由的奴隶'],
     one: ['Some things are up to us and some are not, and peace comes from putting all our effort into the first kind.',
@@ -278,6 +285,7 @@ const THINKERS_W1 = [
     from: ['socrates', 'diogenes'], vs: ['epicurus'] },
 
   { id: 'marcus', n: ['Marcus Aurelius', '马可·奥勒留'], y: [121, 180], approx: false,
+    home: ['Rome, and the frontiers of the Roman Empire', '罗马，以及罗马帝国的边疆'],
     trad: 'greek', era: 'ancient', school: 'stoic', fuzzy: false,
     tag: ['The emperor who wrote to himself', '只为自己写作的皇帝'],
     one: ['Do your duty to others calmly, because everything passes quickly and only your own mind is yours to govern.',
@@ -317,6 +325,7 @@ const THINKERS_W1 = [
     from: ['epictetus', 'heraclitus'], vs: ['epicurus'] },
 
   { id: 'augustine', n: ['Augustine of Hippo', '奥古斯丁'], y: [354, 430], approx: false,
+    home: ['Roman North Africa, today\'s Algeria', '罗马帝国的北非，今阿尔及利亚'],
     trad: 'europe', era: 'ancient', school: 'christian', fuzzy: false,
     tag: ['The saint of the restless heart', '内心不安的寻求者'],
     one: ['Humans are made for God, and our damaged will cannot find its way back without grace, the free help that God gives.',
@@ -357,6 +366,7 @@ const THINKERS_W1 = [
     from: ['plato'], vs: ['rousseau'] },
 
   { id: 'aquinas', n: ['Thomas Aquinas', '托马斯·阿奎那'], y: [1225, 1274], approx: false,
+    home: ['Southern Italy and Paris', '意大利南部、巴黎'],
     trad: 'europe', era: 'medieval', school: 'christian', fuzzy: false,
     tag: ['The reconciler of faith and reason', '调和信仰与理性的人'],
     one: ['Faith and reason both come from God, so they cannot truly conflict, and reason alone can already show that God exists.',
@@ -396,6 +406,7 @@ const THINKERS_W1 = [
     from: ['aristotle', 'augustine', 'avicenna'], vs: ['hume', 'kant'] },
 
   { id: 'machiavelli', n: ['Niccolò Machiavelli', '马基雅维利'], y: [1469, 1527], approx: false,
+    home: ['Florence, Italy', '意大利佛罗伦萨'],
     trad: 'europe', era: 'early', school: 'renaissance', fuzzy: false,
     tag: ['The realist of power', '看透权力的现实主义者'],
     one: ['Politics has its own rules, and a ruler who wants to keep the state safe must be ready to act against ordinary morality.',
@@ -437,6 +448,7 @@ const THINKERS_W1 = [
     from: [], vs: ['plato', 'confucius'] },
 
   { id: 'hobbes', n: ['Thomas Hobbes', '霍布斯'], y: [1588, 1679], approx: false,
+    home: ['England, with years in Paris', '英格兰，曾旅居巴黎'],
     trad: 'europe', era: 'early', school: 'contract', fuzzy: false,
     tag: ['The philosopher of the strong state', '主张强大国家的哲学家'],
     one: ['Without a power strong enough to keep everyone in check, people would live in constant fear, so they agree to obey one absolute ruler.',
@@ -476,6 +488,7 @@ const THINKERS_W1 = [
     from: ['aristotle'], vs: ['locke', 'rousseau'] },
 
   { id: 'descartes', n: ['René Descartes', '笛卡尔'], y: [1596, 1650], approx: false,
+    home: ['France, then the Dutch Republic', '法国，后长住荷兰'],
     trad: 'europe', era: 'early', school: 'rationalist', fuzzy: false,
     tag: ['The philosopher who doubted everything', '怀疑一切的哲学家'],
     one: ['Doubt everything you can, and one certainty remains: you are thinking, so you exist, and knowledge can be rebuilt from there by reason.',
@@ -516,6 +529,7 @@ const THINKERS_W1 = [
     from: ['aristotle', 'augustine'], vs: ['locke', 'hume'] },
 
   { id: 'spinoza', n: ['Baruch Spinoza', '斯宾诺莎'], y: [1632, 1677], approx: false,
+    home: ['Dutch Republic: Amsterdam, then The Hague', '荷兰：阿姆斯特丹，后住海牙'],
     trad: 'europe', era: 'early', school: 'rationalist', fuzzy: false,
     tag: ['Who saw God and Nature as one', '把神与自然看作一体的人'],
     one: ['There is only one substance, which can be called God or Nature, and everything, including us, is a part of it that follows its laws.',
@@ -555,6 +569,7 @@ const THINKERS_W1 = [
     from: ['descartes', 'hobbes'], vs: ['descartes', 'leibniz'] },
 
   { id: 'locke', n: ['John Locke', '洛克'], y: [1632, 1704], approx: false,
+    home: ['England, with years of exile in Holland', '英格兰，曾流亡荷兰'],
     trad: 'europe', era: 'early', school: 'empiricist', fuzzy: false,
     tag: ['The thinker of experience and rights', '讲经验与权利的哲学家'],
     one: ['The mind starts empty and learns everything from experience, and governments exist only to protect the rights people already have.',
@@ -597,6 +612,7 @@ const THINKERS_W1 = [
     from: ['descartes'], vs: ['hobbes', 'leibniz'] },
 
   { id: 'leibniz', n: ['Gottfried Wilhelm Leibniz', '莱布尼茨'], y: [1646, 1716], approx: false,
+    home: ['Germany: Leipzig, then Hanover', '德意志：莱比锡，后在汉诺威'],
     trad: 'europe', era: 'early', school: 'rationalist', fuzzy: false,
     tag: ['The thinker of monads and harmony', '讲单子与和谐的哲学家'],
     one: ['The world is made of countless simple, mind-like units called monads, which God set in harmony, and of all possible worlds this is the best.',
@@ -637,6 +653,7 @@ const THINKERS_W1 = [
     from: ['descartes', 'spinoza'], vs: ['locke', 'schopenhauer'] },
 
   { id: 'hume', n: ['David Hume', '休谟'], y: [1711, 1776], approx: false,
+    home: ['Edinburgh, Scotland', '苏格兰爱丁堡'],
     trad: 'europe', era: 'early', school: 'empiricist', fuzzy: false,
     tag: ['The gentle sceptic', '温和的怀疑论者'],
     one: ['All our knowledge of the world rests on experience and habit, and reason can prove far less than we assume.',
@@ -677,6 +694,7 @@ const THINKERS_W1 = [
     from: ['locke'], vs: ['descartes', 'kant'] },
 
   { id: 'rousseau', n: ['Jean-Jacques Rousseau', '卢梭'], y: [1712, 1778], approx: false,
+    home: ['Geneva, then France', '日内瓦，后到法国'],
     trad: 'europe', era: 'early', school: 'contract', fuzzy: false,
     tag: ['The voice of the general will', '讲公意与自然的思想家'],
     one: ['People are born free and good, society corrupts them, and they can be free again only under laws they make together.',
@@ -717,6 +735,7 @@ const THINKERS_W1 = [
     from: ['hobbes', 'locke'], vs: ['hobbes'] },
 
   { id: 'kant', n: ['Immanuel Kant', '康德'], y: [1724, 1804], approx: false,
+    home: ['Königsberg, Prussia (today\'s Kaliningrad, Russia)', '普鲁士柯尼斯堡（今俄罗斯加里宁格勒）'],
     trad: 'europe', era: 'early', school: 'idealist', fuzzy: true,
     tag: ['The philosopher of duty', '讲义务的哲学家'],
     one: ['Morality means acting on rules that everyone could follow, and the mind shapes all experience, so we know things only as they appear to us.',

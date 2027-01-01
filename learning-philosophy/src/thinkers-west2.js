@@ -1,6 +1,7 @@
 /* Thinkers: the modern and contemporary West, Hegel to Singer. Texts are [English, 中文]. */
 const THINKERS_W2 = [
   { id: 'hegel', n: ['G. W. F. Hegel', '黑格尔'], y: [1770, 1831], approx: false,
+    home: ['Germany: Stuttgart, Jena, then Berlin', '德意志：斯图加特、耶拿，后在柏林'],
     trad: 'europe', era: 'modern', school: 'idealist', fuzzy: false,
     tag: ['The philosopher of history', '讲历史与辩证的哲学家'],
     one: ['Ideas, societies and history itself grow through conflict: each one-sided view meets its opposite, and something fuller comes out of the clash.',
@@ -36,6 +37,7 @@ const THINKERS_W2 = [
     from: ['heraclitus', 'kant'], vs: ['kierkegaard', 'marx'] },
 
   { id: 'schopenhauer', n: ['Arthur Schopenhauer', '叔本华'], y: [1788, 1860], approx: false,
+    home: ['Danzig (today\'s Gdańsk, Poland), then Frankfurt', '但泽（今波兰格但斯克），后住法兰克福'],
     trad: 'europe', era: 'modern', school: 'idealist', fuzzy: true,
     tag: ['The philosopher of pessimism', '悲观主义哲学家'],
     one: ['Beneath everything we see lies a blind, restless striving he called the will, and because wanting never ends, life is mostly suffering.',
@@ -71,6 +73,7 @@ const THINKERS_W2 = [
     from: ['plato', 'kant'], vs: ['hegel', 'leibniz'] },
 
   { id: 'mill', n: ['John Stuart Mill', '约翰·斯图尔特·密尔'], y: [1806, 1873], approx: false,
+    home: ['London, England', '英国伦敦'],
     trad: 'europe', era: 'modern', school: 'utilitarian', fuzzy: false,
     tag: ['The champion of liberty', '为自由辩护的人'],
     one: ['Actions are right when they add to the happiness of everyone affected, and people must be left free in whatever harms nobody else.',
@@ -106,6 +109,7 @@ const THINKERS_W2 = [
     from: ['locke', 'hume'], vs: ['kant', 'rawls'] },
 
   { id: 'kierkegaard', n: ['Søren Kierkegaard', '克尔凯郭尔'], y: [1813, 1855], approx: false,
+    home: ['Copenhagen, Denmark', '丹麦哥本哈根'],
     trad: 'europe', era: 'modern', school: 'existentialist', fuzzy: false,
     tag: ['The thinker of the leap of faith', '讲信仰之跃的思想家'],
     one: ['The truths that matter most cannot be proved from outside: each person must choose how to live, and faith is a leap made without proof.',
@@ -141,6 +145,7 @@ const THINKERS_W2 = [
     from: ['socrates', 'hegel'], vs: ['hegel'] },
 
   { id: 'marx', n: ['Karl Marx', '马克思'], y: [1818, 1883], approx: false,
+    home: ['Germany, then London', '德国，后长住伦敦'],
     trad: 'europe', era: 'modern', school: 'marxist', fuzzy: false,
     tag: ['The critic of capitalism', '资本主义的批判者'],
     one: ['The way a society produces its food and goods shapes its laws, politics and ideas, and history moves through struggles between classes.',
@@ -176,6 +181,7 @@ const THINKERS_W2 = [
     from: ['hegel'], vs: ['hegel', 'popper'] },
 
   { id: 'james', n: ['William James', '威廉·詹姆斯'], y: [1842, 1910], approx: false,
+    home: ['United States: New York, then Harvard', '美国：纽约，后在哈佛'],
     trad: 'europe', era: 'modern', school: 'pragmatist', fuzzy: false,
     tag: ['The voice of pragmatism', '实用主义的代言人'],
     one: ['An idea is true to the extent that it works: if believing it helps us deal with experience and find our way in the world, it earns the name of truth.',
@@ -210,6 +216,7 @@ const THINKERS_W2 = [
     from: ['hume', 'mill'], vs: ['hegel', 'russell'] },
 
   { id: 'nietzsche', n: ['Friedrich Nietzsche', '尼采'], y: [1844, 1900], approx: false,
+    home: ['Germany, then Switzerland and Italy', '德国，后旅居瑞士、意大利'],
     trad: 'europe', era: 'modern', school: 'existentialist', fuzzy: true,
     tag: ['The critic of morality', '重估一切价值的人'],
     one: ['The old religious foundation for our values has collapsed, so we must question inherited morality and create values that say yes to life.',
@@ -244,6 +251,7 @@ const THINKERS_W2 = [
     from: ['heraclitus', 'schopenhauer'], vs: ['plato', 'schopenhauer'] },
 
   { id: 'russell', n: ['Bertrand Russell', '罗素'], y: [1872, 1970], approx: false,
+    home: ['Britain', '英国'],
     trad: 'europe', era: 'now', school: 'analytic', fuzzy: false,
     tag: ['The logician who spoke out', '敢于发声的逻辑学家'],
     one: ['Philosophy should be done the way science is, by breaking hard questions into small clear pieces and using logic to check each step.',
@@ -278,6 +286,7 @@ const THINKERS_W2 = [
     from: ['leibniz', 'hume', 'mill'], vs: ['hegel', 'james'] },
 
   { id: 'wittgenstein', n: ['Ludwig Wittgenstein', '维特根斯坦'], y: [1889, 1951], approx: false,
+    home: ['Vienna, Austria, then Cambridge, England', '奥地利维也纳，后到英国剑桥'],
     trad: 'europe', era: 'now', school: 'analytic', fuzzy: false,
     tag: ['The philosopher of language', '语言哲学家'],
     one: ['Many philosophical problems arise when language is misused, and they dissolve once we look at how words are really used in everyday life.',
@@ -312,6 +321,7 @@ const THINKERS_W2 = [
     from: ['augustine', 'schopenhauer', 'russell'], vs: ['descartes', 'popper'] },
 
   { id: 'heidegger', n: ['Martin Heidegger', '海德格尔'], y: [1889, 1976], approx: false,
+    home: ['South-west Germany: Freiburg and the Black Forest', '德国西南部：弗赖堡、黑森林'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: true,
     tag: ['The thinker of Being', '追问存在的思想家'],
     one: ['Philosophy has forgotten to ask what it means to be, and the way into that question is our own existence, always in a world and always facing death.',
@@ -346,6 +356,7 @@ const THINKERS_W2 = [
     from: ['aristotle', 'kierkegaard', 'nietzsche'], vs: ['descartes', 'sartre'] },
 
   { id: 'popper', n: ['Karl Popper', '波普尔'], y: [1902, 1994], approx: false,
+    home: ['Vienna, Austria, then New Zealand and London', '奥地利维也纳，后到新西兰、伦敦'],
     trad: 'europe', era: 'now', school: 'analytic', fuzzy: true,
     tag: ['The philosopher of falsification', '提出证伪原则的哲学家'],
     one: ['Science advances by bold guesses and hard attempts to prove them wrong, and a theory that no possible observation could refute is not scientific.',
@@ -380,6 +391,7 @@ const THINKERS_W2 = [
     from: ['hume', 'kant'], vs: ['plato', 'marx'] },
 
   { id: 'sartre', n: ['Jean-Paul Sartre', '萨特'], y: [1905, 1980], approx: false,
+    home: ['Paris, France', '法国巴黎'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: false,
     tag: ['The philosopher of radical freedom', '讲绝对自由的哲学家'],
     one: ['Humans have no fixed nature given in advance: we exist first, and each of us becomes who we are through our own choices, for which we alone answer.',
@@ -414,6 +426,7 @@ const THINKERS_W2 = [
     from: ['descartes', 'hegel', 'heidegger'], vs: ['camus', 'heidegger'] },
 
   { id: 'arendt', n: ['Hannah Arendt', '阿伦特'], y: [1906, 1975], approx: false,
+    home: ['Germany, then Paris and New York', '德国，后流亡巴黎、纽约'],
     trad: 'europe', era: 'now', school: 'political', fuzzy: false,
     tag: ['The thinker of politics and evil', '思考政治与恶的思想家'],
     one: ['Politics is people acting and speaking together in public, and great evil can be done by ordinary people who simply stop thinking about what they do.',
@@ -448,6 +461,7 @@ const THINKERS_W2 = [
     from: ['aristotle', 'augustine', 'heidegger'], vs: ['plato', 'marx'] },
 
   { id: 'beauvoir', n: ['Simone de Beauvoir', '波伏瓦'], y: [1908, 1986], approx: false,
+    home: ['Paris, France', '法国巴黎'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: false,
     tag: ['The philosopher of the second sex', '写《第二性》的哲学家'],
     one: ['Nobody is born with a fixed destiny as a woman: society makes women into the Other, defined in relation to men, and this can be changed.',
@@ -482,6 +496,7 @@ const THINKERS_W2 = [
     from: ['hegel', 'sartre'], vs: ['aristotle', 'rousseau'] },
 
   { id: 'camus', n: ['Albert Camus', '加缪'], y: [1913, 1960], approx: false,
+    home: ['French Algeria, then Paris', '法属阿尔及利亚，后到巴黎'],
     trad: 'europe', era: 'now', school: 'existentialist', fuzzy: true,
     tag: ['The writer of the absurd', '直面荒诞的作家'],
     one: ['We long for meaning and the universe gives no answer. He called this clash the absurd and said we should face it and live fully anyway.',
@@ -516,6 +531,7 @@ const THINKERS_W2 = [
     from: ['kierkegaard', 'nietzsche'], vs: ['kierkegaard', 'sartre'] },
 
   { id: 'rawls', n: ['John Rawls', '罗尔斯'], y: [1921, 2002], approx: false,
+    home: ['United States: Baltimore, then Harvard', '美国：巴尔的摩，后在哈佛'],
     trad: 'europe', era: 'now', school: 'political', fuzzy: false,
     tag: ['The philosopher of fairness', '讲公平正义的哲学家'],
     one: ['A just society is one whose basic rules we would all agree to if we chose them without knowing what place in it we would end up with.',
@@ -550,6 +566,7 @@ const THINKERS_W2 = [
     from: ['locke', 'rousseau', 'kant'], vs: ['mill', 'singer'] },
 
   { id: 'foucault', n: ['Michel Foucault', '福柯'], y: [1926, 1984], approx: false,
+    home: ['France: Poitiers, then Paris', '法国：普瓦捷，后在巴黎'],
     trad: 'europe', era: 'now', school: 'poststructural', fuzzy: false,
     tag: ['The analyst of power', '剖析权力的思想家'],
     one: ['Power is not only held by rulers: it runs through schools, hospitals and prisons, and it works by defining what counts as knowledge, as normal and as true.',
@@ -584,6 +601,7 @@ const THINKERS_W2 = [
     from: ['nietzsche', 'heidegger'], vs: ['hobbes', 'sartre'] },
 
   { id: 'singer', n: ['Peter Singer', '彼得·辛格'], y: [1946, null], approx: false,
+    home: ['Australia, then Oxford and Princeton', '澳大利亚，后到牛津、普林斯顿'],
     trad: 'europe', era: 'now', school: 'utilitarian', fuzzy: false,
     tag: ['The ethics of animals and giving', '为动物和穷人说话的人'],
     one: ['Suffering matters equally whoever feels it, whether a distant stranger or an animal, so we should do the most good we can with what we have.',

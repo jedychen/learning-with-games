@@ -88,7 +88,7 @@ function thinkers(file, list) { const want = FILES[file]; if (!Array.isArray(lis
   const got = list.map(t => t.id); want.forEach(id => got.includes(id) || bad(file, `missing thinker "${id}"`)); got.forEach(id => want.includes(id) || bad(file, `unexpected thinker "${id}"`));
   for (const t of list) { const r = ROSTER.find(x => x.id === t.id), w = `${file} ${t.id}`; if (!r) continue;
     for (const k of ['n', 'y', 'approx', 'trad', 'era', 'school', 'fuzzy']) if (JSON.stringify(t[k]) !== JSON.stringify(r[k])) bad(w, `${k} must be ${JSON.stringify(r[k])}`);
-    pair(w + ' tag', t.tag, 40, 16); pair(w + ' one', t.one, 170); pair(w + ' life', t.life, 330); pair(w + ' like', t.like, 250);
+    pair(w + ' tag', t.tag, 40, 16); pair(w + ' home', t.home, 70, 30); pair(w + ' one', t.one, 170); pair(w + ' life', t.life, 330); pair(w + ' like', t.like, 250);
     if (!Array.isArray(t.ideas) || t.ideas.length !== 3) bad(w, 'ideas must have exactly 3 entries'); else t.ideas.forEach((i, k) => { pair(`${w} ideas[${k}].h`, i.h, 44, 18); pair(`${w} ideas[${k}].t`, i.t, 270); ref(`${w} ideas[${k}].ref`, i.ref, r); });
     if (!Array.isArray(t.works) || t.works.length < 1 || t.works.length > 3) bad(w, 'works must have 1 to 3 entries'); else t.works.forEach((x, k) => pair(`${w} works[${k}]`, x, 80, 40));
     if (!Array.isArray(t.claims) || t.claims.length !== 3) bad(w, 'claims must have exactly 3 entries'); else t.claims.forEach((c, k) => { pair(`${w} claims[${k}]`, c, 200); const last = r.n[0].replace(/\(.*\)/, '').trim().split(' ').pop(); if (c[0] && c[0].includes(last)) bad(`${w} claims[${k}]`, 'must not contain the thinker\'s name'); if (c[1] && c[1].includes(r.n[1])) bad(`${w} claims[${k}]`, 'must not contain the thinker\'s name'); });
